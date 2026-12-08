@@ -22,6 +22,7 @@ Captured with headless Chromium (software WebGL via SwiftShader) against `out/` 
 | `desktop-grove.png` | 1440x900 | `#grove` (intermediate, camera following the path) |
 | `desktop-profile.png` | 1440x900 | `#profile` (side view) |
 | `desktop-reduced-motion-profile.png` | 1440x900 | `#profile` with `prefers-reduced-motion: reduce` |
+| `desktop-reduced-motion-grove.png` | 1440x900 | `#grove` with `prefers-reduced-motion: reduce`: the anchor lands on the grove waypoint with the 300svh track |
 | `desktop-no-webgl.png` | 1440x900 | WebGL disabled (static fallback, `data-scene="static"`). `#profile` resolves to the same single screen |
 | `mobile-initial.png` | 390x844 | Arrival |
 | `mobile-grove.png` | 390x844 | `#grove` |
@@ -50,6 +51,7 @@ Still frames only: no recording was made, so camera easing and feel between wayp
 | 12 | Mobile nav wraps onto two rows with a large gap | DECIDED (owner follows the coordinator's recommendation) | Single row with horizontal scrolling, no burger menu and no JavaScript, visible focus (`globals.css`, under 40rem); see `mobile-nav.png` |
 | 13 | Lighting is flat placeholder lighting, no golden hour, no lake, no Tanabata, no dove | IMPLEMENTED (out of scope by design) | Deferred to M02-M05; not a loss |
 | 14 | Reduced motion keeps the 400svh scroll track although the camera does not travel | DECIDED (owner follows the coordinator's recommendation) | Track shortened to 300svh (one screen per destination) under `prefers-reduced-motion: reduce`; anchors follow the CSS variable and still land on their waypoints. Motion-allowed behavior unchanged |
+| 15 | Pink glow floating in the sky on the profile view: the static fallback layers of `.hero` (sakura glow at 72%/30%, silhouettes, path glow) showed through the transparent canvas | UNINTENTIONAL | Fixed: while the scene is ready, `.hero` keeps only the sky gradient (`.hero:has(.scene-stage[data-ready="true"])`); the full fallback remains before load and under `data-scene="static"`. All captures retaken |
 
 No deviation was classified LOST. Capture-based review cannot assess camera easing quality.
 

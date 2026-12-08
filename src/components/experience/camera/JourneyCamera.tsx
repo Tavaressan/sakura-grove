@@ -17,7 +17,7 @@ const SETTLE_EPSILON = 0.0005;
 const DEG = Math.PI / 180;
 /** Vertical fov (degrees) that yields the given horizontal fov at `aspect`. */
 const vfovForHfov = (hfov: number, aspect: number) =>
-  2 * Math.atan(Math.tan((hfov * DEG) / 2) / aspect) / DEG;
+  (2 * Math.atan(Math.tan((hfov * DEG) / 2) / aspect)) / DEG;
 
 /**
  * The single writer of camera transforms. Reads native scroll progress, samples
@@ -73,7 +73,9 @@ export function JourneyCamera() {
     // Reduced motion: no scroll-linked travel and no smoothing. The camera
     // rests on the waypoint nearest to the scroll position and jumps between
     // them (the nav anchors land exactly on a waypoint).
-    const goal = reduced.current ? snapToWaypoint(target.current) : target.current;
+    const goal = reduced.current
+      ? snapToWaypoint(target.current)
+      : target.current;
     const diff = goal - current.current;
     if (reduced.current || Math.abs(diff) < SETTLE_EPSILON) {
       current.current = goal;

@@ -158,15 +158,48 @@ html[data-scene="static"] .journey {
   /* Static visual fallback: always painted, the scene fades in above it. */
   background:
     /* sakura canopy and glow, right third */
-    radial-gradient(ellipse 22% 24% at 72% 30%, rgb(240 196 207 / 0.85), transparent 70%),
-    radial-gradient(ellipse 34% 36% at 72% 30%, rgb(240 196 207 / 0.3), transparent 75%),
+    radial-gradient(
+      ellipse 22% 24% at 72% 30%,
+      rgb(240 196 207 / 0.85),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 36% at 72% 30%,
+      rgb(240 196 207 / 0.3),
+      transparent 75%
+    ),
     /* tree silhouettes */
-    linear-gradient(to bottom, transparent 42%, rgb(23 26 23 / 0.55) 42% 100%) 8% 0 / 5% 100% no-repeat,
-    linear-gradient(to bottom, transparent 30%, rgb(23 26 23 / 0.5) 30% 100%) 20% 0 / 4% 100% no-repeat,
-    linear-gradient(to bottom, transparent 36%, rgb(23 26 23 / 0.5) 36% 100%) 88% 0 / 4% 100% no-repeat,
+    linear-gradient(to bottom, transparent 42%, rgb(23 26 23 / 0.55) 42% 100%)
+      8% 0 / 5% 100% no-repeat,
+    linear-gradient(to bottom, transparent 30%, rgb(23 26 23 / 0.5) 30% 100%)
+      20% 0 / 4% 100% no-repeat,
+    linear-gradient(to bottom, transparent 36%, rgb(23 26 23 / 0.5) 36% 100%)
+      88% 0 / 4% 100% no-repeat,
     /* path toward the horizon */
-    radial-gradient(ellipse 14% 30% at 52% 100%, rgb(184 154 114 / 0.55), transparent 80%),
-    linear-gradient(to bottom, var(--sunlight) -40%, var(--moss) 45%, var(--forest) 75%, var(--night));
+    radial-gradient(
+        ellipse 14% 30% at 52% 100%,
+        rgb(184 154 114 / 0.55),
+        transparent 80%
+      ),
+    linear-gradient(
+      to bottom,
+      var(--sunlight) -40%,
+      var(--moss) 45%,
+      var(--forest) 75%,
+      var(--night)
+    );
+}
+
+/* Live scene: keep only the sky gradient. The decorative fallback layers (sakura
+   glow, silhouettes, path glow) would otherwise show through the transparent canvas. */
+.hero:has(.scene-stage[data-ready="true"]) {
+  background: linear-gradient(
+    to bottom,
+    var(--sunlight) -40%,
+    var(--moss) 45%,
+    var(--forest) 75%,
+    var(--night)
+  );
 }
 
 .hero-copy {
@@ -261,6 +294,10 @@ html[data-scene="static"] .journey {
    so add a soft bottom scrim to keep the text readable over the 3D scene. */
 @media (max-width: 40rem) {
   .hero-copy {
-    background: linear-gradient(to top, rgb(23 26 23 / 0.78), rgb(23 26 23 / 0) 55%);
+    background: linear-gradient(
+      to top,
+      rgb(23 26 23 / 0.78),
+      rgb(23 26 23 / 0) 55%
+    );
   }
 }
