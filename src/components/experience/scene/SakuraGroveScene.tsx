@@ -1,18 +1,20 @@
-// Placeholder scene for the bootstrap. The blockout (terrain, trees, sakura,
-// character) and the journey camera arrive in the following M01 issues.
+import { CharacterPlaceholder } from "./CharacterPlaceholder";
+import { Ground } from "./Ground";
+import { Sakura } from "./Sakura";
+import { Trees } from "./Trees";
+
+// M01.2 blockout: scale, depth and framing before detail. Key positions live in
+// ./layout.ts. The camera is owned by the journey (#4); this scene never moves it.
 export function SakuraGroveScene() {
   return (
     <>
-      <ambientLight intensity={0.8} />
-      <directionalLight position={[4, 6, 3]} intensity={1.2} color="#d8a66a" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <planeGeometry args={[40, 40]} />
-        <meshStandardMaterial color="#526b48" />
-      </mesh>
-      <mesh position={[0, 0.75, 0]}>
-        <boxGeometry args={[0.6, 1.5, 0.4]} />
-        <meshStandardMaterial color="#292723" />
-      </mesh>
+      <fog attach="fog" args={["#d9b48a", 14, 34]} />
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[-6, 8, 5]} intensity={1.3} color="#e8b57a" />
+      <Ground />
+      <Trees />
+      <Sakura />
+      <CharacterPlaceholder />
     </>
   );
 }
