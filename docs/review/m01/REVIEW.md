@@ -10,7 +10,7 @@ Issue #6. Reviewed against `docs/design/PROTOTYPE_SPEC.md`, `DESIGN_DIRECTION.md
 | `npm run build` (no `BASE_PATH`) | OK. Next.js 16.5.1 (Turbopack), static export, routes `/` and `/_not-found` prerendered |
 | `npm run validate` (lint + typecheck + build) | OK, before and after the fixes below |
 
-Preview URL: pendente de verificação pelo coordinator.
+Preview URL: https://tavaressan.github.io/sakura-grove/ — verificado em 2026-12-08 após ativar o GitHub Pages (origem GitHub Actions). Workflow `pages.yml` run 48163545027: success. Index HTTP 200 (`<title>Vitor Tavares · Sakura Grove</title>`); asset `/sakura-grove/_next/static/chunks/*.js` HTTP 200, confirmando o base path `/sakura-grove`.
 
 ## Captures
 
@@ -67,7 +67,7 @@ No deviation was classified LOST. Capture-based review cannot assess camera easi
 - [x] WebGL isolated to the client (`dynamic(..., { ssr: false })`; build prerenders without it).
 - [x] WebGL failure does not blank the page (error boundary, context-loss handling, no-WebGL capture).
 - [x] Rendering deferred until near viewport and paused when not visible (IntersectionObserver plus `visibilitychange`; verified by code reading, not by an automated test).
-- [ ] Previewable independently of the legacy portfolio: local static export verified; deployed URL pendente de verificação pelo coordinator.
+- [x] Previewable independently of the legacy portfolio: local static export verified; deployed at https://tavaressan.github.io/sakura-grove/ with the `/sakura-grove` base path (assets HTTP 200).
 - [x] No Vetor runtime, daemon, ThreeEngineAdapter or capability registry.
 
 ### Accessibility and resilience
@@ -88,7 +88,6 @@ No deviation was classified LOST. Capture-based review cannot assess camera easi
 - Headless Chromium with SwiftShader: no real GPU, no frame-rate or mobile performance measurement.
 - Still captures only; camera easing between waypoints and the reduced-motion snap were not recorded.
 - Real keyboard and screen-reader passes were not performed.
-- Preview URL / base path on GitHub Pages not verified here.
 
 ## Deferred to M02
 
