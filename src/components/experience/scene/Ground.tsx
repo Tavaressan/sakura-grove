@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -51,6 +51,7 @@ function buildPathRibbon(segments: number): BufferGeometry {
 /** Flat ground plus the path as one ribbon mesh. */
 export function Ground({ segments }: { segments: number }) {
   const ribbon = useMemo(() => buildPathRibbon(segments), [segments]);
+  useEffect(() => () => ribbon.dispose(), [ribbon]);
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} material={GROUND_MATERIAL}>

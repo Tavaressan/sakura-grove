@@ -64,7 +64,11 @@ class SceneErrorBoundary extends Component<
  */
 export function SceneStage() {
   const ref = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<Phase>("idle");
+  // Without IntersectionObserver the scene can never start: begin in the static
+  // fallback so the CSS state (data-scene="static") is applied from the first effect.
+  const [phase, setPhase] = useState<Phase>(() =>
+    typeof IntersectionObserver === "undefined" ? "failed" : "idle",
+  );
   const [inView, setInView] = useState(false);
   const [tabVisible, setTabVisible] = useState(true);
   const [ready, setReady] = useState(false);
@@ -74,7 +78,6 @@ export function SceneStage() {
 
   useEffect(() => {
     const el = ref.current;
-    // Without IntersectionObserver the scene never starts: static fallback.
     if (!el || typeof IntersectionObserver === "undefined") return;
 
     // Defer Canvas creation until the stage is near the viewport.
