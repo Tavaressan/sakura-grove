@@ -14,6 +14,11 @@ import { sampleJourney, snapToWaypoint, type CameraPose } from "./interpolate";
 const FOLLOW_TAU = 0.18;
 const SETTLE_EPSILON = 0.0005;
 
+const DEG = Math.PI / 180;
+/** Vertical fov (degrees) that yields the given horizontal fov at `aspect`. */
+const vfovForHfov = (hfov: number, aspect: number) =>
+  (2 * Math.atan(Math.tan((hfov * DEG) / 2) / aspect)) / DEG;
+
 /**
  * The single writer of camera transforms. Reads native scroll progress, samples
  * the waypoint journey and applies position, orientation (look-at target) and
@@ -38,6 +43,7 @@ export function JourneyCamera() {
     position: [0, 0, 0],
     target: [0, 0, 0],
     fov: 45,
+    minHfov: 0,
   });
   const look = useRef(new Vector3());
 
@@ -67,7 +73,9 @@ export function JourneyCamera() {
     // Reduced motion: no scroll-linked travel and no smoothing. The camera
     // rests on the waypoint nearest to the scroll position and jumps between
     // them (the nav anchors land exactly on a waypoint).
-    const goal = reduced.current ? snapToWaypoint(target.current) : target.current;
+    const goal = reduced.current
+      ? snapToWaypoint(target.current)
+      : target.current;
     const diff = goal - current.current;
     if (reduced.current || Math.abs(diff) < SETTLE_EPSILON) {
       current.current = goal;
@@ -80,9 +88,17 @@ export function JourneyCamera() {
     camera.position.set(p.position[0], p.position[1], p.position[2]);
     look.current.set(p.target[0], p.target[1], p.target[2]);
     camera.lookAt(look.current);
-    if (camera instanceof PerspectiveCamera && camera.fov !== p.fov) {
-      camera.fov = p.fov;
-      camera.updateProjectionMatrix();
+    if (camera instanceof PerspectiveCamera) {
+      // On portrait viewports widen the vertical fov until the horizontal span
+      // reaches the waypoint's floor, so the composed subject still fits.
+      const fov =
+        p.minHfov > 0
+          ? Math.max(p.fov, vfovForHfov(p.minHfov, camera.aspect))
+          : p.fov;
+      if (camera.fov !== fov) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
     }
   });
 

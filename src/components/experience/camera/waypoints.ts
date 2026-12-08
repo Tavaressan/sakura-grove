@@ -3,6 +3,7 @@ import {
   CHARACTER_HEIGHT,
   CHARACTER_POSITION,
   SAKURA_CANOPY_CENTER,
+  SAKURA_POSITION,
   SUGGESTED_FRONTAL_CAMERA,
   pathCenterX,
   type Vec3,
@@ -22,6 +23,13 @@ export type Waypoint = {
   position: Vector3Tuple;
   target: Vector3Tuple;
   fov: number;
+  /**
+   * Optional floor for the horizontal field of view, in degrees. On narrow
+   * (portrait) viewports the camera widens the vertical fov until the
+   * horizontal span reaches it, so the composed subject still fits. Keyed on
+   * the aspect ratio, not the quality profile. Absent means no floor.
+   */
+  minHfov?: number;
 };
 
 const add = (a: Vec3, d: Vec3): Vector3Tuple => [
@@ -40,10 +48,34 @@ const mutable = (a: Vec3): Vector3Tuple => [a[0], a[1], a[2]];
 // module only reads. Frontal leaves negative space on the left for the hero
 // copy; the grove view follows the path; profile is a side view of the character.
 const PATH_AHEAD: Vec3 = [pathCenterX(-8), 1.8, -8];
-const PROFILE_FOCUS: Vec3 = [
-  CHARACTER_POSITION[0],
-  CHARACTER_HEIGHT * 0.6,
-  CHARACTER_POSITION[2],
+// Profile frames the character and the sakura canopy together. The focus sits
+// between the character's chest and the canopy center; the camera stands on the
+// -X side looking along +X, so the character is seen in profile (it faces +Z)
+// and the canopy rises behind it, to the left of the character.
+const PROFILE_FOV = 40;
+// Vertical reach of the blossoms above the canopy center, mirroring the
+// cluster layout in scene/Sakura.tsx (layout.ts has no canopy radius).
+const CANOPY_REACH = 2.4;
+const PROFILE_FOCUS: Vec3 = mix(
+  [CHARACTER_POSITION[0], CHARACTER_HEIGHT * 0.6, CHARACTER_POSITION[2]],
+  SAKURA_CANOPY_CENTER,
+  0.5,
+);
+// Distance at which feet and canopy top both fit vertically, with 10% margin.
+const PROFILE_HALF_HEIGHT =
+  1.1 *
+  Math.max(
+    SAKURA_CANOPY_CENTER[1] + CANOPY_REACH - PROFILE_FOCUS[1],
+    PROFILE_FOCUS[1] - SAKURA_POSITION[1],
+  );
+const PROFILE_DISTANCE =
+  PROFILE_HALF_HEIGHT / Math.tan((PROFILE_FOV * Math.PI) / 360);
+const PROFILE_DIRECTION: Vec3 = [-1, 0.06, 0.2];
+const PROFILE_SCALE = PROFILE_DISTANCE / Math.hypot(...PROFILE_DIRECTION);
+const PROFILE_OFFSET: Vec3 = [
+  PROFILE_DIRECTION[0] * PROFILE_SCALE,
+  PROFILE_DIRECTION[1] * PROFILE_SCALE,
+  PROFILE_DIRECTION[2] * PROFILE_SCALE,
 ];
 
 export const WAYPOINTS: readonly Waypoint[] = [
@@ -68,10 +100,11 @@ export const WAYPOINTS: readonly Waypoint[] = [
     id: "profile",
     at: 1,
     hold: 0,
-    // Character faces +Z, so its profile is seen from the +X side.
-    position: add(CHARACTER_POSITION, [4.6, 1.3 - CHARACTER_POSITION[1], 0.4]),
+    position: add(PROFILE_FOCUS, PROFILE_OFFSET),
     target: mutable(PROFILE_FOCUS),
-    fov: 38,
+    fov: PROFILE_FOV,
+    // Horizontal span (z) from the character to the far side of the canopy.
+    minHfov: 32,
   },
 ];
 

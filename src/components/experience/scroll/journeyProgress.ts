@@ -40,7 +40,12 @@ export function subscribeJourneyProgress(
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize, { passive: true });
+  // The track height depends on prefers-reduced-motion (CSS), which can change
+  // without a resize: re-measure so the progress range stays in sync.
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", onResize);
   return () => {
+    mq.removeEventListener("change", onResize);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", onResize);
   };
