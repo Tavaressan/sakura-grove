@@ -92,6 +92,14 @@ a:focus-visible {
   height: var(--journey-length);
 }
 
+/* Reduced motion: the camera snaps instead of travelling, so one screen per
+   destination is enough (3 waypoints = 300svh). Anchors follow the variable. */
+@media (prefers-reduced-motion: reduce) {
+  .journey {
+    --journey-length: 300svh;
+  }
+}
+
 /* Destinations sit at the scroll position of their waypoint. */
 .journey-anchor {
   position: absolute;
@@ -223,6 +231,30 @@ html[data-scene="static"] .journey {
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 2rem;
+}
+
+/* Narrow screens: the navigation stays on one row and scrolls horizontally
+   (no menu, no script). Links are focusable, so keyboard focus scrolls them into
+   view; the padding keeps the focus outline from being clipped by the scroller. */
+@media (max-width: 40rem) {
+  .site-header {
+    gap: 0.25rem;
+  }
+
+  .site-header nav {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  .site-header ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 1.25rem;
+    padding: 0.4rem 0.4rem 0.6rem;
+    margin: 0 -0.4rem;
+    white-space: nowrap;
+    scrollbar-width: thin;
+  }
 }
 
 /* Narrow screens: the hero copy spans the full width and sits over the character,

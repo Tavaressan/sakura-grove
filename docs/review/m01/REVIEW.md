@@ -28,6 +28,7 @@ Captured with headless Chromium (software WebGL via SwiftShader) against `out/` 
 | `mobile-profile.png` | 390x844 | `#profile` |
 | `mobile-reduced-motion-initial.png` | 390x844 | Arrival with reduced motion |
 | `mobile-no-webgl.png` | 390x844 | WebGL disabled |
+| `mobile-nav.png` | 390x844 | Single-row horizontally scrollable navigation (#16) |
 
 Still frames only: no recording was made, so camera easing and feel between waypoints are not evidenced here.
 
@@ -46,9 +47,9 @@ Still frames only: no recording was made, so camera easing and feel between wayp
 | 9 | `BufferGeometry` of the path ribbon was never disposed | UNINTENTIONAL | Fixed: `useEffect` dispose in `Ground.tsx` |
 | 10 | Without `IntersectionObserver` the phase stayed `idle` and `data-scene="static"` was never applied | UNINTENTIONAL | Fixed: phase starts as `failed` when the API is missing (`SceneStage.tsx`), no setState in effect |
 | 11 | Mobile uses the same composition with a cheaper quality profile (half vegetation, lower DPR, no antialiasing, lower detail). Real-device cost is unmeasured | IMPLEMENTED | Measuring on devices deferred to M02 |
-| 12 | Mobile nav wraps onto two rows with a large gap | NEEDS DECISION | Navigation design (burger vs wrap) is a design decision, not changed |
+| 12 | Mobile nav wraps onto two rows with a large gap | DECIDED (owner follows the coordinator's recommendation) | Single row with horizontal scrolling, no burger menu and no JavaScript, visible focus (`globals.css`, under 40rem); see `mobile-nav.png` |
 | 13 | Lighting is flat placeholder lighting, no golden hour, no lake, no Tanabata, no dove | IMPLEMENTED (out of scope by design) | Deferred to M02-M05; not a loss |
-| 14 | Reduced motion keeps the 400svh scroll track although the camera does not travel | NEEDS DECISION | Acceptable (snaps at waypoints, anchors work) but a shorter track may be preferable |
+| 14 | Reduced motion keeps the 400svh scroll track although the camera does not travel | DECIDED (owner follows the coordinator's recommendation) | Track shortened to 300svh (one screen per destination) under `prefers-reduced-motion: reduce`; anchors follow the CSS variable and still land on their waypoints. Motion-allowed behavior unchanged |
 
 No deviation was classified LOST. Capture-based review cannot assess camera easing quality.
 
