@@ -55,7 +55,7 @@ export function Ground({ segments }: { segments: number }) {
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} material={GROUND_MATERIAL}>
-        <planeGeometry args={[60, 60]} />
+        <circleGeometry args={[40, 64]} />
       </mesh>
       <mesh geometry={ribbon} material={PATH_MATERIAL} />
     </group>

@@ -14,9 +14,12 @@ export function SakuraGroveScene({ quality }: { quality: QualityProfile }) {
       <ambientLight intensity={0.7} />
       <directionalLight position={[-6, 8, 5]} intensity={1.3} color="#e8b57a" />
       <Ground segments={quality.pathSegments} />
-      <Trees stride={quality.vegetationStride} />
-      <Sakura detail={quality.blossomDetail} />
-      <CharacterPlaceholder />
+      <Trees
+        stride={quality.vegetationStride}
+        segments={quality.roundSegments}
+      />
+      <Sakura segments={quality.roundSegments} />
+      <CharacterPlaceholder segments={quality.roundSegments} />
     </>
   );
 }

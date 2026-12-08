@@ -16,8 +16,8 @@ export type QualityProfile = {
   vegetationStride: 1 | 2;
   /** Samples along the path ribbon. */
   pathSegments: number;
-  /** Icosahedron subdivision of the sakura blossom clusters. */
-  blossomDetail: 0 | 1;
+  /** Radial segments of rounded forms (canopies, blossoms, trunks, character). */
+  roundSegments: number;
 };
 
 export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
@@ -27,7 +27,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     antialias: true,
     vegetationStride: 1,
     pathSegments: 24,
-    blossomDetail: 1,
+    roundSegments: 24,
   },
   mobile: {
     id: "mobile",
@@ -35,7 +35,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     antialias: false,
     vegetationStride: 2,
     pathSegments: 12,
-    blossomDetail: 0,
+    roundSegments: 12,
   },
 };
 
