@@ -86,11 +86,25 @@ a:focus-visible {
   font-size: 0.9rem;
 }
 
-.hero {
+.journey {
+  --journey-length: 400svh;
   position: relative;
-  min-height: 100svh;
-  display: flex;
-  align-items: flex-end;
+  height: var(--journey-length);
+}
+
+/* Destinations sit at the scroll position of their waypoint. */
+.journey-anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  top: calc((var(--journey-length) - 100svh) * var(--at));
+}
+
+.hero {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   overflow: hidden;
   /* Static visual fallback: always painted, the scene fades in above it. */
   background:
@@ -99,8 +113,14 @@ a:focus-visible {
 }
 
 .hero-copy {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100svh;
   max-width: 36rem;
   padding: 6rem clamp(1rem, 4vw, 3rem) clamp(2rem, 8vh, 5rem);
   text-shadow: 0 1px 12px rgb(23 26 23 / 0.6);
@@ -113,7 +133,7 @@ a:focus-visible {
   text-transform: uppercase;
 }
 
-.hero h1 {
+.hero-copy h1 {
   margin: 0.25rem 0 0.75rem;
   font-family: var(--font-display);
   font-size: clamp(2.75rem, 8vw, 5.5rem);

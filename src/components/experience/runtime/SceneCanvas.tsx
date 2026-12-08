@@ -2,6 +2,7 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
+import { JourneyCamera } from "../camera/JourneyCamera";
 import { SakuraGroveScene } from "../scene/SakuraGroveScene";
 
 type Props = {
@@ -64,6 +65,7 @@ export default function SceneCanvas(props: Props) {
       gl={{ antialias: true, powerPreference: "low-power" }}
     >
       <FrameController {...props} />
+      <JourneyCamera />
       <SakuraGroveScene />
     </Canvas>
   );

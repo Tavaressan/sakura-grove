@@ -1,3 +1,4 @@
+import { DESTINATIONS } from "@/components/experience/camera/waypoints";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
 
 // Server Component: all essential identity and navigation is plain HTML.
@@ -18,6 +19,12 @@ export default function Home() {
               <a href="#arrival">Arrival</a>
             </li>
             <li>
+              <a href="#grove">The grove</a>
+            </li>
+            <li>
+              <a href="#profile">Profile view</a>
+            </li>
+            <li>
               <a href="#about">About the prototype</a>
             </li>
             <li>
@@ -27,17 +34,31 @@ export default function Home() {
         </nav>
       </header>
       <main id="main">
-        <section id="arrival" className="hero" aria-labelledby="hero-title">
-          <SceneStage />
-          <div className="hero-copy">
+        {/* One tall native-scroll track: the stage is sticky inside it and the
+            journey camera follows the scroll position. The anchors are plain
+            in-page destinations placed at each waypoint's scroll position, so
+            direct navigation needs no scripting. */}
+        <div id="arrival" className="journey">
+          <div className="hero" aria-hidden="true">
+            <SceneStage />
+          </div>
+          <section className="hero-copy" aria-labelledby="hero-title">
             <p className="eyebrow">Portfolio · Sakura Grove</p>
             <h1 id="hero-title">Vitor Tavares</h1>
             <p className="lede">
               Software engineer. A continuous journey through a grove, built around
               engineering work and verifiable evidence.
             </p>
-          </div>
-        </section>
+          </section>
+          {DESTINATIONS.filter((d) => d.at > 0).map((d) => (
+            <div
+              key={d.id}
+              id={d.id}
+              className="journey-anchor"
+              style={{ "--at": d.at } as React.CSSProperties}
+            />
+          ))}
+        </div>
         <section id="about" className="about" aria-labelledby="about-title">
           <h2 id="about-title">About the prototype</h2>
           <p>
