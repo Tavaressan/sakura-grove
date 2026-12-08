@@ -54,18 +54,20 @@ export default function Home() {
             </p>
           </section>
           {DESTINATIONS.filter((d) => d.at > 0).map((d) => (
-            <section
+            // A plain div (not a landmark) with an id: a focusable in-page
+            // destination. The hidden heading names it for assistive tech and
+            // becomes a visible chip when focus is shown (see globals.css).
+            <div
               key={d.id}
               id={d.id}
               className="journey-anchor"
               tabIndex={-1}
-              aria-labelledby={`${d.id}-label`}
               style={{ "--at": d.at } as React.CSSProperties}
             >
-              <h2 id={`${d.id}-label`} className="visually-hidden">
+              <h2 className="visually-hidden">
                 {DESTINATION_LABELS[d.id] ?? d.id}
               </h2>
-            </section>
+            </div>
           ))}
         </div>
         <section id="about" className="about" aria-labelledby="about-title">

@@ -76,3 +76,23 @@ The app is a static export (`output: "export"`), so any static host can serve `o
 ### Scene architecture (bootstrap)
 
 `src/app/page.tsx` is a Server Component with the semantic HTML identity and navigation. `src/components/experience/runtime/SceneStage.tsx` is the client boundary: it dynamically imports the R3F canvas with `ssr: false`, creates it only when the stage is near the viewport and WebGL is available, suspends the render loop (`frameloop="never"`) when off-screen or the tab is hidden, and falls back to the CSS visual (always painted underneath) on WebGL, context-creation or context-loss failure.
+
+### Quality, reduced motion and resilience
+
+**Quality profiles** (`runtime/quality.ts`), chosen once when the canvas is created. Mobile is selected by a viewport up to 768px wide, a coarse primary pointer, or (when exposed by the browser) 2 or fewer cores or 2 GB or less of device memory. Everything else is desktop.
+
+| | desktop | mobile |
+| --- | --- | --- |
+| pixel ratio | 1 to 1.5 | 1 |
+| antialiasing | on | off |
+| trees, bushes, grass tufts | all | every 2nd |
+| path ribbon samples | 24 | 12 |
+| blossom subdivision | 1 | 0 |
+
+The composition and camera journey are identical; only cost changes. The scene has no shadows or post-processing in either profile; new effects must be gated by a profile field. Materials are shared module constants and the path is a single ribbon mesh with `polygonOffset` (no overlapping slabs, no z-fighting). Trunks and crowns are not instanced yet because their dimensions vary per tree.
+
+**Reduced motion** (`prefers-reduced-motion: reduce`): there is no scroll-linked camera travel and no smoothing. The camera jumps to the waypoint nearest to the scroll position (`snapToWaypoint`), so `#arrival`, `#grove` and `#profile` each show their composed view, and an in-place change of the preference applies immediately. Smooth scrolling and the stage fade-in are also disabled. Identity, content and navigation are plain HTML and unaffected.
+
+**Without WebGL** (probe fails, renderer creation throws, or too many context losses): the canvas is never shown, and the always-painted CSS scene (sunset gradient, sakura glow, tree silhouettes, path) stays behind the HTML identity and navigation. `html[data-scene="static"]` also shortens the scroll track to one screen, so there is no empty scrolling. If `IntersectionObserver` is missing, the scene simply never starts.
+
+**Keyboard**: all links have a visible focus ring, there is a skip link, and the in-page destinations are plain `div`s (not landmarks) that show their name as a chip when focused by keyboard. The render loop is `demand` whenever the stage is off-screen or the tab is hidden, and nothing requests frames in that state.

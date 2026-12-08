@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { detectQuality, type QualityProfile } from "./quality";
 
 // Client-only boundary: the WebGL modules (three, @react-three/fiber) are loaded
 // through a dynamic import that never runs on the server or during the build.
@@ -68,10 +69,12 @@ export function SceneStage() {
   const [tabVisible, setTabVisible] = useState(true);
   const [ready, setReady] = useState(false);
   const [lost, setLost] = useState(false);
+  const [quality, setQuality] = useState<QualityProfile | null>(null);
   const lossCount = useRef(0);
 
   useEffect(() => {
     const el = ref.current;
+    // Without IntersectionObserver the scene never starts: static fallback.
     if (!el || typeof IntersectionObserver === "undefined") return;
 
     // Defer Canvas creation until the stage is near the viewport.
@@ -79,7 +82,12 @@ export function SceneStage() {
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         near.disconnect();
-        setPhase(hasWebGL() ? "active" : "failed");
+        if (hasWebGL()) {
+          setQuality(detectQuality());
+          setPhase("active");
+        } else {
+          setPhase("failed");
+        }
       },
       { rootMargin: "200px" },
     );
@@ -103,6 +111,17 @@ export function SceneStage() {
     };
   }, []);
 
+  // Expose the static-fallback state to CSS (e.g. a shorter scroll track, since
+  // there is no camera journey to scroll through).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (phase === "failed") root.dataset.scene = "static";
+    else delete root.dataset.scene;
+    return () => {
+      delete root.dataset.scene;
+    };
+  }, [phase]);
+
   const fail = useCallback(() => setPhase("failed"), []);
   const onReady = useCallback(() => setReady(true), []);
   // A lost context is transient: hide the canvas (the CSS fallback shows through),
@@ -121,9 +140,10 @@ export function SceneStage() {
       aria-hidden="true"
       data-ready={ready && !lost}
     >
-      {phase === "active" && (
+      {phase === "active" && quality && (
         <SceneErrorBoundary onError={fail}>
           <SceneCanvas
+            quality={quality}
             running={inView && tabVisible && !lost}
             onReady={onReady}
             onContextLost={onContextLost}

@@ -7,7 +7,7 @@ import {
   readJourneyProgress,
   subscribeJourneyProgress,
 } from "../scroll/journeyProgress";
-import { sampleJourney, type CameraPose } from "./interpolate";
+import { sampleJourney, snapToWaypoint, type CameraPose } from "./interpolate";
 
 // Time constant of the follow smoothing (seconds). Small: the camera tracks
 // the scroll closely and never makes the visitor wait for it.
@@ -18,6 +18,9 @@ const SETTLE_EPSILON = 0.0005;
  * The single writer of camera transforms. Reads native scroll progress, samples
  * the waypoint journey and applies position, orientation (look-at target) and
  * fov. Nothing else in the app may write to the camera.
+ *
+ * With `prefers-reduced-motion: reduce` there is no cinematic travel: the pose
+ * snaps to the nearest waypoint instead of interpolating along the scroll.
  */
 export function JourneyCamera() {
   const invalidate = useThree((s) => s.invalidate);
@@ -43,10 +46,11 @@ export function JourneyCamera() {
     reduced.current = mq.matches;
     const onChange = (e: MediaQueryListEvent) => {
       reduced.current = e.matches;
+      if (running.current) invalidate(); // re-pose immediately on a runtime change
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
-  }, []);
+  }, [invalidate]);
 
   useEffect(() => {
     target.current = readJourneyProgress();
@@ -60,9 +64,13 @@ export function JourneyCamera() {
   }, [invalidate]);
 
   useFrame(({ camera }, delta) => {
-    const diff = target.current - current.current;
+    // Reduced motion: no scroll-linked travel and no smoothing. The camera
+    // rests on the waypoint nearest to the scroll position and jumps between
+    // them (the nav anchors land exactly on a waypoint).
+    const goal = reduced.current ? snapToWaypoint(target.current) : target.current;
+    const diff = goal - current.current;
     if (reduced.current || Math.abs(diff) < SETTLE_EPSILON) {
-      current.current = target.current;
+      current.current = goal;
     } else {
       current.current += diff * (1 - Math.exp(-delta / FOLLOW_TAU));
       if (running.current) invalidate(); // keep going until settled

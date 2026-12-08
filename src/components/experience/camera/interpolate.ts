@@ -58,3 +58,19 @@ export function sampleJourney(
   out.fov = lerp(from.fov, to.fov, t);
   return out;
 }
+
+/**
+ * Reduced-motion policy: no travel. Returns the progress of the waypoint
+ * nearest to `progress`, so the camera jumps (never glides) between the
+ * composed views as the visitor reaches each destination.
+ */
+export function snapToWaypoint(
+  progress: number,
+  waypoints: readonly Waypoint[] = WAYPOINTS,
+): number {
+  let best = waypoints[0].at;
+  for (const w of waypoints) {
+    if (Math.abs(w.at - progress) < Math.abs(best - progress)) best = w.at;
+  }
+  return best;
+}
