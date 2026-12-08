@@ -1,7 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Component,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 // Client-only boundary: the WebGL modules (three, @react-three/fiber) are loaded
 // through a dynamic import that never runs on the server or during the build.
@@ -9,10 +16,18 @@ const SceneCanvas = dynamic(() => import("./SceneCanvas"), { ssr: false });
 
 type Phase = "idle" | "active" | "failed";
 
+// Context losses tolerated before giving up on the scene for this page view.
+const MAX_CONTEXT_LOSSES = 3;
+
 function hasWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+    const gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as
+      WebGL2RenderingContext | WebGLRenderingContext | null;
+    // Release the probe context right away so it does not count against the
+    // browser's limit of live WebGL contexts.
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return Boolean(gl);
   } catch {
     return false;
   }
@@ -28,7 +43,11 @@ class SceneErrorBoundary extends Component<
     return { failed: true };
   }
 
-  componentDidCatch() {
+  componentDidCatch(error: unknown) {
+    console.error(
+      "[SceneStage] scene failed, falling back to CSS background",
+      error,
+    );
     this.props.onError();
   }
 
@@ -48,6 +67,8 @@ export function SceneStage() {
   const [inView, setInView] = useState(false);
   const [tabVisible, setTabVisible] = useState(true);
   const [ready, setReady] = useState(false);
+  const [lost, setLost] = useState(false);
+  const lossCount = useRef(0);
 
   useEffect(() => {
     const el = ref.current;
@@ -70,7 +91,8 @@ export function SceneStage() {
     near.observe(el);
     visible.observe(el);
 
-    const onVisibility = () => setTabVisible(document.visibilityState === "visible");
+    const onVisibility = () =>
+      setTabVisible(document.visibilityState === "visible");
     onVisibility();
     document.addEventListener("visibilitychange", onVisibility);
 
@@ -81,16 +103,31 @@ export function SceneStage() {
     };
   }, []);
 
-  const fail = () => setPhase("failed");
+  const fail = useCallback(() => setPhase("failed"), []);
+  const onReady = useCallback(() => setReady(true), []);
+  // A lost context is transient: hide the canvas (the CSS fallback shows through),
+  // stop rendering, and come back on `webglcontextrestored`. Give up after a few losses.
+  const onContextLost = useCallback(() => {
+    lossCount.current += 1;
+    if (lossCount.current > MAX_CONTEXT_LOSSES) setPhase("failed");
+    else setLost(true);
+  }, []);
+  const onContextRestored = useCallback(() => setLost(false), []);
 
   return (
-    <div ref={ref} className="scene-stage" aria-hidden="true" data-ready={ready}>
+    <div
+      ref={ref}
+      className="scene-stage"
+      aria-hidden="true"
+      data-ready={ready && !lost}
+    >
       {phase === "active" && (
         <SceneErrorBoundary onError={fail}>
           <SceneCanvas
-            running={inView && tabVisible}
-            onReady={() => setReady(true)}
-            onContextLost={fail}
+            running={inView && tabVisible && !lost}
+            onReady={onReady}
+            onContextLost={onContextLost}
+            onContextRestored={onContextRestored}
           />
         </SceneErrorBoundary>
       )}

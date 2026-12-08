@@ -42,26 +42,26 @@ Exact versions are pinned in `package.json` (`.npmrc` sets `save-exact`) and rec
 
 Requires Node.js 22 or newer and npm (developed with Node 26.13.1 / npm 11.20.0).
 
-| Task | Command |
-|------|---------|
-| Install (clean, from lockfile) | `npm ci` |
-| Development server | `npm run dev` (http://localhost:3000) |
-| Lint | `npm run lint` |
-| Typecheck | `npm run typecheck` |
-| Production build (static export to `out/`) | `npm run build` |
-| Full validation (lint + typecheck + build) | `npm run validate` |
-| Preview the production build | `npm run preview` (serves `out/`) |
+| Task                                       | Command                                                                                                           |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Install (clean, from lockfile)             | `npm ci`                                                                                                          |
+| Development server                         | `npm run dev` (http://localhost:3000)                                                                             |
+| Lint                                       | `npm run lint`                                                                                                    |
+| Typecheck                                  | `npm run typecheck`                                                                                               |
+| Production build (static export to `out/`) | `npm run build`                                                                                                   |
+| Full validation (lint + typecheck + build) | `npm run validate`                                                                                                |
+| Preview the production build               | `npm run preview` (serves `out/`; build without `BASE_PATH`, a subpath build will not resolve assets at the root) |
 
 ### Versions
 
-| Package | Version |
-|---------|---------|
-| next | 16.5.1 |
-| react / react-dom | 19.3.1 |
-| typescript | 6.0.3 (eslint-config-next 16.5.1 supports `<6.1`) |
-| three | 0.187.0 (`@types/three` 0.187.0) |
-| @react-three/fiber | 9.8.2 |
-| eslint | 9.39.5 (+ eslint-config-next 16.5.1) |
+| Package            | Version                                           |
+| ------------------ | ------------------------------------------------- |
+| next               | 16.5.1                                            |
+| react / react-dom  | 19.3.1                                            |
+| typescript         | 6.0.3 (eslint-config-next 16.5.1 supports `<6.1`) |
+| three              | 0.187.0 (`@types/three` 0.187.0)                  |
+| @react-three/fiber | 9.8.2                                             |
+| eslint             | 9.39.5 (+ eslint-config-next 16.5.1)              |
 
 Drei is intentionally not installed; add it only when it materially reduces complexity.
 
