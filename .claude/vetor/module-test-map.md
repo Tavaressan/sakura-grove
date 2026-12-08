@@ -1,6 +1,6 @@
 # Module Test Map — Auto-Gerado
 
-Gerado pela auto-detecção do Vetor (runtime: **unknown**).
+Gerado pela auto-detecção do Vetor (runtime: **node**, npm).
 Revise os comandos: eles são executados de forma headless pelo `fix` e pelo `ship`.
 
 ---
@@ -9,7 +9,7 @@ Revise os comandos: eles são executados de forma headless pelo `fix` e pelo `sh
 
 | Módulo | Comando headless | Notas |
 |--------|------------------|-------|
-| `root` | `AJUSTE: comando de teste não detectado` | Módulo raiz (sem suíte de testes) |
+| `root` | `npm run validate` | Módulo raiz: lint + typecheck + build de produção (sem suíte de testes unitários ainda). Instalação limpa: `npm ci` |
 
 ## Detecção de módulo por arquivos alterados
 

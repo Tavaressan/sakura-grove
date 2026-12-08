@@ -1,0 +1,157 @@
+:root {
+  --forest: #243d2d;
+  --moss: #526b48;
+  --sage: #a9b99b;
+  --sakura: #f0c4cf;
+  --paper: #f6ede2;
+  --bark: #292723;
+  --sunlight: #d8a66a;
+  --mist: #e8e5dd;
+  --night: #171a17;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--paper);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 20;
+  padding: 0.5rem 1rem;
+  background: var(--paper);
+  color: var(--bark);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  background: linear-gradient(to bottom, rgb(23 26 23 / 0.7), transparent);
+}
+
+.site-mark {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+.site-header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  /* Static visual fallback: always painted, the scene fades in above it. */
+  background:
+    radial-gradient(ellipse at 70% 35%, rgb(240 196 207 / 0.35), transparent 45%),
+    linear-gradient(to bottom, var(--sunlight) -40%, var(--moss) 45%, var(--forest) 75%, var(--night));
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 36rem;
+  padding: 6rem clamp(1rem, 4vw, 3rem) clamp(2rem, 8vh, 5rem);
+  text-shadow: 0 1px 12px rgb(23 26 23 / 0.6);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 8vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.lede {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.scene-stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 600ms ease;
+  pointer-events: none;
+}
+
+.scene-stage[data-ready="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-stage {
+    transition: none;
+  }
+}
+
+.about {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 5rem clamp(1rem, 4vw, 3rem);
+}
+
+.about h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 2rem;
+}

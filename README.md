@@ -28,7 +28,7 @@ These documents supersede conflicting v2 decisions.
 - GLTF/GLB for runtime 3D assets.
 - Native scrolling and a single camera controller for the continuous journey.
 
-The exact dependency versions and deployment configuration will be established during project bootstrap. The repository is independent from the legacy portfolio repository.
+Exact versions are pinned in `package.json` (`.npmrc` sets `save-exact`) and recorded under [Versions](#versions). The repository is independent from the legacy portfolio repository.
 
 ## Principles
 
@@ -40,4 +40,39 @@ The exact dependency versions and deployment configuration will be established d
 
 ## Development
 
-Development instructions will be added with the initial application scaffold.
+Requires Node.js 22 or newer and npm (developed with Node 26.13.1 / npm 11.20.0).
+
+| Task                                       | Command                                                                                                           |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Install (clean, from lockfile)             | `npm ci`                                                                                                          |
+| Development server                         | `npm run dev` (http://localhost:3000)                                                                             |
+| Lint                                       | `npm run lint`                                                                                                    |
+| Typecheck                                  | `npm run typecheck`                                                                                               |
+| Production build (static export to `out/`) | `npm run build`                                                                                                   |
+| Full validation (lint + typecheck + build) | `npm run validate`                                                                                                |
+| Preview the production build               | `npm run preview` (serves `out/`; build without `BASE_PATH`, a subpath build will not resolve assets at the root) |
+
+### Versions
+
+| Package            | Version                                           |
+| ------------------ | ------------------------------------------------- |
+| next               | 16.5.1                                            |
+| react / react-dom  | 19.3.1                                            |
+| typescript         | 6.0.3 (eslint-config-next 16.5.1 supports `<6.1`) |
+| three              | 0.187.0 (`@types/three` 0.187.0)                  |
+| @react-three/fiber | 9.8.2                                             |
+| eslint             | 9.39.5 (+ eslint-config-next 16.5.1)              |
+
+Drei is intentionally not installed; add it only when it materially reduces complexity.
+
+### Preview and deployment
+
+The app is a static export (`output: "export"`), so any static host can serve `out/`. The chosen independent preview target is **GitHub Pages as a project site** of this repository, served at `https://tavaressan.github.io/sakura-grove/`. It does not touch the legacy portfolio or the user-site repository.
+
+- Base path: `next.config.ts` reads `BASE_PATH`. It is empty for local development and builds; the workflow `.github/workflows/pages.yml` sets `BASE_PATH=/sakura-grove`. To check the subpath locally: `BASE_PATH=/sakura-grove npm run build`, then serve `out/` under a `/sakura-grove` directory.
+- Enabling the preview requires setting Pages source to "GitHub Actions" in the repository settings (one-time, manual).
+- Reference static assets with Next's helpers (or the `BASE_PATH` prefix for raw `public/` URLs) so they resolve under the subpath.
+
+### Scene architecture (bootstrap)
+
+`src/app/page.tsx` is a Server Component with the semantic HTML identity and navigation. `src/components/experience/runtime/SceneStage.tsx` is the client boundary: it dynamically imports the R3F canvas with `ssr: false`, creates it only when the stage is near the viewport and WebGL is available, suspends the render loop (`frameloop="never"`) when off-screen or the tab is hidden, and falls back to the CSS visual (always painted underneath) on WebGL, context-creation or context-loss failure.

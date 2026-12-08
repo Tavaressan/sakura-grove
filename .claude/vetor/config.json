@@ -1,6 +1,6 @@
 {
   "maxConcurrentWorkers": 5,
-  "runtime": "unknown",
-  "packageManager": null,
-  "testCommand": ""
+  "runtime": "node",
+  "packageManager": "npm",
+  "testCommand": "npm run validate"
 }
