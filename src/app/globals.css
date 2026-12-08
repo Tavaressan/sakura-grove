@@ -224,3 +224,11 @@ html[data-scene="static"] .journey {
   font-weight: 500;
   font-size: 2rem;
 }
+
+/* Narrow screens: the hero copy spans the full width and sits over the character,
+   so add a soft bottom scrim to keep the text readable over the 3D scene. */
+@media (max-width: 40rem) {
+  .hero-copy {
+    background: linear-gradient(to top, rgb(23 26 23 / 0.78), rgb(23 26 23 / 0) 55%);
+  }
+}
