@@ -1,4 +1,7 @@
-import { DESTINATIONS } from "@/components/experience/camera/waypoints";
+import {
+  DESTINATIONS,
+  DESTINATION_LABELS,
+} from "@/components/experience/camera/waypoints";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
 
 // Server Component: all essential identity and navigation is plain HTML.
@@ -39,31 +42,37 @@ export default function Home() {
             in-page destinations placed at each waypoint's scroll position, so
             direct navigation needs no scripting. */}
         <div id="arrival" className="journey">
-          <div className="hero" aria-hidden="true">
+          <div className="hero" data-journey-stage aria-hidden="true">
             <SceneStage />
           </div>
           <section className="hero-copy" aria-labelledby="hero-title">
             <p className="eyebrow">Portfolio · Sakura Grove</p>
             <h1 id="hero-title">Vitor Tavares</h1>
             <p className="lede">
-              Software engineer. A continuous journey through a grove, built around
-              engineering work and verifiable evidence.
+              Software engineer. A continuous journey through a grove, built
+              around engineering work and verifiable evidence.
             </p>
           </section>
           {DESTINATIONS.filter((d) => d.at > 0).map((d) => (
-            <div
+            <section
               key={d.id}
               id={d.id}
               className="journey-anchor"
+              tabIndex={-1}
+              aria-labelledby={`${d.id}-label`}
               style={{ "--at": d.at } as React.CSSProperties}
-            />
+            >
+              <h2 id={`${d.id}-label`} className="visually-hidden">
+                {DESTINATION_LABELS[d.id] ?? d.id}
+              </h2>
+            </section>
           ))}
         </div>
         <section id="about" className="about" aria-labelledby="about-title">
           <h2 id="about-title">About the prototype</h2>
           <p>
-            This is milestone M01, The First Walk: a focused prototype of the camera journey.
-            Project case studies arrive in later milestones.
+            This is milestone M01, The First Walk: a focused prototype of the
+            camera journey. Project case studies arrive in later milestones.
           </p>
         </section>
       </main>

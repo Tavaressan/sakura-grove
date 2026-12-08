@@ -10,6 +10,19 @@ export type CameraPose = {
 export const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
+/** Dev-only guard: each plateau must end before the next waypoint arrives. */
+export function assertWaypointOrder(waypoints: readonly Waypoint[]) {
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const a = waypoints[i];
+    if (!(a.at + a.hold < waypoints[i + 1].at)) {
+      throw new Error(
+        `Waypoint "${a.id}": at + hold (${a.at + a.hold}) must be < next.at (${waypoints[i + 1].at})`,
+      );
+    }
+  }
+}
+if (process.env.NODE_ENV !== "production") assertWaypointOrder(WAYPOINTS);
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Samples the pose for a progress value. Pure: writes only into `out`. */

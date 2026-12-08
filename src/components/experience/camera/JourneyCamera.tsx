@@ -21,6 +21,14 @@ const SETTLE_EPSILON = 0.0005;
  */
 export function JourneyCamera() {
   const invalidate = useThree((s) => s.invalidate);
+  const frameloop = useThree((s) => s.frameloop);
+  // Frames are only requested while the canvas is running ("always"); in
+  // "demand" (offscreen, hidden tab, lost context) nothing may force a render.
+  const running = useRef(frameloop === "always");
+  useEffect(() => {
+    running.current = frameloop === "always";
+  }, [frameloop]);
+  const reduced = useRef(false);
   const target = useRef(0); // progress requested by the scroll position
   const current = useRef(0); // smoothed progress actually rendered
   const pose = useRef<CameraPose>({
@@ -31,26 +39,33 @@ export function JourneyCamera() {
   const look = useRef(new Vector3());
 
   useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduced.current = mq.matches;
+    const onChange = (e: MediaQueryListEvent) => {
+      reduced.current = e.matches;
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
     target.current = readJourneyProgress();
     current.current = target.current;
-    invalidate();
-    // With frameloop="demand" a scroll change must request a frame.
+    if (running.current) invalidate();
     return subscribeJourneyProgress((p) => {
+      if (p === target.current) return;
       target.current = p;
-      invalidate();
+      if (running.current) invalidate();
     });
   }, [invalidate]);
 
   useFrame(({ camera }, delta) => {
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
     const diff = target.current - current.current;
-    if (reduced || Math.abs(diff) < SETTLE_EPSILON) {
+    if (reduced.current || Math.abs(diff) < SETTLE_EPSILON) {
       current.current = target.current;
     } else {
       current.current += diff * (1 - Math.exp(-delta / FOLLOW_TAU));
-      invalidate(); // keep going until settled when the loop is on demand
+      if (running.current) invalidate(); // keep going until settled
     }
 
     const p = sampleJourney(current.current, pose.current);
