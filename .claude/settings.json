@@ -1,0 +1,27 @@
+{
+  "enabledPlugins": {
+    "vetor@vetor": true
+  },
+  "permissions": {
+    "allow": [
+      "Edit(/.claude/vetor/status/**)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr list *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)",
+      "Bash(bash *vetor-checks.sh repo-root)",
+      "Bash(bash *vetor-checks.sh\" repo-root)",
+      "Bash(bash *vetor-checks.sh in-worktree)",
+      "Bash(bash *vetor-checks.sh\" in-worktree)",
+      "Bash(bash *vetor-checks.sh default-branch)",
+      "Bash(bash *vetor-checks.sh\" default-branch)",
+      "Bash(bash *vetor-checks.sh verify-status)",
+      "Bash(bash *vetor-checks.sh\" verify-status)",
+      "Bash(bash *vetor-checks.sh stalled-workers)",
+      "Bash(bash *vetor-checks.sh\" stalled-workers)",
+      "Bash(bash *vetor-status.sh)",
+      "Bash(bash *vetor-status.sh\")"
+    ]
+  }
+}
