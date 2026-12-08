@@ -1,4 +1,15 @@
+import { MeshStandardMaterial } from "three";
 import { pathCenterX } from "./layout";
+
+// Materials are shared module constants: one program/uniform set per colour
+// instead of one material per mesh.
+const flat = (color: string) => new MeshStandardMaterial({ color, flatShading: true });
+const TRUNK = new MeshStandardMaterial({ color: "#3b2f26" });
+const CONE = flat("#2c4a34");
+const TALL = flat("#2f5238");
+const ROUND = flat("#3d5f3a");
+const BUSH = flat("#4a6b40");
+const TUFT = flat("#6f8a55");
 
 type Tree = {
   x: number;
@@ -40,52 +51,51 @@ function TreeMesh({ x, z, h, r, kind }: Tree) {
   const crownY = trunkH + (h - trunkH) / 2;
   return (
     <group position={[x, 0, z]}>
-      <mesh position={[0, trunkH / 2, 0]}>
+      <mesh position={[0, trunkH / 2, 0]} material={TRUNK}>
         <cylinderGeometry args={[0.18, 0.28, trunkH, 6]} />
-        <meshStandardMaterial color="#3b2f26" />
       </mesh>
       {kind === "cone" && (
-        <mesh position={[0, crownY, 0]}>
+        <mesh position={[0, crownY, 0]} material={CONE}>
           <coneGeometry args={[r, h - trunkH, 7]} />
-          <meshStandardMaterial color="#2c4a34" flatShading />
         </mesh>
       )}
       {kind === "tall" && (
-        <mesh position={[0, crownY, 0]} scale={[1, 2.4, 1]}>
+        <mesh position={[0, crownY, 0]} scale={[1, 2.4, 1]} material={TALL}>
           <icosahedronGeometry args={[r * 0.8, 0]} />
-          <meshStandardMaterial color="#2f5238" flatShading />
         </mesh>
       )}
       {kind === "round" && (
-        <mesh position={[0, trunkH + r * 0.8, 0]}>
+        <mesh position={[0, trunkH + r * 0.8, 0]} material={ROUND}>
           <icosahedronGeometry args={[r, 0]} />
-          <meshStandardMaterial color="#3d5f3a" flatShading />
         </mesh>
       )}
     </group>
   );
 }
 
-export function Trees() {
+const TUFT_ZS = [6, 3, 0, -4, -8];
+
+/** `stride` keeps every Nth tree/bush/tuft (mobile profile); 1 keeps all. */
+export function Trees({ stride }: { stride: number }) {
+  const every = <T,>(list: readonly T[]) => list.filter((_, i) => i % stride === 0);
   return (
     <group>
-      {TREES.map((t, i) => (
+      {every(TREES).map((t, i) => (
         <TreeMesh key={i} {...t} />
       ))}
-      {BUSHES.map(([x, z, s], i) => (
-        <mesh key={i} position={[x, s * 0.5, z]} scale={[1.4, 1, 1.1]}>
+      {every(BUSHES).map(([x, z, s], i) => (
+        <mesh key={i} position={[x, s * 0.5, z]} scale={[1.4, 1, 1.1]} material={BUSH}>
           <icosahedronGeometry args={[s, 0]} />
-          <meshStandardMaterial color="#4a6b40" flatShading />
         </mesh>
       ))}
       {/* Grass tufts hugging the path edge: cheap depth cue in the mid-ground. */}
-      {[6, 3, 0, -4, -8].map((z, i) => (
+      {every(TUFT_ZS).map((z, i) => (
         <mesh
           key={`t${i}`}
           position={[pathCenterX(z) + (i % 2 ? 1.3 : -1.3), 0.15, z]}
+          material={TUFT}
         >
           <coneGeometry args={[0.25, 0.3, 5]} />
-          <meshStandardMaterial color="#6f8a55" flatShading />
         </mesh>
       ))}
     </group>

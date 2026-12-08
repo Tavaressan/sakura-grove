@@ -4,8 +4,11 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { JourneyCamera } from "../camera/JourneyCamera";
 import { SakuraGroveScene } from "../scene/SakuraGroveScene";
+import type { QualityProfile } from "./quality";
 
 type Props = {
+  /** Chosen once when the canvas is created (it is not reactive). */
+  quality: QualityProfile;
   /** When false the render loop is suspended (off-screen, hidden tab or lost context). */
   running: boolean;
   /** Fires after the first frame was actually rendered. */
@@ -60,13 +63,13 @@ export default function SceneCanvas(props: Props) {
       // "demand" renders only on invalidate: the first frame is still drawn on
       // mount (so readiness is real) while off-screen/hidden/lost stays idle.
       frameloop={props.running ? "always" : "demand"}
-      dpr={[1, 1.5]}
+      dpr={props.quality.dpr}
       camera={{ position: [0, 1.6, 6], fov: 45 }}
-      gl={{ antialias: true, powerPreference: "low-power" }}
+      gl={{ antialias: props.quality.antialias, powerPreference: "low-power" }}
     >
       <FrameController {...props} />
       <JourneyCamera />
-      <SakuraGroveScene />
+      <SakuraGroveScene quality={props.quality} />
     </Canvas>
   );
 }
