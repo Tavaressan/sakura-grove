@@ -1,0 +1,126 @@
+# Design System v3
+## Vitor Tavares Portfolio · Sakura Grove
+
+This version supersedes conflicting v2 visual decisions for the cinematic Sakura Grove experience. The older editorial engineering principles remain valid for case studies, archive and supporting pages.
+
+## 1. Visual Character
+
+Cinematic, hand-crafted, natural and restrained. The grove is the dominant visual surface; interface elements should feel integrated with the world while remaining legible, accessible HTML.
+
+The visual reference is the atmosphere of *Kaze Tachinu / The Wind Rises*, not literal imitation. Avoid generic fantasy UI, game HUDs and dashboard layouts.
+
+## 2. Color Direction
+
+Use the environment's natural colors as the primary palette:
+- Forest: deep natural greens
+- Moss: muted green
+- Sage: softened foliage green
+- Sakura: restrained blossom pink
+- Paper: warm off-white for tanzaku and content surfaces
+- Bark: dark warm brown
+- Sunlight: golden-hour amber
+- Mist: pale atmospheric neutral
+- Night: deep green-black / blue-black
+
+Suggested starting tokens:
+```css
+--forest: #243D2D;
+--moss: #526B48;
+--sage: #A9B99B;
+--sakura: #F0C4CF;
+--paper: #F6EDE2;
+--bark: #292723;
+--sunlight: #D8A66A;
+--mist: #E8E5DD;
+--night: #171A17;
+```
+Treat these as initial tokens to validate against rendered scenes, not immutable values. Green dominates the environment; sakura pink guides attention. Golden light marks the temporal transition.
+
+## 3. Typography
+
+- Display: elegant editorial serif (Cormorant Garamond or equivalent).
+- Body/UI: clean sans serif (Inter or equivalent).
+- Technical metadata: JetBrains Mono or equivalent.
+
+Typography must remain readable over imagery. Keep primary identity and navigation in HTML, not baked into textures or 3D assets.
+
+## 4. Character and Props
+
+Character: stylized human figure based on supplied photos, with natural human proportions and recognizable hair/face silhouette.
+
+Opening outfit: light hat with dark band, brown blazer, white shirt, dark tie, beige trousers and black shoes.
+
+Katawaredoki prop state: hat removed and resting on the grass beside the character while he lies on his back.
+
+Props:
+- tanzaku papers: warm paper surfaces, slight natural movement;
+- dove: white, small and expressive, with subtle head/beak motion;
+- stars: restrained luminous points and delicate connecting lines;
+- lake: subtle reflection, not mirror-perfect;
+- foliage: varied silhouettes and natural density.
+
+## 5. Spatial Composition
+
+### Hero
+Character and sakura form the main composition. Preserve open negative space for readable HTML identity and navigation.
+
+### Tanabata
+Papers must be large enough to identify and interact with. Do not put dense technical text or tiny logos directly on the 3D paper.
+
+### Katawaredoki
+Three visual planes:
+1. foreground: grassy rise and reclining/lying character;
+2. middle: lake and surrounding tree line;
+3. background: horizon and expansive sky.
+
+The character lies on his back, looking toward the sky. The hat rests beside him. Constellations appear in the sky and are subtly reflected in the lake.
+
+## 6. Constellation Interaction
+
+The sky is the visual canvas, not a skills dashboard.
+
+- Organize tools into a small set of domain constellations.
+- Use brighter primary stars for core tools and secondary stars for supporting tools.
+- Hover and keyboard focus emphasize a star and its constellation.
+- Click/tap opens an accessible HTML detail panel.
+- The panel includes tool name/logo, concise practical usage and related project/evidence links.
+- Selected constellation lines brighten; the lake reflection responds subtly after the sky.
+- Never make hover the only way to discover or activate information.
+
+Suggested domains: Web & UI; Back-end & Systems; AI & Agents; Cloud & Infrastructure; Embedded & IoT; Tools & Workflow.
+
+## 7. Audio Controls
+
+Provide a persistent, clearly labeled sound control with:
+- enable/disable;
+- volume;
+- optional separate ambience/music and interaction-effect controls.
+
+Audio is off by default. Do not autoplay sound. Interaction audio must be subtle and rate-limited, especially hover/focus sounds.
+
+## 8. Accessibility
+
+- semantic HTML for all text and controls;
+- keyboard navigation and visible focus;
+- touch support;
+- sufficient contrast over scene backgrounds;
+- no information conveyed only by color, sound or motion;
+- captions/text equivalents for meaningful audio information;
+- reduced-motion mode;
+- usable experience without WebGL and without audio;
+- direct links to projects and tools remain available.
+
+## 9. Performance
+
+- lazy-load scene assets;
+- compressed GLB and textures;
+- LOD for foliage and character;
+- limit real-time shadows, particles and transparent layers;
+- avoid expensive full-scene reflections; use a controlled lake shader/reflection approximation;
+- mobile uses simplified geometry, lighting and effects;
+- provide static/rendered fallback and direct navigation;
+- do not run expensive WebGL work when the scene is not visible.
+
+## 10. Supporting Editorial Pages
+
+Case studies, Archive and Workbench retain the v2 editorial engineering language: restrained rules, compact technical labels, clear evidence and no generic SaaS cards. The cinematic homepage does not justify turning every secondary page into a 3D environment.
