@@ -1,0 +1,82 @@
+"use client";
+
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
+import { PerspectiveCamera, Vector3 } from "three";
+import {
+  readJourneyProgress,
+  subscribeJourneyProgress,
+} from "../scroll/journeyProgress";
+import { sampleJourney, type CameraPose } from "./interpolate";
+
+// Time constant of the follow smoothing (seconds). Small: the camera tracks
+// the scroll closely and never makes the visitor wait for it.
+const FOLLOW_TAU = 0.18;
+const SETTLE_EPSILON = 0.0005;
+
+/**
+ * The single writer of camera transforms. Reads native scroll progress, samples
+ * the waypoint journey and applies position, orientation (look-at target) and
+ * fov. Nothing else in the app may write to the camera.
+ */
+export function JourneyCamera() {
+  const invalidate = useThree((s) => s.invalidate);
+  const frameloop = useThree((s) => s.frameloop);
+  // Frames are only requested while the canvas is running ("always"); in
+  // "demand" (offscreen, hidden tab, lost context) nothing may force a render.
+  const running = useRef(frameloop === "always");
+  useEffect(() => {
+    running.current = frameloop === "always";
+  }, [frameloop]);
+  const reduced = useRef(false);
+  const target = useRef(0); // progress requested by the scroll position
+  const current = useRef(0); // smoothed progress actually rendered
+  const pose = useRef<CameraPose>({
+    position: [0, 0, 0],
+    target: [0, 0, 0],
+    fov: 45,
+  });
+  const look = useRef(new Vector3());
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduced.current = mq.matches;
+    const onChange = (e: MediaQueryListEvent) => {
+      reduced.current = e.matches;
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    target.current = readJourneyProgress();
+    current.current = target.current;
+    if (running.current) invalidate();
+    return subscribeJourneyProgress((p) => {
+      if (p === target.current) return;
+      target.current = p;
+      if (running.current) invalidate();
+    });
+  }, [invalidate]);
+
+  useFrame(({ camera }, delta) => {
+    const diff = target.current - current.current;
+    if (reduced.current || Math.abs(diff) < SETTLE_EPSILON) {
+      current.current = target.current;
+    } else {
+      current.current += diff * (1 - Math.exp(-delta / FOLLOW_TAU));
+      if (running.current) invalidate(); // keep going until settled
+    }
+
+    const p = sampleJourney(current.current, pose.current);
+    camera.position.set(p.position[0], p.position[1], p.position[2]);
+    look.current.set(p.target[0], p.target[1], p.target[2]);
+    camera.lookAt(look.current);
+    if (camera instanceof PerspectiveCamera && camera.fov !== p.fov) {
+      camera.fov = p.fov;
+      camera.updateProjectionMatrix();
+    }
+  });
+
+  return null;
+}
