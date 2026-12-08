@@ -4,6 +4,8 @@ export type CameraPose = {
   position: [number, number, number];
   target: [number, number, number];
   fov: number;
+  /** Interpolated floor for the horizontal fov in degrees; 0 means none. */
+  minHfov: number;
 };
 
 /** Controlled ease: gentle start and end, no overshoot, no snapping. */
@@ -56,6 +58,7 @@ export function sampleJourney(
     out.target[k] = lerp(from.target[k], to.target[k], t);
   }
   out.fov = lerp(from.fov, to.fov, t);
+  out.minHfov = lerp(from.minHfov ?? 0, to.minHfov ?? 0, t);
   return out;
 }
 
