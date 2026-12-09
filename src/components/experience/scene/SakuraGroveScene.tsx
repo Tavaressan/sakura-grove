@@ -1,25 +1,72 @@
+import { useCallback, useEffect, useState } from "react";
+import { snapToWaypoint } from "../camera/interpolate";
 import type { QualityProfile } from "../runtime/quality";
+import {
+  readJourneyProgress,
+  subscribeJourneyProgress,
+} from "../scroll/journeyProgress";
 import { Character } from "./Character";
-import { Ground } from "./Ground";
-import { Sakura } from "./Sakura";
-import { Trees } from "./Trees";
+import type { CharacterState } from "./characterAnimator";
+import { Environment } from "./Environment";
+import { ModelBoundary } from "./ModelBoundary";
 
-// M01.2 blockout: scale, depth and framing before detail. Key positions live in
-// ./layout.ts. The camera is owned by the journey (#4); this scene never moves it.
-// `quality` only scales cost (see runtime/quality.ts); the composition is the same.
-export function SakuraGroveScene({ quality }: { quality: QualityProfile }) {
+// He reaches for the blossom while the profile (the end of the journey) is the
+// nearest view.
+const stateAt = (progress: number): CharacterState =>
+  snapToWaypoint(progress) === 1 ? "LookAtSakura" : "Idle";
+
+/** Follows the scroll, but only re-renders when the state changes. */
+function useCharacterState() {
+  const [state, setState] = useState<CharacterState>(() =>
+    stateAt(readJourneyProgress()),
+  );
+  useEffect(() => subscribeJourneyProgress((p) => setState(stateAt(p))), []);
+  return state;
+}
+
+type Props = {
+  quality: QualityProfile;
+  /** Called with the name of each model once it has loaded, or failed to. */
+  onModelSettled: (name: string) => void;
+};
+
+// Afternoon (ENV-003). Positions live in ./layout.ts; the camera is owned by the
+// journey and this scene never moves it. `quality` only scales cost.
+export function SakuraGroveScene({ quality, onModelSettled }: Props) {
+  const animation = useCharacterState();
+  const environmentSettled = useCallback(
+    () => onModelSettled("environment"),
+    [onModelSettled],
+  );
+  const characterSettled = useCallback(
+    () => onModelSettled("character"),
+    [onModelSettled],
+  );
+
   return (
     <>
-      <fog attach="fog" args={["#d9b48a", 14, 34]} />
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[-6, 8, 5]} intensity={1.3} color="#e8b57a" />
-      <Ground segments={quality.pathSegments} />
-      <Trees
-        stride={quality.vegetationStride}
-        segments={quality.roundSegments}
-      />
-      <Sakura segments={quality.roundSegments} />
-      <Character />
+      <fog attach="fog" args={["#d7dccb", 30, 190]} />
+      <hemisphereLight args={["#e4edf5", "#c4ac7c", 2.3]} />
+      {/* Over the hero camera's shoulder, so the face is lit in every view. */}
+      <directionalLight
+        position={[1.5, 8, 9]}
+        intensity={2.7}
+        color="#ffe6bd"
+        castShadow={quality.shadows}
+        shadow-mapSize={[2048, 2048]}
+        shadow-normalBias={0.03}
+      >
+        <orthographicCamera
+          attach="shadow-camera"
+          args={[-6, 6, 6, -6, 1, 24]}
+        />
+      </directionalLight>
+      <ModelBoundary name="Environment" onError={environmentSettled}>
+        <Environment quality={quality} onLoaded={environmentSettled} />
+      </ModelBoundary>
+      <ModelBoundary name="Character" onError={characterSettled}>
+        <Character animation={animation} onLoaded={characterSettled} />
+      </ModelBoundary>
     </>
   );
 }

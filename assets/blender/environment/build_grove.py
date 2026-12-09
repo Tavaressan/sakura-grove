@@ -35,6 +35,7 @@ LAKE_LEVEL = -0.4
 RISE_CENTER = np.array([11.5, -6.8])  # x, z
 RISE_RADII = np.array([7.6, 6.2])
 RISE_HEIGHT = 2.3
+LYING = np.array([10.6, 2.2, -6.6])  # middle of the level spot on the crown where the character lies
 
 
 def path_x(z):
@@ -157,6 +158,8 @@ def height(x, z):
     h = h - smooth(16, 42, x) * 0.5 * smooth(-12, -4, z)
     # Grassy rise overlooking the lake.
     h = h + RISE_HEIGHT * (1 - smooth(0.08, 1.0, rise_radius(x, z)))
+    # A man lying down needs level ground: the crown is flat around the spot.
+    h = h + (LYING[1] - h) * smooth(3.4, 1.7, np.hypot(x - LYING[0], z - LYING[2]))
     # Wooded banks and the land beyond them.
     far = np.maximum(smooth(-17, -34, z), np.maximum(smooth(-15, -34, x), smooth(40, 66, x)))
     h = h + far * smooth(1, 26, d) * (1.6 + 2.6 * fbm(x * 0.05, z * 0.05 + 3))
@@ -415,20 +418,22 @@ def small_sakura():
     return t
 
 
-BLOSSOM_FACE = (1.1, 1.56, 1.1)
+# Just above the raised finger of the LookAtSakura clip, for a character standing
+# at CHARACTER and turned by CHARACTER_FACING_Y (scene/layout.ts).
+BLOSSOM_FACE = (0.81, 1.64, 0.735)
 
 
 def low_branch():
     """Long low limb of the hero sakura ending at face height in front of the
     character (POSE-001, C-04). Scene space; kept out of the hero line of sight."""
     t = Tree()
-    pts = polyline([(2.68, 2.42, -2.55), (2.62, 2.68, -1.85), (2.5, 2.66, -1.05), (2.3, 2.64, -0.35), (1.9, 2.46, 0.3), (1.42, 2.1, 0.75), BLOSSOM_FACE], 4)
+    pts = polyline([(2.68, 2.42, -2.55), (2.62, 2.68, -1.85), (2.5, 2.66, -1.05), (2.3, 2.64, -0.35), (1.85, 2.48, 0.25), (1.28, 2.14, 0.68), BLOSSOM_FACE], 4)
     tube(t.mesh, pts, np.interp(np.linspace(0, 1, len(pts)), [0, 0.5, 1], [0.07, 0.034, 0.009]), SAKURA_BARK, 6)
     for at, d, length in [
         (8, (0.5, 0.8, 0.4), 0.6), (12, (-0.3, 0.8, 0.5), 0.7), (15, (0.5, 0.4, 0.8), 0.6), (18, (-0.4, 0.8, 0.3), 0.45), (21, (0.2, 0.1, 0.9), 0.35),
     ]:
         t.grow(pts[at], d, length, 0.018, 1, SAKURA_BARK, spread=0.5, up=0.15, shrink=0.65, site_step=0.09)
-    for k in (-1, -1, -2, -2, -3, -4, -5, -6, -7, -8, -10, -11):
+    for k in (-1, -1, -1, -2, -2, -3, -4, -5, -6, -7, -9, -11):
         t.sites.append((pts[k] + rng.normal(0, 0.04, 3), 0))
     return t
 
@@ -575,8 +580,8 @@ def compact(m):
 
 
 def terrain():
-    xs = np.unique(np.round(np.concatenate([np.linspace(-95, -16, 18), np.arange(-15, 20.1, 0.42), np.linspace(21, 100, 20)]), 3))
-    zs = np.unique(np.round(np.concatenate([np.linspace(-105, -18, 22), np.arange(-17, 8.1, 0.42), np.linspace(9, 60, 12)]), 3))
+    xs = np.unique(np.round(np.concatenate([np.linspace(-95, -16, 18), np.arange(-15, 20.1, 0.52), np.linspace(21, 100, 20)]), 3))
+    zs = np.unique(np.round(np.concatenate([np.linspace(-105, -18, 22), np.arange(-17, 8.1, 0.52), np.linspace(9, 60, 12)]), 3))
     gx, gz = np.meshgrid(xs, zs)
     x, z = gx.ravel(), gz.ravel()
     e = 0.2
@@ -971,7 +976,7 @@ def main():
     place("Terrain", "Shore_Rail", to_blender(shore_rail(), "Shore_Rail", mats["bark"]))
 
     # Markers (empty nodes) -----------------------------------------------------------
-    lie = ground(10.6, -6.6)
+    lie = ground(LYING[0], LYING[2])
     for name, at in (
         ("Marker_Character", CHARACTER), ("Marker_LyingPose", lie), ("Marker_LyingView_Target", (0.0, 1.2, -60.0)),
         ("Marker_Blossom_Face", BLOSSOM_FACE),
