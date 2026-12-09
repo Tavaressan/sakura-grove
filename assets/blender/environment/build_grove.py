@@ -177,7 +177,7 @@ OPEN_TREES = [(15.2, -11.6, 0.6, 1.05), (20.5, -5.5, 2.6, 0.95), (25, 4.5, 4.4, 
 SMALL_SAKURAS = [
     (-4.6, -7.4, 0.4, 1.15), (-9.8, -5.2, 2.2, 1.0), (7.6, -4.4, 4.0, 1.1), (9.6, 5.2, 1.2, 1.35), (15.5, -2.2, 5.1, 1.3), (-8.4, 3.6, 3.3, 1.2),
 ]
-OVERHANG = (-8.0, -5.4)
+OVERHANG = (-7.4, -7.0)
 SHADE = [(SAKURA[0], SAKURA[2], 2.6), (*OVERHANG, 3.2)] + [(x, z, 1.5 * k) for x, z, _, k in SMALL_SAKURAS] + [(x, z, 2.2) for x, z, _, _ in OPEN_TREES]
 
 
@@ -316,11 +316,11 @@ def clump(leaves, size, dark, light, core=0.6, tilt=0.9, aspect=2.0, squash=1.0,
     """
     m = Mesh()
     if core:
-        v = ICO_V * core * (1 + (rng.random((12, 1)) - 0.5) * 0.4)
-        m.add(v, ICO_F, mix(dark, light, np.clip(ICO_V[:, 1] * 0.3 + 0.35, 0, 1)), unit(ICO_V + (0, lift, 0)))
+        v = ICO_V * core * (1 + (rng.random((12, 1)) - 0.5) * 0.6)
+        m.add(v, ICO_F, mix(dark, light, np.clip(ICO_V[:, 1] * 0.2 + 0.12, 0, 1)), unit(ICO_V + (0, lift, 0)))
     for d in fibonacci(leaves):
         d = unit(d + rng.normal(0, 0.16, 3))
-        p = d * (1 - jitter * rng.random())
+        p = d * (1.08 - jitter * rng.random())
         face = unit(d + rng.normal(0, tilt * 0.55, 3))
         a, b = frame(face)
         ang = rng.random() * math.tau
@@ -382,11 +382,11 @@ BARK_WARM, BARK_PALE, BARK_DARK = rgb("#75604c"), rgb("#a89579"), rgb("#4a3d31")
 def hero_sakura():
     t = Tree()
     trunk = polyline([(0.05, -0.2, 0), (0.0, 0.35, 0.02), (-0.14, 0.95, -0.05), (0.02, 1.5, 0.04)])
-    tube(t.mesh, trunk, np.interp(np.linspace(0, 1, len(trunk)), [0, 0.18, 0.6, 1], [0.56, 0.33, 0.25, 0.22]), SAKURA_BARK, 10)
+    tube(t.mesh, trunk, np.interp(np.linspace(0, 1, len(trunk)), [0, 0.18, 0.6, 1], [0.56, 0.33, 0.25, 0.14]), SAKURA_BARK, 10)
     # Two trunks from a low fork, then uneven limbs: never a symmetric umbrella.
-    left = polyline([(-0.1, 1.2, 0), (-0.45, 1.85, 0.1), (-0.75, 2.5, 0.05)])
-    right = polyline([(0.0, 1.35, 0), (0.4, 1.95, -0.15), (0.6, 2.75, -0.2)])
-    for pts, r0, r1 in ((left, 0.18, 0.13), (right, 0.19, 0.14)):
+    left = polyline([(-0.12, 0.6, 0), (-0.2, 1.25, 0.0), (-0.45, 1.85, 0.1), (-0.75, 2.5, 0.05)])
+    right = polyline([(-0.1, 0.6, 0), (0.06, 1.35, 0), (0.4, 1.95, -0.15), (0.6, 2.75, -0.2)])
+    for pts, r0, r1 in ((left, 0.2, 0.12), (right, 0.21, 0.13)):
         tube(t.mesh, pts, np.linspace(r0, r1, len(pts)), SAKURA_BARK, 7)
     limbs = [
         ((-0.45, 1.85, 0.1), (-1.0, 0.38, 0.55), 1.15, 0.085, 2),
@@ -422,8 +422,8 @@ def low_branch():
     """Long low limb of the hero sakura ending at face height in front of the
     character (POSE-001, C-04). Scene space; kept out of the hero line of sight."""
     t = Tree()
-    pts = polyline([(3.36, 1.3, -2.55), (3.05, 1.95, -1.85), (2.95, 2.1, -1.05), (2.35, 2.5, -0.4), (1.95, 2.3, 0.3), (1.45, 2.05, 0.75), BLOSSOM_FACE], 4)
-    tube(t.mesh, pts, np.interp(np.linspace(0, 1, len(pts)), [0, 0.5, 1], [0.095, 0.036, 0.009]), SAKURA_BARK, 6)
+    pts = polyline([(2.68, 2.42, -2.55), (2.62, 2.68, -1.85), (2.5, 2.66, -1.05), (2.3, 2.64, -0.35), (1.9, 2.46, 0.3), (1.42, 2.1, 0.75), BLOSSOM_FACE], 4)
+    tube(t.mesh, pts, np.interp(np.linspace(0, 1, len(pts)), [0, 0.5, 1], [0.07, 0.034, 0.009]), SAKURA_BARK, 6)
     for at, d, length in [
         (8, (0.5, 0.8, 0.4), 0.6), (12, (-0.3, 0.8, 0.5), 0.7), (15, (0.5, 0.4, 0.8), 0.6), (18, (-0.4, 0.8, 0.3), 0.45), (21, (0.2, 0.1, 0.9), 0.35),
     ]:
@@ -444,7 +444,7 @@ def overhang_tree():
         ((0.1, 3.5, 0), (-0.9, 0.5, -0.5), 1.5, 0.13), ((0.2, 4.1, 0), (0.6, 0.4, -0.9), 1.5, 0.12),
     ]
     for p, d, length, r in arms:
-        t.grow(p, d, length, r, 2, BARK_DARK, spread=0.5, up=0.02, shrink=0.8, site_step=0.36)
+        t.grow(p, d, length, r, 2, BARK_DARK, spread=0.5, up=0.02, shrink=0.8, site_step=0.45)
     return t
 
 
@@ -459,7 +459,7 @@ def open_tree():
         ((0.25, 6.6, 0), (0.7, 0.8, 0.1), 1.5, 0.10), ((0.25, 6.6, 0), (-0.5, 0.9, -0.2), 1.5, 0.10),
     ]
     for p, d, length, r in arms:
-        t.grow(p, d, length, r, 2, BARK_PALE, spread=0.5, up=0.06, shrink=0.75, site_step=0.36)
+        t.grow(p, d, length, r, 2, BARK_PALE, spread=0.5, up=0.06, shrink=0.8, site_step=0.5)
     return t
 
 
@@ -474,7 +474,7 @@ def araucaria():
     m = Mesh()
     trunk = polyline([(0, -0.5, 0), (0.1, 5, 0), (0, 10, 0.1), (0.1, 13.6, 0)], 2)
     tube(m, trunk, np.linspace(0.34, 0.12, len(trunk)), BARK_DARK, 6)
-    tuft = clump(14, 0.55, PINE_DARK, PINE_LIGHT, core=0.5, aspect=3.2, squash=0.75)
+    tuft = clump(16, 0.46, PINE_DARK, PINE_LIGHT, core=0.45, aspect=3.2, squash=0.8, tilt=1.0)
     tiers = [(6.4, 3.4, 4), (7.8, 4.2, 5), (9.2, 4.1, 6), (10.6, 3.5, 6), (11.9, 2.6, 5), (13.0, 1.5, 4)]
     for j, (y, reach, count) in enumerate(tiers):
         for k in range(count):
@@ -491,11 +491,11 @@ def araucaria():
     return m
 
 
-def lobed(lobes, dark, light, trunk_top, bark, trunk_r, leaves=18, squash=0.8):
+def lobed(lobes, dark, light, trunk_top, bark, trunk_r, leaves=20, squash=0.8):
     m = Mesh()
     trunk = polyline([(0, -0.5, 0), (0.15, trunk_top * 0.5, 0.05), (0, trunk_top, 0)], 2)
     tube(m, trunk, np.linspace(trunk_r, trunk_r * 0.5, len(trunk)), bark, 5)
-    variants = [clump(leaves, 0.4, dark, light, core=0.74, aspect=1.8, squash=squash) for _ in range(3)]
+    variants = [clump(leaves, 0.42, dark, light, core=0.7, aspect=2.3, squash=squash, tilt=1.0) for _ in range(3)]
     for i, (x, y, z, r) in enumerate(lobes):
         start = np.array([0, trunk_top * 0.8, 0])
         tube(m, [start, (start + (x, y, z)) / 2 + (0, -0.2, 0), (x, y, z)], [trunk_r * 0.45, trunk_r * 0.3, 0.04], bark, 3)
@@ -514,7 +514,7 @@ def spreading_tree():
 def round_tree():
     """Dense rounded mass that reaches almost to the ground (ENV-001 banks)."""
     lobes = [(0.1, 4.6, 0, 1.6), (1.3, 3.5, 0.5, 1.6), (-1.4, 3.3, 0.3, 1.5), (0.2, 3.2, 1.4, 1.5), (-0.2, 3.6, -1.3, 1.5),
-             (1.7, 1.9, -0.6, 1.3), (-1.6, 1.7, -0.7, 1.4), (-0.6, 1.5, 1.6, 1.2), (0.9, 5.5, -0.3, 1.0)]
+             (1.7, 1.9, -0.6, 1.4), (-1.5, 1.6, 0.4, 1.5)]
     return lobed(lobes, LEAF_DARK, LEAF_LIGHT, 2.6, BARK_DARK, 0.3, squash=0.95)
 
 
@@ -654,7 +654,10 @@ def sky():
     c = mix(c, rgb("#4c93d8"), smooth(0.15, 0.75, t))
     # Clouds: noise projected on a plane overhead, so they compress at the horizon.
     p = v / (np.maximum(v[:, 1:2], 0) + 0.22)
-    dens = fbm(p[:, 0] * 1.9 + 31, p[:, 2] * 1.9 + 12, 5)
+    # Rotated and warped, so the noise lattice never shows as straight cloud edges.
+    px, pz = (p[:, 0] * 0.8 - p[:, 2] * 0.6) * 1.7, (p[:, 0] * 0.6 + p[:, 2] * 0.8) * 1.7
+    px, pz = px + 0.9 * fbm(px + 3, pz + 40, 3), pz + 0.9 * fbm(px + 44, pz + 7, 3)
+    dens = fbm(px + 31, pz + 12, 5)
     cover = smooth(0.52, 0.66, dens) * smooth(0.02, 0.14, t) * 0.92
     c = mix(c, mix(rgb("#d9e2ee"), rgb("#ffffff"), smooth(0.53, 0.66, dens)), cover)
     w = nu + 1
@@ -683,8 +686,10 @@ class Scatter:
         return {"TRANSLATION": cols[0], "SCALE": cols[1], "ROTATION": cols[2], "_COLOR_0": cols[3]}
 
 
-def random_quat():
-    q = rng.normal(0, 1, 4)
+def tilted_quat(tilt=0.35):
+    """Random yaw plus a small tilt, so lifted normals keep pointing up."""
+    yaw = rng.random() * math.tau
+    q = np.array([rng.normal(0, tilt * 0.5), math.sin(yaw / 2), rng.normal(0, tilt * 0.5), math.cos(yaw / 2)])
     return q / np.linalg.norm(q)
 
 
@@ -785,9 +790,9 @@ def main():
     place("Horizon", "Horizon_Sky", to_blender(sky(), "Horizon_Sky", mats["horizon"]))
 
     # Sakura -------------------------------------------------------------------
-    pink_d, pink_l = rgb("#e08fab"), rgb("#ffe9ee")
-    blossom = to_blender(clump(24, 0.36, pink_d, pink_l, core=0.0, aspect=1.2, tilt=0.8, jitter=0.45, lift=0.8), "Blossom_Cluster", mats["blossom"])
-    blossom_lite = to_blender(clump(15, 0.46, pink_d, pink_l, core=0.0, aspect=1.2, tilt=0.8, jitter=0.45, lift=0.8), "Blossom_Cluster_Lite", mats["blossom"])
+    pink_d, pink_l = rgb("#eaa6bd"), rgb("#ffe9ee")
+    blossom = to_blender(clump(32, 0.26, pink_d, pink_l, core=0.0, aspect=1.2, tilt=0.8, jitter=0.45, lift=0.8), "Blossom_Cluster", mats["blossom"])
+    blossom_lite = to_blender(clump(18, 0.36, pink_d, pink_l, core=0.0, aspect=1.2, tilt=0.8, jitter=0.45, lift=0.8), "Blossom_Cluster_Lite", mats["blossom"])
 
     def bloom(scatter, sites, origin, keep, r0, r1, yaw=0.0, scale=1.0):
         for p, depth in sites:
@@ -795,7 +800,7 @@ def main():
                 continue
             s = (r0 + (r1 - r0) * rng.random() ** 1.6) * scale
             tint = mix(np.array([1.0, 0.84, 0.9]), np.array([1.05, 1.0, 1.0]), rng.random()) * (0.94 + 0.1 * rng.random())
-            scatter.put(rotate_yaw(p * scale, yaw) + origin, s * (0.85 + 0.3 * rng.random(3)), tint=tint, quat=random_quat())
+            scatter.put(rotate_yaw(p * scale, yaw) + origin, s * (0.85 + 0.3 * rng.random(3)), tint=tint, quat=tilted_quat())
 
     hero = hero_sakura()
     place("Sakura", "Sakura_Hero_Wood", to_blender(hero.mesh, "Sakura_Hero_Wood", mats["bark"]), SAKURA)
@@ -826,7 +831,7 @@ def main():
     place("Sakura", "Sakura_FallenPetals", to_blender(petal(), "Sakura_Petal", mats["blossom"]), scatter=petals)
 
     # Near and middle-ground trees ------------------------------------------------
-    leaf = to_blender(clump(34, 0.3, LEAF_DARK, LEAF_LIGHT, core=0.5, aspect=2.4, squash=0.75, jitter=0.45), "Leaf_Clump", mats["leaf"])
+    leaf = to_blender(clump(38, 0.28, LEAF_DARK, LEAF_LIGHT, core=0.34, aspect=2.6, squash=0.62, jitter=0.6, tilt=1.1), "Leaf_Clump", mats["leaf"])
     near_leaves = Scatter()
 
     def dress(sites, origin, yaw, k, r0, r1, tint):
@@ -837,12 +842,12 @@ def main():
     big = overhang_tree()
     o = ground(*OVERHANG)
     place("Trees", "Trees_Overhang_Wood", to_blender(big.mesh, "Trees_Overhang_Wood", mats["bark"]), o)
-    dress(big.sites, o, 0.0, 1.0, 0.32, 0.62, np.array([0.85, 0.9, 0.85]))
+    dress(big.sites, o, 0.0, 1.0, 0.45, 0.8, np.array([0.85, 0.9, 0.85]))
     op, open_wood = open_tree(), Scatter()
     for x, z, yaw, k in OPEN_TREES:
         o = ground(x, z)
         open_wood.put(o, k, yaw)
-        dress(op.sites, o, yaw, k, 0.32, 0.6, np.array([1.1, 1.1, 1.0]))
+        dress(op.sites, o, yaw, k, 0.5, 0.9, np.array([1.1, 1.1, 1.0]))
     place("Trees", "Trees_Open_Wood", to_blender(op.mesh, "Trees_Open_Wood", mats["bark"]), scatter=open_wood)
     place("Trees", "Trees_Near_Leaves", leaf, scatter=near_leaves)
 
@@ -864,7 +869,7 @@ def main():
         tree(kind, x, z, k)
     # Then an irregular bank of vegetation around the water and the east field.
     tries, placed = 0, 0
-    while placed < 205 and tries < 12000:
+    while placed < 175 and tries < 12000:
         tries += 1
         x, z = rng.uniform(-42, 72), rng.uniform(-88, 22)
         d = lake_distance_at(x, z)
@@ -889,7 +894,7 @@ def main():
         place("Trees", name, to_blender(build(), name, mats["leaf"]), scatter=line[kind])
 
     # Undergrowth ------------------------------------------------------------------
-    bush = to_blender(clump(40, 0.27, LEAF_DARK, OLIVE_LIGHT, core=0.66, aspect=2.2, squash=0.85, jitter=0.3), "Undergrowth_Bush", mats["leaf"])
+    bush = to_blender(clump(40, 0.3, LEAF_DARK, OLIVE_LIGHT, core=0.58, aspect=2.2, squash=0.85, jitter=0.35, tilt=1.3), "Undergrowth_Bush", mats["leaf"])
     bushes = Scatter()
     for x, z, r in [
         (-5.9, -8.2, 0.75), (-6.7, -8.0, 0.55), (-3.4, -8.9, 0.4), (-10.6, -7.2, 0.8), (-9.2, -4.4, 0.6), (6.6, -11.2, 0.6), (5.6, -10.6, 0.4),
@@ -913,7 +918,7 @@ def main():
     tuft = to_blender(grass_tuft(7, 0.045, rgb("#546e31"), rgb("#9fac52")), "Grass_Tuft", mats["grass"])
     short, tall, reeds = Scatter(), Scatter(), Scatter()
     tries = 0
-    while len(short.items) < 2600 and tries < 40000:
+    while len(short.items) < 2100 and tries < 40000:
         tries += 1
         x, z = rng.uniform(-13, 19), rng.uniform(-12, 5.2)
         pd = float(path_distance(np.array([x]), np.array([z]))[0])
@@ -933,10 +938,15 @@ def main():
         if d < 0.3 or math.hypot(x - SAKURA[0], z - SAKURA[2]) < 2 or not (on_flank or d < 1.6):
             continue
         tall.put(ground(x, z, 0.03), rng.uniform(0.28, 0.5), tint=warm_tint(0.1) * np.array([1.0, 1.0, 0.9]))
+    # Short dry grass on the crown, where the character will lie.
+    for _ in range(260):
+        a, r = rng.random() * math.tau, 3.2 * math.sqrt(rng.random())
+        k = rng.uniform(0.06, 0.13)
+        short.put(ground(10.6 + math.cos(a) * r, -6.6 + math.sin(a) * r, 0.015), (k * 1.6, k, k * 1.6), tint=warm_tint(0.12) * (1.1, 1.0, 0.85))
     # Foreground plane: a ragged corner of taller grass, right of the hero frame.
-    for _ in range(70):
-        x, z = rng.uniform(2.2, 4.6), rng.uniform(1.6, 4.1)
-        tall.put(ground(x, z, 0.03), rng.uniform(0.16, 0.34) * (0.6 + 0.2 * (x - 2.2)), tint=warm_tint(0.1) * 0.9)
+    for _ in range(90):
+        x, z = rng.uniform(2.7, 5.2), rng.uniform(-0.6, 1.6)
+        tall.put(ground(x, z, 0.03), rng.uniform(0.14, 0.3) * (0.7 + 0.25 * (x - 2.7)), tint=warm_tint(0.1) * 0.9)
     tries = 0
     while len(reeds.items) < 210 and tries < 30000:
         tries += 1
