@@ -6,7 +6,7 @@ An independent development repository for the next version of Vitor Tavares's po
 
 ## Project status
 
-The project is in the prototype-planning stage. The first milestone is **M01 — The First Walk**, a focused vertical slice to validate the continuous environment, camera journey, and resilient web experience before producing final assets or later narrative chapters.
+The project is a prototype. **M01 — The First Walk** validated the continuous environment, the camera journey and the resilient web experience; **M02 — Character and Place** adds the authored character and the lakeside grove ([review](docs/review/m02/REVIEW.md)). Next is M03 — Tanabata and Companion.
 
 ## Design baseline
 
@@ -17,6 +17,7 @@ The current source of truth is:
 - [Motion System v3](docs/design/MOTION_SYSTEM.md)
 - [Prototype Specification v0.3](docs/design/PROTOTYPE_SPEC.md)
 - [M01 Technical Plan](docs/implementation/M01-THE-FIRST-WALK.md)
+- [M02 Technical Plan](docs/implementation/M02-CHARACTER-AND-PLACE.md)
 
 These documents supersede conflicting v2 decisions.
 
@@ -36,7 +37,7 @@ Exact versions are pinned in `package.json` (`.npmrc` sets `save-exact`) and rec
 - Technical claims must be supported by projects and evidence.
 - Accessibility, reduced motion, mobile behavior and performance are architectural requirements.
 - No fabricated metrics, production status, roles or outcomes.
-- The MVP starts with M01 only. Later chapters remain out of scope until the first walk is validated.
+- One milestone at a time: later chapters stay out of scope until the current one is validated.
 
 ## Development
 
@@ -75,7 +76,7 @@ The app is a static export (`output: "export"`), so any static host can serve `o
 
 ### Scene architecture (bootstrap)
 
-`src/app/page.tsx` is a Server Component with the semantic HTML identity and navigation. `src/components/experience/runtime/SceneStage.tsx` is the client boundary: it dynamically imports the R3F canvas with `ssr: false`, creates it only when the stage is near the viewport and WebGL is available, suspends the render loop (`frameloop="never"`) when off-screen or the tab is hidden, and falls back to the CSS visual (always painted underneath) on WebGL, context-creation or context-loss failure.
+`src/app/page.tsx` is a Server Component with the semantic HTML identity and navigation. `src/components/experience/runtime/SceneStage.tsx` is the client boundary: it dynamically imports the R3F canvas with `ssr: false`, creates it only when the stage is near the viewport and WebGL is available, suspends the render loop (`frameloop="demand"`, with nothing requesting frames) when off-screen or the tab is hidden, and falls back to the CSS visual (always painted underneath) on WebGL, context-creation or context-loss failure.
 
 ### Quality, reduced motion and resilience
 
@@ -88,7 +89,7 @@ The app is a static export (`output: "export"`), so any static host can serve `o
 | shadows | character and sakura | none |
 | vegetation | all | thinned per node; some nodes hidden |
 
-The composition and camera journey are identical; only cost changes. There is no post-processing in either profile; new effects must be gated by a profile field. Vegetation is instanced in the environment model, stored in shuffled order, so the mobile profile just draws fewer instances. Measured cost: [scene integration review](docs/review/m02/scene-integration/REVIEW.md).
+The composition and camera journey are identical; only cost changes. There is no post-processing in either profile; new effects must be gated by a profile field. Vegetation is instanced in the environment model, stored in shuffled order, so the mobile profile just draws fewer instances. Measured cost: [M02 review](docs/review/m02/REVIEW.md).
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): there is no scroll-linked camera travel and no smoothing. The camera jumps to the waypoint nearest to the scroll position (`snapToWaypoint`), so `#arrival`, `#grove` and `#profile` each show their composed view, and an in-place change of the preference applies immediately. Smooth scrolling and the stage fade-in are also disabled. Identity, content and navigation are plain HTML and unaffected.
 
