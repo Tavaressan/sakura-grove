@@ -21,7 +21,8 @@
       "Bash(bash *vetor-checks.sh stalled-workers)",
       "Bash(bash *vetor-checks.sh\" stalled-workers)",
       "Bash(bash *vetor-status.sh)",
-      "Bash(bash *vetor-status.sh\")"
+      "Bash(bash *vetor-status.sh\")",
+      "Bash(npm run validate)"
     ]
   }
 }
