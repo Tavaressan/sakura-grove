@@ -32,8 +32,8 @@ LIP_UPPER = "#ad6a58"
 LIP_LOWER = "#b97462"
 MOUTH = "#6b3a30"
 HAIR = "#1d1714"
-BLAZER = "#5c5046"  # owner decision on C-01: neutral dark brown
-BLAZER_TRIM = "#675a4f"
+BLAZER = "#5a4b3f"  # owner decision on C-01: neutral dark brown
+BLAZER_TRIM = "#645447"
 SHIRT = "#f3f0e8"
 TIE = "#2a2e31"
 TROUSERS = "#c9b48e"
@@ -270,8 +270,8 @@ def v_edge(z):
 
 def skirt_edge(z):
     """Half-width of the cutaway below the fastened button, with rounded corners."""
-    base = 0.034 * np.clip((1.03 - z) / 0.235, 0, 1) ** 1.2
-    return base + 0.055 * smooth(0.0, 1.0, (0.865 - z) / 0.07) ** 1.6
+    base = 0.022 * np.clip((1.03 - z) / 0.235, 0, 1) ** 1.2
+    return base + 0.045 * smooth(0.0, 1.0, (0.845 - z) / 0.05) ** 1.6
 
 
 def build_blazer():
@@ -425,7 +425,7 @@ def build_shirt_and_tie():
 
 def build_trousers():
     th = np.linspace(0, 2 * np.pi, 32, endpoint=False)
-    pelvis = resample([(0.770, 0.030, 0.030, 0.030, 0.000, 2.0), (0.800, 0.090, 0.066, 0.076, 0.002, 2.0), (0.86, 0.150, 0.092, 0.108, 0.004, 2.3),
+    pelvis = resample([(0.790, 0.050, 0.030, 0.040, 0.000, 2.0), (0.815, 0.100, 0.058, 0.078, 0.002, 2.0), (0.86, 0.150, 0.084, 0.108, 0.004, 2.3),
                        (0.93, 0.152, 0.093, 0.106, 0.004, 2.3), (1.03, 0.134, 0.088, 0.092, 0.003, 2.3)], 10)
     loft("Trousers", [ring(*r, th) for r in pelvis], lin(TROUSERS), "cloth", caps=(True, False))
     #  z      cx     half-w front  back   cy
@@ -653,7 +653,7 @@ def build_hair():
 # --- hat, a separate prop (OUTFIT-003 side, OUTFIT-002 top and band) ---------
 
 HAT_ORIGIN = (0.0, 0.006, 1.686)
-HAT_TILT = math.radians(-9)  # front of the brim higher than the back
+HAT_TILT = math.radians(-6)  # front of the brim higher than the back
 
 
 def build_hat():
@@ -685,7 +685,7 @@ def build_hat():
     P = np.array(rows)
     m, n = P.shape[:2]
     weave = 1 + 0.035 * np.where(np.add.outer(np.arange(m), np.arange(n)) % 2 == 0, 1, -1)
-    weave = weave * np.where(np.arange(m) < 7, 0.90, 1.0)[:, None]  # underside of the brim
+    weave = weave * np.where(np.arange(m) < 7, 1.04, 1.0)[:, None]  # underside of the brim
     col = np.clip(lin(STRAW) * weave[..., None], 0, 1)
     loft("Hat", P, col.reshape(-1, 3), "straw", caps=(False, True), ref=np.array([0, 0, 0.02]))
     B = []
@@ -711,7 +711,7 @@ def materials():
     for name, rough in ROUGHNESS.items():
         m = bpy.data.materials.new(f"character-{name}")
         m.use_nodes = True
-        m.use_backface_culling = False
+        m.use_backface_culling = True
         nt = m.node_tree
         b = next(x for x in nt.nodes if x.type == "BSDF_PRINCIPLED")
         b.inputs["Roughness"].default_value = rough
@@ -774,7 +774,7 @@ def assemble():
         me.polygons.foreach_set("material_index", M)
         for s in slots:
             me.materials.append(mats[s])
-        ao = occlusion(V, F, [(V, F)] if name == "Hat" else body)
+        ao = occlusion(V, F, [(V, F)], strength=0.4) if name == "Hat" else occlusion(V, F, body)
         col = np.ones((len(V), 4))
         col[:, :3] = np.clip(C * ao[:, None], 0, 1)
         attr = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")

@@ -26,7 +26,7 @@ export const PATH_END: Vec3 = [1.6, 0, -16];
 export const SUGGESTED_FRONTAL_CAMERA = {
   position: [0, 1.6, 5.6] as Vec3,
   lookAt: [0.6, 1.75, -0.5] as Vec3,
-  lookAtNarrow: [0.93, 0.67, -0.5] as Vec3,
+  lookAtNarrow: [0.93, 0.55, -0.5] as Vec3,
 };
 
 /** Path centerline x as a function of z (gentle S-curve between start and end). */
