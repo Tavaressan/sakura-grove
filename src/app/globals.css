@@ -225,9 +225,9 @@ html[data-scene="static"] .journey {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  height: 100svh;
+  min-height: 100svh; /* taller copy (zoom, short screens) grows down, not under the header */
   max-width: 36rem;
-  padding: 6rem clamp(1rem, 4vw, 3rem) clamp(2rem, 8vh, 5rem);
+  padding: 9rem clamp(1rem, 4vw, 3rem) clamp(2rem, 8vh, 5rem);
   text-shadow: 0 1px 12px rgb(23 26 23 / 0.6);
 }
 
@@ -340,6 +340,23 @@ html[data-scene="static"] .journey {
       rgb(23 26 23 / 0.86),
       rgb(23 26 23 / 0.7) 24%,
       transparent 48%
+    );
+  }
+}
+
+/* Short and wide (a phone on its side, or 200% zoom): the character stands in the
+   middle again, so the copy keeps to his left. */
+@media (max-width: 56rem) and (min-aspect-ratio: 7/5) {
+  .lede {
+    max-width: 42vw;
+  }
+
+  .hero-copy::before {
+    background: linear-gradient(
+      to right,
+      rgb(23 26 23 / 0.82),
+      rgb(23 26 23 / 0.6) 45%,
+      transparent 72%
     );
   }
 }
