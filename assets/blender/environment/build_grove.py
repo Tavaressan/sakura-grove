@@ -250,8 +250,12 @@ def frame(d):
     return a, np.cross(d, a)
 
 
-def tube(mesh, points, radii, color, sides=6):
-    """Tapered tube along a polyline; bark darkens slightly on the underside."""
+def tube(mesh, points, radii, color, sides=6, cap=False):
+    """Tapered tube along a polyline; bark darkens slightly on the underside.
+
+    `cap` closes the far end: without it the sky shows through where a branch
+    leaves at an angle.
+    """
     points, radii = np.asarray(points, dtype=float), np.asarray(radii)
     k = len(points)
     verts, norms, cols = [], [], []
@@ -272,6 +276,13 @@ def tube(mesh, points, radii, color, sides=6):
         for s in range(sides):
             p, q = i * sides + s, i * sides + (s + 1) % sides
             faces.append((p, q, q + sides, p + sides))
+    if cap:
+        tip, last = len(verts), (k - 1) * sides
+        t = unit(tangent[-1])
+        verts.append(points[-1] + t * radii[-1] * 0.8)
+        norms.append(t)
+        cols.append(np.asarray(color))
+        faces += [(last + s, last + (s + 1) % sides, tip) for s in range(sides)]
     mesh.add(verts, faces, cols, norms)
 
 
@@ -355,7 +366,7 @@ class Tree:
             rad.append(radius * (1 - 0.42 * (i + 1) / steps))
         if depth == 0:
             rad[-1] = radius * 0.25
-        tube(self.mesh, pts, rad, color, sides=3 if depth == 0 else 4 if depth == 1 else 6)
+        tube(self.mesh, pts, rad, color, sides=3 if depth == 0 else 4 if depth == 1 else 6, cap=depth > 0)
         if depth <= 1:
             n = max(1, int(length / site_step))
             for i in range(n):
@@ -385,12 +396,12 @@ BARK_WARM, BARK_PALE, BARK_DARK = rgb("#75604c"), rgb("#a89579"), rgb("#4a3d31")
 def hero_sakura():
     t = Tree()
     trunk = polyline([(0.05, -0.2, 0), (0.0, 0.35, 0.02), (-0.14, 0.95, -0.05), (0.02, 1.5, 0.04)])
-    tube(t.mesh, trunk, np.interp(np.linspace(0, 1, len(trunk)), [0, 0.18, 0.6, 1], [0.56, 0.33, 0.25, 0.14]), SAKURA_BARK, 10)
+    tube(t.mesh, trunk, np.interp(np.linspace(0, 1, len(trunk)), [0, 0.18, 0.6, 1], [0.56, 0.33, 0.25, 0.14]), SAKURA_BARK, 10, cap=True)
     # Two trunks from a low fork, then uneven limbs: never a symmetric umbrella.
     left = polyline([(-0.12, 0.6, 0), (-0.2, 1.25, 0.0), (-0.45, 1.85, 0.1), (-0.75, 2.5, 0.05)])
     right = polyline([(-0.1, 0.6, 0), (0.06, 1.35, 0), (0.4, 1.95, -0.15), (0.6, 2.75, -0.2)])
     for pts, r0, r1 in ((left, 0.2, 0.12), (right, 0.21, 0.13)):
-        tube(t.mesh, pts, np.linspace(r0, r1, len(pts)), SAKURA_BARK, 7)
+        tube(t.mesh, pts, np.linspace(r0, r1, len(pts)), SAKURA_BARK, 7, cap=True)
     limbs = [
         ((-0.45, 1.85, 0.1), (-1.0, 0.38, 0.55), 1.15, 0.085, 2),
         ((-0.75, 2.5, 0.05), (-0.75, 0.75, 0.0), 1.35, 0.11, 3),
@@ -408,7 +419,7 @@ def hero_sakura():
 def small_sakura():
     t = Tree()
     trunk = polyline([(0, -0.15, 0), (0.06, 0.4, 0.02), (-0.04, 0.9, 0)])
-    tube(t.mesh, trunk, np.linspace(0.17, 0.11, len(trunk)), SAKURA_BARK, 6)
+    tube(t.mesh, trunk, np.linspace(0.17, 0.11, len(trunk)), SAKURA_BARK, 6, cap=True)
     for k in range(5):
         a = k * math.tau / 5 + 0.3 * rng.random()
         t.grow(
@@ -442,7 +453,7 @@ def overhang_tree():
     """Dark foreground tree whose limbs lean over the upper left (ENV-001)."""
     t = Tree()
     trunk = polyline([(0, -0.3, 0), (0.1, 1.4, 0), (-0.1, 3.0, 0.1), (0.3, 4.4, 0)])
-    tube(t.mesh, trunk, np.linspace(0.48, 0.24, len(trunk)), BARK_DARK, 8)
+    tube(t.mesh, trunk, np.linspace(0.48, 0.24, len(trunk)), BARK_DARK, 8, cap=True)
     arms = [
         ((0, 2.6, 0.1), (1.0, 0.55, 0.15), 1.7, 0.16), ((0.2, 3.9, 0), (0.95, 0.5, 0.5), 1.7, 0.15),
         ((0.3, 4.4, 0), (0.5, 0.9, -0.4), 1.7, 0.15), ((0.3, 4.4, 0), (-0.6, 0.9, 0.3), 1.6, 0.14),
@@ -457,7 +468,7 @@ def open_tree():
     """Tall pale trunk with an open, spreading crown (ENV-003)."""
     t = Tree()
     trunk = polyline([(0, -0.3, 0), (0.15, 2.2, 0), (-0.1, 4.6, 0.1), (0.25, 6.6, 0)])
-    tube(t.mesh, trunk, np.linspace(0.3, 0.14, len(trunk)), BARK_PALE, 7)
+    tube(t.mesh, trunk, np.linspace(0.3, 0.14, len(trunk)), BARK_PALE, 7, cap=True)
     arms = [
         ((0.0, 3.6, 0.0), (1.0, 0.55, 0.3), 1.6, 0.10), ((0, 4.6, 0.1), (-1.0, 0.6, 0.2), 1.8, 0.11),
         ((0.1, 5.4, 0), (0.3, 0.6, 1.0), 1.5, 0.09), ((0.15, 5.8, 0), (0.2, 0.6, -1.0), 1.5, 0.09),
