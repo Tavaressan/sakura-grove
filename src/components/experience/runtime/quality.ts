@@ -16,7 +16,7 @@ export type QualityProfile = {
   vegetationStride: 1 | 2;
   /** Samples along the path ribbon. */
   pathSegments: number;
-  /** Radial segments of rounded forms (canopies, blossoms, trunks, character). */
+  /** Radial segments of rounded forms (canopies, blossoms, trunks). */
   roundSegments: number;
 };
 

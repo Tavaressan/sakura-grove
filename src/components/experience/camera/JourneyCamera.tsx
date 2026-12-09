@@ -8,6 +8,7 @@ import {
   subscribeJourneyProgress,
 } from "../scroll/journeyProgress";
 import { sampleJourney, snapToWaypoint, type CameraPose } from "./interpolate";
+import { waypointsFor } from "./waypoints";
 
 // Time constant of the follow smoothing (seconds). Small: the camera tracks
 // the scroll closely and never makes the visitor wait for it.
@@ -69,7 +70,7 @@ export function JourneyCamera() {
     });
   }, [invalidate]);
 
-  useFrame(({ camera }, delta) => {
+  useFrame(({ camera, size }, delta) => {
     // Reduced motion: no scroll-linked travel and no smoothing. The camera
     // rests on the waypoint nearest to the scroll position and jumps between
     // them (the nav anchors land exactly on a waypoint).
@@ -84,7 +85,11 @@ export function JourneyCamera() {
       if (running.current) invalidate(); // keep going until settled
     }
 
-    const p = sampleJourney(current.current, pose.current);
+    const p = sampleJourney(
+      current.current,
+      pose.current,
+      waypointsFor(size.width / size.height),
+    );
     camera.position.set(p.position[0], p.position[1], p.position[2]);
     look.current.set(p.target[0], p.target[1], p.target[2]);
     camera.lookAt(look.current);

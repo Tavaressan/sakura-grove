@@ -30,6 +30,8 @@ export type Waypoint = {
    * the aspect ratio, not the quality profile. Absent means no floor.
    */
   minHfov?: number;
+  /** Overrides for viewports below `NARROW_ASPECT`, where the copy needs room. */
+  narrow?: { target?: Vector3Tuple; minHfov?: number };
 };
 
 const add = (a: Vec3, d: Vec3): Vector3Tuple => [
@@ -86,6 +88,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
     position: mutable(SUGGESTED_FRONTAL_CAMERA.position),
     target: mutable(SUGGESTED_FRONTAL_CAMERA.lookAt),
     fov: 45,
+    narrow: { target: mutable(SUGGESTED_FRONTAL_CAMERA.lookAtNarrow), minHfov: 26 },
   },
   {
     id: "grove",
@@ -107,6 +110,17 @@ export const WAYPOINTS: readonly Waypoint[] = [
     minHfov: 32,
   },
 ];
+
+/** Width / height below which the hero copy and the character cannot sit side by side. */
+const NARROW_ASPECT = 1.4;
+const NARROW_WAYPOINTS: readonly Waypoint[] = WAYPOINTS.map((w) => ({
+  ...w,
+  ...w.narrow,
+}));
+
+/** The waypoints for a viewport aspect ratio. Progress values never differ. */
+export const waypointsFor = (aspect: number) =>
+  aspect < NARROW_ASPECT ? NARROW_WAYPOINTS : WAYPOINTS;
 
 /** Human-readable names of the destinations (anchor labels for assistive tech). */
 export const DESTINATION_LABELS: Record<string, string> = {

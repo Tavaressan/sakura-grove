@@ -1,5 +1,5 @@
 import type { QualityProfile } from "../runtime/quality";
-import { CharacterPlaceholder } from "./CharacterPlaceholder";
+import { Character } from "./Character";
 import { Ground } from "./Ground";
 import { Sakura } from "./Sakura";
 import { Trees } from "./Trees";
@@ -19,7 +19,7 @@ export function SakuraGroveScene({ quality }: { quality: QualityProfile }) {
         segments={quality.roundSegments}
       />
       <Sakura segments={quality.roundSegments} />
-      <CharacterPlaceholder segments={quality.roundSegments} />
+      <Character />
     </>
   );
 }

@@ -8,6 +8,9 @@ const basePath = process.env.BASE_PATH ?? "";
 const nextConfig: NextConfig = {
   output: "export",
   basePath,
+  // Client code needs it to build URLs of files in public/ (Next only rewrites
+  // its own assets).
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   assetPrefix: basePath || undefined,
   trailingSlash: true,
   images: { unoptimized: true },
