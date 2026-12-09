@@ -16,3 +16,6 @@ next-env.d.ts
 .DS_Store
 npm-debug.log*
 .env*.local
+
+#references
+docs/visual_references
