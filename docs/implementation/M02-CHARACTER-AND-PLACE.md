@@ -23,7 +23,33 @@ The current M01 capture establishes the composition and palette, but still reads
 
 These are the targets for M02. Do not interpret them as a mandate for photorealism or indiscriminate polygon/detail growth. Preserve the existing broad composition and palette while making shapes, materials, light and depth feel authored and organic.
 
-## 3. Scope
+## 3. Reference pack and visual-fidelity gate
+
+The user's original reference photographs are available to Claude Code in a local, Git-ignored directory. They are production inputs, not repository assets. The directory name/location must be discovered in the local workspace; do not assume it from this plan.
+
+- [Reference audit issue #26](https://github.com/Tavaressan/sakura-grove/issues/26) defines the inspection task and privacy rules.
+- The tracked deliverable is [`docs/references/reference-matrix.md`](../references/reference-matrix.md), created after local image inspection.
+- The matrix uses stable logical IDs (for example `CHAR-001`, `OUTFIT-001`, `POSE-001`, `ENV-001`) and records visible evidence, intended use, limitations/confidence and linked M02 tasks.
+- Original photographs, thumbnails/contact sheets, absolute paths, private filenames and EXIF/GPS metadata must not enter the public repository. Any local ID-to-file mapping remains ignored.
+- Claude Code must distinguish direct visual observations from interpretation and uncertainty. Conflicting references must be recorded, not silently reconciled.
+- Character blockout and detailed modeling are gated on reviewing the relevant matrix entries. Environment work must use the environment-specific entries.
+- Fidelity is evaluated in comparable views: front, side, three-quarter and full-body where the references support them. Do not infer hidden anatomy or details not visible in the photographs.
+
+### Fidelity gate
+
+Before approving the character blockout:
+- [ ] Every usable identity, outfit and pose reference has a stable ID in the matrix.
+- [ ] The blockout is compared against the relevant references in equivalent views.
+- [ ] Head/hair silhouette, face proportions, body proportions and outfit are reviewed separately.
+- [ ] Uncertain or unreferenced details are identified as artistic interpretation, not claimed as faithful reconstruction.
+- [ ] A turntable or equivalent multi-view review is captured.
+
+Before environment polish:
+- [ ] Lake/shore, terrain/elevation, vegetation/tree line and horizon references are mapped separately where the source images support that distinction.
+- [ ] The reconstructed spatial relationships are compared against the reference matrix.
+- [ ] The scene remains an artistic reconstruction, not a photogrammetry claim.
+
+## 4. Scope
 
 ### Included
 
@@ -50,7 +76,7 @@ These are the targets for M02. Do not interpret them as a mandate for photoreali
 - Final production vegetation density or expensive full-scene water reflections.
 - Any graphics runtime abstraction, Three.js adapter, engine integration or capability registry in Vetor.
 
-## 4. Art and asset direction
+## 5. Art and asset direction
 
 ### Character
 
@@ -70,7 +96,7 @@ These are the targets for M02. Do not interpret them as a mandate for photoreali
 - Use organic variation in scale, silhouette and placement. Avoid a uniform wall of repeated assets.
 - Improve lighting/material integration, but do not implement the full Dusk system in this milestone.
 
-## 5. Technical direction
+## 6. Technical direction
 
 - **Authoring:** Blender for custom modeling, rigging and animation.
 - **Runtime:** GLB assets consumed by the existing Three.js / React Three Fiber scene.
@@ -102,9 +128,10 @@ src/components/experience/
     Environment.tsx
 ```
 
-## 6. Implementation sequence
+## 7. Implementation sequence
 
-1. **Character blockout:** model proportions and outfit silhouette; validate front, side and three-quarter views, then place it in the existing scene and confirm scale/framing.
+0. **Reference audit:** Claude Code inspects the ignored local photographs and creates the reference matrix in issue #26. This is a prerequisite for character blockout and environment reconstruction.
+1. **Character blockout:** use the matrix IDs to model proportions and outfit silhouette; validate front, side and three-quarter views, then place it in the existing scene and confirm scale/framing.
 2. **Character production and rig:** refine stylized likeness and clothing; create humanoid rig; keep hat separate; export a test GLB.
 3. **Character animation:** author and validate `Idle`, `Walk`, `LookAtSakura` and `LyingDown`; ensure the hat placement is a separate prop state.
 4. **Place blockout:** establish terrain, grassy rise, lake, tree line and horizon with clear foreground/middle/background depth.
@@ -112,11 +139,12 @@ src/components/experience/
 6. **Responsive/performance review:** validate desktop/mobile, reduced motion, no-WebGL behavior, asset size/loading and representative-device performance.
 7. **Review loop:** capture screenshots and a short walkthrough; classify deviations, fix unintended issues and record deferred decisions.
 
-## 7. Acceptance criteria
+## 8. Acceptance criteria
 
 ### Character
 
 - [ ] Character is a coherent stylized likeness based on the supplied references, not a primitive mannequin.
+- [ ] The reference matrix is reviewed and the character passes the visual-fidelity gate using the relevant identity/outfit/pose IDs.
 - [ ] Head/hair silhouette, body proportions and facial read are intentional and consistent across front, side and three-quarter views.
 - [ ] Opening outfit is preserved: light hat with dark band, brown blazer, white shirt, dark tie, beige trousers and black shoes.
 - [ ] Hat is independently removable/positionable.
@@ -127,6 +155,7 @@ src/components/experience/
 ### Environment and composition
 
 - [ ] Scene includes a readable lake, surrounding tree line, grassy rise, natural ground and open horizon.
+- [ ] Environment blockout and polish are traceable to the environment reference IDs in the reference matrix.
 - [ ] Foreground, middle ground and background are visually distinct.
 - [ ] Sakura and varied grove silhouettes feel organic rather than repeated primitive placeholders.
 - [ ] Materials and lighting integrate the character with the environment.
@@ -152,17 +181,21 @@ src/components/experience/
 - [ ] Deviations are classified as IMPLEMENTED, REINTERPRETED, LOST, UNINTENTIONAL or NEEDS DECISION.
 - [ ] Review documents limitations and explicitly deferred M03+ features.
 
-## 8. Risks and decisions
+## 9. Risks and decisions
 
 - **Likeness vs. stylization:** prioritize silhouette and proportions before facial detail; avoid drifting into photorealism.
 - **Character-first dependency:** validate scale and framing in the scene before environment polish.
 - **Rig complexity:** do not overbuild facial controls; body motion and pose readability are the M02 requirement.
 - **Environment scope:** create the place's spatial identity, not the complete final world. Keep Tanabata, dove, dusk and constellations out.
 - **Asset performance:** profile GLB and texture cost on desktop and mobile; simplify rather than hiding performance problems behind unmeasured assumptions.
-- **Visual references:** use supplied photos as identity/pose/place references; do not reproduce incidental event infrastructure or crowds.
+- **Visual references:** use the local ignored photo pack through the reference matrix; do not publish source photos, expose private filenames/metadata, or reproduce incidental event infrastructure/crowds.
 
-## 9. Definition of done
+## 10. Definition of done
 
 M02 is complete when the stylized character, required animation states, hat prop behavior and key lakeside/grove composition are integrated into the existing experience; hero/profile/lying compositions work across desktop and mobile; the application validates; and review evidence records visual results, performance observations, deviations and deferred work.
 
 The next milestone is M03 — Tanabata and Companion.
+
+## Reference workflow
+
+The local photo pack is intentionally excluded from Git. Claude Code must locate it, inspect it, create the tracked logical-ID matrix and keep any private file mapping/contact sheet ignored. See issue #26. Never commit the photographs or bypass ignore rules.
