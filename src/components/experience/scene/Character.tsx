@@ -1,5 +1,6 @@
 import { useLoader } from "@react-three/fiber";
-import { Component, Suspense, type ReactNode } from "react";
+import { Component, Suspense, useLayoutEffect, type ReactNode } from "react";
+import { SkinnedMesh } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
   CHARACTER_FACING_Y,
@@ -8,9 +9,18 @@ import {
 } from "./layout";
 
 // The model is 1 unit = 1 m with its origin between the feet, so it needs no
-// scaling. `Hat` is a separate node (see assets/blender/character/).
+// scaling. Bones, axes and how to release the hat: assets/blender/character/README.md.
 function CharacterModel() {
   const { scene } = useLoader(GLTFLoader, CHARACTER_MODEL_URL);
+
+  // Three measures a skinned mesh once, in the pose it first sees, so a later pose
+  // could be culled while still on screen.
+  useLayoutEffect(() => {
+    scene.traverse((node) => {
+      if (node instanceof SkinnedMesh) node.frustumCulled = false;
+    });
+  }, [scene]);
+
   return <primitive object={scene} dispose={null} />;
 }
 
@@ -34,7 +44,7 @@ class ModelBoundary extends Component<
   }
 }
 
-/** The protagonist: M02 blockout, not rigged yet (#21, #22). */
+/** The protagonist: rigged, standing in its rest pose until the animations of #22. */
 export function Character() {
   return (
     <group
