@@ -1,9 +1,8 @@
 // Quality profiles. One small, explicit switch between a full desktop scene and
 // a simpler mobile one. The scene is always the same composition and narrative;
-// the mobile profile only reduces cost (pixel ratio, antialiasing, vegetation
-// count, geometry detail). There are no shadows or post-processing in either
-// profile today, so there is nothing to turn off there; new effects must be
-// gated by a field here rather than added unconditionally.
+// the mobile profile only reduces cost (pixel ratio, antialiasing, shadows and
+// how much vegetation is drawn). New effects must be gated by a field here
+// rather than added unconditionally.
 
 export type QualityId = "desktop" | "mobile";
 
@@ -12,12 +11,15 @@ export type QualityProfile = {
   /** Canvas device pixel ratio range [min, max]. */
   dpr: [number, number];
   antialias: boolean;
-  /** Keep every Nth tree, bush and grass tuft (1 = all). */
-  vegetationStride: 1 | 2;
-  /** Samples along the path ribbon. */
-  pathSegments: number;
-  /** Radial segments of rounded forms (canopies, blossoms, trunks). */
-  roundSegments: number;
+  /** One shadow map: the character and the sakura, on the ground. */
+  shadows: boolean;
+  /**
+   * Share (0..1) of the instances drawn, by node of the environment model; 0 hides
+   * the node, and a node that is not listed is drawn whole. Never thin
+   * `Sakura_Grove_Wood` or `Trees_Open_Wood`: they are the trunks of foliage that
+   * lives in another node, so it would float (docs/review/m02/environment/README.md).
+   */
+  environment: Readonly<Record<string, number>>;
 };
 
 export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
@@ -25,17 +27,31 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     id: "desktop",
     dpr: [1, 1.5],
     antialias: true,
-    vegetationStride: 1,
-    pathSegments: 24,
-    roundSegments: 24,
+    shadows: true,
+    environment: {},
   },
   mobile: {
     id: "mobile",
     dpr: [1, 1],
     antialias: false,
-    vegetationStride: 2,
-    pathSegments: 12,
-    roundSegments: 12,
+    shadows: false,
+    environment: {
+      Terrain_Stones: 0,
+      Sakura_FallenPetals: 0,
+      Sakura_Hero_Blossoms: 0.4,
+      Sakura_LowBranch_Blossoms: 0.6,
+      Sakura_Grove_Wood: 0,
+      Sakura_Grove_Blossoms: 0,
+      Trees_Near_Leaves: 0.25,
+      TreeLine_Araucaria: 0.25,
+      TreeLine_Spreading: 0.2,
+      TreeLine_Round: 0.15,
+      TreeLine_Tall: 0.15,
+      Grass_Short: 0.15,
+      Grass_Tall: 0.15,
+      Shore_Reeds: 0.2,
+      Undergrowth_Bushes: 0.2,
+    },
   },
 };
 

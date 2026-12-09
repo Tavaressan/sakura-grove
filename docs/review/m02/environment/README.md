@@ -7,6 +7,8 @@ Issue [#23](https://github.com/Tavaressan/sakura-grove/issues/23). Environment a
 | [`public/models/environment/grove-environment.glb`](../../../../public/models/environment/grove-environment.glb) | The runtime asset |
 | [`assets/blender/environment/build_grove.py`](../../../../assets/blender/environment/build_grove.py) | Generator: the source of the asset. No `.blend` is kept |
 
+> **Since [#24](https://github.com/Tavaressan/sakura-grove/issues/24):** the low branch ends above the character's raised finger, the crown of the rise is level around `Marker_LyingPose` (10.6, 2.22, -6.6), `Marker_Blossom_Face` is at (0.81, 1.64, 0.735), and the ground has 15,278 triangles. The renders and numbers below are from before that; current ones are in the [scene integration review](../scene-integration/REVIEW.md).
+
 ## Renders
 
 Taken with three.js 0.187.0 (the version the app uses) loading the GLB, at the waypoint cameras of `camera/waypoints.ts`, in software WebGL. The mannequin is a scale stand-in, 1.8 m with the hat; it is not in the GLB. The hero copy is an approximation placed over the render.

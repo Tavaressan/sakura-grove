@@ -85,11 +85,10 @@ The app is a static export (`output: "export"`), so any static host can serve `o
 | --- | --- | --- |
 | pixel ratio | 1 to 1.5 | 1 |
 | antialiasing | on | off |
-| trees, bushes, grass tufts | all | every 2nd |
-| path ribbon samples | 24 | 12 |
-| blossom subdivision | 1 | 0 |
+| shadows | character and sakura | none |
+| vegetation | all | thinned per node; some nodes hidden |
 
-The composition and camera journey are identical; only cost changes. The scene has no shadows or post-processing in either profile; new effects must be gated by a profile field. Materials are shared module constants and the path is a single ribbon mesh with `polygonOffset` (no overlapping slabs, no z-fighting). Trunks and crowns are not instanced yet because their dimensions vary per tree.
+The composition and camera journey are identical; only cost changes. There is no post-processing in either profile; new effects must be gated by a profile field. Vegetation is instanced in the environment model, stored in shuffled order, so the mobile profile just draws fewer instances. Measured cost: [scene integration review](docs/review/m02/scene-integration/REVIEW.md).
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): there is no scroll-linked camera travel and no smoothing. The camera jumps to the waypoint nearest to the scroll position (`snapToWaypoint`), so `#arrival`, `#grove` and `#profile` each show their composed view, and an in-place change of the preference applies immediately. Smooth scrolling and the stage fade-in are also disabled. Identity, content and navigation are plain HTML and unaffected.
 

@@ -67,7 +67,22 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   padding: 1rem clamp(1rem, 4vw, 3rem);
-  background: linear-gradient(to bottom, rgb(23 26 23 / 0.7), transparent);
+}
+
+/* The sky behind the navigation is bright: a scrim that stays dark over the text
+   and fades out below it. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -4rem;
+  background: linear-gradient(
+    to bottom,
+    rgb(23 26 23 / 0.82),
+    rgb(23 26 23 / 0.66) 45%,
+    transparent
+  );
+  pointer-events: none;
 }
 
 .site-mark {
@@ -290,14 +305,41 @@ html[data-scene="static"] .journey {
   }
 }
 
-/* Narrow screens: the hero copy spans the full width and sits over the character,
-   so add a soft bottom scrim to keep the text readable over the 3D scene. */
-@media (max-width: 40rem) {
+/* The scene is in daylight: a scrim keeps the hero copy readable over it. It
+   travels with the copy. Wide screens: from the bottom left corner, where the copy
+   sits beside the character. */
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -14rem 0 0;
+  background: radial-gradient(
+    ellipse 100% 58% at 0% 92%,
+    rgb(23 26 23 / 0.82),
+    rgb(23 26 23 / 0.62) 45%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Narrow: the copy spans the width, under the character. */
+@media (max-width: 56rem) {
   .hero-copy {
+    right: 0;
+    max-width: none;
+  }
+
+  .lede {
+    max-width: 32rem;
+  }
+
+  .hero-copy::before {
+    inset: 0;
     background: linear-gradient(
       to top,
-      rgb(23 26 23 / 0.78),
-      rgb(23 26 23 / 0) 55%
+      rgb(23 26 23 / 0.86),
+      rgb(23 26 23 / 0.7) 24%,
+      transparent 48%
     );
   }
 }

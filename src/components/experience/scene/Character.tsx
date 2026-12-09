@@ -1,12 +1,6 @@
 import { useFrame, useLoader } from "@react-three/fiber";
-import {
-  Component,
-  Suspense,
-  useLayoutEffect,
-  useRef,
-  type ReactNode,
-} from "react";
-import { SkinnedMesh } from "three";
+import { useLayoutEffect, useRef } from "react";
+import { Mesh, SkinnedMesh } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CharacterAnimator, type CharacterState } from "./characterAnimator";
 import {
@@ -17,17 +11,27 @@ import {
 
 // The model is 1 unit = 1 m with its origin between the feet, so it needs no
 // scaling. Bones, axes, clips and the hat: assets/blender/character/README.md.
-function CharacterModel({ animation }: { animation: CharacterState }) {
+/** The protagonist. `animation` is the state to be in; changing it starts the transition. */
+export function Character({
+  animation,
+  onLoaded,
+}: {
+  animation: CharacterState;
+  onLoaded: () => void;
+}) {
   const { scene, animations } = useLoader(GLTFLoader, CHARACTER_MODEL_URL);
   const animator = useRef<CharacterAnimator>(null);
 
-  // Three measures a skinned mesh once, in the pose it first sees, so a later pose
-  // could be culled while still on screen.
   useLayoutEffect(() => {
     scene.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      node.castShadow = true; // only has an effect where the profile has shadows
+      // Three measures a skinned mesh once, in the pose it first sees, so a later
+      // pose could be culled while still on screen.
       if (node instanceof SkinnedMesh) node.frustumCulled = false;
     });
-  }, [scene]);
+    onLoaded();
+  }, [scene, onLoaded]);
 
   useLayoutEffect(() => {
     const current = new CharacterAnimator(scene, animations);
@@ -48,45 +52,12 @@ function CharacterModel({ animation }: { animation: CharacterState }) {
     animator.current?.update(delta);
   });
 
-  return <primitive object={scene} dispose={null} />;
-}
-
-/** A missing or broken model leaves the rest of the scene running without it. */
-class ModelBoundary extends Component<
-  { children: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  componentDidCatch(error: unknown) {
-    console.error("[Character] model failed to load", error);
-  }
-
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-
-/** The protagonist. `animation` is the state to be in; changing it starts the transition. */
-export function Character({
-  animation = "Idle",
-}: {
-  animation?: CharacterState;
-}) {
   return (
     <group
       position={[...CHARACTER_POSITION]}
       rotation={[0, CHARACTER_FACING_Y, 0]}
     >
-      <ModelBoundary>
-        <Suspense fallback={null}>
-          <CharacterModel animation={animation} />
-        </Suspense>
-      </ModelBoundary>
+      <primitive object={scene} dispose={null} />
     </group>
   );
 }

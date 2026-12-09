@@ -104,6 +104,8 @@ export class CharacterAnimator {
     for (const t of this.tracks.values()) {
       const { action, hold } = t;
       if (t.weight === 0) continue;
+      // Left by rewinding: it fades out where it ended, instead of starting over.
+      if (t.rewind && t !== this.current) continue;
       let speed = 1;
       if (rewinding && t === this.current)
         speed = action.time > hold ? -REWIND_HOLD_SPEED : -REWIND_SPEED;

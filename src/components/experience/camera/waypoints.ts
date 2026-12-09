@@ -1,12 +1,8 @@
 import type { Vector3Tuple } from "three";
 import {
-  CHARACTER_HEIGHT,
+  CHARACTER_FACING_Y,
   CHARACTER_POSITION,
-  SAKURA_CANOPY_CENTER,
   SAKURA_POSITION,
-  SUGGESTED_FRONTAL_CAMERA,
-  pathCenterX,
-  type Vec3,
 } from "../scene/layout";
 
 /**
@@ -31,53 +27,34 @@ export type Waypoint = {
    */
   minHfov?: number;
   /** Overrides for viewports below `NARROW_ASPECT`, where the copy needs room. */
-  narrow?: { target?: Vector3Tuple; minHfov?: number };
+  narrow?: Partial<Pick<Waypoint, "position" | "target" | "fov" | "minHfov">>;
 };
 
-const add = (a: Vec3, d: Vec3): Vector3Tuple => [
-  a[0] + d[0],
-  a[1] + d[1],
-  a[2] + d[2],
+/** A point given from where the character stands, in world axes. */
+const fromCharacter = (x: number, y: number, z: number): Vector3Tuple => [
+  CHARACTER_POSITION[0] + x,
+  CHARACTER_POSITION[1] + y,
+  CHARACTER_POSITION[2] + z,
 ];
-const mix = (a: Vec3, b: Vec3, t: number): Vector3Tuple => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
-  a[2] + (b[2] - a[2]) * t,
-];
-const mutable = (a: Vec3): Vector3Tuple => [a[0], a[1], a[2]];
-
-// Waypoints are derived from the blockout layout (scene/layout.ts), which this
-// module only reads. Frontal leaves negative space on the left for the hero
-// copy; the grove view follows the path; profile is a side view of the character.
-const PATH_AHEAD: Vec3 = [pathCenterX(-8), 1.8, -8];
-// Profile frames the character and the sakura canopy together. The focus sits
-// between the character's chest and the canopy center; the camera stands on the
-// -X side looking along +X, so the character is seen in profile (it faces +Z)
-// and the canopy rises behind it, to the left of the character.
-const PROFILE_FOV = 40;
-// Vertical reach of the blossoms above the canopy center, mirroring the
-// cluster layout in scene/Sakura.tsx (layout.ts has no canopy radius).
-const CANOPY_REACH = 2.4;
-const PROFILE_FOCUS: Vec3 = mix(
-  [CHARACTER_POSITION[0], CHARACTER_HEIGHT * 0.6, CHARACTER_POSITION[2]],
-  SAKURA_CANOPY_CENTER,
-  0.5,
-);
-// Distance at which feet and canopy top both fit vertically, with 10% margin.
-const PROFILE_HALF_HEIGHT =
-  1.1 *
-  Math.max(
-    SAKURA_CANOPY_CENTER[1] + CANOPY_REACH - PROFILE_FOCUS[1],
-    PROFILE_FOCUS[1] - SAKURA_POSITION[1],
+/** The same in his own axes: ahead of him, to his right, and above the ground. */
+const besideCharacter = (
+  ahead: number,
+  right: number,
+  up: number,
+): Vector3Tuple => {
+  const sin = Math.sin(CHARACTER_FACING_Y);
+  const cos = Math.cos(CHARACTER_FACING_Y);
+  return fromCharacter(
+    ahead * sin - right * cos,
+    up,
+    ahead * cos + right * sin,
   );
-const PROFILE_DISTANCE =
-  PROFILE_HALF_HEIGHT / Math.tan((PROFILE_FOV * Math.PI) / 360);
-const PROFILE_DIRECTION: Vec3 = [-1, 0.06, 0.2];
-const PROFILE_SCALE = PROFILE_DISTANCE / Math.hypot(...PROFILE_DIRECTION);
-const PROFILE_OFFSET: Vec3 = [
-  PROFILE_DIRECTION[0] * PROFILE_SCALE,
-  PROFILE_DIRECTION[1] * PROFILE_SCALE,
-  PROFILE_DIRECTION[2] * PROFILE_SCALE,
+};
+/** A point over the line from the character (0) to the sakura (1). */
+const towardSakura = (t: number, y: number): Vector3Tuple => [
+  CHARACTER_POSITION[0] + (SAKURA_POSITION[0] - CHARACTER_POSITION[0]) * t,
+  y,
+  CHARACTER_POSITION[2] + (SAKURA_POSITION[2] - CHARACTER_POSITION[2]) * t,
 ];
 
 export const WAYPOINTS: readonly Waypoint[] = [
@@ -85,29 +62,34 @@ export const WAYPOINTS: readonly Waypoint[] = [
     id: "arrival",
     at: 0,
     hold: 0.15,
-    position: mutable(SUGGESTED_FRONTAL_CAMERA.position),
-    target: mutable(SUGGESTED_FRONTAL_CAMERA.lookAt),
-    fov: 45,
-    narrow: { target: mutable(SUGGESTED_FRONTAL_CAMERA.lookAtNarrow), minHfov: 26 },
+    position: fromCharacter(-0.35, 1.55, 4.6),
+    target: fromCharacter(-0.1, 1.45, 0),
+    fov: 42,
+    narrow: {
+      position: fromCharacter(-1, 1.5, 3.7),
+      target: fromCharacter(0.3, 0.5, 0),
+      fov: 50,
+      minHfov: 31,
+    },
   },
   {
     id: "grove",
     at: 0.5,
     hold: 0.1,
-    // Standing on the path, looking down it toward the canopy.
-    position: [pathCenterX(4.5) - 1.2, 1.5, 4.5],
-    target: mix(PATH_AHEAD, SAKURA_CANOPY_CENTER, 0.35),
+    position: fromCharacter(-2.6, 1.7, 4.4),
+    target: towardSakura(0.55, 1.9),
     fov: 42,
+    minHfov: 34,
   },
   {
     id: "profile",
     at: 1,
     hold: 0,
-    position: add(PROFILE_FOCUS, PROFILE_OFFSET),
-    target: mutable(PROFILE_FOCUS),
-    fov: PROFILE_FOV,
-    // Horizontal span (z) from the character to the far side of the canopy.
-    minHfov: 32,
+    // Square to his right side (POSE-001), under the tree.
+    position: besideCharacter(0.15, 4.2, 1.45),
+    target: besideCharacter(0.15, 0, 1.3),
+    fov: 40,
+    minHfov: 24,
   },
 ];
 
