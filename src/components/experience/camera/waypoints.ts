@@ -27,9 +27,7 @@ export type Waypoint = {
    */
   minHfov?: number;
   /** Overrides for viewports below `NARROW_ASPECT`, where the copy needs room. */
-  narrow?: Partial<
-    Pick<Waypoint, "position" | "target" | "fov" | "minHfov">
-  >;
+  narrow?: Partial<Pick<Waypoint, "position" | "target" | "fov" | "minHfov">>;
 };
 
 /** A point given from where the character stands, in world axes. */
