@@ -1,7 +1,14 @@
-import { useLoader } from "@react-three/fiber";
-import { Component, Suspense, useLayoutEffect, type ReactNode } from "react";
+import { useFrame, useLoader } from "@react-three/fiber";
+import {
+  Component,
+  Suspense,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 import { SkinnedMesh } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { CharacterAnimator, type CharacterState } from "./characterAnimator";
 import {
   CHARACTER_FACING_Y,
   CHARACTER_MODEL_URL,
@@ -9,9 +16,10 @@ import {
 } from "./layout";
 
 // The model is 1 unit = 1 m with its origin between the feet, so it needs no
-// scaling. Bones, axes and how to release the hat: assets/blender/character/README.md.
-function CharacterModel() {
-  const { scene } = useLoader(GLTFLoader, CHARACTER_MODEL_URL);
+// scaling. Bones, axes, clips and the hat: assets/blender/character/README.md.
+function CharacterModel({ animation }: { animation: CharacterState }) {
+  const { scene, animations } = useLoader(GLTFLoader, CHARACTER_MODEL_URL);
+  const animator = useRef<CharacterAnimator>(null);
 
   // Three measures a skinned mesh once, in the pose it first sees, so a later pose
   // could be culled while still on screen.
@@ -20,6 +28,25 @@ function CharacterModel() {
       if (node instanceof SkinnedMesh) node.frustumCulled = false;
     });
   }, [scene]);
+
+  useLayoutEffect(() => {
+    const current = new CharacterAnimator(scene, animations);
+    animator.current = current;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => current.setStill(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => {
+      mq.removeEventListener("change", onChange);
+      animator.current = null;
+      current.dispose();
+    };
+  }, [scene, animations]);
+
+  useFrame((_, delta) => {
+    animator.current?.play(animation);
+    animator.current?.update(delta);
+  });
 
   return <primitive object={scene} dispose={null} />;
 }
@@ -44,8 +71,12 @@ class ModelBoundary extends Component<
   }
 }
 
-/** The protagonist: rigged, standing in its rest pose until the animations of #22. */
-export function Character() {
+/** The protagonist. `animation` is the state to be in; changing it starts the transition. */
+export function Character({
+  animation = "Idle",
+}: {
+  animation?: CharacterState;
+}) {
   return (
     <group
       position={[...CHARACTER_POSITION]}
@@ -53,7 +84,7 @@ export function Character() {
     >
       <ModelBoundary>
         <Suspense fallback={null}>
-          <CharacterModel />
+          <CharacterModel animation={animation} />
         </Suspense>
       </ModelBoundary>
     </group>

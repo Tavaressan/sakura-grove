@@ -34,6 +34,7 @@ BONES = {
 }
 for _n, _s in SIDES:
     BONES.update({
+        f"{_n}Lid": ("Head", (0.0315 * _s, -0.065, 1.629)),
         f"{_n}Shoulder": ("Chest", (0.035 * _s, 0.004, 1.400)),
         f"{_n}UpperArm": (f"{_n}Shoulder", (0.165 * _s, 0.007, 1.372)),
         f"{_n}LowerArm": (f"{_n}UpperArm", (0.209 * _s, 0.008, 1.135)),
@@ -45,6 +46,7 @@ for _n, _s in SIDES:
         f"{_n}Foot": (f"{_n}LowerLeg", (0.097 * _s, 0.012, 0.090)),
         f"{_n}Toes": (f"{_n}Foot", (0.112 * _s, -0.112, 0.020)),
     })
+LID_CLOSED = 44  # degrees about X that bring an upper lid down onto the lower one
 NAMES = list(BONES)
 COLUMN = {n: i for i, n in enumerate(NAMES)}
 
@@ -154,6 +156,11 @@ def skull(V):
     return table(V, Head=np.ones(len(V)))
 
 
+def lid(side, w):
+    """Upper eyelid: `w` is how much each vertex follows the lid instead of the head."""
+    return lambda V: table(V, **{"Head": 1 - w, f"{side_name(side)}Lid": w})
+
+
 # --- armature ------------------------------------------------------------------
 
 
@@ -192,7 +199,7 @@ def bind_skin(mesh_ob, arm_ob, W):
     mesh_ob.modifiers.new("Armature", "ARMATURE").object = arm_ob
 
 
-# --- review poses: deformation tests, not animation (#22 owns the clips) -------
+# --- review poses: deformation tests, not animation (the clips are in animation.py) ---
 
 POSES = {  # degrees
     # Upper body of POSE-001.

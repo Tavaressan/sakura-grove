@@ -6,9 +6,9 @@ Run from the repository root:
     --python assets/blender/character/build_character.py -- \
     --glb public/models/character/vitor-character.glb [--renders <dir>]
 
-Every shape is generated here and the armature in rig.py, so the two scripts are
-the source of the asset: there is no .blend to keep in sync. The reference photographs are never read. They were
-inspected by eye and the numbers below are the result; logical reference IDs
+Every shape is generated here, the armature in rig.py and the clips in animation.py,
+so the three scripts are the source of the asset: there is no .blend to keep in sync.
+The reference photographs are never read. They were inspected by eye and the numbers below are the result; logical reference IDs
 (docs/references/reference-matrix.md) name the evidence each part follows.
 
 Meters, Z up, origin between the feet, facing -Y (becomes +Z in glTF). The
@@ -27,6 +27,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import animation  # noqa: E402
 import rig  # noqa: E402
 
 # --- palette (sRGB). Section 5 of the matrix: plan wording, not a photo pick. ---
@@ -686,11 +687,41 @@ def build_eye(side, strip, project):
     disc((r0, r0 * 0.86, r0 * 0.60, r0 * 0.46, r0 * 0.2), [pupil * 1.6, iris, iris * 1.25, pupil, pupil], 0.0009)
     disc((0.0014, 0.0007), [lin("#f4efe6")] * 2, 0.0013, dx=-0.0026 * side, dz=0.0030)
 
-    # Upper lid fold, lash line, and a thin soft lower lid.
+    # Upper lid and lash line. Both follow the lid bone: the fold above the eye holds the
+    # skin that unrolls over it, so its rows spread out as the bone turns down.
     fold = np.sin(np.pi * np.clip(0.06 + 0.90 * s, 0, 1)) ** 0.7
-    strip(list(zip(ex, lid + 0.0048 * fold)), list(zip(ex, lid - 0.0002)), (0.0001, 0.0011, 0.0019, 0.0019), SKIN, "skin", cols=4, tint=(0.86, 0.97, 0.96, 0.82))
+    rows = np.linspace(0, 1, 9)
+    turn, joint = math.radians(rig.LID_CLOSED), rig.BONES[rig.side_name(side) + "Lid"][1]
+
+    def lowered(p, w):
+        y, z = p[1] - joint[1], p[2] - joint[2]
+        return (p[0], p[1] + w * (y * math.cos(turn) - z * math.sin(turn) - y),
+                p[2] + w * (y * math.sin(turn) + z * math.cos(turn) - z))
+
+    # Each point of the edge follows the bone just enough to land on the lower lid.
+    edge = np.array([(a - b) / (a - lowered(project(x, a, 0.0019), 1)[2]) for x, a, b in zip(ex, lid, low)])
+    edge = np.clip(edge, 0, 1)
+    W = np.outer(edge, rows**1.2)
+
+    def clear(x, z, w, off, gap):
+        """Point on the face, far enough out to clear the eye both closed and half closed."""
+        for k in (w, 0.5 * w):
+            q = lowered(project(x, z, off), k)
+            off += max(0.0, gap - (project(x, q[2], 0)[1] - q[1]))
+        return project(x, z, off)
+
+    G = [[clear(ex[i], lid[i] + 0.0048 * fold[i] * (1 - t) - 0.0002 * t, W[i, j],
+                float(np.interp(t, [0, 0.33, 0.66, 1], [0.0001, 0.0011, 0.0019, 0.0019])), 0.0017 * min(1, 3 * t))
+          for j, t in enumerate(rows)] for i in range(len(s))]
+    shade = np.interp(rows, [0, 0.33, 0.66, 1], [0.86, 0.97, 0.96, 0.82])
+    bind(rig.lid(side, W.ravel()))
+    loft("Face", np.array(G), (lin(SKIN) * shade[None, :, None] * np.ones((len(s), 1, 1))).reshape(-1, 3), "skin",
+         wrap=False, ref=np.array([0, 0.05, 1.6]))
     lash = 0.0020 * np.sin(np.pi * (0.10 + 0.78 * s)) + 0.0006 * s
-    strip(list(zip(ex, lid + lash * 0.55)), list(zip(ex, lid - lash * 0.45)), 0.0022, HAIR, "hair", cols=2)
+    bind(rig.lid(side, np.repeat(edge, 2)))
+    G = [[clear(ex[i], lid[i] + k * lash[i], edge[i], 0.0024, 0.0024) for k in (0.55, -0.45)] for i in range(len(s))]
+    loft("Face", np.array(G), lin(HAIR), "hair", wrap=False, ref=np.array([0, 0.05, 1.6]))
+    bind(rig.skull)
     strip(list(zip(ex, low + 0.0003)), list(zip(ex, low - 0.0026 * fold)), (0.0012, 0.0010, 0.0001), SKIN, "skin", tint=(0.88, 0.98, 0.95))
 
     # Straight dark brow (CHAR-001) with a relaxed, slightly raised inner end.
@@ -793,6 +824,7 @@ def build_hat():
         return np.stack([a * s, b * c, z + lift], -1)
 
     rows = [brim(t, 0.0) for t in np.linspace(0, 1, 7)]
+    underside = len(rows)
     rows.append(brim(1.012, 0.002))
     rows += [brim(t, 0.0042) for t in np.linspace(1, 0.02, 8)]
     crown = resample([
@@ -806,12 +838,15 @@ def build_hat():
         crease = 0.0235 * gauss(x, 0.026) * smooth(0.095, 0.115, z) * (1 - smooth(0.055, 0.095, np.abs(y + 0.01)))
         slope = (0.004 * smooth(0.0, 0.08, y) - 0.010 * smooth(0.02, 0.1, -y)) * smooth(0.05, 0.11, z)
         rows.append(np.stack([x, y, z - crease + slope], -1))
-    P = np.array(rows)
+    # The inside of the crown, seen when the hat is off.
+    inside = [row * (0.965, 0.965, 1) - (0, 0, 0.004) for row in rows[-1:-21:-2]]
+    P = np.array(inside + rows)
+    underside += len(inside)
     m, n = P.shape[:2]
     weave = 1 + 0.018 * np.where(np.add.outer(np.arange(m), np.arange(n)) % 2 == 0, 1, -1)
-    weave = weave * np.where(np.arange(m) < 7, 1.04, 1.0)[:, None]  # underside of the brim
+    weave = weave * np.where(np.arange(m) < underside, 1.04, 1.0)[:, None]
     col = np.clip(lin(STRAW) * weave[..., None], 0, 1)
-    loft("Hat", P, col.reshape(-1, 3), "straw", caps=(False, True), ref=np.array([0, 0, 0.02]))
+    loft("Hat", P, col.reshape(-1, 3), "straw", caps=(True, True), ref=np.array([0, 0, 0.02]))
     B = []
     for z, g in ((0.005, 0.0), (0.006, 0.0025), (0.019, 0.0027), (0.033, 0.0025), (0.034, 0.0)):
         a, b = pchip(crown[:10, 2], crown[:10, :2], [z])[0]
@@ -924,7 +959,8 @@ def export(path):
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(
         filepath=os.path.abspath(path), export_format="GLB", use_selection=True, export_yup=True,
-        export_animations=False, export_skins=True, export_influence_nb=4, export_texcoords=False,
+        export_skins=True,
+        export_animations=True, export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_influence_nb=4, export_texcoords=False,
         export_vertex_color="ACTIVE", export_extras=False, export_cameras=False, export_lights=False)
 
 
@@ -1002,10 +1038,11 @@ def main():
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     print("CHARACTER triangles", {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in meshes},
           "bones", len(rig.BONES))
-    if args.glb:
-        export(args.glb)
     if args.renders:
         render_views(args.renders, arm_ob, args.only)
+    if args.glb:
+        animation.bake(arm_ob)
+        export(args.glb)
 
 
 main()
