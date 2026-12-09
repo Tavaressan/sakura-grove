@@ -2,7 +2,7 @@
 
 Issue #20. Compared with the [reference matrix](../../../references/reference-matrix.md) by logical ID. The photographs are private: the captures below show only the model.
 
-**Visual fidelity gate: waiting for the owner.** The self-assessment below is not an approval.
+**Visual fidelity gate: approved by the owner on 2026-12-09, for the blockout only.** The self-assessment below is not an approval.
 
 ## Asset
 
