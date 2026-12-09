@@ -1,6 +1,6 @@
-# Character: source and rig
+# Character: source, rig and animation
 
-`build_character.py` models, colors and exports the character; `rig.py` holds the armature, the skin weights and the review poses. There is no `.blend`. Written with Blender 5.3.
+`build_character.py` models, colors and exports the character; `rig.py` holds the armature, the skin weights and the review poses; `animation.py` holds the clips. There is no `.blend`. Written with Blender 5.3.
 
 ```bash
 blender --background --factory-startup --python-exit-code 1 \
@@ -16,10 +16,11 @@ blender --background --factory-startup --python-exit-code 1 \
 | --- | --- |
 | `Character` | Root. 1 unit = 1 m, origin between the feet, facing +Z |
 | `Body` | One skinned mesh, four materials: `character-skin`, `-hair`, `-cloth`, `-leather` |
-| `Root` ... | 27 bones |
+| `Root` ... | 29 bones |
 | `Hat` > `HatMesh` | The hat: a bone under `Head` carrying an ordinary mesh, two materials |
+| `Idle`, `Walk`, `LookAtSakura`, `LyingDown` | Animation clips |
 
-Colors are albedo times ambient occlusion in vertex colors: no textures. Export settings are in `export()`: Y up, skins with four influences, no animations, no texture coordinates. #22 has to turn `export_animations` on.
+Colors are albedo times ambient occlusion in vertex colors: no textures. Export settings are in `export()`: Y up, skins with four influences, one clip per NLA track sampled at 30 fps, no texture coordinates.
 
 ## Bones
 
@@ -30,14 +31,15 @@ Root
   │ └ Chest
   │   ├ Neck
   │   │ └ Head
-  │   │   └ Hat
+  │   │   ├ Hat
+  │   │   └ LeftLid, RightLid
   │   ├ LeftShoulder  └ LeftUpperArm  └ LeftLowerArm  └ LeftHand  ├ LeftIndex, LeftFingers
   │   └ RightShoulder └ RightUpperArm └ RightLowerArm └ RightHand ├ RightIndex, RightFingers
   ├ LeftUpperLeg  └ LeftLowerLeg  └ LeftFoot  └ LeftToes
   └ RightUpperLeg └ RightLowerLeg └ RightFoot └ RightToes
 ```
 
-Left and right are the character's. There are no eye or eyelid bones.
+Left and right are the character's. The eyes do not turn. `LeftLid` and `RightLid` close the upper eyelids: `+x` by `LID_CLOSED` (44 degrees) is shut, half of it is a lowered gaze.
 
 **Axes.** Every bone has an identity rest rotation, so its local axes are the character's: X = its left, Y = up, Z = forward. The same angles work in Blender (`pose_bone.rotation_euler`) and in three.js (`bone.rotation`).
 
@@ -50,12 +52,23 @@ Left and right are the character's. There are no eye or eyelid bones.
 
 Bones all point up instead of along the limb, so Blender's built-in IK does not work on them. Use FK or compute the angles.
 
+## Clips
+
+| Clip | Duration | Loop |
+| --- | --- | --- |
+| `Idle` | 10 s | All of it |
+| `Walk` | 1.2 s | All of it, in place; the feet do not slide at 0.8 m/s |
+| `LookAtSakura` | 7.6 s | Plays to 2.6 s, then loops 2.6-7.6 s |
+| `LyingDown` | 14 s | Plays to 9 s, then loops 9-14 s. Moves the body backward, from the hips; `Root` stays put |
+
+Each clip is a function of time in `animation.py` that returns a pose, baked frame by frame on export. It has its own two-bone IK for feet and hands. `Idle`, `LookAtSakura` and `LyingDown` start from the same standing pose. The times where the loops begin are repeated in `src/components/experience/scene/characterAnimator.ts`: change both.
+
 ## Releasing the hat
 
-It follows the head by default. Two ways to release it:
+It follows the head by default. Every clip keys the `Hat` bone, and `LyingDown` uses it to put the hat in the hand and on the ground. Two ways to move it:
 
-- **At runtime:** `character.attach(hat)`, where `hat = character.getObjectByName("Hat")`. It keeps its place in the world; then set its position and rotation. Put it back with `head.attach(hat)` and the local transform saved before. `leftHand.attach(hat)` makes a hand carry it.
-- **Inside a clip:** key the `Hat` bone. Its parent is `Head`, so set `pose_bone.matrix` (armature space) on every frame while the hat is off; `apply_pose("supine")` in `rig.py` is an example.
+- **At runtime:** move `HatMesh`, not `Hat`: the animation writes the bone on every frame. `character.attach(hatMesh)` keeps its place in the world; then set its position and rotation. Put it back with `hat.attach(hatMesh)` and the local transform saved before.
+- **Inside a clip:** set `pose.hat` in `animation.py` to a position and rotation in the character's space.
 
 The bone sits at the center of the head opening. The mesh leans back 6 degrees, as worn: to lay it flat, rotate the bone `+6` degrees in X. On flat ground the bone is about 0.012 m up.
 

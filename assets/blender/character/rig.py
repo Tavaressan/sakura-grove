@@ -199,7 +199,7 @@ def bind_skin(mesh_ob, arm_ob, W):
     mesh_ob.modifiers.new("Armature", "ARMATURE").object = arm_ob
 
 
-# --- review poses: deformation tests, not animation (#22 owns the clips) -------
+# --- review poses: deformation tests, not animation (the clips are in animation.py) ---
 
 POSES = {  # degrees
     # Upper body of POSE-001.

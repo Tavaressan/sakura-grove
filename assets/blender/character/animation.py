@@ -285,7 +285,7 @@ def lie_back(t):
     p.arm("Right", Vector((-0.25, 0.150, -0.62)), Vector((-0.5, 0.5, -1)),
           palm("Right", (-0.3, -0.7, -0.65), (0.2, -0.65, 0.7)), ease(t, 3.3, 4.2))
     P, G = p.forward()
-    belly = P["Spine"] + G["Spine"] @ Vector((-0.085, 0.075, 0.150 + 0.004 * chest))
+    belly = P["Spine"] + G["Spine"] @ Vector((-0.085, 0.075, 0.134 + 0.004 * chest))
     p.arm("Right", belly, Vector((-1, -0.5, 0.1)), G["Spine"] @ palm("Right", (0.92, 0.15, 0.10), (0.05, 0, -1)), rest)
     p.turn(RightFingers=(0, 0, -14 * rest), RightIndex=(0, 0, -6 * rest))
 

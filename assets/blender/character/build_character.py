@@ -6,9 +6,9 @@ Run from the repository root:
     --python assets/blender/character/build_character.py -- \
     --glb public/models/character/vitor-character.glb [--renders <dir>]
 
-Every shape is generated here and the armature in rig.py, so the two scripts are
-the source of the asset: there is no .blend to keep in sync. The reference photographs are never read. They were
-inspected by eye and the numbers below are the result; logical reference IDs
+Every shape is generated here, the armature in rig.py and the clips in animation.py,
+so the three scripts are the source of the asset: there is no .blend to keep in sync.
+The reference photographs are never read. They were inspected by eye and the numbers below are the result; logical reference IDs
 (docs/references/reference-matrix.md) name the evidence each part follows.
 
 Meters, Z up, origin between the feet, facing -Y (becomes +Z in glTF). The
