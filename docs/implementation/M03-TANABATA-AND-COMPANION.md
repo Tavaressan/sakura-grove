@@ -11,7 +11,7 @@
 Build the next two narrative chapters of the continuous grove journey:
 
 1. **The Wishes:** a sakura branch carries a small number of Tanabata tanzaku papers. Each paper represents a selected project and opens a concise discovery path into an accessible, evidence-backed HTML case study.
-2. **The Companion:** a small white dove/rolinha introduces a text-first professional conversational agent grounded in a curated knowledge base.
+2. **The Companion:** the selected *Columbina* (rolinha) model introduces a text-first professional conversational agent grounded in a curated knowledge base.
 
 The grove remains the visual discovery layer. Project facts, case-study content, conversation controls and answers remain semantic HTML and must work without WebGL. M03 is not a reason to turn the scene into a dashboard.
 
@@ -57,8 +57,10 @@ A single typed project-content source should feed both the short tanzaku reveal 
 
 ### 3.3 The Companion
 
-- A small white dove/rolinha rests on a sakura branch.
-- Motion is limited to restrained gaze/head/beak behavior.
+- The selected *Columbina* (rolinha) model rests on a sakura branch. The owner has downloaded the FBX from [Bird Orange by Wen Yeh on Sketchfab](https://sketchfab.com/3d-models/bird-orange-0d31748606c2499fb652c0c1052b7cfa). Treat this exact downloaded asset as the starting point; do not replace it with a generic white dove or generate a new bird.
+- Preserve the downloaded model's recognizable appearance, proportions, materials and texture. Do not recolor it white or redesign it as a generic dove. Adapt only what is necessary for scale, orientation, rig/animation compatibility and visual integration with the grove.
+- Inspect the FBX before implementation: hierarchy, mesh/materials, textures, embedded animations/rig, axis/orientation, scale and dependencies. Document any conversion to GLB and verify visual/material parity.
+- Motion is limited to restrained gaze/head behavior and only use beak motion if the model supports it cleanly; do not invent a rig or continuous animation loop if the asset is static.
 - An accessible HTML control opens the companion; users must not have to discover a tiny 3D hotspot.
 - The first version is text-only. Voice/TTS is deferred.
 - The agent answers from a curated knowledge base covering identity, education, experience, skills, projects, architecture, evidence and interests.
@@ -92,7 +94,7 @@ The existing architecture remains authoritative unless an ADR justifies a change
 | 1 | [#40](https://github.com/Tavaressan/sakura-grove/issues/40) | Curated projects and typed case-study content model |
 | 2 | [#41](https://github.com/Tavaressan/sakura-grove/issues/41) | Tanabata branch and tanzaku assets |
 | 3 | [#42](https://github.com/Tavaressan/sakura-grove/issues/42) | Focus/reveal interaction and accessible case-study activation |
-| 4 | [#43](https://github.com/Tavaressan/sakura-grove/issues/43) | Dove/rolinha asset and restrained motion |
+| 4 | [#43](https://github.com/Tavaressan/sakura-grove/issues/43) | Integrate selected rolinha FBX and restrained motion |
 | 5 | [#44](https://github.com/Tavaressan/sakura-grove/issues/44) | Curated companion knowledge base and runtime ADR |
 | 6 | [#45](https://github.com/Tavaressan/sakura-grove/issues/45) | Text-first companion interface and grounded responses |
 | 7 | [#46](https://github.com/Tavaressan/sakura-grove/issues/46) | Integration, accessibility, performance and visual review |
