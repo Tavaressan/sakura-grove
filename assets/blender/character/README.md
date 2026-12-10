@@ -75,5 +75,5 @@ The bone sits at the center of the head opening. The mesh leans back 6 degrees, 
 ## Changing it
 
 - **Color:** the palette at the top of `build_character.py`.
-- **Weights:** functions of rest position in `rig.py`. Garments that overlap share them (`torso` and `leg` blend over the same heights); change both or the trousers will poke through the blazer.
+- **Weights:** functions of rest position in `rig.py`. Garments that overlap share them (`torso` and `trousers` blend over the same heights); change both or the trousers will poke through the blazer.
 - **Photographs** are private: never commit them, derivatives, file names or local paths. Cite logical IDs from the [reference matrix](../../../docs/references/reference-matrix.md).
