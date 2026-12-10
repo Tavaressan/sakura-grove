@@ -84,8 +84,8 @@ The app is a static export (`output: "export"`), so any static host can serve `o
 
 | | desktop | mobile |
 | --- | --- | --- |
-| pixel ratio | 1 to 1.5 | 1 |
-| antialiasing | on | off |
+| pixel ratio | 1 to 1.5 | 1 to 2 |
+| antialiasing | on | on |
 | shadows | character and sakura | none |
 | vegetation | all | thinned per node; some nodes hidden |
 
