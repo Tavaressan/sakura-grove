@@ -29,7 +29,7 @@ All except the last use the proposed lights below.
 
 | Measure | Value |
 |---|---|
-| Size | 1,551,136 bytes (885,297 gzipped) |
+| Size | 1,551,152 bytes (885,164 gzipped) |
 | Meshes | 24, one draw call each |
 | Triangles stored / drawn | 46,817 / 321,259 with every instance |
 | Materials / textures | 7 / 0 (vertex colors only) |
@@ -75,10 +75,10 @@ Instances are stored in shuffled order, so a lower `InstancedMesh.count` thins a
 
 | Node | Position (x, y, z) | Meaning |
 |---|---|---|
-| `Marker_Character` | 0.6, 0, 0.5 | Equals `CHARACTER_POSITION` |
+| `Marker_Character` | 1.45, 0, -0.45 | Equals `CHARACTER_POSITION` |
 | `Marker_LyingPose` | 10.6, 2.22, -6.6 | Level spot on the crown of the rise, for the future lying pose |
 | `Marker_LyingView_Target` | 0, 1.2, -60 | Where that view looks, down the lake |
-| `Marker_Blossom_Face` | 0.81, 1.64, 0.735 | Tip of the low branch |
+| `Marker_Blossom_Face` | 1.63, 1.64, -0.71 | Tip of the low branch |
 
 ## Source, license and export
 
@@ -113,7 +113,7 @@ IDs are those of the [reference matrix](../../../references/reference-matrix.md)
 
 ### Conflicts
 
-- **C-04 (blossom side).** `Sakura_LowBranch_*` puts blossom at face height about 0.6 m in front of the character. It stays right of the head in the hero view. It is a separate node, so #24 can keep, move or hide it.
+- **C-04 (blossom side).** `Sakura_LowBranch_*` puts blossom at face height just above the finger he raises in `LookAtSakura`. It is a separate node, so #24 can keep, move or hide it.
 - **C-06 (time of day).** Daylight from ENV-003, layout from ENV-001. Lake color is interpretation. No dusk value is baked in; the ground under trees is slightly darker as contact shade, which holds at any hour.
 - **C-07 (rise and lake).** Resolved by the owner: the rise overlooks the lake, as a deliberate composition. No photograph shows both together.
 - **C-08 (blossom density).** Structure follows the photographs. Bloom is **fuller than the photographs**, as a stylization, so the hero tree still reads as the pink anchor at distance.

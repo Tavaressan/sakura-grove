@@ -49,7 +49,7 @@ export function SakuraGroveScene({ quality, onModelSettled }: Props) {
     <>
       <fog attach="fog" args={["#d7dccb", 30, 190]} />
       <hemisphereLight args={["#e4edf5", "#c4ac7c", 2.3]} />
-      {/* Over the hero camera's shoulder, so the face is lit in every view. */}
+      {/* Over the opening camera's shoulder: it lights his back there and his cheek in the profile. */}
       <directionalLight
         position={[1.5, 8, 9]}
         intensity={2.7}

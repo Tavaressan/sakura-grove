@@ -1,9 +1,5 @@
 import type { Vector3Tuple } from "three";
-import {
-  CHARACTER_FACING_Y,
-  CHARACTER_POSITION,
-  SAKURA_POSITION,
-} from "../scene/layout";
+import { CHARACTER_FACING_Y, CHARACTER_POSITION } from "../scene/layout";
 
 /**
  * A point of interest on the journey. The camera arrives at `at` and rests
@@ -30,13 +26,7 @@ export type Waypoint = {
   narrow?: Partial<Pick<Waypoint, "position" | "target" | "fov" | "minHfov">>;
 };
 
-/** A point given from where the character stands, in world axes. */
-const fromCharacter = (x: number, y: number, z: number): Vector3Tuple => [
-  CHARACTER_POSITION[0] + x,
-  CHARACTER_POSITION[1] + y,
-  CHARACTER_POSITION[2] + z,
-];
-/** The same in his own axes: ahead of him, to his right, and above the ground. */
+/** A point in the character's own axes: ahead of him, to his right, above the ground. */
 const besideCharacter = (
   ahead: number,
   right: number,
@@ -44,32 +34,26 @@ const besideCharacter = (
 ): Vector3Tuple => {
   const sin = Math.sin(CHARACTER_FACING_Y);
   const cos = Math.cos(CHARACTER_FACING_Y);
-  return fromCharacter(
-    ahead * sin - right * cos,
-    up,
-    ahead * cos + right * sin,
-  );
+  return [
+    CHARACTER_POSITION[0] + ahead * sin - right * cos,
+    CHARACTER_POSITION[1] + up,
+    CHARACTER_POSITION[2] + ahead * cos + right * sin,
+  ];
 };
-/** A point over the line from the character (0) to the sakura (1). */
-const towardSakura = (t: number, y: number): Vector3Tuple => [
-  CHARACTER_POSITION[0] + (SAKURA_POSITION[0] - CHARACTER_POSITION[0]) * t,
-  y,
-  CHARACTER_POSITION[2] + (SAKURA_POSITION[2] - CHARACTER_POSITION[2]) * t,
-];
 
+// He stands facing the sakura. The journey opens behind him, sharing his view of
+// the tree, and comes around his right side to the profile.
 export const WAYPOINTS: readonly Waypoint[] = [
   {
     id: "arrival",
     at: 0,
     hold: 0.15,
-    position: fromCharacter(-0.35, 1.55, 4.6),
-    target: fromCharacter(-0.1, 1.45, 0),
-    fov: 42,
+    position: besideCharacter(-4.4, 1.7, 1.7),
+    target: besideCharacter(0.1, -0.35, 1.7),
+    fov: 44,
     narrow: {
-      // Far enough back for the crown of the sakura, and aimed low so that his feet
-      // stay above the copy.
-      position: fromCharacter(-1.25, 1.5, 4.8),
-      target: fromCharacter(0.6, 0.7, 0),
+      position: besideCharacter(-5.3, 2, 1.7),
+      target: besideCharacter(0.6, 0, 0.8),
       fov: 57,
       minHfov: 35,
     },
@@ -78,8 +62,8 @@ export const WAYPOINTS: readonly Waypoint[] = [
     id: "grove",
     at: 0.5,
     hold: 0.1,
-    position: fromCharacter(-2.6, 1.7, 4.4),
-    target: towardSakura(0.55, 1.9),
+    position: besideCharacter(-3.8, 4.4, 1.9),
+    target: besideCharacter(1.2, 0, 1.9),
     fov: 42,
     minHfov: 34,
   },
@@ -87,11 +71,16 @@ export const WAYPOINTS: readonly Waypoint[] = [
     id: "profile",
     at: 1,
     hold: 0,
-    // Square to his right side (POSE-001), under the tree.
-    position: besideCharacter(0.15, 4.2, 1.45),
-    target: besideCharacter(0.15, 0, 1.3),
+    // His right side (POSE-001), with the tree ahead of him. A step back from square,
+    // so that no trunk stands behind his face and hand.
+    position: besideCharacter(-0.9, 4.3, 1.45),
+    target: besideCharacter(0.85, 0, 1.4),
     fov: 40,
-    minHfov: 24,
+    narrow: {
+      position: besideCharacter(-1.6, 4.6, 1.45),
+      target: besideCharacter(0.8, 0, 1.4),
+      minHfov: 31,
+    },
   },
 ];
 

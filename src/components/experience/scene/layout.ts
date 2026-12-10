@@ -10,14 +10,11 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const CHARACTER_MODEL_URL = `${BASE_PATH}/models/character/vitor-character.glb`;
 export const ENVIRONMENT_MODEL_URL = `${BASE_PATH}/models/environment/grove-environment.glb`;
 
-/** On the path, with the soles on the ground (it is 2 cm above zero there). */
-export const CHARACTER_POSITION: Vec3 = [0.6, 0.02, 0.5];
+/** Beside the path, with the soles on the ground (it is 2 cm above zero there). */
+export const CHARACTER_POSITION: Vec3 = [1.45, 0.02, -0.45];
 /**
- * Turned from +Z toward the sakura: three-quarter for the hero camera and, from
- * his right side, in front of the tree. The low branch ends at the finger he
- * raises, so a new angle means a new `BLOSSOM_FACE` in the generator.
+ * Turned from +Z to face the sakura, 2.9 m ahead of him. The low branch ends at
+ * the finger he raises, so a new place or angle means a new `BLOSSOM_FACE` in
+ * the generator.
  */
-export const CHARACTER_FACING_Y = 0.6;
-
-/** Foot of the trunk. The tree is about 6.3 m tall. */
-export const SAKURA_POSITION: Vec3 = [3.4, 0, -2.6];
+export const CHARACTER_FACING_Y = 2.4;

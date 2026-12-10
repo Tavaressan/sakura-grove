@@ -29,7 +29,7 @@ SEED = 23
 rng = np.random.default_rng(SEED)
 
 # --- Contract with scene/layout.ts ------------------------------------------
-CHARACTER = np.array([0.6, 0.0, 0.5])
+CHARACTER = np.array([1.45, 0.0, -0.45])
 SAKURA = np.array([3.4, 0.0, -2.6])
 LAKE_LEVEL = -0.4
 RISE_CENTER = np.array([11.5, -6.8])  # x, z
@@ -431,14 +431,14 @@ def small_sakura():
 
 # Just above the raised finger of the LookAtSakura clip, for a character standing
 # at CHARACTER and turned by CHARACTER_FACING_Y (scene/layout.ts).
-BLOSSOM_FACE = (0.81, 1.64, 0.735)
+BLOSSOM_FACE = (1.63, 1.64, -0.71)
 
 
 def low_branch():
     """Long low limb of the hero sakura ending at face height in front of the
-    character (POSE-001, C-04). Scene space; kept out of the hero line of sight."""
+    character, who stands facing the tree (POSE-001, C-04). Scene space."""
     t = Tree()
-    pts = polyline([(2.68, 2.42, -2.55), (2.62, 2.68, -1.85), (2.5, 2.66, -1.05), (2.3, 2.64, -0.35), (1.85, 2.48, 0.25), (1.28, 2.14, 0.68), BLOSSOM_FACE], 4)
+    pts = polyline([(2.68, 2.42, -2.55), (2.64, 2.66, -2.2), (2.52, 2.7, -1.82), (2.36, 2.62, -1.48), (2.16, 2.42, -1.18), (1.9, 2.07, -0.92), BLOSSOM_FACE], 4)
     tube(t.mesh, pts, np.interp(np.linspace(0, 1, len(pts)), [0, 0.5, 1], [0.07, 0.034, 0.009]), SAKURA_BARK, 6)
     for at, d, length in [
         (8, (0.5, 0.8, 0.4), 0.6), (12, (-0.3, 0.8, 0.5), 0.7), (15, (0.5, 0.4, 0.8), 0.6), (18, (-0.4, 0.8, 0.3), 0.45), (21, (0.2, 0.1, 0.9), 0.35),

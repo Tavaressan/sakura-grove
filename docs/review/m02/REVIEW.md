@@ -8,6 +8,14 @@ Issue [#25](https://github.com/Tavaressan/sakura-grove/issues/25), epic [#19](ht
 2. Look at the [new phone hero](./final/hero-mobile.jpg). The framing was approved before this review changed it.
 3. Approve, or not, the motion of the four animations ([recording](./final/walkthrough.mp4)). It was merged but never reviewed.
 
+## Update, 2026-12-10: the opening view
+
+The owner asked for a new opening: **the camera starts behind the character, with the sakura ahead of him, and comes around to the profile, where he poses with the tree.** This replaces the three-quarter hero of deviation 9.
+
+- He now faces the tree, 2.9 m from its trunk (he was 4.2 m away, turned to a low branch only). The low branch was rebuilt to end at his raised finger.
+- His face is not visible in the hero; it first shows on the way to the profile.
+- Captures: [hero](./opening/hero-desktop.jpg), [grove](./opening/grove-desktop.jpg), [profile](./opening/profile-desktop.jpg); phone [hero](./opening/hero-mobile.jpg), [profile](./opening/profile-mobile.jpg). The hero, grove and profile captures and the recording below show the earlier framing.
+
 ## Captures
 
 | View | Files |
@@ -129,7 +137,7 @@ The hidden tab was simulated through `document.visibilityState`. A screen reader
 | 6 | Phone on its side and 200% zoom: text over the character's legs. 400%: text under the header | UNINTENTIONAL | **Fixed** |
 | 7 | Phone menu: "Source" was off screen, with no sign of it; links 16 px tall | UNINTENTIONAL | **Fixed:** the link to "About the prototype" now says "About"; links are 36 px tall |
 | 8 | "About" text and README still described M01; the profile state compared against a literal `1`; environment README numbers | UNINTENTIONAL | **Fixed** |
-| 9 | He looks past the visitor, toward the tree | REINTERPRETED | Approved by the owner |
+| 9 | He looks past the visitor, toward the tree | REINTERPRETED | Approved by the owner, then replaced on 2026-12-10 (see the update above) |
 | 10 | Fuller blossom than in the photographs (C-08); the rise overlooks the lake (C-07) | REINTERPRETED | Deliberate; C-07 is the owner's decision |
 | 11 | `Walk` and `LyingDown` have no photograph behind them | REINTERPRETED | Awaits the owner's look at the motion |
 | 12 | Reflections and lights on the far bank (ENV-001), branches over the view from the rise (ENV-003), young leaves (ENV-005) | LOST | Accepted; reflections and dusk are out of scope |
