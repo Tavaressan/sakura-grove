@@ -1,5 +1,6 @@
 import {
   CASE_STUDY_SECTIONS,
+  hasNoUrl,
   type Claim,
   type Project,
   type Section,
@@ -10,6 +11,7 @@ export const MAX_PROJECTS = 6;
 export const MAX_NAME_LENGTH = 32;
 export const MAX_ONE_LINER_LENGTH = 100;
 export const MAX_TANZAKU_STACK = 3;
+export const MAX_FIGURES = 5;
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -43,12 +45,31 @@ export function validateProjects(projects: readonly Project[]): void {
     for (const e of p.evidence) {
       if (ids.has(e.id)) fail(`${p.id}: duplicate evidence id ${e.id}`);
       ids.add(e.id);
-      if (!e.url.startsWith("https://")) fail(`${p.id}/${e.id}: url not https`);
+      if (hasNoUrl(e)) {
+        if (e.url !== undefined) fail(`${p.id}/${e.id}: unlinked evidence has a url`);
+        if (!e.checkedOn) fail(`${p.id}/${e.id}: unlinked evidence needs checkedOn`);
+      } else if (!e.url?.startsWith("https://")) {
+        fail(`${p.id}/${e.id}: public evidence needs an https url`);
+      }
     }
     const check = (id: string, where: string) => {
       if (!ids.has(id)) fail(`${p.id}/${where}: unknown evidence "${id}"`);
     };
     check(p.primaryEvidence, "primaryEvidence");
+
+    const figures = p.figures ?? [];
+    if (figures.length > MAX_FIGURES) fail(`${p.id}: too many figures`);
+    for (const f of figures) {
+      const dir = `/projects/${p.slug}/`;
+      if (!f.src.startsWith(dir) || !/\.(avif|webp)$/.test(f.src)) {
+        fail(`${p.id}: figure ${f.src} must be an avif/webp under ${dir}`);
+      }
+      if (!(f.width > 0 && f.height > 0)) fail(`${p.id}: figure ${f.src} size`);
+      if (f.alt.trim() === "" || f.caption.trim() === "") {
+        fail(`${p.id}: figure ${f.src} needs alt and caption`);
+      }
+      for (const id of f.evidence) check(id, `figure ${f.src}`);
+    }
 
     for (const { key } of CASE_STUDY_SECTIONS) {
       const section = p[key] as Section<Claim | { evidence: readonly string[] }>;

@@ -14,16 +14,48 @@ export type EvidenceKind =
   | "documentation"
   | "live-demo"
   | "package"
-  | "screenshot";
+  | "screenshot"
+  // Visitors cannot open these: a private repository or document the owner
+  // consulted. They have a label and a date, never a url.
+  | "private-repository"
+  | "private-document"
+  // Public, but its address is deliberately not listed here (owner decision).
+  | "unlinked-public";
 
-/** A real, public source a claim can point to. */
+/**
+ * A source a claim points to. Linkable kinds carry an https `url`. Private
+ * kinds are shown as "consulted by the author, not available to visitors" and
+ * unlinked-public ones as "public, address not listed here", so the page never
+ * implies the reader can check what they cannot.
+ */
 export interface Evidence {
   readonly id: EvidenceId;
   readonly kind: EvidenceKind;
   readonly label: string;
-  readonly url: string;
+  readonly url?: string;
   /** ISO date when the source was last checked by hand, when it can change. */
   readonly checkedOn?: string;
+}
+
+export const hasNoUrl = (e: Evidence): boolean =>
+  e.kind === "private-repository" ||
+  e.kind === "private-document" ||
+  e.kind === "unlinked-public";
+
+export const isPrivateEvidence = (e: Evidence): boolean =>
+  e.kind === "private-repository" || e.kind === "private-document";
+
+/** An optional, lightweight image. Files live under public/projects/<slug>/. */
+export interface Figure {
+  /** Site-relative path, e.g. "/projects/cafey/app-home-prototype.avif". */
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  /** English alternative text describing what the image shows. */
+  readonly alt: string;
+  /** Visible caption. Must say when the image shows a prototype. */
+  readonly caption: string;
+  readonly evidence: readonly [EvidenceId, ...EvidenceId[]];
 }
 
 /**
@@ -97,6 +129,8 @@ export interface Project {
   readonly results: Section<Claim>;
   readonly limitations: Section<Claim>;
   readonly evidence: readonly Evidence[];
+  /** Optional images for the case study. At most MAX_FIGURES. */
+  readonly figures?: readonly Figure[];
 }
 
 // Authoring helpers keep the data files short and uniform.

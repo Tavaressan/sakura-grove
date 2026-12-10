@@ -17,7 +17,8 @@ function EvidenceLinks({
   evidence: ReadonlyMap<string, Evidence>;
   projectId: string;
 }) {
-  const known = ids.filter((id) => evidence.has(id));
+  // Only sources a visitor can open are referenced inline.
+  const known = ids.filter((id) => evidence.get(id)?.url);
   if (known.length === 0) return null;
   return (
     <span className="evidence-refs">
@@ -34,12 +35,15 @@ function EvidenceLinks({
   );
 }
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const isClaim = (item: object): item is Claim => "kind" in item;
 
 export function CaseStudy({ project }: { project: Project }) {
   const evidence = new Map(project.evidence.map((e) => [e.id, e]));
   const primary = evidence.get(project.primaryEvidence);
   const titleId = `${project.id}-title`;
+  const linkable = project.evidence.filter((e) => e.url);
 
   const renderClaim = (c: Claim, i: number) => (
     <li key={i} data-claim={c.kind}>
@@ -61,18 +65,40 @@ export function CaseStudy({ project }: { project: Project }) {
         <h1 id={titleId}>{project.name}</h1>
         <p>{project.oneLiner}</p>
         <p>
-          {primary ? <a href={primary.url}>{primary.label}</a> : null}
+          {primary?.url ? (
+            <a href={primary.url}>{primary.label}</a>
+          ) : (
+            primary?.label
+          )}
         </p>
       </header>
+      {project.figures?.length ? (
+        <div className="case-study-figures">
+          {project.figures.map((f) => (
+            <figure key={f.src}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${BASE_PATH}${f.src}`}
+                width={f.width}
+                height={f.height}
+                alt={f.alt}
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>{f.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : null}
       {CASE_STUDY_SECTIONS.map(({ key, heading }) => {
         const headingId = `${project.id}-${key}`;
         const section = project[key];
+        // A missing section is simply not shown.
+        if (section.status === "unknown") return null;
         return (
           <section key={key} aria-labelledby={headingId}>
             <h2 id={headingId}>{heading}</h2>
-            {section.status === "unknown" ? (
-              <p data-unknown>Not documented: {section.note}</p>
-            ) : key === "stack" ? (
+            {key === "stack" ? (
               <ul>
                 {(project.stack.status === "known"
                   ? project.stack.items
@@ -96,17 +122,18 @@ export function CaseStudy({ project }: { project: Project }) {
           </section>
         );
       })}
-      <section aria-labelledby={`${project.id}-evidence`}>
-        <h2 id={`${project.id}-evidence`}>Evidence and links</h2>
-        <ol>
-          {project.evidence.map((e) => (
-            <li key={e.id} id={`${project.id}-evidence-${e.id}`}>
-              <a href={e.url}>{e.label}</a>
-              {e.checkedOn ? ` (checked ${e.checkedOn})` : null}
-            </li>
-          ))}
-        </ol>
-      </section>
+      {linkable.length > 0 ? (
+        <section aria-labelledby={`${project.id}-evidence`}>
+          <h2 id={`${project.id}-evidence`}>Links</h2>
+          <ul>
+            {linkable.map((e) => (
+              <li key={e.id} id={`${project.id}-evidence-${e.id}`}>
+                <a href={e.url}>{e.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </article>
   );
 }
