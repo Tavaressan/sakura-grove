@@ -4,6 +4,8 @@ Issue [#35](https://github.com/Tavaressan/sakura-grove/issues/35), deviation 14 
 
 The hero paints a still of its opening view until the live scene fades in over it, and keeps it where there is no scene. It replaces the dark M01 gradients.
 
+**Redone on 2026-12-10** for the gray trousers ([#51](https://github.com/Tavaressan/sakura-grove/issues/51)): the three stills and the six captures. 1440x900 and 390x844 were measured again, with the same result; the other numbers are from the first version.
+
 | View | Still | Live scene | With the text, no WebGL |
 | --- | --- | --- | --- |
 | Desktop, 1440x900 | [still](./still-1440x900.jpg) | [live](./live-1440x900.jpg) | [page](./no-webgl-1440x900.jpg) |
