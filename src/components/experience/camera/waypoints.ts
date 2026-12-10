@@ -66,10 +66,12 @@ export const WAYPOINTS: readonly Waypoint[] = [
     target: fromCharacter(-0.1, 1.45, 0),
     fov: 42,
     narrow: {
-      position: fromCharacter(-1, 1.5, 3.7),
-      target: fromCharacter(0.3, 0.5, 0),
-      fov: 50,
-      minHfov: 31,
+      // Far enough back for the crown of the sakura, and aimed low so that his feet
+      // stay above the copy.
+      position: fromCharacter(-1.25, 1.5, 4.8),
+      target: fromCharacter(0.6, 0.7, 0),
+      fov: 57,
+      minHfov: 35,
     },
   },
   {

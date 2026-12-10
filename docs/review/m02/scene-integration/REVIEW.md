@@ -2,7 +2,7 @@
 
 Issue [#24](https://github.com/Tavaressan/sakura-grove/issues/24). Reference IDs are those of the [reference matrix](../../../references/reference-matrix.md). The photographs are private: every capture shows only the models.
 
-**Waiting for the owner:** the framing has not been reviewed. The self-assessment below is not an approval.
+**Framing approved by the owner** on 2026-12-09, with the character in three-quarter view in the hero. The self-assessment below predates the approval.
 
 ## What changed
 

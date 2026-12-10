@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { snapToWaypoint } from "../camera/interpolate";
+import { WAYPOINTS } from "../camera/waypoints";
 import type { QualityProfile } from "../runtime/quality";
 import {
   readJourneyProgress,
@@ -10,10 +11,11 @@ import type { CharacterState } from "./characterAnimator";
 import { Environment } from "./Environment";
 import { ModelBoundary } from "./ModelBoundary";
 
-// He reaches for the blossom while the profile (the end of the journey) is the
-// nearest view.
+const PROFILE_AT = WAYPOINTS.find((w) => w.id === "profile")?.at;
+
+// He reaches for the blossom while the profile is the nearest view.
 const stateAt = (progress: number): CharacterState =>
-  snapToWaypoint(progress) === 1 ? "LookAtSakura" : "Idle";
+  snapToWaypoint(progress) === PROFILE_AT ? "LookAtSakura" : "Idle";
 
 /** Follows the scroll, but only re-renders when the state changes. */
 function useCharacterState() {

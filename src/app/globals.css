@@ -225,9 +225,9 @@ html[data-scene="static"] .journey {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  height: 100svh;
+  min-height: 100svh; /* taller copy (zoom, short screens) grows down, not under the header */
   max-width: 36rem;
-  padding: 6rem clamp(1rem, 4vw, 3rem) clamp(2rem, 8vh, 5rem);
+  padding: 9rem clamp(1rem, 4vw, 3rem) clamp(2rem, 8vh, 5rem);
   text-shadow: 0 1px 12px rgb(23 26 23 / 0.6);
 }
 
@@ -298,10 +298,16 @@ html[data-scene="static"] .journey {
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 1.25rem;
-    padding: 0.4rem 0.4rem 0.6rem;
+    padding: 0 0.4rem 0.2rem;
     margin: 0 -0.4rem;
     white-space: nowrap;
     scrollbar-width: thin;
+  }
+
+  /* A finger needs a taller target than a line of text. */
+  .site-header nav a {
+    display: inline-block;
+    padding-block: 0.4rem;
   }
 }
 
@@ -322,6 +328,29 @@ html[data-scene="static"] .journey {
   pointer-events: none;
 }
 
+/* The scrim fades out below the copy too, or scrolling shows its straight edge. */
+.hero-copy::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 100%;
+  right: -14rem;
+  left: 0;
+  height: 14rem;
+  background: radial-gradient(
+    ellipse 100% 100% at 0% 0%,
+    rgb(23 26 23 / 0.82),
+    rgb(23 26 23 / 0.62) 45%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* With no track to scroll through, that would cover the next section. */
+html[data-scene="static"] .hero-copy::after {
+  display: none;
+}
+
 /* Narrow: the copy spans the width, under the character. */
 @media (max-width: 56rem) {
   .hero-copy {
@@ -340,6 +369,37 @@ html[data-scene="static"] .journey {
       rgb(23 26 23 / 0.86),
       rgb(23 26 23 / 0.7) 24%,
       transparent 48%
+    );
+  }
+
+  .hero-copy::after {
+    right: 0;
+    background: linear-gradient(to bottom, rgb(23 26 23 / 0.86), transparent);
+  }
+}
+
+/* Short and wide (a phone on its side, or 200% zoom): the character stands in the
+   middle again, so the copy keeps to his left. */
+@media (max-width: 56rem) and (min-aspect-ratio: 7/5) {
+  .lede {
+    max-width: 42vw;
+  }
+
+  .hero-copy::before {
+    background: linear-gradient(
+      to right,
+      rgb(23 26 23 / 0.82),
+      rgb(23 26 23 / 0.6) 45%,
+      transparent 72%
+    );
+  }
+
+  .hero-copy::after {
+    background: radial-gradient(
+      ellipse 72% 100% at 0% 0%,
+      rgb(23 26 23 / 0.82),
+      rgb(23 26 23 / 0.6) 62%,
+      transparent
     );
   }
 }

@@ -28,7 +28,7 @@ export default function Home() {
               <a href="#profile">Profile view</a>
             </li>
             <li>
-              <a href="#about">About the prototype</a>
+              <a href="#about">About</a>
             </li>
             <li>
               <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
@@ -73,8 +73,9 @@ export default function Home() {
         <section id="about" className="about" aria-labelledby="about-title">
           <h2 id="about-title">About the prototype</h2>
           <p>
-            This is milestone M01, The First Walk: a focused prototype of the
-            camera journey. Project case studies arrive in later milestones.
+            This is milestone M02, Character and Place: the first version of the
+            character and of the lakeside grove. Project case studies arrive in
+            later milestones.
           </p>
         </section>
       </main>

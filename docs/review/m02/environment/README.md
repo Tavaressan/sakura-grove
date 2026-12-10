@@ -7,7 +7,7 @@ Issue [#23](https://github.com/Tavaressan/sakura-grove/issues/23). Environment a
 | [`public/models/environment/grove-environment.glb`](../../../../public/models/environment/grove-environment.glb) | The runtime asset |
 | [`assets/blender/environment/build_grove.py`](../../../../assets/blender/environment/build_grove.py) | Generator: the source of the asset. No `.blend` is kept |
 
-> **Since [#24](https://github.com/Tavaressan/sakura-grove/issues/24):** the low branch ends above the character's raised finger, the crown of the rise is level around `Marker_LyingPose` (10.6, 2.22, -6.6), `Marker_Blossom_Face` is at (0.81, 1.64, 0.735), and the ground has 15,278 triangles. The renders and numbers below are from before that; current ones are in the [scene integration review](../scene-integration/REVIEW.md).
+> **Updated since #23.** In [#24](https://github.com/Tavaressan/sakura-grove/issues/24) the low branch moved above the character's raised finger, the crown of the rise became level around `Marker_LyingPose`, and the ground mesh became coarser. In [#25](https://github.com/Tavaressan/sakura-grove/issues/25) the open branch ends were closed. The asset facts below are current. The renders and the notes are from #23; current captures and the cost in the scene are in the [M02 review](../REVIEW.md).
 
 ## Renders
 
@@ -29,10 +29,9 @@ All except the last use the proposed lights below.
 
 | Measure | Value |
 |---|---|
-| Size | 1,646,004 bytes (946,875 gzipped) |
-| Draw calls | 24 (measured, hero view) |
-| Triangles stored / drawn | 50,810 / 324,622 with every instance |
-| Drawn with every instanced group at half count | 180,356 (measured) |
+| Size | 1,551,136 bytes (885,297 gzipped) |
+| Meshes | 24, one draw call each |
+| Triangles stored / drawn | 46,817 / 321,259 with every instance |
 | Materials / textures | 7 / 0 (vertex colors only) |
 | Extensions | `EXT_mesh_gpu_instancing` (required), `KHR_materials_unlit` (both built into three's `GLTFLoader`) |
 
@@ -44,21 +43,21 @@ Each child is one draw call. "Count" is the number of instances.
 
 | Group | Child | Triangles | Count | Reduce on mobile |
 |---|---|---|---|---|
-| `Terrain` | `Terrain_Ground` | 19,872 | 1 | no |
+| `Terrain` | `Terrain_Ground` | 15,278 | 1 | no |
 | | `Terrain_Stones` | 20 | 70 | hide |
 | | `Shore_Rail` | 192 | 1 | no |
 | `Lake` | `Lake_Water` | 5,148 | 1 | no |
 | `Horizon` | `Horizon_Hills` | 1,680 | 1 | no |
 | | `Horizon_Sky` | 8,208 | 1 | no |
-| `Sakura` | `Sakura_Hero_Wood` | 4,552 | 1 | no |
+| `Sakura` | `Sakura_Hero_Wood` | 4,842 | 1 | no |
 | | `Sakura_Hero_Blossoms` | 64 | 499 | lower count |
-| | `Sakura_LowBranch_Wood` | 736 | 1 | no |
+| | `Sakura_LowBranch_Wood` | 756 | 1 | no |
 | | `Sakura_LowBranch_Blossoms` | 64 | 59 | lower count |
-| | `Sakura_Grove_Wood` | 1,448 | 6 | **never lower** |
+| | `Sakura_Grove_Wood` | 1,536 | 6 | **never lower** |
 | | `Sakura_Grove_Blossoms` | 36 | 586 | lower count |
 | | `Sakura_FallenPetals` | 2 | 260 | hide |
-| `Trees` | `Trees_Overhang_Wood` | 1,856 | 1 | no |
-| | `Trees_Open_Wood` | 1,622 | 3 | **never lower** |
+| `Trees` | `Trees_Overhang_Wood` | 1,964 | 1 | no |
+| | `Trees_Open_Wood` | 1,717 | 3 | **never lower** |
 | | `Trees_Near_Leaves` | 96 | 330 | lower count |
 | | `TreeLine_Araucaria` | 3,368 | 4 | no |
 | | `TreeLine_Spreading` | 616 | 37 | lower count |
@@ -77,9 +76,9 @@ Instances are stored in shuffled order, so a lower `InstancedMesh.count` thins a
 | Node | Position (x, y, z) | Meaning |
 |---|---|---|
 | `Marker_Character` | 0.6, 0, 0.5 | Equals `CHARACTER_POSITION` |
-| `Marker_LyingPose` | 10.6, 2.23, -6.6 | Crown of the rise, for the future lying pose |
+| `Marker_LyingPose` | 10.6, 2.22, -6.6 | Level spot on the crown of the rise, for the future lying pose |
 | `Marker_LyingView_Target` | 0, 1.2, -60 | Where that view looks, down the lake |
-| `Marker_Blossom_Face` | 1.1, 1.56, 1.1 | Tip of the low branch |
+| `Marker_Blossom_Face` | 0.81, 1.64, 0.735 | Tip of the low branch |
 
 ## Source, license and export
 
