@@ -22,6 +22,7 @@ Two owner-facing items and one loading/fallback task are explicitly tracked alon
 - [Issue #35 — Replace the M01 static background with an M02 scene still](https://github.com/Tavaressan/sakura-grove/issues/35). The current fallback is visually stale and can remain visible for about 15 seconds on simulated slow 4G. Provide wide and portrait stills that match the live opening composition without worsening first contentful paint.
 - [Issue #39 — Review M02 motion and retest on a real phone](https://github.com/Tavaressan/sakura-grove/issues/39). The four clips exist, but owner approval is not recorded. Mobile antialiasing/pixel ratio changed after the first real-phone test, so smoothness needs a new check.
 - M02 review records a phone test as incomplete, not as a failed performance result. Record device/browser and observed behavior; do not generalize beyond the tested device.
+- [Issue #47 — Evaluate the alternate Man in Suit character FBX](https://github.com/Tavaressan/sakura-grove/issues/47). This is an optional character-quality investigation, not an approved replacement. Keep the current character and approved outfit direction until the candidate passes visual, rig/animation, runtime and license checks and the owner approves the comparison.
 
 These items should be addressed early, but do not silently expand M03 into a second environment-polish milestone.
 
@@ -91,6 +92,7 @@ The existing architecture remains authoritative unless an ADR justifies a change
 |---|---|---|
 | 0 | [#35](https://github.com/Tavaressan/sakura-grove/issues/35) | M02 scene still and static fallback |
 | 0 | [#39](https://github.com/Tavaressan/sakura-grove/issues/39) | Owner animation review and real-phone retest |
+| 0 (optional) | [#47](https://github.com/Tavaressan/sakura-grove/issues/47) | Evaluate alternate character FBX; adopt only after owner approval |
 | 1 | [#40](https://github.com/Tavaressan/sakura-grove/issues/40) | Curated projects and typed case-study content model |
 | 2 | [#41](https://github.com/Tavaressan/sakura-grove/issues/41) | Tanabata branch and tanzaku assets |
 | 3 | [#42](https://github.com/Tavaressan/sakura-grove/issues/42) | Focus/reveal interaction and accessible case-study activation |
