@@ -62,7 +62,12 @@ class SceneErrorBoundary extends Component<
  * underneath it (globals.css) are always present; this component only
  * adds the scene on top when it is safe to do so.
  */
-export function SceneStage() {
+export function SceneStage({
+  papers,
+}: {
+  /** Slugs of the projects that hang as papers, in order. */
+  papers: readonly string[];
+}) {
   const ref = useRef<HTMLDivElement>(null);
   // Without IntersectionObserver the scene can never start: begin in the static
   // fallback so the CSS state (data-scene="static") is applied from the first effect.
@@ -146,6 +151,7 @@ export function SceneStage() {
       {phase === "active" && quality && (
         <SceneErrorBoundary onError={fail}>
           <SceneCanvas
+            papers={papers}
             quality={quality}
             running={inView && tabVisible && !lost}
             onReady={onReady}

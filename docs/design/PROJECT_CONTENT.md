@@ -13,7 +13,7 @@
 | 4 | `up-barber` | UP Barber, a team project (dashboard and API tests) | Dashboard repository public and linked; API repository private, not linked |
 | 5 | `portfolio-gisele` | Gisele Tavares Portfolio, a Next.js and Sanity site | Private repository, consulted by the owner, not linked; the public site is linked |
 
-Five papers still read as curation rather than a catalogue. The count is `PROJECT_COUNT` in `src/content/projects/index.ts`, and #41 must derive the number of paper roles from it. `MAX_PROJECTS` in `validate.ts` is 6.
+Five papers still read as curation rather than a catalogue. The count is `PROJECT_COUNT` in `src/content/projects/index.ts`; the scene hangs one paper per project in that list. `MAX_PROJECTS` in `validate.ts` is 6.
 
 ## 2. Method
 
@@ -39,7 +39,7 @@ Code lives in `src/content/projects/`; it has no React or three imports, so it i
 - `Evidence` is a public source with an https `url`, or a source without a URL: `private-repository` and `private-document` (consulted by me, shown only as "Private repository") and `unlinked-public` (public, address deliberately not listed). Each carries a `checkedOn` date that is not shown. The page links only sources a visitor can open and never implies otherwise.
 - `Figure` is an optional image (AVIF or WebP under `public/projects/<slug>/`) with width, height, English alt text and a caption that says when the image shows a prototype. At most 5 per project.
 - `tanzaku.ts`: `toTanzaku(project)` derives the paper content (name, one line, up to three stack names, path) from the same record. Nothing is stored twice.
-- `validate.ts`: runs when the module loads. Nothing imports the module yet, so it does not guard the build today; it will once #42 imports it. It rejects a bad slug, duplicate id, dangling evidence reference, a URL on unlinked evidence, a missing URL on public evidence, over-long text, bad figures or more than 6 projects.
+- `validate.ts`: runs when the module loads. The home page imports the module, so it guards the build. It rejects a bad slug, duplicate id, dangling evidence reference, a URL on unlinked evidence, a missing URL on public evidence, over-long text, bad figures or more than 6 projects.
 - `src/components/case-study/CaseStudy.tsx`: server-renderable semantic HTML (article, headings, lists, figures with captions, links list). Sections marked as missing are not rendered. Rendered once through a temporary static route during this issue, which was removed; the real routes and styling belong to #42.
 
 URLs: `/projects/<slug>/` (see `projectPath`). Slugs are permanent; a retired project keeps its slug unused.
