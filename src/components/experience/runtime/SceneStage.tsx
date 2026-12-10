@@ -46,7 +46,7 @@ class SceneErrorBoundary extends Component<
 
   componentDidCatch(error: unknown) {
     console.error(
-      "[SceneStage] scene failed, falling back to CSS background",
+      "[SceneStage] scene failed, falling back to the still",
       error,
     );
     this.props.onError();
@@ -58,8 +58,8 @@ class SceneErrorBoundary extends Component<
 }
 
 /**
- * Decorative 3D layer behind the hero. The server-rendered HTML and the CSS
- * fallback background underneath it are always present; this component only
+ * Decorative 3D layer behind the hero. The server-rendered HTML and the still
+ * underneath it (globals.css) are always present; this component only
  * adds the scene on top when it is safe to do so.
  */
 export function SceneStage() {
@@ -127,7 +127,7 @@ export function SceneStage() {
 
   const fail = useCallback(() => setPhase("failed"), []);
   const onReady = useCallback(() => setReady(true), []);
-  // A lost context is transient: hide the canvas (the CSS fallback shows through),
+  // A lost context is transient: hide the canvas (the still shows through),
   // stop rendering, and come back on `webglcontextrestored`. Give up after a few losses.
   const onContextLost = useCallback(() => {
     lossCount.current += 1;
@@ -141,7 +141,7 @@ export function SceneStage() {
       ref={ref}
       className="scene-stage"
       aria-hidden="true"
-      data-ready={ready && !lost}
+      data-ready={phase === "active" && ready && !lost}
     >
       {phase === "active" && quality && (
         <SceneErrorBoundary onError={fail}>

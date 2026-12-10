@@ -76,7 +76,7 @@ The app is a static export (`output: "export"`), so any static host can serve `o
 
 ### Scene architecture (bootstrap)
 
-`src/app/page.tsx` is a Server Component with the semantic HTML identity and navigation. `src/components/experience/runtime/SceneStage.tsx` is the client boundary: it dynamically imports the R3F canvas with `ssr: false`, creates it only when the stage is near the viewport and WebGL is available, suspends the render loop (`frameloop="demand"`, with nothing requesting frames) when off-screen or the tab is hidden, and falls back to the CSS visual (always painted underneath) on WebGL, context-creation or context-loss failure.
+`src/app/page.tsx` is a Server Component with the semantic HTML identity and navigation. `src/components/experience/runtime/SceneStage.tsx` is the client boundary: it dynamically imports the R3F canvas with `ssr: false`, creates it only when the stage is near the viewport and WebGL is available, suspends the render loop (`frameloop="demand"`, with nothing requesting frames) when off-screen or the tab is hidden, and falls back to a still of the opening view (always painted underneath by `globals.css`) on WebGL, context-creation or context-loss failure.
 
 ### Quality, reduced motion and resilience
 
@@ -93,6 +93,6 @@ The composition and camera journey are identical; only cost changes. There is no
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): there is no scroll-linked camera travel and no smoothing. The camera jumps to the waypoint nearest to the scroll position (`snapToWaypoint`), so `#arrival`, `#grove` and `#profile` each show their composed view, and an in-place change of the preference applies immediately. Smooth scrolling and the stage fade-in are also disabled. Identity, content and navigation are plain HTML and unaffected.
 
-**Without WebGL** (probe fails, renderer creation throws, or too many context losses): the canvas is never shown, and the always-painted CSS scene (sunset gradient, sakura glow, tree silhouettes, path) stays behind the HTML identity and navigation. `html[data-scene="static"]` also shortens the scroll track to one screen, so there is no empty scrolling. If `IntersectionObserver` is missing, the scene simply never starts.
+**Without WebGL** (probe fails, renderer creation throws, or too many context losses): the canvas is never shown, and the still of the opening view stays behind the HTML identity and navigation. It is also what shows while the scene loads; how it is made: [scene still review](docs/review/m03/scene-still/REVIEW.md). `html[data-scene="static"]` also shortens the scroll track to one screen, so there is no empty scrolling. If `IntersectionObserver` is missing, the scene simply never starts.
 
 **Keyboard**: all links have a visible focus ring, there is a skip link, and the in-page destinations are plain `div`s (not landmarks) that show their name as a chip when focused by keyboard. The render loop is `demand` whenever the stage is off-screen or the tab is hidden, and nothing requests frames in that state.
