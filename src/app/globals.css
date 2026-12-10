@@ -170,51 +170,47 @@ html[data-scene="static"] .journey {
   top: 0;
   height: 100svh;
   overflow: hidden;
-  /* Static visual fallback: always painted, the scene fades in above it. */
-  background:
-    /* sakura canopy and glow, right third */
-    radial-gradient(
-      ellipse 22% 24% at 72% 30%,
-      rgb(240 196 207 / 0.85),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 34% 36% at 72% 30%,
-      rgb(240 196 207 / 0.3),
-      transparent 75%
-    ),
-    /* tree silhouettes */
-    linear-gradient(to bottom, transparent 42%, rgb(23 26 23 / 0.55) 42% 100%)
-      8% 0 / 5% 100% no-repeat,
-    linear-gradient(to bottom, transparent 30%, rgb(23 26 23 / 0.5) 30% 100%)
-      20% 0 / 4% 100% no-repeat,
-    linear-gradient(to bottom, transparent 36%, rgb(23 26 23 / 0.5) 36% 100%)
-      88% 0 / 4% 100% no-repeat,
-    /* path toward the horizon */
-    radial-gradient(
-        ellipse 14% 30% at 52% 100%,
-        rgb(184 154 114 / 0.55),
-        transparent 80%
-      ),
-    linear-gradient(
-      to bottom,
-      var(--sunlight) -40%,
-      var(--moss) 45%,
-      var(--forest) 75%,
-      var(--night)
-    );
-}
-
-/* Live scene: keep only the sky gradient. The decorative fallback layers (sakura
-   glow, silhouettes, path glow) would otherwise show through the transparent canvas. */
-.hero:has(.scene-stage[data-ready="true"]) {
+  /* The colors of the still, until it arrives or where AVIF is not supported. */
   background: linear-gradient(
     to bottom,
-    var(--sunlight) -40%,
-    var(--moss) 45%,
-    var(--forest) 75%,
-    var(--night)
+    #adc8d9,
+    #dbdad4 45%,
+    #90a8a3 60%,
+    #93914b 72%,
+    #ae915b
   );
+}
+
+/* Static fallback: a still of the opening view, under the scene, which fades in over
+   it. Scaled to cover, each one lines up with the live framing in its range of
+   shapes (camera/waypoints.ts). Made as in docs/review/m03/scene-still/REVIEW.md:
+   redo them when the opening view changes. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./stills/hero-wide.avif") center / cover;
+}
+
+/* The camera steps back below this shape (NARROW_ASPECT). */
+@media not all and (min-aspect-ratio: 7/5) {
+  .hero::before {
+    background-image: url("./stills/hero-narrow.avif");
+  }
+}
+
+/* And here it holds the horizontal field of view instead of the vertical (minHfov). */
+@media (max-aspect-ratio: 3/5) {
+  .hero::before {
+    background-image: url("./stills/hero-portrait.avif");
+  }
+}
+
+/* Once the scene has faded in, the still goes: it would show through the transparent
+   canvas of a scene whose environment failed to load. */
+.hero:has(.scene-stage[data-ready="true"])::before {
+  visibility: hidden;
+  transition: visibility 0s 600ms;
 }
 
 .hero-copy {
@@ -264,7 +260,8 @@ html[data-scene="static"] .journey {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene-stage {
+  .scene-stage,
+  .hero:has(.scene-stage[data-ready="true"])::before {
     transition: none;
   }
 }
