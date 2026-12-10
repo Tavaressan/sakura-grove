@@ -1,7 +1,7 @@
 // Quality profiles. One small, explicit switch between a full desktop scene and
 // a simpler mobile one. The scene is always the same composition and narrative;
-// the mobile profile only reduces cost (pixel ratio, antialiasing, shadows and
-// how much vegetation is drawn). New effects must be gated by a field here
+// the mobile profile only reduces cost (shadows and how much vegetation is
+// drawn). New effects must be gated by a field here
 // rather than added unconditionally.
 
 export type QualityId = "desktop" | "mobile";
@@ -32,8 +32,9 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
   },
   mobile: {
     id: "mobile",
-    dpr: [1, 1],
-    antialias: false,
+    // Phone screens are 2x to 3x: drawn at 1x, every edge is visibly jagged.
+    dpr: [1, 2],
+    antialias: true,
     shadows: false,
     environment: {
       Terrain_Stones: 0,

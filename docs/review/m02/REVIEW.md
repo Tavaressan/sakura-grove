@@ -16,6 +16,12 @@ The owner asked for a new opening: **the camera starts behind the character, wit
 - His face is not visible in the hero; it first shows on the way to the profile.
 - Captures: [hero](./opening/hero-desktop.jpg), [grove](./opening/grove-desktop.jpg), [profile](./opening/profile-desktop.jpg); phone [hero](./opening/hero-mobile.jpg), [profile](./opening/profile-mobile.jpg). The hero, grove and profile captures and the recording below show the earlier framing.
 
+## Update, 2026-12-10: first look on a real phone
+
+The owner opened the site on a phone: **no stutter, but jagged edges.** The mobile profile drew at pixel ratio 1 without antialiasing, on a screen of 2x to 3x. It now draws at up to 2x, with antialiasing.
+
+That is about four times the pixels, so smoothness has to be **checked again on the phone**. The phone model, loading time and heat were not recorded.
+
 ## Captures
 
 | View | Files |
