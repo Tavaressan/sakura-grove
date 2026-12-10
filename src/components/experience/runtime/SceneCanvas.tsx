@@ -73,7 +73,7 @@ function FrameController({
 
 export default function SceneCanvas(props: Props) {
   // Until both models have loaded or failed to (or one has, after PATIENCE_MS), the
-  // page keeps its CSS background instead of fading in an empty scene.
+  // page keeps its still instead of fading in an empty scene.
   const settled = useRef(new Set<string>());
   const onModelSettled = useCallback((name: string) => {
     settled.current.add(name);
