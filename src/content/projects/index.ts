@@ -11,8 +11,8 @@ export { toTanzaku, type TanzakuContent } from "./tanzaku";
 
 /**
  * The curated selection, in tanzaku order. This array is the single source of
- * truth for how many papers the scene hangs: the 3D layer must use
- * PROJECT_COUNT and never a literal number. The owner chose these projects;
+ * truth for how many papers the scene hangs: one per project (app/page.tsx),
+ * never a literal number. The owner chose these projects;
  * the case-study text still waits for the owner's approval
  * (docs/design/PROJECT_CONTENT.md).
  */
@@ -24,8 +24,7 @@ export const PROJECTS: readonly Project[] = [
   portfolioGisele,
 ];
 
-// Runs on import. No route imports this module yet; the check starts guarding
-// the build when #42 does.
+// Runs on import. The home page imports this module, so it guards the build.
 validateProjects(PROJECTS);
 
 export const PROJECT_COUNT = PROJECTS.length;

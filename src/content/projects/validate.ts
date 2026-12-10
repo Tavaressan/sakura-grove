@@ -7,6 +7,7 @@ import {
 } from "./schema";
 
 // Editorial limits. See docs/design/PROJECT_CONTENT.md.
+// The Tanabata branch has this many papers (assets/blender/environment/build_tanabata.py).
 export const MAX_PROJECTS = 6;
 export const MAX_NAME_LENGTH = 32;
 export const MAX_ONE_LINER_LENGTH = 100;
@@ -16,10 +17,9 @@ export const MAX_FIGURES = 5;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
- * Throws on the first rule broken. It runs when the content module loads.
- * Nothing imports the content module yet, so `npm run build` does not run this
- * today. It starts failing the build on broken content once the #42 routes
- * import `@/content/projects` (there is no unit test runner).
+ * Throws on the first rule broken. It runs when the content module loads, and
+ * the home page imports it, so broken content fails `npm run build` (there is
+ * no unit test runner).
  */
 export function validateProjects(projects: readonly Project[]): void {
   const fail = (message: string): never => {

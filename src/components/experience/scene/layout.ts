@@ -9,6 +9,7 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 /** Served from public/; the base path is set for GitHub Pages (next.config.ts). */
 export const CHARACTER_MODEL_URL = `${BASE_PATH}/models/character/vitor-character.glb`;
 export const ENVIRONMENT_MODEL_URL = `${BASE_PATH}/models/environment/grove-environment.glb`;
+export const TANABATA_MODEL_URL = `${BASE_PATH}/models/environment/tanabata.glb`;
 
 /** Beside the path, with the soles on the ground (it is 2 cm above zero there). */
 export const CHARACTER_POSITION: Vec3 = [1.45, 0.02, -0.45];

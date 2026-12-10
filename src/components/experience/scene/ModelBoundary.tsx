@@ -3,7 +3,7 @@ import { Component, Suspense, type ReactNode } from "react";
 type Props = {
   /** Names the model in the error log. */
   name: string;
-  onError: () => void;
+  onError?: () => void;
   children: ReactNode;
 };
 
@@ -20,7 +20,7 @@ export class ModelBoundary extends Component<Props, { failed: boolean }> {
 
   componentDidCatch(error: unknown) {
     console.error(`[${this.props.name}] model failed to load`, error);
-    this.props.onError();
+    this.props.onError?.();
   }
 
   render() {

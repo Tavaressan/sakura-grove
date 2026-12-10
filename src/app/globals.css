@@ -102,16 +102,16 @@ a:focus-visible {
 }
 
 .journey {
-  --journey-length: 400svh;
+  --journey-length: 520svh;
   position: relative;
   height: var(--journey-length);
 }
 
 /* Reduced motion: the camera snaps instead of travelling, so one screen per
-   destination is enough (3 waypoints = 300svh). Anchors follow the variable. */
+   destination is enough (4 waypoints = 400svh). Anchors follow the variable. */
 @media (prefers-reduced-motion: reduce) {
   .journey {
-    --journey-length: 300svh;
+    --journey-length: 400svh;
   }
 }
 

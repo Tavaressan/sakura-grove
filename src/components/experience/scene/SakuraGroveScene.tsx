@@ -10,6 +10,7 @@ import { Character } from "./Character";
 import type { CharacterState } from "./characterAnimator";
 import { Environment } from "./Environment";
 import { ModelBoundary } from "./ModelBoundary";
+import { Tanabata } from "./Tanabata";
 
 const PROFILE_AT = WAYPOINTS.find((w) => w.id === "profile")?.at;
 
@@ -27,6 +28,8 @@ function useCharacterState() {
 }
 
 type Props = {
+  /** Slugs of the projects that hang as papers, in order. */
+  papers: readonly string[];
   quality: QualityProfile;
   /** Called with the name of each model once it has loaded, or failed to. */
   onModelSettled: (name: string) => void;
@@ -34,7 +37,7 @@ type Props = {
 
 // Afternoon (ENV-003). Positions live in ./layout.ts; the camera is owned by the
 // journey and this scene never moves it. `quality` only scales cost.
-export function SakuraGroveScene({ quality, onModelSettled }: Props) {
+export function SakuraGroveScene({ papers, quality, onModelSettled }: Props) {
   const animation = useCharacterState();
   const environmentSettled = useCallback(
     () => onModelSettled("environment"),
@@ -68,6 +71,10 @@ export function SakuraGroveScene({ quality, onModelSettled }: Props) {
       </ModelBoundary>
       <ModelBoundary name="Character" onError={characterSettled}>
         <Character animation={animation} onLoaded={characterSettled} />
+      </ModelBoundary>
+      {/* Small, and at the edge of the opening: the scene does not wait for it to appear. */}
+      <ModelBoundary name="Tanabata">
+        <Tanabata papers={papers} quality={quality} />
       </ModelBoundary>
     </>
   );
