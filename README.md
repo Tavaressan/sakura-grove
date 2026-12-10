@@ -6,7 +6,7 @@ An independent development repository for the next version of Vitor Tavares's po
 
 ## Project status
 
-The project is a prototype. **M01 — The First Walk** validated the continuous environment, the camera journey and the resilient web experience; **M02 — Character and Place** adds the authored character and the lakeside grove ([review](docs/review/m02/REVIEW.md)). Next is M03 — Tanabata and Companion.
+The project is a prototype. **M01 — The First Walk** validated the continuous environment, the camera journey and the resilient web experience; **M02 — Character and Place** adds the authored character and the lakeside grove ([review](docs/review/m02/REVIEW.md)). Next is **M03 — Tanabata and Companion** ([implementation plan](docs/implementation/M03-TANABATA-AND-COMPANION.md), [epic #38](https://github.com/Tavaressan/sakura-grove/issues/38)).
 
 ## Design baseline
 
