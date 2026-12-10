@@ -144,6 +144,8 @@ The outfit in the M02 plan is confirmed: each item (light hat with dark band, br
 | C-07 | **Rise and lake.** Never seen together, possibly different places. | Combine them deliberately. **Owner to confirm the rise should overlook the lake.** |
 | C-08 | **Sakura density.** Photographs show sparse blossom on bare branches; the M01 placeholder uses full rounded canopies. | Follow the photographs' structure. Fuller bloom is a stylization choice to record in #23. |
 
+**Owner decision, 2026-12-10 ([#51](https://github.com/Tavaressan/sakura-grove/issues/51)):** the trousers are now gray, and straight rather than slim. The photographs still show what they show; where this document says beige, tan or slim, the decision wins.
+
 ## 7. Missing references
 
 None of these blocks M02. Highest value first:

@@ -19,7 +19,7 @@ The prototype must answer:
 
 - Environment: grove inspired by the user's supplied photographs, including sakura, varied trees, natural ground, lake and open sky.
 - Character: stylized likeness based on supplied photos.
-- Opening outfit: light hat with dark band, brown blazer, white shirt, dark tie, beige trousers and black shoes.
+- Opening outfit: light hat with dark band, brown blazer, white shirt, dark tie, gray trousers and black shoes.
 - Katawaredoki pose: lying on his back, looking at the sky.
 - Katawaredoki hat: removed and placed beside the character on the grass.
 - Narrative order: Arrival → Passage → Wishes → Companion → Constellations (Katawaredoki) → Horizon.
