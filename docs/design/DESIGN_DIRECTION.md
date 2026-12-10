@@ -23,10 +23,10 @@ Core principles:
 The homepage is a continuous spatial experience with six chapters:
 
 ### 01. The Arrival
-Afternoon in the grove. Vitor stands near a sakura tree. The hero establishes identity, professional positioning and primary links.
+Afternoon in the grove. Vitor stands facing a sakura tree, seen from behind, so the visitor shares his view. The hero establishes identity, professional positioning and primary links.
 
 ### 02. The Passage
-The camera moves through the grove and transitions from a frontal view to a profile view. The character walks naturally through the environment.
+The camera moves through the grove and comes around from behind Vitor to a profile view, where he reaches for a blossom. The character walks naturally through the environment.
 
 ### 03. The Wishes
 Tanabata wish papers (tanzaku) hang from branches. Each paper represents a selected project. On focus, it turns to reveal a concise project identity; activation opens the full case study in an accessible HTML layer or route. The paper is an entry point, not a container for dense technical copy.
