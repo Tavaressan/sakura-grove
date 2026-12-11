@@ -1,9 +1,10 @@
 import { useLoader } from "@react-three/fiber";
 import { useLayoutEffect } from "react";
 import { Mesh, MeshBasicMaterial } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { reportBytes } from "../runtime/loading";
 import type { QualityProfile } from "../runtime/quality";
 import { ENVIRONMENT_MODEL_URL } from "./layout";
+import { ModelLoader } from "./ModelLoader";
 import { thinInstances } from "./thinInstances";
 
 // Nodes, instances and budget: docs/review/m02/environment/README.md.
@@ -17,7 +18,12 @@ export function Environment({
   quality: QualityProfile;
   onLoaded: () => void;
 }) {
-  const { scene } = useLoader(GLTFLoader, ENVIRONMENT_MODEL_URL);
+  const { scene } = useLoader(
+    ModelLoader,
+    ENVIRONMENT_MODEL_URL,
+    undefined,
+    reportBytes("environment"),
+  );
 
   useLayoutEffect(() => {
     scene.traverse((node) => {

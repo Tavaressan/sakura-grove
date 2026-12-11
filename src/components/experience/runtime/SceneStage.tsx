@@ -9,11 +9,42 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { readLoading, setLoading } from "./loading";
 import { detectQuality, type QualityProfile } from "./quality";
+
+/**
+ * Tries again when the download fails. A page from before a deployment asks for code
+ * that is gone: reloading it, once, gets the new one.
+ */
+async function loadSceneCanvas(): Promise<typeof import("./SceneCanvas")> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const canvas = await import("./SceneCanvas");
+      setLoading({ code: true });
+      return canvas;
+    } catch (error) {
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1_000));
+        continue;
+      }
+      // Not while the visitor is reading the page.
+      if (readLoading().open) {
+        try {
+          if (!sessionStorage.groveReloaded) {
+            sessionStorage.groveReloaded = "1";
+            window.location.reload();
+            return await new Promise<never>(() => {});
+          }
+        } catch {}
+      }
+      throw error;
+    }
+  }
+}
 
 // Client-only boundary: the WebGL modules (three, @react-three/fiber) are loaded
 // through a dynamic import that never runs on the server or during the build.
-const SceneCanvas = dynamic(() => import("./SceneCanvas"), { ssr: false });
+const SceneCanvas = dynamic(loadSceneCanvas, { ssr: false });
 
 type Phase = "idle" | "active" | "failed";
 
@@ -125,6 +156,8 @@ export function SceneStage({
     const root = document.documentElement;
     if (phase === "failed") {
       root.dataset.scene = "static";
+      // With no WebGL there is nothing to wait for, or to say.
+      if (!readLoading().failed) setLoading({ open: false });
       // The track just got shorter: return to where the address points.
       document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
     } else delete root.dataset.scene;
@@ -133,8 +166,17 @@ export function SceneStage({
     };
   }, [phase]);
 
-  const fail = useCallback(() => setPhase("failed"), []);
-  const onReady = useCallback(() => setReady(true), []);
+  const fail = useCallback(() => {
+    setLoading({ failed: true });
+    setPhase("failed");
+  }, []);
+  const onReady = useCallback(() => {
+    setReady(true);
+    setLoading({ ready: true });
+    try {
+      sessionStorage.groveSeen = "1";
+    } catch {}
+  }, []);
   // A lost context is transient: hide the canvas (the still shows through),
   // stop rendering, and come back on `webglcontextrestored`. Give up after a few losses.
   const onContextLost = useCallback(() => {
@@ -158,6 +200,7 @@ export function SceneStage({
             quality={quality}
             running={inView && tabVisible && !lost}
             onReady={onReady}
+            onError={fail}
             onContextLost={onContextLost}
             onContextRestored={onContextRestored}
           />

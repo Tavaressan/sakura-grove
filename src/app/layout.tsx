@@ -11,9 +11,14 @@ export const viewport: Viewport = {
   themeColor: "#171A17",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en">
+    // The inline script of the home page sets attributes on it before React does.
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

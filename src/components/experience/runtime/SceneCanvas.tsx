@@ -15,14 +15,13 @@ type Props = {
   running: boolean;
   /** Fires after the first frame with the models in it was actually rendered. */
   onReady: () => void;
+  onError: () => void;
   onContextLost: () => void;
   onContextRestored: () => void;
 };
 
 /** Models the scene waits for: the environment and the character. */
 const MODELS = 2;
-/** After this long one is enough: a stalled download must not hide the other. */
-const PATIENCE_MS = 15_000;
 
 /** Reports readiness after a real frame and keeps the loop in sync with `running`. */
 function FrameController({
@@ -35,17 +34,9 @@ function FrameController({
   const gl = useThree((s) => s.gl);
   const invalidate = useThree((s) => s.invalidate);
   const readyRef = useRef(false);
-  const needed = useRef(MODELS);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      needed.current = 1;
-    }, PATIENCE_MS);
-    return () => clearTimeout(timer);
-  }, []);
 
   useFrame(() => {
-    if (readyRef.current || settled.current.size < needed.current) return;
+    if (readyRef.current || settled.current.size < MODELS) return;
     readyRef.current = true;
     onReady();
   });
@@ -74,8 +65,8 @@ function FrameController({
 }
 
 export default function SceneCanvas(props: Props) {
-  // Until both models have loaded or failed to (or one has, after PATIENCE_MS), the
-  // page keeps its still instead of fading in an empty scene.
+  // Until both models have loaded or failed to, the page keeps its still instead of
+  // fading in an empty scene.
   const settled = useRef(new Set<string>());
   const onModelSettled = useCallback((name: string) => {
     settled.current.add(name);
@@ -97,6 +88,7 @@ export default function SceneCanvas(props: Props) {
         papers={props.papers}
         quality={props.quality}
         onModelSettled={onModelSettled}
+        onError={props.onError}
       />
     </Canvas>
   );

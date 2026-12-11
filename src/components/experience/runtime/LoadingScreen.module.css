@@ -1,0 +1,119 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow: auto;
+  padding: 1rem;
+  background: radial-gradient(
+    circle at 50% 40%,
+    var(--forest),
+    var(--night) min(42rem, 85vmax)
+  );
+  color: var(--paper);
+  text-align: center;
+  transition: opacity 800ms ease;
+}
+
+:global(html:is([data-loading="show"], [data-loading="failed"])) .screen {
+  display: flex;
+}
+
+:global(html[data-loading="leaving"]) .screen {
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flower {
+  flex: none;
+  width: min(10rem, 34svh);
+  overflow: visible;
+  animation: sway 6s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    rotate: -2deg;
+  }
+  50% {
+    rotate: 2deg;
+  }
+}
+
+.outline {
+  fill: rgb(253 238 241 / 0.05);
+  stroke: rgb(253 238 241 / 0.4);
+  stroke-width: 0.8;
+}
+
+.petal {
+  fill: url("#loading-petal");
+  stroke: #eeb3c4;
+  stroke-width: 0.6;
+  transition: opacity 300ms linear;
+}
+
+.name {
+  margin: 1.25rem 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.screen p[role] {
+  margin: 0;
+}
+
+.percent {
+  margin: 0.25rem 0 0;
+  color: var(--sakura);
+  font-variant-numeric: tabular-nums;
+}
+
+.failed,
+:global(html[data-loading="failed"]) .loading {
+  display: none;
+}
+
+:global(html[data-loading="failed"]) .failed {
+  display: block;
+}
+
+.action {
+  display: inline-block;
+  margin: clamp(0.5rem, 3svh, 2rem) 0.75rem 0;
+  padding: 0.6rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--mist);
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.action:hover {
+  color: var(--sakura);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .petal {
+    transition: none;
+  }
+
+  .flower {
+    animation: none;
+  }
+}

@@ -20,6 +20,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Under the loading screen (runtime/LoadingScreen.tsx) the page does not scroll. */
+html:is([data-loading="show"], [data-loading="failed"]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

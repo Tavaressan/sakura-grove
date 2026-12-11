@@ -1,7 +1,6 @@
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import { AnimationMixer, LoopOnce, MathUtils, Quaternion, Vector3 } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { snapToWaypoint } from "../camera/interpolate";
 import { WAYPOINTS } from "../camera/waypoints";
 import {
@@ -9,6 +8,7 @@ import {
   subscribeJourneyProgress,
 } from "../scroll/journeyProgress";
 import { BIRD_FACING_Y, BIRD_MODEL_URL, BIRD_POSITION } from "./layout";
+import { ModelLoader } from "./ModelLoader";
 
 const COMPANION_AT = WAYPOINTS.find((w) => w.id === "companion")?.at;
 
@@ -27,7 +27,7 @@ const UP = new Vector3(0, 1, 0);
  * her, she turns her head to them and looks around once; then she keeps still.
  */
 export function Bird() {
-  const { scene, animations } = useLoader(GLTFLoader, BIRD_MODEL_URL);
+  const { scene, animations } = useLoader(ModelLoader, BIRD_MODEL_URL);
   const update = useRef<(seconds: number) => void>(null);
 
   useLayoutEffect(() => {

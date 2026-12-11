@@ -1,13 +1,14 @@
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import { Mesh, SkinnedMesh } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { reportBytes } from "../runtime/loading";
 import { CharacterAnimator, type CharacterState } from "./characterAnimator";
 import {
   CHARACTER_FACING_Y,
   CHARACTER_MODEL_URL,
   CHARACTER_POSITION,
 } from "./layout";
+import { ModelLoader } from "./ModelLoader";
 
 // The model is 1 unit = 1 m with its origin between the feet, so it needs no
 // scaling. Bones, axes, clips and the hat: assets/blender/character/README.md.
@@ -19,7 +20,12 @@ export function Character({
   animation: CharacterState;
   onLoaded: () => void;
 }) {
-  const { scene, animations } = useLoader(GLTFLoader, CHARACTER_MODEL_URL);
+  const { scene, animations } = useLoader(
+    ModelLoader,
+    CHARACTER_MODEL_URL,
+    undefined,
+    reportBytes("character"),
+  );
   const animator = useRef<CharacterAnimator>(null);
 
   useLayoutEffect(() => {

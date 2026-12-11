@@ -35,11 +35,18 @@ type Props = {
   quality: QualityProfile;
   /** Called with the name of each model once it has loaded, or failed to. */
   onModelSettled: (name: string) => void;
+  /** The environment failed to load: there is no scene without it. */
+  onError: () => void;
 };
 
 // Afternoon (ENV-003). Positions live in ./layout.ts; the camera is owned by the
 // journey and this scene never moves it. `quality` only scales cost.
-export function SakuraGroveScene({ papers, quality, onModelSettled }: Props) {
+export function SakuraGroveScene({
+  papers,
+  quality,
+  onModelSettled,
+  onError,
+}: Props) {
   const animation = useCharacterState();
   const [environmentSettled, setEnvironmentSettled] = useState(false);
   const [characterSettled, setCharacterSettled] = useState(false);
@@ -70,7 +77,7 @@ export function SakuraGroveScene({ papers, quality, onModelSettled }: Props) {
           args={[-6, 6, 6, -6, 1, 24]}
         />
       </directionalLight>
-      <ModelBoundary name="Environment" onError={onEnvironment}>
+      <ModelBoundary name="Environment" onError={onError}>
         <Environment quality={quality} onLoaded={onEnvironment} />
       </ModelBoundary>
       <ModelBoundary name="Character" onError={onCharacter}>
