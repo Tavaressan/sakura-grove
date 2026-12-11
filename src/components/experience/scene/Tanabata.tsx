@@ -1,9 +1,9 @@
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import { MathUtils, Mesh, Vector3, type Camera, type Object3D } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { QualityProfile } from "../runtime/quality";
 import { TANABATA_MODEL_URL } from "./layout";
+import { ModelLoader } from "./ModelLoader";
 import { revealedPaper } from "./revealedPaper";
 import { thinInstances } from "./thinInstances";
 
@@ -106,7 +106,7 @@ export function Tanabata({
   papers: readonly string[];
   quality: QualityProfile;
 }) {
-  const { scene } = useLoader(GLTFLoader, TANABATA_MODEL_URL);
+  const { scene } = useLoader(ModelLoader, TANABATA_MODEL_URL);
   const hung = useRef<Paper[]>([]);
   const still = useRef(false);
   const lowest = useRef(0);

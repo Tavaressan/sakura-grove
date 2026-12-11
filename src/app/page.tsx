@@ -1,9 +1,12 @@
+import { statSync } from "node:fs";
 import { withBasePath } from "@/basePath";
 import { BirdCredit, Companion } from "@/components/companion/Companion";
 import {
   DESTINATIONS,
   DESTINATION_LABELS,
 } from "@/components/experience/camera/waypoints";
+import { LoadingScreen } from "@/components/experience/runtime/LoadingScreen";
+import { LOADING_SCRIPT } from "@/components/experience/runtime/loadingScript";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
 import { Wishes } from "@/components/experience/wishes/Wishes";
 import { PROJECTS, projectPath } from "@/content/projects";
@@ -18,6 +21,12 @@ const WISHES = PROJECTS.map(({ slug, name, oneLiner }) => ({
   href: withBasePath(projectPath(slug)),
 }));
 
+// The host compresses the models, so the browser is not told their real size.
+const MODEL_BYTES = [
+  "environment/grove-environment.glb",
+  "character/vitor-character.glb",
+].reduce((sum, file) => sum + statSync(`public/models/${file}`).size, 0);
+
 // The last two are sections of their own, and the arrival is the track itself.
 const SECTIONS = ["arrival", "wishes", "companion"];
 const ANCHORS = DESTINATIONS.filter((d) => !SECTIONS.includes(d.id));
@@ -27,6 +36,8 @@ const ANCHORS = DESTINATIONS.filter((d) => !SECTIONS.includes(d.id));
 export default function Home() {
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: LOADING_SCRIPT }} />
+      <LoadingScreen modelBytes={MODEL_BYTES} />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
