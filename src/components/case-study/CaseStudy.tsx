@@ -1,3 +1,5 @@
+import "./case-study.css";
+import { withBasePath } from "@/basePath";
 import {
   CASE_STUDY_SECTIONS,
   type Claim,
@@ -6,7 +8,7 @@ import {
 } from "@/content/projects";
 
 // Server-renderable semantic HTML. No client code, no R3F: the case study is
-// readable without WebGL or JavaScript. Styling and routes belong to #42.
+// readable without WebGL or JavaScript.
 
 function EvidenceLinks({
   ids,
@@ -35,7 +37,11 @@ function EvidenceLinks({
   );
 }
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+// Between backticks, code.
+const prose = (text: string) =>
+  text
+    .split("`")
+    .map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
 
 const isClaim = (item: object): item is Claim => "kind" in item;
 
@@ -50,7 +56,7 @@ export function CaseStudy({ project }: { project: Project }) {
       {c.kind === "interpretation" ? (
         <em className="claim-label">Interpretation: </em>
       ) : null}
-      {c.text}
+      {prose(c.text)}
       <EvidenceLinks
         ids={c.evidence ?? []}
         evidence={evidence}
@@ -63,7 +69,7 @@ export function CaseStudy({ project }: { project: Project }) {
     <article aria-labelledby={titleId} className="case-study">
       <header>
         <h1 id={titleId}>{project.name}</h1>
-        <p>{project.oneLiner}</p>
+        <p className="one-liner">{project.oneLiner}</p>
         <p>
           {primary?.url ? (
             <a href={primary.url}>{primary.label}</a>
@@ -75,10 +81,18 @@ export function CaseStudy({ project }: { project: Project }) {
       {project.figures?.length ? (
         <div className="case-study-figures">
           {project.figures.map((f) => (
-            <figure key={f.src}>
+            <figure
+              key={f.src}
+              style={
+                {
+                  "--ratio": f.width / f.height,
+                  "--width": `${f.width}px`,
+                } as React.CSSProperties
+              }
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`${BASE_PATH}${f.src}`}
+                src={withBasePath(f.src)}
                 width={f.width}
                 height={f.height}
                 alt={f.alt}
@@ -115,9 +129,7 @@ export function CaseStudy({ project }: { project: Project }) {
                 ))}
               </ul>
             ) : (
-              <ul>
-                {section.items.filter(isClaim).map(renderClaim)}
-              </ul>
+              <ul>{section.items.filter(isClaim).map(renderClaim)}</ul>
             )}
           </section>
         );

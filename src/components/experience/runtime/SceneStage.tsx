@@ -123,8 +123,11 @@ export function SceneStage({
   // there is no camera journey to scroll through).
   useEffect(() => {
     const root = document.documentElement;
-    if (phase === "failed") root.dataset.scene = "static";
-    else delete root.dataset.scene;
+    if (phase === "failed") {
+      root.dataset.scene = "static";
+      // The track just got shorter: return to where the address points.
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    } else delete root.dataset.scene;
     return () => {
       delete root.dataset.scene;
     };

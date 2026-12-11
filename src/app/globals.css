@@ -154,6 +154,274 @@ html[data-scene="static"] .journey {
   --journey-length: 100svh;
 }
 
+@media (scripting: none) {
+  .journey {
+    --journey-length: 100svh;
+  }
+}
+
+/* The projects (wishes/Wishes.tsx) lie over the last screen of the track. The section
+   starts higher, at the end of the rest on the profile (waypoints.ts): from there its
+   content sticks to the screen, as the scene does, so that the links stay over the
+   papers. Only the links take the pointer. */
+.wishes {
+  --approach: 88svh;
+  position: relative;
+  z-index: 2;
+  height: calc(var(--approach) + 100svh);
+  margin-top: calc(-100svh - var(--approach));
+  scroll-margin-top: calc(-1 * var(--approach));
+  pointer-events: none;
+}
+
+.wishes:focus {
+  outline: none;
+}
+
+.wishes-stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 10rem clamp(1rem, 4vw, 3rem) 3rem; /* clear of the header and its scrim */
+  background: rgb(23 26 23 / 0.72);
+}
+
+.wishes h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.wishes p {
+  margin: 0;
+}
+
+/* A list of paper slips, with the band of the papers. */
+.wishes ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  width: 100%;
+  max-width: 64rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wish {
+  position: relative;
+  padding: 1rem 1.25rem;
+  border-top: 0.3rem solid #dba3ae;
+  background: var(--paper);
+  color: var(--bark);
+  pointer-events: auto;
+}
+
+.wish-paper {
+  scroll-margin-top: 10rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+/* The whole slip is the link. */
+.wish-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.wish a:focus-visible {
+  outline-color: var(--night);
+}
+
+.wish-name,
+.wish-open {
+  display: none;
+}
+
+/* No scene to lie over: the list follows the hero. */
+html[data-scene="static"] .wishes {
+  height: auto;
+  margin-top: 0;
+  scroll-margin-top: 0;
+}
+
+html[data-scene="static"] .wishes-stage {
+  position: static;
+  min-height: 0;
+  background: none;
+}
+
+@media (scripting: none) {
+  .wishes {
+    height: auto;
+    margin-top: 0;
+    scroll-margin-top: 0;
+  }
+
+  .wishes-stage {
+    position: static;
+    min-height: 0;
+    background: none;
+  }
+}
+
+/* The papers hang in the scene, which is on screen: each link lies over its own
+   (scene/Tanabata.tsx sets the variables) and the rest is a card under them. The same
+   condition is in wishes/Wishes.tsx. */
+html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
+  .wishes-stage {
+    display: block;
+    height: 100svh;
+    min-height: 0;
+    padding: 0;
+    overflow: clip;
+    background: none;
+  }
+
+  .wishes ul {
+    display: block;
+    max-width: none;
+    margin: 0;
+  }
+
+  .wish {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .wish-paper {
+    position: absolute;
+    top: var(--y, 0);
+    left: var(--x, -50vw);
+    width: max(var(--w, 0px), 2.75rem);
+    height: var(--h, 0);
+    translate: -50% 0;
+    overflow: hidden;
+    text-indent: 100vw;
+    white-space: nowrap;
+  }
+
+  .wish-paper::after {
+    content: none;
+  }
+
+  .wishes-intro,
+  .wish-card {
+    --width: min(22rem, 100vw - 2rem);
+    position: absolute;
+    top: calc(var(--papers-bottom, 66svh) + 2rem);
+    left: clamp(
+      1rem + var(--width) / 2,
+      var(--x, 50%),
+      100% - 1rem - var(--width) / 2
+    );
+    width: var(--width);
+    translate: -50% 0;
+    padding: 0.9rem 1.25rem 0.7rem;
+    border-top: 0.3rem solid #dba3ae;
+    background: var(--paper);
+    color: var(--bark);
+    box-shadow: 0 0.25rem 1.5rem rgb(23 26 23 / 0.3);
+    transition:
+      opacity 280ms ease,
+      translate 280ms ease,
+      visibility 0s;
+  }
+
+  .wishes-intro {
+    --width: min(18rem, 100vw - 2rem);
+    text-align: center;
+  }
+
+  .wish-card {
+    pointer-events: auto;
+  }
+
+  /* The cord goes on from the paper to its card. */
+  .wish::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--y, 0px) + var(--h, 0px));
+    left: var(--x, -50vw);
+    width: 2px;
+    height: calc(
+      var(--papers-bottom, 0px) + 2rem - var(--y, 0px) - var(--h, 0px)
+    );
+    translate: -50% 0;
+    background: #a4505c;
+    transition: opacity 280ms ease;
+  }
+
+  .wish:not([data-revealed="true"])::before {
+    opacity: 0;
+  }
+
+  .wish-name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .wish-open {
+    display: inline-block;
+    padding-block: 0.65rem;
+  }
+
+  /* A project takes the place of the introduction. */
+  .wish:not([data-revealed="true"]) .wish-card,
+  &:has(.wish[data-revealed="true"]) .wishes-intro {
+    visibility: hidden;
+    opacity: 0;
+    translate: -50% 0.5rem;
+    transition-delay: 0s, 0s, 280ms;
+  }
+
+  /* Before the camera gets to the papers. Still focusable: that brings it there. */
+  .wishes:not([data-in-view="true"]) :is(.wishes-intro, .wish-card),
+  .wishes:not([data-in-view="true"]) .wish::before {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Short screens have no room under the papers: at the bottom, or beside them. */
+  @media (max-height: 36rem) {
+    .wishes-intro,
+    .wish-card {
+      top: auto;
+      bottom: 0.75rem;
+    }
+
+    .wish::before {
+      content: none;
+    }
+
+    @media (min-aspect-ratio: 7/5) {
+      .wishes-intro,
+      .wish-card {
+        --width: 30vw;
+        left: 0.75rem;
+        translate: 0 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wishes-intro,
+    .wish-card {
+      transition-duration: 160ms, 0s, 0s;
+    }
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

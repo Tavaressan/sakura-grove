@@ -40,7 +40,7 @@ Code lives in `src/content/projects/`; it has no React or three imports, so it i
 - `Figure` is an optional image (AVIF or WebP under `public/projects/<slug>/`) with width, height, English alt text and a caption that says when the image shows a prototype. At most 5 per project.
 - `tanzaku.ts`: `toTanzaku(project)` derives the paper content (name, one line, up to three stack names, path) from the same record. Nothing is stored twice.
 - `validate.ts`: runs when the module loads. The home page imports the module, so it guards the build. It rejects a bad slug, duplicate id, dangling evidence reference, a URL on unlinked evidence, a missing URL on public evidence, over-long text, bad figures or more than 6 projects.
-- `src/components/case-study/CaseStudy.tsx`: server-renderable semantic HTML (article, headings, lists, figures with captions, links list). Sections marked as missing are not rendered. Rendered once through a temporary static route during this issue, which was removed; the real routes and styling belong to #42.
+- `src/components/case-study/CaseStudy.tsx`: server-renderable semantic HTML (article, headings, lists, figures with captions, links list). Sections marked as missing are not rendered. The static routes are in `src/app/projects/[slug]/` (#42).
 
 URLs: `/projects/<slug>/` (see `projectPath`). Slugs are permanent; a retired project keeps its slug unused.
 
