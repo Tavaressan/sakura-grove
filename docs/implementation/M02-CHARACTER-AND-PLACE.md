@@ -54,7 +54,7 @@ Before environment polish:
 ### Included
 
 - Create a stylized likeness of Vitor using the supplied photographs as separate references for identity, outfit and pose.
-- Preserve the opening outfit: light hat with dark band, brown blazer, white shirt, dark tie, beige trousers and black shoes.
+- Preserve the opening outfit: light hat with dark band, brown blazer, white shirt, dark tie, gray trousers (beige until [#51](https://github.com/Tavaressan/sakura-grove/issues/51)) and black shoes.
 - Keep the hat as a separate prop so it can be removed and placed beside the character in the later lying pose.
 - Establish a practical humanoid rig and the animation states needed by the current narrative: `Idle`, `Walk`, `LookAtSakura` and `LyingDown`.
 - Author the lying pose as a deliberate animation/pose transition, not by merely rotating the standing character. The character ends supine and looking upward; the hat rests visibly beside him on the grass.

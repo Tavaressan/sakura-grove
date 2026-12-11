@@ -1,6 +1,6 @@
 # Trousers: new proportions, in gray
 
-Issue [#51](https://github.com/Tavaressan/sakura-grove/issues/51). Reviewed on 2026-12-10. The tone is for the owner to confirm.
+Issue [#51](https://github.com/Tavaressan/sakura-grove/issues/51). Reviewed on 2026-12-10. The owner chose the mid gray on the same day.
 
 After [#47](../../../implementation/evidence/character-fbx-evaluation.md), the owner kept the character and changed only the trousers. That model's trousers were measured and looked at; no geometry or file from it is used.
 
