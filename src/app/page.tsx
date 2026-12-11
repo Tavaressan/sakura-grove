@@ -3,6 +3,11 @@ import {
   DESTINATION_LABELS,
 } from "@/components/experience/camera/waypoints";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
+import { PROJECTS } from "@/content/projects";
+
+// One paper per project. Only the slugs reach the scene: the content itself stays out
+// of the client bundle.
+const PAPERS = PROJECTS.map((p) => p.slug);
 
 // Server Component: all essential identity and navigation is plain HTML.
 // The 3D scene is a purely decorative layer mounted by a client boundary.
@@ -43,7 +48,7 @@ export default function Home() {
             direct navigation needs no scripting. */}
         <div id="arrival" className="journey">
           <div className="hero" data-journey-stage aria-hidden="true">
-            <SceneStage />
+            <SceneStage papers={PAPERS} />
           </div>
           <section className="hero-copy" aria-labelledby="hero-title">
             <p className="eyebrow">Portfolio · Sakura Grove</p>
