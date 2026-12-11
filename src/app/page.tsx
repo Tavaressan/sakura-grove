@@ -1,4 +1,5 @@
 import { withBasePath } from "@/basePath";
+import { BirdCredit, Companion } from "@/components/companion/Companion";
 import {
   DESTINATIONS,
   DESTINATION_LABELS,
@@ -47,6 +48,9 @@ export default function Home() {
               <a href="#wishes">The wishes</a>
             </li>
             <li>
+              <a href="#companion">Companion</a>
+            </li>
+            <li>
               <a href="#about">About</a>
             </li>
             <li>
@@ -91,11 +95,15 @@ export default function Home() {
         </div>
         {/* The last destination, over the last screen of the track (globals.css). */}
         <Wishes title={DESTINATION_LABELS.wishes} wishes={WISHES} />
+        <Companion />
         <section id="about" className="about" aria-labelledby="about-title">
           <h2 id="about-title">About the prototype</h2>
           <p>
             This is milestone M03, in progress. The papers on the Tanabata
             branch open the case studies of selected projects.
+          </p>
+          <p>
+            <BirdCredit />
           </p>
         </section>
       </main>
