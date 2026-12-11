@@ -41,7 +41,6 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
       Sakura_FallenPetals: 0,
       Sakura_Hero_Blossoms: 0.4,
       Sakura_LowBranch_Blossoms: 0.6,
-      Tanabata_Blossoms: 0.6,
       Sakura_Grove_Wood: 0,
       Sakura_Grove_Blossoms: 0,
       Trees_Near_Leaves: 0.25,

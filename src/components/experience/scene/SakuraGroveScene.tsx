@@ -10,6 +10,7 @@ import { Bird } from "./Bird";
 import { Character } from "./Character";
 import type { CharacterState } from "./characterAnimator";
 import { Environment } from "./Environment";
+import { Haze } from "./Haze";
 import { ModelBoundary } from "./ModelBoundary";
 import { Tanabata } from "./Tanabata";
 
@@ -53,7 +54,7 @@ export function SakuraGroveScene({ papers, quality, onModelSettled }: Props) {
 
   return (
     <>
-      <fog attach="fog" args={["#d7dccb", 30, 190]} />
+      <Haze />
       <hemisphereLight args={["#e4edf5", "#c4ac7c", 2.3]} />
       {/* Over the opening camera's shoulder: it lights his back there and his cheek in the profile. */}
       <directionalLight

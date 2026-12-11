@@ -69,6 +69,17 @@ a:focus-visible {
   padding: 1rem clamp(1rem, 4vw, 3rem);
 }
 
+/* No scene to stay over: it goes with the page, or the text would pass under it. */
+html[data-scene="static"] .site-header {
+  position: absolute;
+}
+
+@media (scripting: none) {
+  .site-header {
+    position: absolute;
+  }
+}
+
 /* The sky behind the navigation is bright: a scrim that stays dark over the text
    and fades out below it. */
 .site-header::before {
@@ -79,7 +90,7 @@ a:focus-visible {
   background: linear-gradient(
     to bottom,
     rgb(23 26 23 / 0.82),
-    rgb(23 26 23 / 0.66) 45%,
+    rgb(23 26 23 / 0.66) calc(100% - 4.5rem),
     transparent
   );
   pointer-events: none;
@@ -101,17 +112,20 @@ a:focus-visible {
   font-size: 0.9rem;
 }
 
+:root {
+  --journey-length: 660svh;
+}
+
 .journey {
-  --journey-length: 520svh;
   position: relative;
   height: var(--journey-length);
 }
 
 /* Reduced motion: the camera snaps instead of travelling, so one screen per
-   destination is enough (4 waypoints = 400svh). Anchors follow the variable. */
+   destination is enough (5 waypoints = 500svh). Anchors follow the variable. */
 @media (prefers-reduced-motion: reduce) {
-  .journey {
-    --journey-length: 400svh;
+  :root {
+    --journey-length: 500svh;
   }
 }
 
@@ -150,27 +164,27 @@ a:focus-visible {
 
 /* No WebGL: there is no camera journey to scroll through, so the track is one
    screen tall and every destination resolves to the top of it. */
-html[data-scene="static"] .journey {
+html[data-scene="static"] {
   --journey-length: 100svh;
 }
 
 @media (scripting: none) {
-  .journey {
+  :root {
     --journey-length: 100svh;
   }
 }
 
-/* The projects (wishes/Wishes.tsx) lie over the last screen of the track. The section
-   starts higher, at the end of the rest on the profile (waypoints.ts): from there its
-   content sticks to the screen, as the scene does, so that the links stay over the
-   papers. Only the links take the pointer. */
+/* The projects (wishes/Wishes.tsx) lie over the track, from the end of the rest on the
+   profile to the end of it: all along, their content sticks to the screen, as the scene
+   does, so that the links stay over the papers. Only the links take the pointer. */
 .wishes {
-  --approach: 88svh;
+  --travel: calc(var(--journey-length) - 100svh);
+  --length: calc(var(--travel) * (1 - var(--from)) + 100svh);
   position: relative;
   z-index: 2;
-  height: calc(var(--approach) + 100svh);
-  margin-top: calc(-100svh - var(--approach));
-  scroll-margin-top: calc(-1 * var(--approach));
+  height: var(--length);
+  margin-top: calc(-1 * var(--length));
+  scroll-margin-top: calc(var(--travel) * (var(--from) - var(--at)));
   pointer-events: none;
 }
 
@@ -254,6 +268,7 @@ html[data-scene="static"] .wishes {
 html[data-scene="static"] .wishes-stage {
   position: static;
   min-height: 0;
+  padding-top: 4rem;
   background: none;
 }
 
@@ -267,6 +282,7 @@ html[data-scene="static"] .wishes-stage {
   .wishes-stage {
     position: static;
     min-height: 0;
+    padding-top: 4rem;
     background: none;
   }
 }
@@ -321,7 +337,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     left: clamp(
       1rem + var(--width) / 2,
       var(--x, 50%),
-      100% - 1rem - var(--width) / 2 - var(--companion-room, 0px)
+      100% - 1rem - var(--width) / 2
     );
     width: var(--width);
     translate: -50% 0;
@@ -546,6 +562,14 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   font-size: 2rem;
 }
 
+/* Small screens: as a destination it fills the screen, so that the navigation, which
+   stays, does not end over a card of the papers. */
+@media (max-width: 56rem) and (scripting: enabled) {
+  html:not([data-scene="static"]) .about {
+    min-height: 100svh;
+  }
+}
+
 /* Narrow screens: the navigation goes below the name, in as many rows as it needs. */
 @media (max-width: 40rem) {
   .site-header {
@@ -562,13 +586,20 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
 
   /* Which then reaches the title of this section. */
   .about {
-    scroll-margin-top: 4rem;
+    padding-top: 9rem;
   }
 
   /* A finger needs a taller target than a line of text. */
   .site-header nav a {
     display: inline-block;
     padding-block: 0.4rem;
+  }
+}
+
+/* Three rows of navigation: at 400% zoom the hero copy starts right under them. */
+@media (max-width: 22rem) {
+  .hero-copy {
+    padding-top: 12rem;
   }
 }
 

@@ -1,17 +1,18 @@
-# The companion: the bird on the branch
+# The companion: Columbina
 
-Issue [#43](https://github.com/Tavaressan/sakura-grove/issues/43). Reviewed on 2026-12-10. Its panel became a conversation in [#45](https://github.com/Tavaressan/sakura-grove/issues/45).
+Issues [#43](https://github.com/Tavaressan/sakura-grove/issues/43) and [#61](https://github.com/Tavaressan/sakura-grove/issues/61). Reviewed on 2026-12-11. The close-up and conversation live at `#companion`.
 
 | View | Capture |
 | --- | --- |
 | The downloaded model | [model-original.jpg](./model-original.jpg) |
-| Wishes, 1440x900 | [wishes-desktop.jpg](./wishes-desktop.jpg) |
-| Panel open, 390x844 | [panel-mobile.jpg](./panel-mobile.jpg) |
+| Columbina close-up, 1440x900 | [wishes-desktop.jpg](./wishes-desktop.jpg) |
+| Conversation open, 390x844 | [panel-mobile.jpg](./panel-mobile.jpg) |
 
-## Decided by the owner
+## Owner decision and asset
 
-1. **License.** The model is CC BY-NC-SA 4.0: no commercial use, and the adapted file keeps the license ([LICENSE.md](../../../../public/models/companion/LICENSE.md)). The owner approved its use in this portfolio on 2026-12-10.
-2. **It is not a rolinha.** The model is a stylized **European robin**: round body, orange face and breast, white belly. A *Columbina* is a small, slender dove, brown to gray, with no orange breast. It was neither recolored nor replaced. The owner approved the model as it is; the site calls it "the rolinha".
+The owner named the companion **Columbina** on 2026-12-11. The model is a stylized **European robin**; a real *Columbina* is a small, slender dove, brown to gray. It was neither recolored nor replaced: the owner approved it as it is.
+
+The model is CC BY-NC-SA 4.0: no commercial use, and the adapted file keeps the license ([LICENSE.md](../../../../public/models/companion/LICENSE.md)). The owner approved its use in this portfolio on 2026-12-10.
 
 ## The downloaded FBX
 
@@ -27,26 +28,26 @@ Issue [#43](https://github.com/Tavaressan/sakura-grove/issues/43). Reviewed on 2
 
 ## In the scene
 
-- **Place:** on the Tanabata branch, between the second and third papers, turned toward the character. It covers no paper. About 55 px tall on desktop, 35 on the phone.
-- **Motion:** it looks around once (6 s) each time the visitor reaches the Wishes, then keeps still. The hop is left out. With reduced motion it never moves.
+- **Place:** on the Tanabata branch, past the last paper, turned toward the visitor and the conversation. It covers no paper.
+- **Motion:** each time the visitor comes to her, she turns her head to them and looks around once (6 s), then keeps still. The hop is left out. With reduced motion she is already facing the visitor and never moves.
 - **Loading:** the download starts once the environment and the character have arrived. Without the bird, or without the branch, the rest works.
-- **Opening:** not in view at 1440x900 or 390x844. It is at 1920x950 and 2160x900, so `hero-wide.avif` (#35) lacks it.
+- **Destination:** the camera continues from `#wishes` to a close-up at `#companion`.
 
 ## The control
 
-A button at the bottom of the Wishes view, with a link in the navigation, opens the conversation: a search over written notes ([ADR](../../../implementation/ADR-0001-companion-runtime.md)), downloaded when it opens. Without JavaScript it opens too, with links to the case studies instead of the search. Without WebGL the button is in an ordinary section below the projects. The credit is always visible under About.
+A button beside Columbina, with a link in the navigation, opens the conversation: a search over written notes ([ADR](../../../implementation/ADR-0001-companion-runtime.md)), downloaded when it opens. Without JavaScript, the case-study links remain available; without WebGL the control is an ordinary section below the projects. The credit is always visible under About.
 
 ## Cost
 
-| | Without the bird | With it |
-| --- | --- | --- |
-| Download | | +247,060 bytes (128 KB gzipped) |
-| Draw calls at `wishes`, desktop / phone | 43 / 27 | 44 / 28 |
-| Triangles at `wishes`, desktop | 446,190 | 451,252 |
-| Triangles at `wishes`, phone | 135,042 | 140,104 |
+| | Previous reviewed scene | Current close-up |
+| --- | ---: | ---: |
+| `bird.glb` | 247,060 bytes | 416,036 bytes |
+| Draw calls at `#companion`, desktop / phone | 44 / 28 | 36 / 23 |
+| Triangles at `#companion`, desktop | 451,252 | 478,416 |
+| Triangles at `#companion`, phone | 140,104 | 169,940 |
 
 ## Limitations
 
 - One machine, one browser (Chromium, headless). No real phone, Firefox, Safari or screen reader; frame rate and slow-network loading were not measured.
 - The bird casts no shadow. The scene's tone mapping makes its colors a little more saturated than in the original.
-- The open panel covers no paper at 1440x900, 1024x768, on a phone held sideways, or, until there is an answer, at 390x844. It does on smaller phones, with an answer on any phone, and part of one at 200% zoom. Pressing outside closes it.
+- At 1440x900, 1920x1080, 390x844, 360x640 and 844x390, the closed card, open panel and answered panel were measured against Columbina's rendered bounds; none overlap. These are Chromium measurements, not real-device or screen-reader tests.

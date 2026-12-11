@@ -19,6 +19,7 @@ const README = repoFile("README.md", "Sakura Grove README");
 const CONTENT_RULES = repoFile("docs/design/PROJECT_CONTENT.md", "Project content and editorial rule");
 const POLICY = repoFile("docs/design/COMPANION_ANSWER_POLICY.md", "Companion answer policy");
 const ADR = repoFile("docs/implementation/ADR-0001-companion-runtime.md", "ADR: companion runtime");
+const BIRD_REVIEW = repoFile("docs/review/m03/companion/REVIEW.md", "Columbina asset review");
 
 const base = { reviewedOn: REVIEWED_ON } as const;
 
@@ -67,12 +68,12 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "identity-projects-overview",
       topic: "projects",
-      questions: ["What projects has he worked on?", "What are his projects?", "Which projects are shown here?", "What work can I see?"],
+      questions: ["What projects has Vitor worked on?", "What projects has he worked on?", "What are his projects?", "Which projects are shown here?", "What work can I see?"],
       terms: ["portfolio", "work", "list", "selection", "papers", "wishes", "case studies"],
       state: "known",
       basis: "fact",
       answer: [
-        `The owner chose ${projects.length} projects for this site. Ask about any of them by name.`,
+        `Vitor chose ${projects.length} projects for this site. Ask about any of them by name.`,
         ...projects.map((p) => `${p.name}: ${p.oneLiner}`),
       ].join("\n\n"),
       sources: [CONTENT_RULES],
@@ -82,12 +83,12 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "team-or-solo",
       topic: "experience",
-      questions: ["Did he work alone or in a team?", "Which work is his own and which is team work?"],
+      questions: ["Did Vitor work alone or in a team?", "Did he work alone or in a team?", "Which work is his own and which is team work?"],
       terms: ["solo", "alone", "individual", "team", "collaboration", "credit", "own", "teamwork"],
       state: "known",
       basis: "fact",
       answer:
-        "The case studies keep the two apart. UP Barber was a team project: the owner built the manager dashboard and wrote tests for the API, and the rest is the team's work. Caféy was an individual capstone project, and Delphos and the Gisele Tavares Portfolio are described as built on his own. For Vetor he is the main author. How the rest of the UP Barber team divided the work is not documented.",
+        "The case studies keep the two apart. UP Barber was a team project: Vitor built the manager dashboard and wrote tests for the API, and the rest is the team's work. Caféy was an individual capstone project, and Delphos and the Gisele Tavares Portfolio are described as built on his own. For Vetor he is the main author. How the rest of the UP Barber team divided the work is not documented.",
       sources: [
         ...evidenceOf("up-barber", "dash-contributors", "back-commits"),
         ...evidenceOf("vetor", "contributors"),
@@ -101,7 +102,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "skills-overview",
       topic: "skills",
-      questions: ["What are his skills?", "Which technologies does he use?", "What languages does he know?"],
+      questions: ["What are Vitor's skills?", "What are his skills?", "Which technologies does he use?", "What languages does he know?"],
       terms: ["skills", "technologies", "stack", "languages", "frameworks", "tools", "expertise", "proficiency", "programming", ...stackNames],
       state: "known",
       basis: "fact",
@@ -113,7 +114,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "skills-proficiency",
       topic: "skills",
-      questions: ["How many years of experience does he have with each language?", "How good is he at Rust?", "What is his skill level?"],
+      questions: ["How many years of experience does Vitor have with each language?", "How many years of experience does he have with each language?", "How good is he at Rust?", "What is his skill level?"],
       terms: ["years", "level", "senior", "junior", "rating", "expert", "seniority", "proficiency", "best"],
       state: "unknown",
       basis: "fact",
@@ -126,7 +127,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "education-degree",
       topic: "education",
-      questions: ["What did he study?", "Does he have a degree?", "What is his education?"],
+      questions: ["What did Vitor study?", "What did he study?", "Does he have a degree?", "What is his education?"],
       terms: ["university", "college", "school", "degree", "studied", "student", "graduate", "course", "semester", "academic"],
       state: "known",
       basis: "fact",
@@ -139,7 +140,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "education-details",
       topic: "education",
-      questions: ["Which university did he attend?", "When did he graduate?", "Does he have any certifications?"],
+      questions: ["Which university did Vitor attend?", "Which university did he attend?", "When did he graduate?", "Does he have any certifications?"],
       terms: ["institution", "graduation", "graduated", "certificate", "certifications", "diploma", "gpa", "masters", "bachelor", "year", "finished", "completed"],
       state: "unknown",
       basis: "fact",
@@ -152,7 +153,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "experience-employment",
       topic: "experience",
-      questions: ["Where has he worked?", "What is his professional experience?", "How many years has he worked as an engineer?"],
+      questions: ["Where has Vitor worked?", "Where has he worked?", "What is his professional experience?", "How many years has he worked as an engineer?"],
       terms: ["employer", "employment", "job", "jobs", "career", "company", "companies", "resume", "cv", "history", "years", "internship", "freelance", "professional"],
       state: "unknown",
       basis: "fact",
@@ -165,7 +166,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "interests",
       topic: "interests",
-      questions: ["What are his hobbies?", "What does he do for fun?", "What are his interests?"],
+      questions: ["What are Vitor's hobbies?", "What are his hobbies?", "What does he do for fun?", "What are his interests?"],
       terms: ["hobby", "hobbies", "interests", "free", "time", "music", "games", "sports", "personal", "likes", "passion"],
       state: "unknown",
       basis: "fact",
@@ -176,7 +177,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "contact",
       topic: "contact",
-      questions: ["How can I contact him?", "What is his email?", "Is he available for hire?"],
+      questions: ["How can I contact Vitor?", "How can I contact him?", "What is his email?", "Is he available for hire?"],
       terms: ["email", "mail", "phone", "linkedin", "hire", "hiring", "available", "availability", "freelance", "reach", "message", "recruit", "job", "opportunity", "contact", "social"],
       state: "unknown",
       basis: "fact",
@@ -232,10 +233,22 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
     },
     {
       ...base,
+      id: "companion-bird",
+      topic: "companion",
+      questions: ["What kind of bird are you?", "Who is Columbina?"],
+      terms: ["bird", "dove", "robin", "rolinha", "columbina", "kind", "species"],
+      state: "known",
+      basis: "fact",
+      answer:
+        "I am Columbina, the bird on this branch. My 3D model is \"Bird Orange\" by Wen Yeh, which looks like a European robin.",
+      sources: [BIRD_REVIEW],
+    },
+    {
+      ...base,
       id: "companion-what",
       topic: "companion",
       questions: ["Are you an AI?", "Are you ChatGPT or an LLM?", "How do you work?", "Where do your answers come from?"],
-      terms: ["ai", "llm", "model", "chatbot", "bot", "gpt", "claude", "generative", "intelligence", "companion", "bird", "dove", "rolinha", "columbina", "robot", "human"],
+      terms: ["ai", "llm", "model", "chatbot", "bot", "gpt", "claude", "generative", "intelligence", "companion", "robot", "human"],
       state: "known",
       basis: "fact",
       answer:

@@ -7,31 +7,21 @@
   scroll-margin-top: 100svh;
 }
 
-.control {
+.screen {
   position: absolute;
-  right: clamp(1rem, 4vw, 3rem);
-  bottom: clamp(1rem, 4vh, 2.5rem);
-  padding: 0.6rem 1.1rem;
-  border: 1px solid rgb(246 237 226 / 0.35);
-  border-radius: 0.25rem;
-  background: rgb(23 26 23 / 0.82);
-  color: var(--paper);
-  font: inherit;
-  cursor: pointer;
-  /* Focus scrolls it to the same screen, instead of to the middle of the next one. */
-  scroll-margin: calc(100svh - 5rem) 0 clamp(1rem, 4vh, 2.5rem);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 100svh;
+  pointer-events: none;
 }
 
-.control:focus-visible {
-  outline: 2px solid var(--sakura);
-  outline-offset: 2px;
-}
-
-/* A slip of paper, as the cards of the projects (globals.css), at the bottom right. */
+/* Slips of paper, as the cards of the projects (globals.css), below the bird. */
+.card,
 .panel {
-  inset: auto 1rem 1rem auto;
-  width: min(23rem, 100vw - 2rem);
-  max-height: min(34rem, 62svh); /* below the bird, on a phone */
+  inset: auto auto 1rem 50%;
+  translate: -50% 0;
+  width: min(25rem, 100vw - 2rem);
   margin: 0;
   padding: 0;
   border: 0;
@@ -39,6 +29,44 @@
   background: var(--paper);
   color: var(--bark);
   box-shadow: 0 0.25rem 1.5rem rgb(23 26 23 / 0.3);
+}
+
+.card {
+  position: absolute;
+  bottom: 16svh;
+  width: min(19rem, 100vw - 2rem);
+  padding: 1rem 1.25rem 1.25rem;
+  pointer-events: auto;
+}
+
+.card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.card p {
+  margin: 0.15rem 0 0.9rem;
+}
+
+.control {
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  background: var(--bark);
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+.panel {
+  max-height: min(34rem, 52svh);
 }
 
 .panel:popover-open {
@@ -50,7 +78,7 @@
 
   @starting-style {
     opacity: 0;
-    translate: 0 0.5rem;
+    translate: -50% 0.5rem;
   }
 }
 
@@ -194,22 +222,37 @@
   cursor: pointer;
 }
 
-/* Beside the papers, which stay in the middle of the screen: the rightmost one ends
-   about 30svh from its center. Their cards make room too (globals.css). */
-@media (min-aspect-ratio: 4/3) {
+/* Or beside her: she stands to the left of the middle of the screen (NARROW_ASPECT in
+   camera/waypoints.ts). */
+@media (min-aspect-ratio: 7/5) {
+  .card,
   .panel {
-    width: clamp(15rem, 50vw - 30svh - 2rem, 23rem);
-    max-height: min(38rem, 100svh - 6rem);
+    left: calc(50vw + 8svh);
+    translate: none;
   }
 
-  :global(html):has(.panel:popover-open) {
-    --companion-room: calc(clamp(15rem, 50vw - 30svh - 2rem, 23rem) + 1rem);
+  .card {
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+  }
+
+  .panel {
+    top: 5rem;
+    bottom: 1.5rem;
+    width: min(25rem, 42vw - 1rem);
+    height: fit-content;
+    max-height: min(40rem, 100svh - 6.5rem);
+    margin-block: auto;
   }
 }
 
 /* Short: all of it scrolls, or there would be no room between the title and the field. */
 @media (max-height: 36rem) {
   .panel {
+    inset-block: 1rem;
+    height: fit-content;
+    margin-block: auto;
     max-height: calc(100svh - 2rem);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -237,33 +280,34 @@
   }
 }
 
-/* Without the scene the hero copy takes that place: an ordinary section below it. */
+/* Without the scene, an ordinary section below the projects. */
 :global(html[data-scene="static"]) .companion {
   height: auto;
-  max-width: 40rem;
-  margin: 0 auto;
   padding: 3rem clamp(1rem, 4vw, 3rem) 0;
-  scroll-margin-top: 6.5rem; /* clear of the navigation */
+  scroll-margin-top: 0;
 }
 
-:global(html[data-scene="static"]) .control {
+:global(html[data-scene="static"]) :is(.screen, .card) {
   position: static;
-  scroll-margin: 4rem 0;
+  height: auto;
+  margin-inline: auto;
+  translate: none;
 }
 
 /* The same without scripting, where the projects are an ordinary list too (globals.css). */
 @media (scripting: none) {
   .companion {
     height: auto;
-    max-width: 40rem;
-    margin: 0 auto;
     padding: 3rem clamp(1rem, 4vw, 3rem) 0;
-    scroll-margin-top: 6.5rem; /* clear of the navigation */
+    scroll-margin-top: 0;
   }
 
-  .control {
+  .screen,
+  .card {
     position: static;
-    scroll-margin: 4rem 0;
+    height: auto;
+    margin-inline: auto;
+    translate: none;
   }
 
   .scripted,

@@ -84,7 +84,7 @@ export function projectEntries(projects: readonly Project[]): Entry[] {
         ["project", "about", "objective", "purpose", "goal"],
         [p.context, p.objective], "what it is", false),
       fromSections(p, k("role"), "projects",
-        [`What was the owner's role in ${n}?`, `Did he build ${n} alone?`],
+        [`What was Vitor's role in ${n}?`, `Did he build ${n} alone?`],
         ["role", "contribution", "alone", "team", "author", "built", "responsible"],
         [p.role], "his role", false),
       fromSections(p, k("architecture"), "architecture",

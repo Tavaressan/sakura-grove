@@ -4,9 +4,11 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type MouseEvent,
   type PointerEvent,
 } from "react";
+import { WAYPOINTS } from "../camera/waypoints";
 import { setRevealedPaper } from "../scene/revealedPaper";
 
 /** All the home page knows about a project; the rest is in its case study. */
@@ -16,6 +18,16 @@ export type Wish = {
   oneLiner: string;
   href: string;
 };
+
+const progressOf = (id: string) => WAYPOINTS.find((w) => w.id === id);
+
+/** Where in the journey the section starts, as the camera leaves the view before, and
+    where the papers are (globals.css). */
+const { at, hold } = progressOf("profile") ?? { at: 0, hold: 0 };
+const PLACE = {
+  "--from": at + hold,
+  "--at": progressOf("wishes")?.at,
+} as CSSProperties;
 
 const paperId = (slug: string) => `paper-${slug}`;
 
@@ -83,6 +95,7 @@ export function Wishes({
       ref={section}
       id="wishes"
       className="wishes"
+      style={PLACE}
       aria-labelledby="wishes-title"
       tabIndex={-1}
       onBlur={(e) => {

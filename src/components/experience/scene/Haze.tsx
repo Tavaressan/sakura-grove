@@ -1,0 +1,37 @@
+import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import { MathUtils, Vector3, type Fog } from "three";
+import { BIRD_POSITION } from "./layout";
+
+/** Distances of the haze (m), from the grove and beside the Tanabata branch. */
+const FAR_VIEW = { near: 30, far: 190 };
+const CLOSE_UP = { near: 4, far: 75 };
+/** How near to the branch (m) it starts to close in, and where it ends. */
+const REACH = { from: 5, to: 1.4 };
+
+const BRANCH = new Vector3(...BIRD_POSITION);
+
+/**
+ * The haze of the afternoon. Beside the Tanabata branch it comes closer, so that the
+ * papers and the bird stand out from a soft background.
+ */
+export function Haze() {
+  const fog = useRef<Fog>(null);
+  useFrame(({ camera }) => {
+    if (!fog.current) return;
+    const t = MathUtils.smoothstep(
+      camera.position.distanceTo(BRANCH),
+      REACH.to,
+      REACH.from,
+    );
+    fog.current.near = MathUtils.lerp(CLOSE_UP.near, FAR_VIEW.near, t);
+    fog.current.far = MathUtils.lerp(CLOSE_UP.far, FAR_VIEW.far, t);
+  });
+  return (
+    <fog
+      ref={fog}
+      attach="fog"
+      args={["#d7dccb", FAR_VIEW.near, FAR_VIEW.far]}
+    />
+  );
+}

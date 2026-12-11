@@ -47,7 +47,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
   {
     id: "arrival",
     at: 0,
-    hold: 0.11,
+    hold: 0.0825,
     position: besideCharacter(-4.4, 1.7, 1.7),
     target: besideCharacter(0.1, -0.35, 1.7),
     fov: 44,
@@ -60,8 +60,8 @@ export const WAYPOINTS: readonly Waypoint[] = [
   },
   {
     id: "grove",
-    at: 0.36,
-    hold: 0.07,
+    at: 0.27,
+    hold: 0.0525,
     position: besideCharacter(-3.8, 4.4, 1.9),
     target: besideCharacter(1.2, 0, 1.9),
     fov: 42,
@@ -69,8 +69,8 @@ export const WAYPOINTS: readonly Waypoint[] = [
   },
   {
     id: "profile",
-    at: 0.72,
-    hold: 0.07,
+    at: 0.54,
+    hold: 0.0525,
     // His right side (POSE-001), with the tree ahead of him. A step back from square,
     // so that no trunk stands behind his face and hand.
     position: besideCharacter(-0.9, 4.3, 1.45),
@@ -84,14 +84,28 @@ export const WAYPOINTS: readonly Waypoint[] = [
   },
   {
     id: "wishes",
+    at: 0.75,
+    hold: 0.07,
+    // Past him and under the sakura, out to the Tanabata branch, square to it, with the
+    // lake behind the papers (assets/blender/environment/build_tanabata.py).
+    position: [5.3, 2.1, -3.9],
+    target: [5.3, 2.06, -5.2],
+    fov: 30,
+    minHfov: 29.5,
+  },
+  {
+    id: "companion",
     at: 1,
     hold: 0,
-    // Past him, to the far side of the sakura: the Tanabata branch, square to it, with
-    // the lake behind the papers (assets/blender/environment/build_tanabata.py).
-    position: [5.5, 1.95, 3.2],
-    target: [5.5, 1.82, -0.1],
-    fov: 42,
-    minHfov: 31,
+    // On along the branch, to the bird. It leaves the right half to the conversation.
+    position: [5.9, 2.33, -4.62],
+    target: [6.02, 2.305, -5.23],
+    fov: 30,
+    // Or, where that goes below it, the lower half.
+    narrow: {
+      position: [5.74, 2.235, -4.25],
+      target: [5.94, 2.214, -5.23],
+    },
   },
 ];
 
@@ -112,6 +126,7 @@ export const DESTINATION_LABELS: Record<string, string> = {
   grove: "The grove",
   profile: "Profile view",
   wishes: "The wishes",
+  companion: "Columbina",
 };
 
 /**

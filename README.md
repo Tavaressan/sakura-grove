@@ -6,7 +6,7 @@ An independent development repository for the next version of Vitor Tavares's po
 
 ## Project status
 
-The project is a prototype. **M01 — The First Walk** validated the continuous environment, the camera journey and the resilient web experience; **M02 — Character and Place** adds the authored character and the lakeside grove ([review](docs/review/m02/REVIEW.md)). Next is **M03 — Tanabata and Companion** ([implementation plan](docs/implementation/M03-TANABATA-AND-COMPANION.md), [epic #38](https://github.com/Tavaressan/sakura-grove/issues/38)).
+The project is a prototype. **M01 — The First Walk** validated the continuous environment, the camera journey and the resilient web experience; **M02 — Character and Place** added the authored character and the lakeside grove ([review](docs/review/m02/REVIEW.md)); **M03 — Tanabata and Companion** adds the project papers, their case studies and the companion ([plan](docs/implementation/M03-TANABATA-AND-COMPANION.md)).
 
 ## Design baseline
 
@@ -93,6 +93,6 @@ The composition and camera journey are identical; only cost changes. There is no
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): there is no scroll-linked camera travel and no smoothing. The camera jumps to the waypoint nearest to the scroll position (`snapToWaypoint`), so `#arrival`, `#grove`, `#profile` and `#wishes` each show their composed view, and an in-place change of the preference applies immediately. Smooth scrolling and the stage fade-in are also disabled. Identity, content and navigation are plain HTML and unaffected.
 
-**Without WebGL** (probe fails, renderer creation throws, or too many context losses): the canvas is never shown, and the still of the opening view stays behind the HTML identity and navigation. It is also what shows while the scene loads; how it is made: [scene still review](docs/review/m03/scene-still/REVIEW.md). `html[data-scene="static"]` also shortens the scroll track to one screen, so there is no empty scrolling. If `IntersectionObserver` is missing, the scene simply never starts.
+**Without WebGL** (probe fails, renderer creation throws, or too many context losses): the canvas is never shown, and the still of the opening view stays behind the HTML identity and navigation. It is also what shows while the scene loads; how it is made: [scene still review](docs/review/m03/scene-still/REVIEW.md). `html[data-scene="static"]` also shortens the scroll track to one screen, so there is no empty scrolling, and the navigation scrolls away with the page. If `IntersectionObserver` is missing, the scene simply never starts.
 
 **Keyboard**: all links have a visible focus ring, there is a skip link, and the in-page destinations are plain `div`s (not landmarks) that show their name as a chip when focused by keyboard. The render loop is `demand` whenever the stage is off-screen or the tab is hidden, and nothing requests frames in that state.

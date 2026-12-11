@@ -18,8 +18,9 @@ const WISHES = PROJECTS.map(({ slug, name, oneLiner }) => ({
   href: withBasePath(projectPath(slug)),
 }));
 
-// The wishes are a section of their own, and the arrival is the track itself.
-const ANCHORS = DESTINATIONS.filter((d) => d.at > 0 && d.id !== "wishes");
+// The last two are sections of their own, and the arrival is the track itself.
+const SECTIONS = ["arrival", "wishes", "companion"];
+const ANCHORS = DESTINATIONS.filter((d) => !SECTIONS.includes(d.id));
 
 // Server Component: all essential identity and navigation is plain HTML.
 // The 3D scene is a purely decorative layer mounted by a client boundary.
@@ -93,14 +94,15 @@ export default function Home() {
             </div>
           ))}
         </div>
-        {/* The last destination, over the last screen of the track (globals.css). */}
+        {/* These two lie over the end of the track (globals.css, companion.module.css). */}
         <Wishes title={DESTINATION_LABELS.wishes} wishes={WISHES} />
-        <Companion projects={WISHES} />
+        <Companion title={DESTINATION_LABELS.companion} projects={WISHES} />
         <section id="about" className="about" aria-labelledby="about-title">
           <h2 id="about-title">About the prototype</h2>
           <p>
-            This is milestone M03, in progress. The papers on the Tanabata
-            branch open the case studies of selected projects.
+            This is a prototype, still growing. The papers on the Tanabata
+            branch open the case studies of my projects. Columbina, the bird on
+            that branch, answers questions about my work.
           </p>
           <p>
             <BirdCredit />

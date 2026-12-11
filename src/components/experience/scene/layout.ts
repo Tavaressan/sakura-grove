@@ -21,7 +21,7 @@ export const CHARACTER_POSITION: Vec3 = [1.45, 0.02, -0.45];
  */
 export const CHARACTER_FACING_Y = 2.4;
 
-/** On top of the Tanabata branch (`LIMB` in build_tanabata.py), between two papers. */
-export const BIRD_POSITION: Vec3 = [5.36, 2.418, -0.24];
-/** Across the branch, so that both feet stand on it, and toward the visitor. */
-export const BIRD_FACING_Y = -0.62;
+/** On top of the Tanabata branch, past the papers: build_tanabata.py prints it. */
+export const BIRD_POSITION: Vec3 = [5.94, 2.2554, -5.2248];
+/** Almost square to the branch, so that both feet hold it, and toward the conversation. */
+export const BIRD_FACING_Y = 0.4;

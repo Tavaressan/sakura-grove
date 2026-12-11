@@ -6,12 +6,14 @@
 **Previous milestone:** [M02 — Character and Place](./M02-CHARACTER-AND-PLACE.md)  
 **Epic:** [#38 — M03 Tanabata and Companion](https://github.com/Tavaressan/sakura-grove/issues/38)
 
+**Owner decision (2026-12-11):** the tanzaku sheets are 7.5 × 27 cm, and the final close-up is named `#companion`; the bird is Columbina in the interface and knowledge base.
+
 ## 1. Purpose
 
 Build the next two narrative chapters of the continuous grove journey:
 
 1. **The Wishes:** a sakura branch carries a small number of Tanabata tanzaku papers. Each paper represents a selected project and opens a concise discovery path into an accessible, evidence-backed HTML case study.
-2. **The Companion:** the selected *Columbina* (rolinha) model introduces a text-first professional conversational agent grounded in a curated knowledge base.
+2. **The Companion:** Columbina, the bird on the branch, introduces a text-first professional conversational agent grounded in a curated knowledge base.
 
 The grove remains the visual discovery layer. Project facts, case-study content, conversation controls and answers remain semantic HTML and must work without WebGL. M03 is not a reason to turn the scene into a dashboard.
 
@@ -31,7 +33,7 @@ These items should be addressed early, but do not silently expand M03 into a sec
 ### 3.1 The Wishes
 
 - A sakura branch enters the camera's field of view at a deliberate point in the journey.
-- A small, curated number of tanzaku papers hang from it.
+- A small, curated number of 7.5 × 27 cm tanzaku papers hang from it.
 - Papers use warm paper material, subtle natural movement and enough scale to be recognized.
 - Focus (pointer or keyboard) emphasizes a paper and turns/reveals a concise project identity.
 - Touch uses an explicit tap state; hover must never be the only discovery mechanism.
@@ -58,7 +60,7 @@ A single typed project-content source should feed both the short tanzaku reveal 
 
 ### 3.3 The Companion
 
-- The selected *Columbina* (rolinha) model rests on a sakura branch. The owner has downloaded the FBX from [Bird Orange by Wen Yeh on Sketchfab](https://sketchfab.com/3d-models/bird-orange-0d31748606c2499fb652c0c1052b7cfa). Treat this exact downloaded asset as the starting point; do not replace it with a generic white dove or generate a new bird.
+- Columbina rests on a sakura branch. The owner has downloaded the FBX from [Bird Orange by Wen Yeh on Sketchfab](https://sketchfab.com/3d-models/bird-orange-0d31748606c2499fb652c0c1052b7cfa). Treat this exact downloaded asset as the starting point; do not replace it with a generic white dove or generate a new bird.
 - Preserve the downloaded model's recognizable appearance, proportions, materials and texture. Do not recolor it white or redesign it as a generic dove. Adapt only what is necessary for scale, orientation, rig/animation compatibility and visual integration with the grove.
 - Inspect the FBX before implementation: hierarchy, mesh/materials, textures, embedded animations/rig, axis/orientation, scale and dependencies. Document any conversion to GLB and verify visual/material parity.
 - Motion is limited to restrained gaze/head behavior and only use beak motion if the model supports it cleanly; do not invent a rig or continuous animation loop if the asset is static.
@@ -96,7 +98,7 @@ The existing architecture remains authoritative unless an ADR justifies a change
 | 1 | [#40](https://github.com/Tavaressan/sakura-grove/issues/40) | Curated projects and typed case-study content model |
 | 2 | [#41](https://github.com/Tavaressan/sakura-grove/issues/41) | Tanabata branch and tanzaku assets |
 | 3 | [#42](https://github.com/Tavaressan/sakura-grove/issues/42) | Focus/reveal interaction and accessible case-study activation |
-| 4 | [#43](https://github.com/Tavaressan/sakura-grove/issues/43) | Integrate selected rolinha FBX and restrained motion |
+| 4 | [#43](https://github.com/Tavaressan/sakura-grove/issues/43) | Integrate the owner-approved Columbina asset and restrained motion |
 | 5 | [#44](https://github.com/Tavaressan/sakura-grove/issues/44) | Curated companion knowledge base and runtime ADR |
 | 6 | [#45](https://github.com/Tavaressan/sakura-grove/issues/45) | Text-first companion interface and grounded responses |
 | 7 | [#46](https://github.com/Tavaressan/sakura-grove/issues/46) | Integration, accessibility, performance and visual review |
