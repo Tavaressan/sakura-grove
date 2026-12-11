@@ -6,7 +6,7 @@ Issue [#25](https://github.com/Tavaressan/sakura-grove/issues/25), epic [#19](ht
 
 1. Test on a real phone ([script below](#test-on-a-real-phone)). No phone was available, so phone performance is **not measured**.
 2. Look at the [new phone hero](./final/hero-mobile.jpg). The framing was approved before this review changed it.
-3. Approve, or not, the motion of the four animations ([recording](./final/walkthrough.mp4)). It was merged but never reviewed.
+3. The owner approved the motion of the four animations on 2026-12-11 ([recording](./final/walkthrough.mp4), issue #60).
 
 ## Update, 2026-12-10: the opening view
 

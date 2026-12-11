@@ -332,6 +332,8 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   .wishes-intro,
   .wish-card {
     --width: min(22rem, 100vw - 2rem);
+    /* Up over the papers, rather than past the bottom of the screen. */
+    --lift: min(0px, 100svh - var(--papers-bottom, 66svh) - 2.75rem - 100%);
     position: absolute;
     top: calc(var(--papers-bottom, 66svh) + 2rem);
     left: clamp(
@@ -340,7 +342,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
       100% - 1rem - var(--width) / 2
     );
     width: var(--width);
-    translate: -50% 0;
+    translate: -50% var(--lift);
     padding: 0.9rem 1.25rem 0.7rem;
     border-top: 0.3rem solid #dba3ae;
     background: var(--paper);
@@ -397,7 +399,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   &:has(.wish[data-revealed="true"]) .wishes-intro {
     visibility: hidden;
     opacity: 0;
-    translate: -50% 0.5rem;
+    translate: -50% calc(var(--lift) + 0.5rem);
     transition-delay: 0s, 0s, 280ms;
   }
 
@@ -412,6 +414,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   @media (max-height: 36rem) {
     .wishes-intro,
     .wish-card {
+      --lift: 0px;
       top: auto;
       bottom: 0.75rem;
     }
