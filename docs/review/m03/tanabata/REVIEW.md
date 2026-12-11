@@ -45,4 +45,3 @@ All original: [`build_tanabata.py`](../../../../assets/blender/environment/build
 
 - One machine, one browser (Chromium, headless). No real phone, Firefox or Safari; frame rate was not measured.
 - The branch and the papers cast no shadow.
-- The loading stills (#35) predate the branch.
