@@ -10,6 +10,7 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const CHARACTER_MODEL_URL = `${BASE_PATH}/models/character/vitor-character.glb`;
 export const ENVIRONMENT_MODEL_URL = `${BASE_PATH}/models/environment/grove-environment.glb`;
 export const TANABATA_MODEL_URL = `${BASE_PATH}/models/environment/tanabata.glb`;
+export const BIRD_MODEL_URL = `${BASE_PATH}/models/companion/bird.glb`;
 
 /** Beside the path, with the soles on the ground (it is 2 cm above zero there). */
 export const CHARACTER_POSITION: Vec3 = [1.45, 0.02, -0.45];
@@ -19,3 +20,8 @@ export const CHARACTER_POSITION: Vec3 = [1.45, 0.02, -0.45];
  * the generator.
  */
 export const CHARACTER_FACING_Y = 2.4;
+
+/** On top of the Tanabata branch (`LIMB` in build_tanabata.py), between two papers. */
+export const BIRD_POSITION: Vec3 = [5.36, 2.418, -0.24];
+/** Across the branch, so that both feet stand on it, and toward the visitor. */
+export const BIRD_FACING_Y = -0.62;
