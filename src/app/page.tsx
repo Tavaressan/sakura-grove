@@ -95,7 +95,7 @@ export default function Home() {
         </div>
         {/* The last destination, over the last screen of the track (globals.css). */}
         <Wishes title={DESTINATION_LABELS.wishes} wishes={WISHES} />
-        <Companion />
+        <Companion projects={WISHES} />
         <section id="about" className="about" aria-labelledby="about-title">
           <h2 id="about-title">About the prototype</h2>
           <p>

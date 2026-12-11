@@ -57,6 +57,10 @@ export interface Entry {
   readonly basis: "fact" | "interpretation";
   readonly answer: string;
   readonly sources: readonly Source[];
+  /** Slugs of the projects it is about: the answer links to their case studies. */
+  readonly projects?: readonly string[];
+  /** The answer is quoted from the case study of its only project. */
+  readonly quoted?: boolean;
   /** ISO date (YYYY-MM-DD) when a person last reviewed this entry. */
   readonly reviewedOn: string;
 }
@@ -74,6 +78,8 @@ export type SearchResult =
       readonly basis: Entry["basis"];
       readonly answer: string;
       readonly links: readonly AnswerLink[];
+      readonly projects: readonly string[];
+      readonly quoted: boolean;
       readonly reviewedOn: string;
       /** 0 to 1. Retrieval score, not a probability of being right. */
       readonly confidence: number;
@@ -87,5 +93,6 @@ export type SearchResult =
       readonly id?: string;
       readonly message: string;
       readonly links: readonly AnswerLink[];
+      readonly projects: readonly string[];
       readonly suggestions: readonly Suggestion[];
     };

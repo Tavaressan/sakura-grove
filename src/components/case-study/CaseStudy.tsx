@@ -1,5 +1,6 @@
 import "./case-study.css";
 import { withBasePath } from "@/basePath";
+import { prose } from "@/components/prose";
 import {
   CASE_STUDY_SECTIONS,
   type Claim,
@@ -36,12 +37,6 @@ function EvidenceLinks({
     </span>
   );
 }
-
-// Between backticks, code.
-const prose = (text: string) =>
-  text
-    .split("`")
-    .map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
 
 const isClaim = (item: object): item is Claim => "kind" in item;
 
