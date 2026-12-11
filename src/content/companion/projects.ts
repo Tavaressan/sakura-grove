@@ -42,7 +42,15 @@ function fromSections(
   for (const s of sections) {
     if (s.status === "known") items.push(...s.items);
   }
-  const base = { id, topic, questions, terms: [p.name, p.slug, ...terms], reviewedOn: REVIEWED_ON };
+  const base = {
+    id,
+    topic,
+    questions,
+    // The items of a list are names, which a visitor may ask for.
+    terms: [p.name, p.slug, ...terms, ...(asList ? items.map(textOf) : [])],
+    projects: [p.slug],
+    reviewedOn: REVIEWED_ON,
+  };
 
   if (items.length === 0) {
     return {
@@ -59,6 +67,7 @@ function fromSections(
   return {
     ...base,
     state: "known",
+    quoted: true,
     basis: items.some(isInterpretation) ? "interpretation" : "fact",
     answer: asList ? `${label}: ${lines.join("; ")}.` : lines.join("\n\n"),
     sources: pickSources(p, items.flatMap((i) => i.evidence ?? [])),

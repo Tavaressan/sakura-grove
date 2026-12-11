@@ -26,6 +26,7 @@ const nothing = (what: string) =>
   `That is not documented in the sources I am allowed to use, so I cannot say ${what}. I would rather tell you that than guess. `;
 
 export function curatedEntries(projects: readonly Project[]): Entry[] {
+  const all = projects.map((p) => p.slug);
   const evidenceOf = (slug: string, ...ids: string[]): Source[] => {
     const p = projects.find((x) => x.slug === slug);
     return (p?.evidence ?? []).filter((e) => ids.includes(e.id)).map(toSource);
@@ -38,6 +39,9 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
         : "",
     )
     .filter(Boolean);
+  const stackNames = projects.flatMap((p) =>
+    p.stack.status === "known" ? p.stack.items.map((s) => s.name) : [],
+  );
   const stackSources = projects.flatMap((p) =>
     p.stack.status === "known"
       ? p.evidence
@@ -51,7 +55,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "identity-who",
       topic: "identity",
-      questions: ["Who is Vitor Tavares?", "Who made this site?", "What does he do?"],
+      questions: ["Who is Vitor Tavares?", "Who is Vitor?", "Tell me about Vitor", "Vitor", "Who made this site?", "What does he do?"],
       terms: ["owner", "author", "person", "profession", "job", "occupation", "engineer", "developer", "name"],
       state: "known",
       basis: "fact",
@@ -63,14 +67,16 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "identity-projects-overview",
       topic: "projects",
-      questions: ["What projects has he worked on?", "Which projects are shown here?", "What work can I see?"],
+      questions: ["What projects has he worked on?", "What are his projects?", "Which projects are shown here?", "What work can I see?"],
       terms: ["portfolio", "work", "list", "selection", "papers", "wishes", "case studies"],
       state: "known",
       basis: "fact",
-      answer: `The owner chose ${projects.length} projects for this site: ${projects
-        .map((p) => `${p.name} (${p.oneLiner.replace(/\.$/, "")})`)
-        .join("; ")}. Ask about any of them by name.`,
+      answer: [
+        `The owner chose ${projects.length} projects for this site. Ask about any of them by name.`,
+        ...projects.map((p) => `${p.name}: ${p.oneLiner}`),
+      ].join("\n\n"),
       sources: [CONTENT_RULES],
+      projects: all,
     },
     {
       ...base,
@@ -89,17 +95,19 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
         ...evidenceOf("delphos", "repo"),
         ...evidenceOf("portfolio-gisele", "repo"),
       ],
+      projects: all,
     },
     {
       ...base,
       id: "skills-overview",
       topic: "skills",
       questions: ["What are his skills?", "Which technologies does he use?", "What languages does he know?"],
-      terms: ["skills", "technologies", "stack", "languages", "frameworks", "tools", "expertise", "proficiency", "programming"],
+      terms: ["skills", "technologies", "stack", "languages", "frameworks", "tools", "expertise", "proficiency", "programming", ...stackNames],
       state: "known",
       basis: "fact",
-      answer: `Technologies named in the project case studies, not a ranking or a level of proficiency. ${stackLines.join(" ")}`,
+      answer: `Technologies named in the project case studies, not a ranking or a level of proficiency.\n\n${stackLines.join("\n\n")}`,
       sources: stackSources,
+      projects: all,
     },
     {
       ...base,
@@ -125,6 +133,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       answer:
         "The case studies mention a software development degree: Caféy was his individual capstone project for the sixth semester, and UP Barber was the fifth-semester integrative project. Nothing more about his education is documented here.",
       sources: [...evidenceOf("cafey", "readme"), ...evidenceOf("up-barber", "back-readme")],
+      projects: ["cafey", "up-barber"],
     },
     {
       ...base,

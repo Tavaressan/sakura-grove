@@ -11,28 +11,32 @@ const MAX_RELATED = 2;
 const MAX_SUGGESTIONS = 4;
 const MAX_QUERY_LENGTH = 300;
 
+// The name of the owner is one more pronoun: every entry is about him.
 const STOPWORDS = new Set(
   (
     "a an the of to in on for and or is are was were be been am do does did " +
     "what who whom whose how why when where which can could would should will shall may might " +
     "he him his she her it its this that these those i me my mine you your we our they their them " +
     "with at by from as about tell please there has have had not no yes many much some any also " +
-    "s t if so than then too very just"
+    "s t if so than then too very just vitor"
   ).split(" "),
 );
 
-/** Lowercase, strip accents and punctuation, drop filler words, fold plurals. */
-export function tokenize(text: string): string[] {
-  const words = text
+/** Lowercase, strip accents and punctuation. */
+const words = (text: string): string[] =>
+  text
     .slice(0, MAX_QUERY_LENGTH)
     .normalize("NFD")
     .replace(/\p{M}+/gu, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .split(" ");
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+/** The words that are not filler, once each, with plurals folded. */
+export function tokenize(text: string): string[] {
   const out: string[] = [];
-  for (const w of words) {
-    if (w === "" || STOPWORDS.has(w)) continue;
+  for (const w of words(text)) {
+    if (STOPWORDS.has(w)) continue;
     const stem = w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
     if (!out.includes(stem)) out.push(stem);
   }
@@ -104,7 +108,7 @@ const suggest = (e: Entry): Suggestion => ({ id: e.id, question: e.questions[0] 
 
 /** Entries a visitor can ask about, for the "I do not know" reply. */
 export function starterQuestions(entries: readonly Entry[]): Suggestion[] {
-  const ids = ["identity-who", "identity-projects-overview", "skills-overview", "team-or-solo"];
+  const ids = ["identity-projects-overview", "skills-overview", "team-or-solo"];
   return ids
     .map((id) => entries.find((e) => e.id === id))
     .filter((e): e is Entry => e !== undefined)
@@ -127,12 +131,20 @@ export function search(
     reason: "no-match",
     message: NO_MATCH_MESSAGE,
     links: [],
+    projects: [],
     suggestions: starterQuestions(entries),
   };
-  if (q.length === 0) return noMatch;
+  // A written question always finds its entry, even one made of filler words only.
+  const asked = words(query).join(" ");
+  const isWritten = (e: Entry) =>
+    e.questions.some((question) => words(question).join(" ") === asked);
+  if (q.length === 0 && !entries.some(isWritten)) return noMatch;
 
   const ranked = entries
-    .map((entry, i) => ({ entry, s: score(ix, q, i) }))
+    .map((entry, i) => ({
+      entry,
+      s: isWritten(entry) ? 1 : q.length > 0 ? score(ix, q, i) : 0,
+    }))
     .sort((a, b) => b.s - a.s);
   const top = ranked[0];
   if (!top || top.s < minConfidence) return noMatch;
@@ -151,6 +163,7 @@ export function search(
       id: e.id,
       message: e.answer,
       links: toLinks(e.sources),
+      projects: e.projects ?? [],
       suggestions: related.length > 0 ? related : starterQuestions(entries),
     };
   }
@@ -161,6 +174,8 @@ export function search(
     basis: e.basis,
     answer: e.answer,
     links: toLinks(e.sources),
+    projects: e.projects ?? [],
+    quoted: e.quoted ?? false,
     reviewedOn: e.reviewedOn,
     confidence: Math.min(1, top.s),
     related,

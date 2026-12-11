@@ -1,6 +1,6 @@
 # The companion: the bird on the branch
 
-Issue [#43](https://github.com/Tavaressan/sakura-grove/issues/43). Reviewed on 2026-12-10. There is no conversation yet ([#44](https://github.com/Tavaressan/sakura-grove/issues/44), [#45](https://github.com/Tavaressan/sakura-grove/issues/45)), and the panel says so.
+Issue [#43](https://github.com/Tavaressan/sakura-grove/issues/43). Reviewed on 2026-12-10. Its panel became a conversation in [#45](https://github.com/Tavaressan/sakura-grove/issues/45).
 
 | View | Capture |
 | --- | --- |
@@ -34,7 +34,7 @@ Issue [#43](https://github.com/Tavaressan/sakura-grove/issues/43). Reviewed on 2
 
 ## The control
 
-A `<details>` at the bottom of the Wishes view, with a link in the navigation. It works without JavaScript. Without WebGL it is an ordinary section below the hero. The credit is in the panel and, always visible, under About.
+A button at the bottom of the Wishes view, with a link in the navigation, opens the conversation: a search over written notes ([ADR](../../../implementation/ADR-0001-companion-runtime.md)), downloaded when it opens. Without JavaScript it opens too, with links to the case studies instead of the search. Without WebGL the button is in an ordinary section below the projects. The credit is always visible under About.
 
 ## Cost
 
@@ -49,4 +49,4 @@ A `<details>` at the bottom of the Wishes view, with a link in the navigation. I
 
 - One machine, one browser (Chromium, headless). No real phone, Firefox, Safari or screen reader; frame rate and slow-network loading were not measured.
 - The bird casts no shadow. The scene's tone mapping makes its colors a little more saturated than in the original.
-- On a phone held sideways, the open panel covers some papers.
+- The open panel covers no paper at 1440x900, 1024x768, on a phone held sideways, or, until there is an answer, at 390x844. It does on smaller phones, with an answer on any phone, and part of one at 200% zoom. Pressing outside closes it.

@@ -1,4 +1,6 @@
+import { CORPUS, starterQuestions } from "@/content/companion";
 import styles from "./companion.module.css";
+import { Conversation, type ProjectLink } from "./Conversation";
 
 /** Attribution that the license of the bird model asks for (public/models/companion/LICENSE.md). */
 export function BirdCredit() {
@@ -19,9 +21,10 @@ export function BirdCredit() {
 
 /**
  * The way to the companion: plain HTML at the end of the journey, below the branch
- * where the bird rests. It needs neither the scene nor scripting.
+ * where the bird rests. It opens without the scene, and without scripting. A Server
+ * Component: it takes the examples from the corpus, which stays out of the page.
  */
-export function Companion() {
+export function Companion({ projects }: { projects: readonly ProjectLink[] }) {
   return (
     <section
       id="companion"
@@ -31,22 +34,15 @@ export function Companion() {
       <h2 id="companion-title" className="visually-hidden">
         The companion
       </h2>
-      <details className={styles.details}>
-        <summary className={styles.summary}>Meet the rolinha</summary>
-        <div className={styles.panel}>
-          <p>
-            The small bird on the sakura branch is the rolinha, the companion of
-            this grove.
-          </p>
-          <p>
-            You will be able to ask it, in writing, about Vitor&rsquo;s work.
-            That conversation is not available yet.
-          </p>
-          <p className={styles.credit}>
-            <BirdCredit />
-          </p>
-        </div>
-      </details>
+      <button
+        type="button"
+        className={styles.control}
+        popoverTarget="companion-panel"
+        aria-haspopup="dialog"
+      >
+        Ask the rolinha
+      </button>
+      <Conversation starters={starterQuestions(CORPUS)} projects={projects} />
     </section>
   );
 }

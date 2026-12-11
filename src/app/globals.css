@@ -321,7 +321,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     left: clamp(
       1rem + var(--width) / 2,
       var(--x, 50%),
-      100% - 1rem - var(--width) / 2
+      100% - 1rem - var(--width) / 2 - var(--companion-room, 0px)
     );
     width: var(--width);
     translate: -50% 0;
@@ -546,9 +546,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   font-size: 2rem;
 }
 
-/* Narrow screens: the navigation stays on one row and scrolls horizontally
-   (no menu, no script). Links are focusable, so keyboard focus scrolls them into
-   view; the padding keeps the focus outline from being clipped by the scroller. */
+/* Narrow screens: the navigation goes below the name, in as many rows as it needs. */
 @media (max-width: 40rem) {
   .site-header {
     gap: 0.25rem;
@@ -556,17 +554,15 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
 
   .site-header nav {
     flex: 1 0 100%;
-    min-width: 0;
   }
 
   .site-header ul {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 1.25rem;
-    padding: 0 0.4rem 0.2rem;
-    margin: 0 -0.4rem;
-    white-space: nowrap;
-    scrollbar-width: thin;
+    gap: 0 1.25rem;
+  }
+
+  /* Which then reaches the title of this section. */
+  .about {
+    scroll-margin-top: 4rem;
   }
 
   /* A finger needs a taller target than a line of text. */

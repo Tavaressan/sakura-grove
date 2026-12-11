@@ -26,7 +26,7 @@ Only what is published on `main`: `src/content/projects/`, `docs/`, `src/app/pag
 
 `search(query, corpus)` returns one of:
 
-- `answer`: `answer` text, `basis`, `links`, `reviewedOn`, `confidence` and up to two `related` questions.
+- `answer`: `answer` text, `basis`, `links`, `projects` (slugs, linked to their case studies), `quoted` (the text is a quotation from the case study), `reviewedOn`, `confidence` and up to two `related` questions.
 - `unknown` with `reason: "not-documented"`: a known gap, with its message, links and suggestions.
 - `unknown` with `reason: "no-match"`: nothing close enough, with starter questions.
 
