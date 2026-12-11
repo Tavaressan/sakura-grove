@@ -4,7 +4,7 @@ Issue [#35](https://github.com/Tavaressan/sakura-grove/issues/35), deviation 14 
 
 The hero paints a still of its opening view until the live scene fades in over it, and keeps it where there is no scene. It replaces the dark M01 gradients.
 
-**Redone on 2026-12-10** for the gray trousers ([#51](https://github.com/Tavaressan/sakura-grove/issues/51)) and the Tanabata branch ([#41](https://github.com/Tavaressan/sakura-grove/issues/41)): the three stills and the six captures. 1440x900 and 390x844 were measured again, with the same result; the other numbers are from the first version.
+**Redone on 2026-12-11** for the new hands and pose ([#60](https://github.com/Tavaressan/sakura-grove/issues/60)) and the close-ups ([#61](https://github.com/Tavaressan/sakura-grove/issues/61)): the three stills and the six captures. 1440x900 and 390x844 were measured again, with the same result; the other numbers are from the first version.
 
 | View | Still | Live scene | With the text, no WebGL |
 | --- | --- | --- | --- |
@@ -18,15 +18,15 @@ In `src/app/stills/`. A visitor downloads one of them, chosen by the shape of th
 | File | Window width / height | Image | Size |
 | --- | --- | --- | --- |
 | `hero-wide.avif` | 1.4 or more | 2160x900 | 116 KB |
-| `hero-narrow.avif` | Between | 1260x900 | 32 KB |
+| `hero-narrow.avif` | Between | 1260x900 | 31 KB |
 | `hero-portrait.avif` | 0.6 or less | 780x1734 | 35 KB |
 
 There are three because the camera has three behaviors (`JourneyCamera`, `waypoints.ts`): the wide pose; the narrow pose at a fixed vertical field of view; and, on phones, the narrow pose at a fixed horizontal one. In each range, `background-size: cover` scales the still as the camera scales the scene.
 
 **To redo them** when the opening view changes:
 
-1. Serve the production build. The scene is ready before `tanabata.glb` loads: wait for it too. Open it in Chromium on the real GPU, with `prefers-reduced-motion: reduce` (the character holds the first pose of `Idle`) and `--force-color-profile=srgb`.
-2. Once `.scene-stage` has `data-ready="true"`, hide `.site-header`, `.hero-copy`, `.skip-link` and `.about`. Take a PNG screenshot at each viewport: 2160x900 at pixel ratio 1.5, 768x549 at 2, and 390x867 at 2. The last two are narrow enough to get the mobile quality profile.
+1. Serve the production build. The scene is ready before `tanabata.glb` loads: wait for it and `bird.glb` too. Open it in Chromium on the real GPU, with `prefers-reduced-motion: reduce` (the character holds the first pose of `Idle`) and `--force-color-profile=srgb`.
+2. Once `.scene-stage` has `data-ready="true"`, hide `.site-header`, `.hero-copy`, `.skip-link`, `.wishes`, `#companion` and `.about`. Take a PNG screenshot at each viewport: 2160x900 at pixel ratio 1.5, 768x549 at 2, and 390x867 at 2. The last two are narrow enough to get the mobile quality profile.
 3. Resize the first to 2160x900 and the second to 1260x900. Encode each: `avifenc -q 45 -s 0 -y 420 -d 8 --ignore-exif --ignore-xmp --ignore-icc in.png out.avif`.
 
 They show only the models. `avifdec --info` reports no Exif, XMP or color profile.

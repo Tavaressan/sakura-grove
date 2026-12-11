@@ -224,7 +224,7 @@
 
 /* Or beside her: she stands to the left of the middle of the screen (NARROW_ASPECT in
    camera/waypoints.ts). */
-@media (min-aspect-ratio: 7/5) {
+@media (min-aspect-ratio: 7/5) and (min-width: 40rem) {
   .card,
   .panel {
     left: calc(50vw + 8svh);
@@ -235,6 +235,7 @@
     top: 50%;
     bottom: auto;
     translate: 0 -50%;
+    width: min(19rem, 42vw - 1rem);
   }
 
   .panel {
