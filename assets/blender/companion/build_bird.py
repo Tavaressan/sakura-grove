@@ -10,19 +10,25 @@ The FBX is not in the repository. Author and license: public/models/companion/LI
 
 import json
 import sys
-from math import pi
+from math import cos, pi, sin
 from pathlib import Path
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[3]
 OUTPUT = ROOT / "public" / "models" / "companion" / "bird.glb"
 
-# The downloaded bird is 3.8 cm long, beak to tail: make it 20 cm.
-SCALE = 5.3
-TEXTURE_SIZE = 1024
+# The downloaded bird is 3.8 cm long, beak to tail: make it 14 cm, a robin's size.
+SCALE = 3.7
+TEXTURE_SIZE = 2048  # the one it was painted at
 TEXTURE_QUALITY = 80
+
+# Its soles are flat. They go around a branch this thick (Tanabata, build_tanabata.py),
+# of which the top is the origin of the model.
+GRIP_RADIUS = 0.0105
+GRIP_Y = 0.0066  # the middle of the foot (Blender space)
+ANKLE = (0.003, 0.0075)  # heights between which the bend fades out
 
 # The downloaded clip hops and looks around. Only the look is kept, so the feet never
 # leave the branch. It starts and ends in the rest pose.
@@ -33,7 +39,7 @@ CLIP_END = 106
 CREDIT = (
     '"Bird Orange" by Wen Yeh, '
     "https://sketchfab.com/3d-models/bird-orange-0d31748606c2499fb652c0c1052b7cfa, "
-    "CC BY-NC-SA 4.0. Adapted: converted to GLB, resized, animation trimmed."
+    "CC BY-NC-SA 4.0. Adapted: converted to GLB, resized, body smoothed, feet bent around a branch, animation trimmed."
 )
 
 
@@ -52,6 +58,45 @@ def trim(action):
     action.name = CLIP
 
 
+def smooth_body(mesh):
+    """One subdivision of the body, whose outline shows its facets up close. The rest of
+    the mesh (eyes, beak, feet and tail) is already fine enough."""
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = mesh
+    mesh.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.separate(type="LOOSE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    parts = list(bpy.context.selected_objects)
+    body = max(parts, key=lambda o: len(o.data.polygons))
+    bpy.context.view_layer.objects.active = body
+    normals = body.data.attributes.get("custom_normal")
+    if normals:  # of the mesh it was
+        body.data.attributes.remove(normals)
+    smooth = body.modifiers.new("Smooth", "SUBSURF")
+    smooth.levels = 1
+    bpy.ops.object.modifier_move_to_index(modifier=smooth.name, index=0)
+    bpy.ops.object.modifier_apply(modifier=smooth.name)
+    body.data.shade_smooth()
+    bpy.ops.object.join()
+    return body
+
+
+def grip(mesh):
+    """Bends the feet around the branch."""
+    for v in mesh.data.vertices:
+        p = mesh.matrix_world @ v.co
+        t = min(1, max(0, (p.z - ANKLE[0]) / (ANKLE[1] - ANKLE[0])))
+        amount = 1 - t * t * (3 - 2 * t)
+        if amount == 0:
+            continue
+        turn = (p.y - GRIP_Y) / GRIP_RADIUS
+        out = GRIP_RADIUS + p.z
+        bent = Vector((p.x, GRIP_Y + out * sin(turn), out * cos(turn) - GRIP_RADIUS))
+        v.co = mesh.matrix_world.inverted() @ p.lerp(bent, amount)
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     if len(args) != 2 or args[0] != "--fbx":
@@ -68,10 +113,14 @@ def main():
     # The rig is Y up, in centimeters, with the soles on the origin.
     rig.matrix_world = Matrix.Scale(0.01 * SCALE, 4) @ Matrix.Rotation(pi / 2, 4, "X")
     rig.name = "Bird"
-    mesh.name = mesh.data.name = "Bird_Mesh"
     for o in list(bpy.data.objects):
         if o not in (rig, mesh):
             bpy.data.objects.remove(o)
+    mesh = smooth_body(mesh)
+    bpy.context.view_layer.update()
+    grip(mesh)
+    rig.location.y = -GRIP_Y
+    mesh.name = mesh.data.name = "Bird_Mesh"
 
     # A Lambert material in the FBX: no highlights.
     material = mesh.data.materials[0]

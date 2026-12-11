@@ -1,6 +1,6 @@
-# Tanabata branch and papers
+# Tanabata branch and close-up
 
-Issue [#41](https://github.com/Tavaressan/sakura-grove/issues/41). Reviewed on 2026-12-10. Scenery only: the text, links and interaction are [#42](https://github.com/Tavaressan/sakura-grove/issues/42).
+Issues [#41](https://github.com/Tavaressan/sakura-grove/issues/41) and [#61](https://github.com/Tavaressan/sakura-grove/issues/61). Reviewed on 2026-12-11. The owner chose 7.5 × 27 cm sheets and a close-up at `#wishes`.
 
 | View | Capture |
 | --- | --- |
@@ -10,32 +10,31 @@ Issue [#41](https://github.com/Tavaressan/sakura-grove/issues/41). Reviewed on 2
 
 ## Location
 
-A low limb of the hero sakura grows from its right trunk toward the visitor, and ends at about (6.8, 2.1, 0.3). The papers hang between 1.4 and 2 m above the ground, within reach of a person.
+A low limb of the hero sakura grows from its right trunk out toward the lake and ends at about (6.5, 2.2, -5.4). The papers hang between 1.8 and 2.2 m above the ground, within reach of a person.
 
-- **Camera:** a new waypoint, `wishes`, at the end of the journey. From the profile the camera turns right, away from the character, until it faces the limb. `JourneyCamera` is still the only writer of the camera. The journey is longer (520svh instead of 400svh), so the earlier views keep their scroll distances.
+- **Camera:** from the profile the camera goes past the character and under the sakura to `#wishes`, about a meter from the papers, and on along the branch to Columbina at `#companion`. `JourneyCamera` is still the only writer of the camera. The journey is longer (660svh instead of 520svh), so the earlier views keep their scroll distances.
 - **Character:** he looks at the blossom on the other side of the trunk. The papers are out of the profile frame and never in front of him.
-- **Background:** the lake and the grassy rise, darker than the paper. Higher up, the papers were lost against the pale sky.
-- **Opening:** the limb crosses the right edge at 1440x900, with one paper; wider windows show more. On a phone only the base of the limb is seen.
+- **Background:** the lake and the far shore, in a haze that comes closer near the branch, so that the papers and the bird stand out (`Haze.tsx`).
+- **Opening:** the branch is far behind the trunk; the papers come into view after the profile.
 
 ## Papers
 
 One per project in `src/content/projects`, left to right in that order. The branch has six, as many as `MAX_PROJECTS`; the scene hides the rest. Each is a node (`Tanzaku_1`...) that pivots where its cord leaves the branch and carries its project in `userData.slug`. They are blank.
 
-At the `wishes` waypoint a paper is about 60x170 CSS px on desktop and 38x105 on the phone.
+Each sheet is 7.5 × 27 cm in the model. At `#wishes` it is about 44x154 CSS px on a phone (390x844).
 
 **Wind:** each paper swings up to 2.6 degrees and turns up to 7 around its cord. The pose depends only on the time and the paper. With reduced motion they hang still, also when the preference changes while the page is open.
 
 ## Cost
 
-| | Before | After |
-| --- | --- | --- |
-| Download | | +67,736 bytes (40 KB gzipped): `tanabata.glb` |
-| Draw calls at `wishes`, desktop | 36 | 43 |
-| Draw calls at `wishes`, phone | 20 | 27 |
-| Triangles drawn at `wishes`, desktop | 441,313 | 446,190 |
-| Triangles drawn at `wishes`, phone | 131,253 | 135,042 |
+| | Previous reviewed scene | Current close-up |
+| --- | ---: | ---: |
+| `tanabata.glb` | 67,736 bytes | 355,832 bytes |
+| Draw calls at `#wishes`, desktop / phone | 43 / 27 | 36 / 23 |
+| Triangles at `#wishes`, desktop | 446,190 | 478,416 |
+| Triangles at `#wishes`, phone | 135,042 | 169,940 |
 
-"Before" is the same camera without the model. No textures and no transparency; the phone draws 60% of the blossoms. The scene does not wait for the model: if it is missing, everything else works.
+The current counts include the bird; the phone now draws all of the blossoms. They are medians of rendered WebGL frames in Chromium at 1440x900 and 390x844; the previous values are the 2026-12-10 review. The scene does not wait for the model: if it is missing, everything else works.
 
 ## Source and license
 

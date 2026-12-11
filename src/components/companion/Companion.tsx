@@ -14,35 +14,33 @@ export function BirdCredit() {
       <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
         CC BY-NC-SA 4.0
       </a>
-      , resized, with the animation trimmed.
+      , adapted: resized, smoothed, perched, with the animation trimmed.
     </>
   );
 }
 
 /**
- * The way to the companion: plain HTML at the end of the journey, below the branch
- * where the bird rests. It opens without the scene, and without scripting. A Server
- * Component: it takes the examples from the corpus, which stays out of the page.
+ * The companion: plain HTML at the end of the journey, beside the bird. It opens
+ * without the scene, and without scripting. A Server Component: it takes the examples
+ * from the corpus, which stays out of the page.
  */
-export function Companion({ projects }: { projects: readonly ProjectLink[] }) {
+export function Companion({
+  title,
+  projects,
+}: {
+  title: string;
+  projects: readonly ProjectLink[];
+}) {
   return (
     <section
       id="companion"
       className={styles.companion}
       aria-labelledby="companion-title"
     >
-      <h2 id="companion-title" className="visually-hidden">
-        The companion
-      </h2>
-      <button
-        type="button"
-        className={styles.control}
-        popoverTarget="companion-panel"
-        aria-haspopup="dialog"
-      >
-        Ask the rolinha
-      </button>
-      <Conversation starters={starterQuestions(CORPUS)} projects={projects} />
+      <Conversation starters={starterQuestions(CORPUS)} projects={projects}>
+        <h2 id="companion-title">{title}</h2>
+        <p>I answer questions about Vitor&rsquo;s work.</p>
+      </Conversation>
     </section>
   );
 }

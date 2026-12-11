@@ -16,8 +16,8 @@ const REVEAL_TIME = 0.9;
 
 // The sheet at the end of the cord, in meters (WIDTH and HEIGHT in
 // assets/blender/environment/build_tanabata.py).
-const SHEET_WIDTH = 0.18;
-const SHEET_HEIGHT = 0.5;
+const SHEET_WIDTH = 0.075;
+const SHEET_HEIGHT = 0.27;
 
 type Paper = {
   node: Object3D;

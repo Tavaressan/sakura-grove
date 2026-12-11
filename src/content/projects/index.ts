@@ -12,9 +12,8 @@ export { toTanzaku, type TanzakuContent } from "./tanzaku";
 /**
  * The curated selection, in tanzaku order. This array is the single source of
  * truth for how many papers the scene hangs: one per project (app/page.tsx),
- * never a literal number. The owner chose these projects;
- * the case-study text still waits for the owner's approval
- * (docs/design/PROJECT_CONTENT.md).
+ * never a literal number. The owner chose these projects and approved their
+ * text (docs/design/PROJECT_CONTENT.md).
  */
 export const PROJECTS: readonly Project[] = [
   vetor,

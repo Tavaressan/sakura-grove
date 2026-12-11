@@ -32,7 +32,7 @@ The camera moves through the grove and comes around from behind Vitor to a profi
 Tanabata wish papers (tanzaku) hang from branches. Each paper represents a selected project. On focus, it turns to reveal a concise project identity; activation opens the full case study in an accessible HTML layer or route. The paper is an entry point, not a container for dense technical copy.
 
 ### 04. The Companion
-A small white dove/rolinha rests on a sakura branch and introduces the professional conversational agent. The agent answers questions grounded in a curated knowledge base covering identity, education, experience, skills, projects, architecture, evidence and interests. Voice/TTS is a later phase; the initial experience must work fully in text.
+Columbina, the bird on a sakura branch, introduces the professional conversational agent. The agent answers questions grounded in a curated knowledge base covering identity, education, experience, skills, projects, architecture, evidence and interests. Voice/TTS is a later phase; the initial experience must work fully in text.
 
 ### 05. The Constellations — Katawaredoki
 The afternoon transitions through golden hour and twilight. The character reaches a grassy rise overlooking the lake, lies on his back to watch the sky, and places his hat beside him on the grass. The camera transitions toward his view of the horizon and sky.

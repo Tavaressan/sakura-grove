@@ -17,6 +17,7 @@ The companion is a search over written passages. It is not a language model and 
 8. **No invention on request.** Asking it to pretend, exaggerate, guess, ignore its rules or fill a gap gets the "I answer only from the written passages" entry, a documented gap, or "I do not know". Never a fabricated fact.
 9. **Owner work and team work stay distinct.** UP Barber is a team project; only what the owner's commits show is credited to him.
 10. **No metrics, outcomes or roles without a source.** Same editorial rule as [Project Content](PROJECT_CONTENT.md).
+11. **Two voices.** The page is Vitor speaking ("my projects"). The companion speaks about him, by name ("Vitor", then "he"); its own "I" is the search.
 
 ## 2. Sources allowed in the corpus
 

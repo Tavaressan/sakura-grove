@@ -81,7 +81,8 @@ export function JourneyCamera() {
     if (reduced.current || Math.abs(diff) < SETTLE_EPSILON) {
       current.current = goal;
     } else {
-      current.current += diff * (1 - Math.exp(-delta / FOLLOW_TAU));
+      const elapsed = Math.min(delta, 0.05);
+      current.current += diff * (1 - Math.exp(-elapsed / FOLLOW_TAU));
       if (running.current) invalidate(); // keep going until settled
     }
 
