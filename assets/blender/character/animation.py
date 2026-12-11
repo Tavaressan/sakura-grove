@@ -1,4 +1,4 @@
-"""The four animation clips of the M02 character: poses over time, baked to actions.
+"""The four animation clips of the character: poses over time, baked to actions.
 
 Nothing is keyed by hand. Each clip is a function of time that returns a pose; the
 legs, and the hands when they touch something, are solved with two-bone IK (Blender's
@@ -19,14 +19,21 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 
 import rig
 
-FPS = 30
+FPS = 24
 WALK_PERIOD, WALK_SPEED = 1.2, 0.8  # s, m/s: the speed at which the feet do not slide
 # These two clips play once up to this time (s) and then repeat the rest.
 # Keep in sync with src/components/experience/scene/characterAnimator.ts.
 LOOK_HOLD, LIE_HOLD = 2.6, 9.0
 DURATION = {"Idle": 10.0, "Walk": WALK_PERIOD, "LookAtSakura": LOOK_HOLD + 5.0, "LyingDown": LIE_HOLD + 5.0}
 
-JOINT = {n: Vector((x, z, -y)) for n, (_, (x, y, z)) in rig.BONES.items()}
+
+def glb(v):
+    """From Blender's axes (rig.py) to those of the GLB."""
+    x, y, z = v
+    return Vector((x, z, -y))
+
+
+JOINT = {n: glb(p) for n, (_, p) in rig.BONES.items()}
 PARENT = {n: p for n, (p, _) in rig.BONES.items()}
 ANKLE = {n: JOINT[f"{n}Foot"] for n, _ in rig.SIDES}
 BALL = {n: JOINT[f"{n}Toes"] for n, _ in rig.SIDES}
@@ -67,7 +74,9 @@ def blink(t, *times):
 
 
 def breath(t, period):
-    return 0.5 - 0.5 * math.cos(2 * math.pi * t / period)
+    """0 = out, 1 = in: in a little faster than out."""
+    a = 2 * math.pi * t / period
+    return 0.5 - 0.5 * math.cos(a + 0.35 * math.sin(a))
 
 
 # --- pose -----------------------------------------------------------------------
@@ -88,6 +97,32 @@ def turn(a1, b1, a2, b2):
     return (basis(a2, b2) @ basis(a1, b1).transposed()).to_quaternion()
 
 
+def shape(thumb, index, middle, ring, little):
+    """How a hand is closed, in degrees. Fingers: lean toward the thumb, then each joint.
+    Thumb: away from the palm, toward the fingers, then each joint."""
+    return np.array((thumb, index, middle, ring, little), float)
+
+
+RELAXED = shape((16, 10, 14, 16), (-3, 17, 26, 12), (-1, 24, 33, 15), (1, 29, 38, 17), (5, 31, 40, 18))
+# POSE-001: the index reaches for the blossom, the others fall into the palm in turn.
+REACHING = shape((24, 22, 22, 24), (0, 12, 22, 10), (-2, 46, 62, 30), (0, 60, 72, 36), (5, 66, 72, 38))
+# The brim between the thumb, below, and the fingers, above.
+BRIM = shape((52, 20, 4, 8), (-3, 32, 38, 22), (-1, 34, 42, 24), (2, 34, 44, 25), (6, 36, 45, 26))
+# The top of the crown, pinched from above.
+CROWN = shape((40, 22, 10, 10), (-3, 22, 20, 8), (-1, 22, 20, 8), (2, 22, 22, 8), (6, 24, 24, 8))
+FLAT = shape((22, -6, 6, 4), (5, 2, 10, 4), (1, 0, 10, 4), (-3, 2, 11, 4), (-8, 6, 12, 4))  # weight on the palm
+DRAPED = shape((22, 4, 12, 12), (2, 8, 14, 8), (0, 10, 18, 9), (-1, 13, 22, 10), (-2, 17, 26, 12))  # on his own body
+
+HAND, FINGER = {}, {}  # side -> its (along, palm) directions; (side, finger) -> its axes at rest
+for _side, _s in rig.SIDES:
+    _m = rig.hand_frame(_s)
+    HAND[_side] = glb(_m[:, 0]), glb(_m[:, 2])
+    for _name in rig.DIGITS:
+        _along, _palm, _toward = (glb(_m @ v) for v in rig.finger_axes(_name))
+        _aside = HAND[_side][1] if _name == "Thumb" else _toward
+        FINGER[_side, _name] = _along.cross(_palm), _along.cross(_aside)
+
+
 class Pose:
     """Local rotations of the bones, plus where the hips and the hat are."""
 
@@ -95,6 +130,7 @@ class Pose:
         self.q = {n: Quaternion() for n in rig.BONES}
         self.hips = Vector()  # offset from the rest position
         self.hat = None  # (position, rotation) in the character's space; None = on the head
+        self.hands = {n: np.zeros((5, 4)) for n, _ in rig.SIDES}
 
     def turn(self, **bones):
         """Add rotations, in degrees."""
@@ -104,6 +140,17 @@ class Pose:
     def lids(self, closed):
         for n, _ in rig.SIDES:
             self.q[f"{n}Lid"] = quat((rig.LID_CLOSED * closed, 0, 0))
+
+    def close(self, side, to, weight=1.0):
+        """Bring a hand to a shape. `weight`: one number, or one per finger."""
+        hand = self.hands[side]
+        hand += (to - hand) * np.reshape(weight, (-1, 1))
+        for name, (aside, *joints) in zip(rig.DIGITS, np.radians(hand)):
+            curl, lean = FINGER[side, name]
+            for i, angle in enumerate(joints):
+                self.q[f"{side}{name}{i + 1}"] = Quaternion(curl, angle)
+            first = f"{side}{name}1"
+            self.q[first] = Quaternion(lean, aside) @ self.q[first]
 
     def forward(self):
         """Position and rotation of every bone in the character's space."""
@@ -129,9 +176,15 @@ class Pose:
         p = (pole - d * pole.dot(d)).normalized()
         c = (l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist)
         mid = a + d * (l1 * c) + p * (l1 * math.sqrt(max(0.0, 1 - c * c)))
-        hinge = p.cross(d) * (1 if "Leg" in upper else -1)
+        leg = "Leg" in upper
+        hinge = p.cross(d) * (1 if leg else -1)
         g1 = turn(v1, X, mid - a, hinge)
         g2 = turn(v2, X, a + d * dist - mid, hinge)
+        if not leg:  # the forearm turns with the hand, so the wrist does not wring
+            axis, q = v2.normalized(), g2.inverted() @ end_turn
+            wring = 2 * math.atan2(Vector(q[1:]).dot(axis), q.w)
+            wring = math.radians(90) * math.sin(wring)
+            g2 = g2 @ Quaternion(axis, 0.7 * wring)
         local = {upper: G[PARENT[upper]].inverted() @ g1, lower: g1.inverted() @ g2, end: g2.inverted() @ end_turn}
         for n, q in local.items():
             self.q[n] = self.q[n].slerp(q, weight)
@@ -141,26 +194,47 @@ class Pose:
         foot = Quaternion(Y, math.radians(yaw)) @ Quaternion(X, math.radians(pitch))
         self.reach(f"{side}UpperLeg", f"{side}LowerLeg", f"{side}Foot", ankle, knee, foot)
 
-    def arm(self, side, wrist, elbow, hand, weight):
+    def arm(self, side, wrist, elbow, hand, weight=1.0):
         self.reach(f"{side}UpperArm", f"{side}LowerArm", f"{side}Hand", wrist, elbow, hand, weight)
 
 
 def palm(side, fingers, facing):
     """Rotation of a hand whose fingers point along `fingers` and palm looks at `facing`."""
-    return turn(-Y, -X if side == "Left" else X, Vector(fingers), Vector(facing))
+    return turn(*HAND[side], Vector(fingers), Vector(facing))
 
 
-def stand():
-    """POSE-003: upright and relaxed, arms hanging, fingers half curled."""
-    p = Pose()
-    p.turn(LeftUpperArm=(2, 0, 3), RightUpperArm=(1, 0, -3), LeftLowerArm=(-9, 0, 0), RightLowerArm=(-5, 0, 0),
-           LeftFingers=(0, 0, -22), RightFingers=(0, 0, 26), LeftIndex=(0, 0, -8), RightIndex=(0, 0, 10))
-    return p
+def fidget(a, amount=3.0):
+    """Small, staggered finger motion that returns to the same pose each loop."""
+    late = 0.45 * np.arange(5)
+    return amount * (np.sin(a - late) + np.sin(late))[:, None] * np.array((0, 1, 0.8, 0.4))
+
+
+# --- standing -------------------------------------------------------------------
+
+# His weight is on the right leg; the left foot rests a little ahead, turned out.
+STAND = {"Left": (ANKLE["Left"] + Vector((0.008, 0, 0.040)), 7.0), "Right": (ANKLE["Right"], -2.0)}
 
 
 def plant_feet(p):
-    for n, _ in rig.SIDES:
-        p.leg(n, ANKLE[n])
+    for n, (ankle, yaw) in STAND.items():
+        p.leg(n, ankle, yaw=yaw, knee=Vector((0.12 if n == "Left" else -0.04, 0, 1)))
+
+
+def stand(hips=-1.0, trunk=None, head=None):
+    """POSE-003: upright and relaxed, arms hanging, hands half closed. The arguments say
+    which leg carries him, -1 = right to 1 = left, so the trunk and the head can be late."""
+    trunk = hips if trunk is None else trunk
+    head = trunk if head is None else head
+    p = Pose()
+    p.hips = Vector((0.015 * hips, -0.007 - 0.002 * (1 - hips * hips), 0.0))
+    p.turn(Hips=(0, 1.5 * hips, 2.2 * hips), Spine=(0.5, -0.5 * trunk, -1.7 * trunk), Chest=(-0.5, -0.5 * trunk, -1.7 * trunk),
+           Neck=(0.5, 0, 0.4 * head), Head=(0.5, 0, 0.9 * head))
+    lean = 2.2 * hips - 3.4 * trunk  # the arms hang straight down whatever the shoulders do
+    p.turn(LeftUpperArm=(2.0, 0, 3.5 - 0.8 * lean), RightUpperArm=(1.0, 0, -3.5 - 0.8 * lean),
+           LeftLowerArm=(-11, -16, 0), RightLowerArm=(-8, 20, 0), LeftHand=(4, 0, -4), RightHand=(3, 0, 5))
+    p.close("Left", RELAXED)
+    p.close("Right", RELAXED + shape((0, 0, 2, 0), (0, 4, 4, 0), (0, 3, 5, 2), (0, 2, 4, 2), (0, 0, 2, 0)))
+    return p
 
 
 def breathe(p, b):
@@ -170,12 +244,13 @@ def breathe(p, b):
            LeftUpperArm=(1.2 * b, 0, -1.0 * b), RightUpperArm=(1.2 * b, 0, 1.0 * b))
 
 
-# --- clips ----------------------------------------------------------------------
-
-
 def idle(t):
     """Rests in POSE-003; once per loop drifts part of the way to POSE-002 and back."""
-    p = stand()
+    a = 2 * math.pi * t / DURATION["Idle"]
+    shift = 0.16 * math.sin(a - 0.7)
+    p = stand(shift, shift * 0.55, shift * 0.25)
+    p.close("Left", RELAXED + fidget(a))
+    p.close("Right", RELAXED + fidget(a - 0.5, 2.0))
     away = ease(t, 3.2, 5.0) * (1 - ease(t, 6.9, 9.0))  # POSE-002: head to the right, gaze up and left
     look = ease(t, 2.9, 4.3) * (1 - ease(t, 6.6, 8.2))  # the head leads the body
     sway = math.sin(2 * math.pi * t / DURATION["Idle"])
@@ -212,8 +287,10 @@ def walk_foot(side, u):
 
 def walk(t):
     """Interpretation (G-06): an unhurried walk in place."""
-    p = stand()
     u = (t / WALK_PERIOD) % 1.0  # 0 = the left heel lands
+    p = stand(0.18 * math.sin(2 * math.pi * u), 0, 0)
+    p.close("Left", RELAXED + fidget(2 * math.pi * u, 1.4))
+    p.close("Right", RELAXED + fidget(2 * math.pi * u - 0.5, 1.4))
     a = 2 * math.pi * u
     swing = math.cos(a)  # +1: left leg and right arm ahead
     over = math.sin(a - 0.25)  # +1: weight on the left leg
@@ -240,8 +317,9 @@ def look_at_sakura(t):
     p.hips = Vector((-0.008 * body, 0, 0.008 * body))
     p.turn(Spine=(1.0 * body, 0, 0), Chest=(0.5 * body, -3 * body, 0), Neck=(1.5 * gaze, 2 * gaze, 0),
            Head=(2.5 * gaze, 2 * gaze, 0),
-           LeftShoulder=(0, 0, 4 * arm), LeftUpperArm=(-43 * arm, 0, 2 * arm), LeftLowerArm=(-98 * elbow, -18 * elbow, 0),
-           LeftHand=(-6 * finger + 1.5 * b, 0, 0), LeftFingers=(0, 0, -48 * finger), LeftIndex=(0, 0, -4 * finger))
+           LeftShoulder=(0, 0, 4 * arm), LeftUpperArm=(-43 * arm, 0, 2 * arm), LeftLowerArm=(-96 * elbow, -2 * elbow, 0),
+           LeftHand=(-10 * finger + 1.5 * b, 0, 4 * finger))
+    p.close("Left", RELAXED + (REACHING - RELAXED) * finger)
     breathe(p, b)
     plant_feet(p)
     p.lids(max(0.5 * ease(t, 0.5, 1.5), blink(t, 0.25, 5.2)))
@@ -280,14 +358,14 @@ def lie_back(t):
           Vector((-0.08 * down - 0.15 * out, down, 1)))
 
     # Right arm: propped behind on the way down, then onto the stomach.
-    back, rest = ease(t, 2.6, 3.4), ease(t, 6.2, 7.6)
+    back, rest = ease(t, 2.6, 3.4), ease(t, 6.2, 8.9)
     p.turn(RightUpperArm=(8 * back, 0, -8 * back))
     p.arm("Right", Vector((-0.25, 0.150, -0.62)), Vector((-0.5, 0.5, -1)),
           palm("Right", (-0.3, -0.7, -0.65), (0.2, -0.65, 0.7)), ease(t, 3.3, 4.2))
     P, G = p.forward()
     belly = P["Spine"] + G["Spine"] @ Vector((-0.085, 0.075, 0.134 + 0.004 * chest))
     p.arm("Right", belly, Vector((-1, -0.5, 0.1)), G["Spine"] @ palm("Right", (0.92, 0.15, 0.10), (0.05, 0, -1)), rest)
-    p.turn(RightFingers=(0, 0, -14 * rest), RightIndex=(0, 0, -6 * rest))
+    p.close("Right", RELAXED + (DRAPED - RELAXED) * rest)
 
     # Left arm: up to the brim, down beside the thigh (POSE-003), out to the grass, at rest.
     side = ease(t, 5.5, 6.45)
@@ -295,16 +373,17 @@ def lie_back(t):
     p.turn(LeftUpperArm=(0, 0, 13 * carry), LeftLowerArm=(-8 * carry, 0, 0))
     P, G = p.forward()
     brim = P["Hat"] + G["Hat"] @ Vector((0.205, -0.055, 0.085))
-    p.arm("Left", brim + Vector((0.03, 0.11, 0.15)) * ease(t, HAT_GRAB, HAT_GRAB + 0.45), Vector((1, -0.35, 0.25)),
+    p.arm("Left", brim + Vector((0.03, 0.04, 0.05)) * ease(t, 1.0, HAT_GRAB), Vector((1, -0.35, 0.25)),
           palm("Left", (-0.62, 0.75, -0.1), (-0.5, -0.3, -0.35)),
           ease(t, 0.35, HAT_GRAB - 0.1) * (1 - ease(t, 1.85, 3.2)))
     above = 0.08 * (1 - ease(t, 4.6, HAT_DROP - 0.1)) + 0.05 * ease(t, HAT_DROP, HAT_DROP + 0.4)
-    p.arm("Left", HAT_DOWN[0] + Vector((-0.045, 0.205 + above, -0.01)),
+    p.arm("Left", HAT_DOWN[0] + Vector((-0.045, 0.228 + above, -0.01)),
           Vector((0.6, 0.5, -0.8)), palm("Left", (0.35, -1, 0.05), (-0.2, -0.2, -0.9)),
           ease(t, 3.6, 4.7))
-    p.arm("Left", Vector((0.315, 0.048, -0.50)), Vector((1, 0.25, -0.3)), palm("Left", (0.22, 0.02, 1), (0.1, -1, 0)), side)
+    p.arm("Left", Vector((0.315, 0.075, -0.50)), Vector((1, 0.25, -0.3)), palm("Left", (0.22, 0.02, 1), (0.1, -1, 0)), side)
     grip = ease(t, 0.8, HAT_GRAB) * (1 - ease(t, HAT_DROP, HAT_DROP + 0.5))
-    p.turn(LeftFingers=(0, 0, 14 * grip + 8 * side))
+    hold = BRIM + (CROWN - BRIM) * ease(t, 1.9, 2.8)
+    p.close("Left", RELAXED + (hold - RELAXED) * grip + (FLAT - RELAXED) * side)
 
     squint = track(t, (0, 0), (0.9, 0.25), (1.8, 0.1), (3.0, 0.3), (5.2, 0.35), (6.6, 0.0))
     p.lids(max(squint, blink(t, 2.2, 6.4, LIE_HOLD + 2.6)))
@@ -328,7 +407,7 @@ def lying_down(t):
     elif t >= HAT_GRAB:
         # In between it hangs beside the thigh, held by the crown, crown outward (POSE-003).
         tilt = turn(Y, Z, Vector((0.93, 0.30, 0.2)), Vector((-0.2, 0.3, 1)))
-        beside = Vector((0.0, -0.135, 0.02)) - tilt @ Vector((0, 0.10, 0))
+        beside = Vector((0.0, -0.158, 0.02)) - tilt @ Vector((0, 0.10, 0))
         (p0, q0), (p1, q1) = hat_in_hand(False), hat_in_hand(True)
         a, b = ease(t, HAT_GRAB + 0.1, 3.2), ease(t, 3.6, 4.6)
         P, G = p.forward()

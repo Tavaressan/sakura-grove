@@ -16,11 +16,11 @@ blender --background --factory-startup --python-exit-code 1 \
 | --- | --- |
 | `Character` | Root. 1 unit = 1 m, origin between the feet, facing +Z |
 | `Body` | One skinned mesh, four materials: `character-skin`, `-hair`, `-cloth`, `-leather` |
-| `Root` ... | 29 bones |
+| `Root` ... | 55 bones, including three joints for each finger and thumb |
 | `Hat` > `HatMesh` | The hat: a bone under `Head` carrying an ordinary mesh, two materials |
 | `Idle`, `Walk`, `LookAtSakura`, `LyingDown` | Animation clips |
 
-Colors are albedo times ambient occlusion in vertex colors: no textures. Export settings are in `export()`: Y up, skins with four influences, one clip per NLA track sampled at 30 fps, no texture coordinates.
+Colors are albedo times ambient occlusion in vertex colors: no textures. Export settings are in `export()`: Y up, skins with four influences, one clip per NLA track sampled at 24 fps, no texture coordinates.
 
 ## Bones
 
@@ -33,8 +33,12 @@ Root
   │   │ └ Head
   │   │   ├ Hat
   │   │   └ LeftLid, RightLid
-  │   ├ LeftShoulder  └ LeftUpperArm  └ LeftLowerArm  └ LeftHand  ├ LeftIndex, LeftFingers
-  │   └ RightShoulder └ RightUpperArm └ RightLowerArm └ RightHand ├ RightIndex, RightFingers
+  │   ├ LeftShoulder  └ LeftUpperArm  └ LeftLowerArm  └ LeftHand
+  │   │                                                        ├ LeftThumb1-3
+  │   │                                                        └ LeftIndex, Middle, Ring, Little1-3
+  │   └ RightShoulder └ RightUpperArm └ RightLowerArm └ RightHand
+  │                                                            ├ RightThumb1-3
+  │                                                            └ RightIndex, Middle, Ring, Little1-3
   ├ LeftUpperLeg  └ LeftLowerLeg  └ LeftFoot  └ LeftToes
   └ RightUpperLeg └ RightLowerLeg └ RightFoot └ RightToes
 ```

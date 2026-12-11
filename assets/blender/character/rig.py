@@ -23,6 +23,60 @@ from mathutils import Euler, Vector
 SIDES = (("Left", 1), ("Right", -1))
 
 # name -> (parent, joint position in Blender space: meters, Z up, facing -Y)
+# The hands hang palm inward. A point of a hand is (a, b, e): `a` toward the fingertips
+# from where the wrist leaves the cuff, `b` toward the thumb, `e` out of the palm.
+WRIST, ALONG = np.array((0.2264, -0.0345, 0.8872)), np.array((0.02, -0.14, -1.0))
+# finger -> (knuckle, lengths of its three bones, degrees it leans toward the thumb,
+#            how much it closes toward the thumb, thickness)
+FINGERS = {
+    "Index": ((0.0885, 0.0270, -0.0020), (0.0425, 0.0250, 0.0205), 4.0, -0.04, 1.00),
+    "Middle": ((0.0910, 0.0075, -0.0035), (0.0465, 0.0285, 0.0215), 1.0, 0.04, 1.03),
+    "Ring": ((0.0860, -0.0115, -0.0020), (0.0430, 0.0265, 0.0215), -2.5, 0.12, 0.97),
+    "Little": ((0.0780, -0.0285, 0.0020), (0.0335, 0.0190, 0.0185), -8.0, 0.22, 0.86),
+}
+THUMB = np.array([(0.016, 0.016, 0.010), (0.052, 0.049, 0.020), (0.078, 0.066, 0.026), (0.101, 0.078, 0.030)])
+DIGITS = ("Thumb", *FINGERS)
+
+
+def unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
+
+
+def hand_frame(side):
+    """Columns: the a, b and e directions of a hand."""
+    d = unit(ALONG * (side, 1, 1))
+    e = np.array((-1.0 * side, 0, 0))
+    e = unit(e - d * (e @ d))
+    b = np.array((0, -1.0, 0))
+    b = unit(b - d * (b @ d) - e * (b @ e))
+    return np.stack([d, b, e], 1)
+
+
+def hand_point(side, p):
+    return WRIST * (side, 1, 1) + np.asarray(p, float) @ hand_frame(side).T
+
+
+def finger_axes(name):
+    """Straight finger: along it, toward its palm side, and toward its thumb side (a, b, e)."""
+    if name == "Thumb":
+        f, palm = unit(THUMB[3] - THUMB[1]), np.array((0.0, -0.80, 0.60))
+    else:
+        _, _, lean, closing, _ = FINGERS[name]
+        f = np.array((math.cos(math.radians(lean)), math.sin(math.radians(lean)), 0.0))
+        palm = np.array((0.0, closing, 1.0))
+    palm = unit(palm - f * (palm @ f))
+    return f, palm, np.cross(palm, f)
+
+
+def finger_joints(name):
+    """The three joints and the tip."""
+    if name == "Thumb":
+        return THUMB
+    knuckle, lengths, *_ = FINGERS[name]
+    return np.array(knuckle) + np.outer(np.cumsum((0.0, *lengths)), finger_axes(name)[0])
+
+
 BONES = {
     "Root": (None, (0, 0, 0)),
     "Hips": ("Root", (0, 0.004, 0.930)),
@@ -38,14 +92,16 @@ for _n, _s in SIDES:
         f"{_n}Shoulder": ("Chest", (0.035 * _s, 0.004, 1.400)),
         f"{_n}UpperArm": (f"{_n}Shoulder", (0.165 * _s, 0.007, 1.372)),
         f"{_n}LowerArm": (f"{_n}UpperArm", (0.209 * _s, 0.008, 1.135)),
-        f"{_n}Hand": (f"{_n}LowerArm", (0.226 * _s, -0.035, 0.890)),
-        f"{_n}Index": (f"{_n}Hand", (0.224 * _s, -0.079, 0.798)),
-        f"{_n}Fingers": (f"{_n}Hand", (0.224 * _s, -0.040, 0.796)),
+        f"{_n}Hand": (f"{_n}LowerArm", tuple(hand_point(_s, (0.010, 0, 0)))),
         f"{_n}UpperLeg": ("Hips", (0.080 * _s, 0.004, 0.900)),
         f"{_n}LowerLeg": (f"{_n}UpperLeg", (0.088 * _s, 0.000, 0.495)),
         f"{_n}Foot": (f"{_n}LowerLeg", (0.097 * _s, 0.012, 0.090)),
         f"{_n}Toes": (f"{_n}Foot", (0.112 * _s, -0.112, 0.020)),
     })
+    for _d in DIGITS:
+        for _i, _p in enumerate(finger_joints(_d)[:3]):
+            _parent = f"{_n}{_d}{_i}" if _i else f"{_n}Hand"
+            BONES[f"{_n}{_d}{_i + 1}"] = (_parent, tuple(hand_point(_s, _p)))
 LID_CLOSED = 44  # degrees about X that bring an upper lid down onto the lower one
 NAMES = list(BONES)
 COLUMN = {n: i for i, n in enumerate(NAMES)}
@@ -134,20 +190,6 @@ def arm(side):
     return weights
 
 
-def hand(side, finger=None):
-    n = side_name(side)
-
-    def weights(V):
-        wrist = smooth(0.868, 0.900, V[:, 2])
-        tip = (1 - smooth(0.775, 0.806, V[:, 2])) if finger else 0 * wrist
-        w = {f"{n}LowerArm": wrist, f"{n}Hand": 1 - wrist - tip}
-        if finger:
-            w[f"{n}{finger}"] = tip
-        return table(V, **w)
-
-    return weights
-
-
 def head_and_neck(V):
     """The collar area bends with the neck; from the jaw up everything is rigid."""
     z = V[:, 2]
@@ -209,7 +251,7 @@ POSES = {  # degrees
     # Upper body of POSE-001.
     "look-at-sakura": {
         "LeftShoulder": (0, 0, 4), "LeftUpperArm": (-42, 0, 4), "LeftLowerArm": (-108, -22, 0),
-        "LeftHand": (-8, 0, 0), "LeftFingers": (0, 0, -62), "Head": (4, 0, 0), "RightUpperArm": (4, 0, 0)},
+        "LeftHand": (-8, 0, 0), "Head": (4, 0, 0), "RightUpperArm": (4, 0, 0)},
     "stride": {
         "Spine": (2, 0, 0), "LeftUpperLeg": (-27, 0, 0), "LeftLowerLeg": (6, 0, 0), "LeftFoot": (6, 0, 0),
         "RightUpperLeg": (20, 0, 0), "RightLowerLeg": (24, 0, 0), "RightFoot": (8, 0, 0), "RightToes": (-24, 0, 0),

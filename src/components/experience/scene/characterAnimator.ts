@@ -20,16 +20,18 @@ type Clip = {
 // Walk moves in place: the feet do not slide when the character travels at 0.8 m/s.
 const CLIPS: Record<CharacterState, Clip> = {
   Idle: { fade: 0.9, hold: 0 },
-  Walk: { fade: 0.5, hold: 0 },
+  Walk: { fade: 0.9, hold: 0 },
   LookAtSakura: { fade: 0.7, hold: 2.6 },
-  LyingDown: { fade: 0.6, hold: 9, rewind: true },
+  LyingDown: { fade: 0.9, hold: 9, rewind: true },
 };
 
 const REWIND_SPEED = 1.3;
 /** Back to the start of the held part, where only the breathing has to be undone. */
 const REWIND_HOLD_SPEED = 3;
 /** Longest step (s), so nothing jumps when the tab comes back or a frame is slow. */
-const MAX_STEP = 0.1;
+const MAX_STEP = 0.05;
+/** Reduced motion still blends between section poses, but never loops a clip. */
+const STILL_FADE = 1.2;
 
 type Track = Clip & { action: AnimationAction; weight: number; from: number };
 
@@ -73,7 +75,7 @@ export class CharacterAnimator {
 
   /** Call once per frame with the seconds since the last one. */
   update(delta: number) {
-    if (this.still) this.pose();
+    if (this.still) this.pose(Math.min(delta, MAX_STEP));
     else this.animate(Math.min(delta, MAX_STEP));
     for (const t of this.tracks.values()) t.action.setEffectiveWeight(t.weight);
     this.mixer.update(0); // the times are already set; this only writes the pose
@@ -85,16 +87,18 @@ export class CharacterAnimator {
     this.mixer.uncacheRoot(this.root);
   }
 
-  private pose() {
+  private pose(step: number) {
     // A walk stopped halfway is not a pose to rest in.
     const walk = this.tracks.get("Walk");
     const track = this.wanted === walk ? this.tracks.get("Idle") : this.wanted;
-    for (const t of this.tracks.values()) t.weight = 0;
-    this.current = track;
     if (!track) return;
-    track.weight = 1;
-    track.from = 1;
+    if (track !== this.current) this.enter(track);
     track.action.time = track.hold;
+    if (track.weight === 1) return;
+    this.fadeTime += step;
+    const u = smoothstep(Math.min(1, this.fadeTime / STILL_FADE));
+    for (const t of this.tracks.values())
+      t.weight = t === track ? t.from + (1 - t.from) * u : t.from * (1 - u);
   }
 
   private animate(step: number) {
