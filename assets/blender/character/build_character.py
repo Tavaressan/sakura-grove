@@ -103,6 +103,10 @@ def gauss(x, s):
     return np.exp(-((x / s) ** 2))
 
 
+def unit(v):
+    return v / np.linalg.norm(v)
+
+
 def spow(v, p):
     return np.sign(v) * np.abs(v) ** p
 
@@ -380,38 +384,200 @@ def build_sleeves():
         z = full[:, 2]  # elbow and forearm creases
         crease = 1 + 0.045 * np.sin(z * 140) * gauss(z - 1.14, 0.06) + 0.03 * np.sin(z * 150) * gauss(z - 0.95, 0.04)
         tube("Blazer", full, rad * crease[:, None], lin(BLAZER), "cloth", seg=16, n=26)
-        d = np.array([0.02 * side, -0.14, -1.0])
-        d /= np.linalg.norm(d)
+        d = rig.hand_frame(side)[:, 0]
         w = full[-1]
         tube("Shirt", [w - d * 0.02, w + d * 0.006, w + d * 0.024], [(0.034, 0.038)] * 3, lin(SHIRT), "cloth", seg=16, n=4)
-        build_hand(w + d * 0.018, d, side)
+        build_hand(side)
 
 
-def build_hand(w, d, side):
-    """Relaxed hand: palm toward the thigh, fingers half-curled (POSE-002, POSE-003)."""
-    inw = np.array([-1.0 * side, 0, 0])
-    inw -= d * (inw @ d)
-    inw /= np.linalg.norm(inw)
-    fwd = np.array([0, -1.0, 0])
-    fwd -= d * (fwd @ d)
-    fwd /= np.linalg.norm(fwd)
-    c = lin(SKIN)
+#     a      center  half   back    front
+PALM = np.array([
+    (-0.022, 0.000, 0.0265, 0.0190, 0.0190), (0.000, 0.000, 0.0265, 0.0180, 0.0180),
+    (0.014, 0.001, 0.0285, 0.0172, 0.0180), (0.035, 0.0015, 0.0345, 0.0165, 0.0165),
+    (0.060, 0.0005, 0.0390, 0.0155, 0.0150), (0.085, -0.001, 0.0395, 0.0140, 0.0135),
+    (0.110, -0.002, 0.0390, 0.0120, 0.0130)])
 
-    def p(a, b, e=0.0):
-        return w + d * a + fwd * b + inw * e
+# Rings along a finger: bone lengths from the knuckle (1 and 2 are its joints) plus an
+# offset in meters, then the radii across, toward the back and toward the palm.
+FINGER_RINGS = (
+    (0.76, 0, 0.0093, 0.0092, 0.0096), (1, -0.0060, 0.0091, 0.0094, 0.0090), (1, 0, 0.0094, 0.0098, 0.0078),
+    (1, 0.0060, 0.0089, 0.0090, 0.0086), (1.5, 0, 0.0084, 0.0080, 0.0090), (2, -0.0050, 0.0082, 0.0078, 0.0079),
+    (2, 0, 0.0083, 0.0079, 0.0071), (2, 0.0050, 0.0080, 0.0073, 0.0078), (2.45, 0, 0.0077, 0.0067, 0.0086),
+    (2.76, 0, 0.0068, 0.0057, 0.0074), (2.94, 0, 0.0046, 0.0037, 0.0048))
+THUMB_RINGS = (
+    (0.86, 0, 0.0136, 0.0120, 0.0124), (1, 0, 0.0124, 0.0118, 0.0104), (1, 0.0070, 0.0114, 0.0104, 0.0104),
+    (1.5, 0, 0.0106, 0.0094, 0.0100), (2, -0.0055, 0.0106, 0.0090, 0.0090), (2, 0, 0.0110, 0.0092, 0.0082),
+    (2, 0.0055, 0.0108, 0.0084, 0.0090), (2.45, 0, 0.0106, 0.0074, 0.0096), (2.76, 0, 0.0090, 0.0060, 0.0080),
+    (2.94, 0, 0.0060, 0.0038, 0.0050))
 
-    bind(rig.hand(side))
-    tube("Hands", [p(0, 0), p(0.03, 0.002), p(0.062, 0.003), p(0.10, 0.001), p(0.112, 0.0)],
-         [(0.023, 0.026), (0.020, 0.028), (0.017, 0.038), (0.014, 0.038), (0.010, 0.034)], c, "skin",
-         seg=12, n=11, ref_dir=fwd)
-    for k, (b, ln) in enumerate([(0.028, 0.072), (0.0095, 0.080), (-0.009, 0.075), (-0.027, 0.060)]):
-        bind(rig.hand(side, "Fingers" if k else "Index"))
-        tube("Hands", [p(0.098, b, 0.001), p(0.098 + ln * 0.45, b * 1.02, 0.004 + 0.002 * k),
-              p(0.098 + ln * 0.8, b * 0.98, 0.014 + 0.003 * k), p(0.098 + ln * 0.97, b * 0.95, 0.026 + 0.004 * k)],
-             [0.0098, 0.0092, 0.0084, 0.005], c, "skin", seg=8, n=7, ref_dir=fwd)
-    bind(rig.hand(side))
-    tube("Hands", [p(0.030, 0.022, 0.004), p(0.062, 0.042, 0.012), p(0.092, 0.050, 0.018), p(0.116, 0.048, 0.022)],
-         [0.013, 0.0125, 0.0098, 0.005], c, "skin", seg=8, n=8, ref_dir=inw)
+
+def palm_point(a, v, back):
+    """Surface of the palm, in the hand's own axes (rig.py): `v` goes from 1 at the thumb
+    side to -1 at the little finger, over the back of the hand or over the palm."""
+    center, half, behind, front = pchip(PALM[:, 0], PALM[:, 1:], [a])[0]
+    b, round_ = center + half * v, (1 - min(abs(v), 1.0) ** 2.3) ** (1 / 2.3)
+    if back:
+        return np.array((a, b, -behind * round_))
+    e = front * round_
+    e += 0.0075 * gauss(a - 0.040, 0.024) * gauss(b - 0.017, 0.013)  # ball of the thumb
+    e += 0.0035 * gauss(a - 0.046, 0.028) * gauss(b + 0.022, 0.011)  # heel of the hand
+    e -= 0.0030 * gauss(a - 0.066, 0.020) * gauss(b + 0.002, 0.014)  # hollow
+    return np.array((a, b, e))
+
+
+def build_hand(side):
+    """One continuous skin with straight fingers; the rig curls them (POSE-001 to -003).
+
+    The palm is a tube of 28 columns whose far end splits into four loops of ten points,
+    one per finger. The thumb grows out of a hole in its side.
+    """
+    n = rig.side_name(side)
+    fingers = list(rig.FINGERS)
+    at = np.array([rig.FINGERS[k][0] for k in fingers])
+    size = np.array([rig.FINGERS[k][4] for k in fingers])
+    V, F, W, T = [], [], [], []  # points, faces, weights by bone, tints
+
+    def vert(p, w, tint=(1, 1, 1)):
+        V.append(np.asarray(p, float))
+        W.append(w)
+        T.append(tint)
+        return len(V) - 1
+
+    def between(k):
+        """Weights of the skin shared by fingers k - 1 and k."""
+        return {f"{n}{fingers[k - 1]}1": 0.3, f"{n}{fingers[k]}1": 0.3, f"{n}Hand": 0.4}
+
+    def base(k, w):
+        return {f"{n}{fingers[k]}1": w, f"{n}Hand": 1 - w}
+
+    # Borders between the fingers, and how far the skin joins each pair.
+    edge = np.array([at[0, 1] + 0.0103, *(at[:-1, 1] + at[1:, 1]) / 2, at[3, 1] - 0.0090])
+    web = np.array([0, *((at[:-1, 0] + at[1:, 0]) / 2 + (0.0255, 0.0250, 0.0215))])
+
+    def end(i, back):
+        """Point `i` of the 13 along the end of the palm, from the thumb side."""
+        k, r = divmod(i, 3)
+        out = -1 if back else 1
+        if r:
+            p = (at[k, 0] + (0.007 if back else 0.021 * size[k]), edge[k] + (edge[k + 1] - edge[k]) * r / 3,
+                 at[k, 2] + out * 0.0112 * size[k])
+            return np.array(p), base(k, 0.55)
+        if k in (0, 4):
+            m = min(k, 3)
+            return np.array((at[m, 0] + (0.005 if back else 0.014), edge[k], at[m, 2] + out * 0.0062)), base(m, 0.45)
+        return np.array((web[k] - 0.006, edge[k], -0.0030) if back else (web[k], edge[k], 0.0070)), between(k)
+
+    def border(m, b):
+        return np.array((at[m, 0] + 0.010, b, at[m, 2] + 0.0005)), base(m, 0.5)
+
+    # Columns: the thumb side, the back of the hand, the little finger side, the palm.
+    across = [math.cos(math.pi * (i + 1) / 14) for i in range(13)]
+    columns = [(*border(0, edge[0] + 0.0012), 1.0, True), *((*end(i, True), across[i], True) for i in range(13)),
+               (*border(3, edge[4] - 0.0012), -1.0, True), *((*end(i, False), across[i], False) for i in range(12, -1, -1))]
+    grid = []
+    for t in np.linspace(0, 1, 11):
+        row = []
+        for last, w_last, v, back in columns:
+            a = -0.022 + (last[0] + 0.022) * t
+            center, half = pchip(PALM[:, 0], PALM[:, 1:3], [a])[0]
+            drift = float(smooth(0.45, 0.95, t))  # columns end where the fingers are
+            p = palm_point(a, v * (1 - drift) + drift * np.clip((last[1] - center) / half, -1, 1), back)
+            fit = float(smooth(0.80, 1.0, t))
+            p = p * (1 - fit) + last * fit
+            knuckle = 0.0
+            if back:
+                k = int(np.argmin(np.abs(at[:, 1] - p[1])))
+                knuckle = float(gauss(p[0] - at[k, 0], 0.010) * gauss(p[1] - at[k, 1], 0.0065))
+                p[2] -= (1 - fit) * (0.0026 * size[k] * knuckle + 0.0009 * gauss(p[1] - at[k, 1], 0.004) * smooth(0.035, 0.07, p[0]))
+            w = {f"{n}Hand": 1.0}
+            if t > 0.85:
+                share = 1.0 if t == 1 else 0.20 if back else 0.10
+                w = {bone: x * share for bone, x in w_last.items()}
+                w[f"{n}Hand"] += 1 - share
+            fore = float(1 - smooth(-0.006, 0.022, a))
+            thumb = float((0.10 if back else 0.42) * gauss(p[0] - 0.048, 0.022) * gauss(p[1] - 0.034, 0.018))
+            w = {bone: x * (1 - fore) * (1 - thumb) for bone, x in w.items()}
+            w.update({f"{n}LowerArm": fore, f"{n}Thumb1": (1 - fore) * thumb})
+            tint = (1 - 0.02 * knuckle, 1 - 0.09 * knuckle, 1 - 0.10 * knuckle) if back else (1.02, 0.99, 0.99)
+            row.append(vert(p, w, tint))
+        grid.append(row)
+    top, bottom, hole = 3, 6, (25, 26, 27, 0, 1)
+    for r, (lower, upper) in enumerate(zip(grid, grid[1:])):
+        for j in range(28):
+            if not (top <= r < bottom and j in hole[:-1]):
+                F.append((lower[j], lower[(j + 1) % 28], upper[(j + 1) % 28], upper[j]))
+
+    def finger(name, loop, rings, hold, scale):
+        """From a loop of the palm to a rounded tip. `hold` is how much the first ring
+        follows the finger instead of the hand."""
+        joints = rig.finger_joints(name)
+        _, palm, toward = rig.finger_axes(name)
+        lengths = np.linalg.norm(np.diff(joints, axis=0), axis=1)
+        dirs = np.diff(joints, axis=0) / lengths[:, None]
+        count = len(loop)
+        angle, order, previous = 2 * np.pi * np.arange(count) / count, None, loop
+        for x, off, wide, behind, front in rings:
+            i = min(int(x), 2)
+            center = joints[i] + dirs[i] * (x - i) * lengths[i] + (dirs[i - 1] if off < 0 else dirs[i]) * off
+            along = unit(dirs[i] + dirs[i - 1]) if x == i else dirs[i]
+            p, q = unit(palm - along * (palm @ along)), unit(toward - along * (toward @ along))
+            s, c = np.sin(angle), np.cos(angle)  # 0 = the thumb side, 90 degrees = the back
+            P = center + scale * (wide * c[:, None] * q - (np.where(s > 0, behind, front) * s)[:, None] * p)
+            if order is None:  # start the ring where it meets the loop best
+                turns = [np.roll(np.arange(count)[::o], k) for o in (1, -1) for k in range(count)]
+                order = min(turns, key=lambda o: ((P[o] - np.array([V[j] for j in loop])) ** 2).sum())
+                w = {f"{n}{name}1": hold, f"{n}Hand": 1 - hold}
+            elif x == i:
+                late = 0.5 if off == 0 else 0.12 if off < 0 else 0.88
+                w = {f"{n}{name}{i}": 1 - late, f"{n}{name}{i + 1}": late}
+            else:
+                w = {f"{n}{name}{i + 1}": 1.0}
+            ring = []
+            for j in order:
+                tint = (1, 1, 1)
+                if x == i and off == 0:  # redder over the joints, darker in their creases
+                    tint = (0.97, 0.90, 0.89) if s[j] > 0.3 else (0.96, 0.94, 0.94)
+                elif x > 2.3:
+                    tint = (1.10, 1.06, 1.08) if s[j] > 0.9 else (1.02, 0.95, 0.94)  # nail, fingertip
+                ring.append(vert(P[j], w, tint))
+            F.extend((previous[j], previous[j + 1 - count], ring[j + 1 - count], ring[j]) for j in range(count))
+            previous = ring
+        tip = vert(joints[3], {f"{n}{name}3": 1.0}, (1.02, 0.95, 0.94))
+        F.extend((previous[j], previous[j + 1 - count], tip) for j in range(count))
+
+    last = grid[-1]
+    webs = [vert((web[k] - 0.0015, edge[k], 0.0020), between(k)) for k in (1, 2, 3)]
+    middle = [last[0], *webs, last[14]]
+    for k, name in enumerate(fingers):
+        back, front = last[1 + 3 * k : 5 + 3 * k], last[24 - 3 * k : 28 - 3 * k]
+        finger(name, [middle[k], *back, middle[k + 1], *front], FINGER_RINGS, 0.97, size[k])
+    inner = range(top + 1, bottom)
+    loop = [grid[top][j] for j in hole] + [grid[r][hole[-1]] for r in inner]
+    loop += [grid[bottom][j] for j in hole[::-1]] + [grid[r][hole[0]] for r in inner[::-1]]
+    finger("Thumb", loop, THUMB_RINGS, 0.90, 1.0)
+
+    # Soften the places where the palm, the fingers and the thumb meet.
+    near = [set() for _ in V]
+    for f in F:
+        for i, j in zip(f, f[1:] + f[:1]):
+            near[i].add(j)
+            near[j].add(i)
+    V, weights, soft = np.array(V), np.zeros((len(V), len(rig.NAMES))), np.zeros(len(V))
+    for i, w in enumerate(W):
+        for bone, x in w.items():
+            weights[i, rig.COLUMN[bone]] = x
+    for i in (*grid[-2], *grid[-3], *last, *webs, *loop):
+        soft[[i, *near[i]]] = 0.35
+    soft[loop] = 0.6
+    for _ in range(4):
+        for i, rate in ((i, r) for i, r in enumerate(soft) if r and near[i]):
+            around = list(near[i])
+            V[i] += rate * (V[around].mean(0) - V[i])
+            weights[i] += 0.175 * (weights[around].mean(0) - weights[i])
+
+    P = rig.hand_point(side, V)
+    bind(lambda _: weights)
+    add("Hands", P, outward(P[None], F, rig.hand_point(side, (0.06, 0, 0))), lin(SKIN) * np.array(T), "skin")
 
 
 def build_shirt_and_tie():
@@ -998,7 +1164,9 @@ def export(path):
     bpy.ops.export_scene.gltf(
         filepath=os.path.abspath(path), export_format="GLB", use_selection=True, export_yup=True,
         export_skins=True,
-        export_animations=True, export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_influence_nb=4, export_texcoords=False,
+        export_animations=True, export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_optimize_animation_size=True,
+        export_optimize_animation_keep_anim_armature=False, export_optimize_animation_keep_anim_object=False,
+        export_influence_nb=4, export_texcoords=False,
         export_vertex_color="ACTIVE", export_extras=False, export_cameras=False, export_lights=False)
 
 
