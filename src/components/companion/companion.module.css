@@ -1,0 +1,109 @@
+/* Takes no height, so its content sits over the last screen of the journey, where the
+   bird is. As a destination, it scrolls exactly to that screen. */
+.companion {
+  position: relative;
+  z-index: 1;
+  height: 0;
+  scroll-margin-top: 100svh;
+}
+
+.details {
+  position: absolute;
+  right: clamp(1rem, 4vw, 3rem);
+  bottom: clamp(1rem, 4vh, 2.5rem);
+}
+
+.summary {
+  padding: 0.6rem 1.1rem;
+  border: 1px solid rgb(246 237 226 / 0.35);
+  border-radius: 0.25rem;
+  background: rgb(23 26 23 / 0.82);
+  color: var(--paper);
+  cursor: pointer;
+  /* Focus scrolls it to the same screen, instead of to the middle of the next one. */
+  scroll-margin: calc(100svh - 5rem) 0 clamp(1rem, 4vh, 2.5rem);
+}
+
+.summary:focus-visible,
+.panel a:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 2px;
+}
+
+/* Opens upward, so the summary stays under the finger. */
+.panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.6rem);
+  width: min(21rem, 100vw - 2rem);
+  max-height: calc(100svh - 9rem);
+  padding: 1.1rem 1.25rem;
+  overflow-y: auto;
+  border-radius: 0.25rem;
+  background: var(--paper);
+  color: var(--bark);
+}
+
+.panel p {
+  margin: 0 0 0.75rem;
+}
+
+.panel .credit {
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(41 39 35 / 0.2);
+  font-size: 0.8rem;
+}
+
+.panel a:focus-visible {
+  outline-color: var(--forest);
+}
+
+/* Without the scene the hero copy takes that place: an ordinary section below it. */
+:global(html[data-scene="static"]) .companion {
+  height: auto;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem clamp(1rem, 4vw, 3rem) 0;
+  scroll-margin-top: 4rem;
+}
+
+:global(html[data-scene="static"]) :is(.details, .panel) {
+  position: static;
+  width: auto;
+  max-height: none;
+}
+
+:global(html[data-scene="static"]) .summary {
+  scroll-margin: 4rem 0;
+}
+
+:global(html[data-scene="static"]) .panel {
+  margin-top: 0.6rem;
+}
+
+/* The same without scripting, where the projects are an ordinary list too (globals.css). */
+@media (scripting: none) {
+  .companion {
+    height: auto;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 3rem clamp(1rem, 4vw, 3rem) 0;
+    scroll-margin-top: 4rem;
+  }
+
+  .details,
+  .panel {
+    position: static;
+    width: auto;
+    max-height: none;
+  }
+
+  .summary {
+    scroll-margin: 4rem 0;
+  }
+
+  .panel {
+    margin-top: 0.6rem;
+  }
+}

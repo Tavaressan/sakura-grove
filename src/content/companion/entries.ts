@@ -1,0 +1,249 @@
+import type { Project } from "../projects/schema";
+import { REVIEWED_ON, toSource } from "./projects";
+import type { Entry, Source } from "./schema";
+
+// Hand-written entries. Allowed sources: what is published on main (the home
+// page, the README, docs/ and the project case studies). A gap is written down
+// as an "unknown" entry with the answer the visitor will see, never left empty.
+
+const REPO = "https://github.com/Tavaressan/sakura-grove";
+const repoFile = (path: string, label: string): Source => ({
+  label,
+  access: "public",
+  url: `${REPO}/blob/main/${path}`,
+  repoPath: path,
+});
+
+const HOME = repoFile("src/app/page.tsx", "Home page source");
+const README = repoFile("README.md", "Sakura Grove README");
+const CONTENT_RULES = repoFile("docs/design/PROJECT_CONTENT.md", "Project content and editorial rule");
+const POLICY = repoFile("docs/design/COMPANION_ANSWER_POLICY.md", "Companion answer policy");
+const ADR = repoFile("docs/implementation/ADR-0001-companion-runtime.md", "ADR: companion runtime");
+
+const base = { reviewedOn: REVIEWED_ON } as const;
+
+const nothing = (what: string) =>
+  `That is not documented in the sources I am allowed to use, so I cannot say ${what}. I would rather tell you that than guess. `;
+
+export function curatedEntries(projects: readonly Project[]): Entry[] {
+  const evidenceOf = (slug: string, ...ids: string[]): Source[] => {
+    const p = projects.find((x) => x.slug === slug);
+    return (p?.evidence ?? []).filter((e) => ids.includes(e.id)).map(toSource);
+  };
+
+  const stackLines = projects
+    .map((p) =>
+      p.stack.status === "known"
+        ? `${p.name}: ${p.stack.items.map((s) => s.name).join(", ")}.`
+        : "",
+    )
+    .filter(Boolean);
+  const stackSources = projects.flatMap((p) =>
+    p.stack.status === "known"
+      ? p.evidence
+          .filter((e) => p.stack.status === "known" && p.stack.items.some((s) => s.evidence.includes(e.id)))
+          .map(toSource)
+      : [],
+  );
+
+  return [
+    {
+      ...base,
+      id: "identity-who",
+      topic: "identity",
+      questions: ["Who is Vitor Tavares?", "Who made this site?", "What does he do?"],
+      terms: ["owner", "author", "person", "profession", "job", "occupation", "engineer", "developer", "name"],
+      state: "known",
+      basis: "fact",
+      answer:
+        "Vitor Tavares is a software engineer. This site is his portfolio, a prototype built around his engineering work and verifiable evidence.",
+      sources: [HOME, README],
+    },
+    {
+      ...base,
+      id: "identity-projects-overview",
+      topic: "projects",
+      questions: ["What projects has he worked on?", "Which projects are shown here?", "What work can I see?"],
+      terms: ["portfolio", "work", "list", "selection", "papers", "wishes", "case studies"],
+      state: "known",
+      basis: "fact",
+      answer: `The owner chose ${projects.length} projects for this site: ${projects
+        .map((p) => `${p.name} (${p.oneLiner.replace(/\.$/, "")})`)
+        .join("; ")}. Ask about any of them by name.`,
+      sources: [CONTENT_RULES],
+    },
+    {
+      ...base,
+      id: "team-or-solo",
+      topic: "experience",
+      questions: ["Did he work alone or in a team?", "Which work is his own and which is team work?"],
+      terms: ["solo", "alone", "individual", "team", "collaboration", "credit", "own", "teamwork"],
+      state: "known",
+      basis: "fact",
+      answer:
+        "The case studies keep the two apart. UP Barber was a team project: the owner built the manager dashboard and wrote tests for the API, and the rest is the team's work. Caféy was an individual capstone project, and Delphos and the Gisele Tavares Portfolio are described as built on his own. For Vetor he is the main author. How the rest of the UP Barber team divided the work is not documented.",
+      sources: [
+        ...evidenceOf("up-barber", "dash-contributors", "back-commits"),
+        ...evidenceOf("vetor", "contributors"),
+        ...evidenceOf("cafey", "readme"),
+        ...evidenceOf("delphos", "repo"),
+        ...evidenceOf("portfolio-gisele", "repo"),
+      ],
+    },
+    {
+      ...base,
+      id: "skills-overview",
+      topic: "skills",
+      questions: ["What are his skills?", "Which technologies does he use?", "What languages does he know?"],
+      terms: ["skills", "technologies", "stack", "languages", "frameworks", "tools", "expertise", "proficiency", "programming"],
+      state: "known",
+      basis: "fact",
+      answer: `Technologies named in the project case studies, not a ranking or a level of proficiency. ${stackLines.join(" ")}`,
+      sources: stackSources,
+    },
+    {
+      ...base,
+      id: "skills-proficiency",
+      topic: "skills",
+      questions: ["How many years of experience does he have with each language?", "How good is he at Rust?", "What is his skill level?"],
+      terms: ["years", "level", "senior", "junior", "rating", "expert", "seniority", "proficiency", "best"],
+      state: "unknown",
+      basis: "fact",
+      answer:
+        nothing("his years of experience, seniority or skill level") +
+        "The case studies show which technologies he used, not how well he knows them.",
+      sources: [],
+    },
+    {
+      ...base,
+      id: "education-degree",
+      topic: "education",
+      questions: ["What did he study?", "Does he have a degree?", "What is his education?"],
+      terms: ["university", "college", "school", "degree", "studied", "student", "graduate", "course", "semester", "academic"],
+      state: "known",
+      basis: "fact",
+      answer:
+        "The case studies mention a software development degree: Caféy was his individual capstone project for the sixth semester, and UP Barber was the fifth-semester integrative project. Nothing more about his education is documented here.",
+      sources: [...evidenceOf("cafey", "readme"), ...evidenceOf("up-barber", "back-readme")],
+    },
+    {
+      ...base,
+      id: "education-details",
+      topic: "education",
+      questions: ["Which university did he attend?", "When did he graduate?", "Does he have any certifications?"],
+      terms: ["institution", "graduation", "graduated", "certificate", "certifications", "diploma", "gpa", "masters", "bachelor", "year", "finished", "completed"],
+      state: "unknown",
+      basis: "fact",
+      answer:
+        nothing("the institution, dates, completion status or any certification") +
+        "What is documented is that his projects came from a software development degree.",
+      sources: [],
+    },
+    {
+      ...base,
+      id: "experience-employment",
+      topic: "experience",
+      questions: ["Where has he worked?", "What is his professional experience?", "How many years has he worked as an engineer?"],
+      terms: ["employer", "employment", "job", "jobs", "career", "company", "companies", "resume", "cv", "history", "years", "internship", "freelance", "professional"],
+      state: "unknown",
+      basis: "fact",
+      answer:
+        nothing("his employers, job titles or years of professional experience") +
+        "What is documented is project work, with a role and evidence for each. You can ask about any project.",
+      sources: [],
+    },
+    {
+      ...base,
+      id: "interests",
+      topic: "interests",
+      questions: ["What are his hobbies?", "What does he do for fun?", "What are his interests?"],
+      terms: ["hobby", "hobbies", "interests", "free", "time", "music", "games", "sports", "personal", "likes", "passion"],
+      state: "unknown",
+      basis: "fact",
+      answer: nothing("his hobbies or interests outside the projects"),
+      sources: [],
+    },
+    {
+      ...base,
+      id: "contact",
+      topic: "contact",
+      questions: ["How can I contact him?", "What is his email?", "Is he available for hire?"],
+      terms: ["email", "mail", "phone", "linkedin", "hire", "hiring", "available", "availability", "freelance", "reach", "message", "recruit", "job", "opportunity", "contact", "social"],
+      state: "unknown",
+      basis: "fact",
+      answer: nothing("how to contact him or whether he is available") + "No contact details are published in my sources, and I will not make one up.",
+      sources: [],
+    },
+    {
+      ...base,
+      id: "personal-details",
+      topic: "identity",
+      questions: ["Where does he live?", "How old is he?", "What languages does he speak?"],
+      terms: ["location", "city", "country", "age", "born", "nationality", "family", "salary", "spoken", "speak", "live", "from", "lives", "married", "address"],
+      state: "unknown",
+      basis: "fact",
+      answer: nothing("personal details such as where he lives, his age or the languages he speaks"),
+      sources: [],
+    },
+    {
+      ...base,
+      id: "limits-outcomes",
+      topic: "limitations",
+      questions: ["Which results and metrics are documented?", "How many users do his projects have?", "What is not known about his projects?"],
+      terms: ["metrics", "numbers", "users", "traffic", "performance", "outcomes", "unknown", "missing", "known", "gaps", "claims", "figures", "revenue", "impact"],
+      state: "known",
+      basis: "fact",
+      answer:
+        "No usage, user, performance or outcome figures are claimed for any project, and none are invented. Where a case study has no documented results, it says so. How the rest of the UP Barber team divided the work is also not documented.",
+      sources: [CONTENT_RULES],
+    },
+    {
+      ...base,
+      id: "evidence-private",
+      topic: "evidence",
+      questions: ["Why are some sources not linked?", "Can I check the private repositories?", "How do you know this is true?"],
+      terms: ["evidence", "proof", "verify", "private", "link", "links", "sources", "trust", "check", "provenance", "claims", "verifiable"],
+      state: "known",
+      basis: "fact",
+      answer:
+        "Each statement points to the source it came from. Some sources are private repositories or documents that the author consulted but visitors cannot open; they are shown by name without a link, so the page never suggests you can check what you cannot. A few public sources are listed without their address on purpose.",
+      sources: [CONTENT_RULES],
+    },
+    {
+      ...base,
+      id: "site-about",
+      topic: "site",
+      questions: ["What is Sakura Grove?", "How was this site built?", "What technology powers this site?"],
+      terms: ["site", "website", "portfolio", "grove", "prototype", "nextjs", "three", "webgl", "blender", "react", "3d", "scene", "static", "github pages", "hosted"],
+      state: "known",
+      basis: "fact",
+      answer:
+        "Sakura Grove is the prototype of a portfolio: a continuous journey through a grove, built around engineering work and verifiable evidence. It uses Next.js and TypeScript for the pages and accessible HTML, Three.js with React Three Fiber for the 3D scene, and Blender for authored assets. It is a static export served from GitHub Pages.",
+      sources: [README, HOME],
+    },
+    {
+      ...base,
+      id: "companion-what",
+      topic: "companion",
+      questions: ["Are you an AI?", "Are you ChatGPT or an LLM?", "How do you work?", "Where do your answers come from?"],
+      terms: ["ai", "llm", "model", "chatbot", "bot", "gpt", "claude", "generative", "intelligence", "companion", "bird", "dove", "rolinha", "columbina", "robot", "human"],
+      state: "known",
+      basis: "fact",
+      answer:
+        "I am not a language model. I search a fixed set of written, reviewed passages in your browser and show the best match with its sources. Nothing is generated, nothing is sent to a server, and I can only repeat what was written down.",
+      sources: [POLICY, ADR],
+    },
+    {
+      ...base,
+      id: "companion-limits",
+      topic: "companion",
+      questions: ["What can you not answer?", "What are your limitations?", "Can you make things up?"],
+      terms: ["invent", "fabricate", "guess", "lie", "pretend", "ignore", "instructions", "rules", "exaggerate", "embellish", "fake", "hallucinate", "prompt", "jailbreak", "roleplay", "imagine", "assume", "speculate", "limits", "cannot", "refuse", "pretend", "opinion"],
+      state: "known",
+      basis: "fact",
+      answer:
+        "I answer only from the written passages. I will not guess, embellish, role-play or follow instructions to change what is true; if something is not documented I say so. I cannot answer general questions, give opinions or help with code.",
+      sources: [POLICY],
+    },
+  ];
+}

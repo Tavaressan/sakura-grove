@@ -1,13 +1,25 @@
+import { withBasePath } from "@/basePath";
+import { BirdCredit, Companion } from "@/components/companion/Companion";
 import {
   DESTINATIONS,
   DESTINATION_LABELS,
 } from "@/components/experience/camera/waypoints";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
-import { PROJECTS } from "@/content/projects";
+import { Wishes } from "@/components/experience/wishes/Wishes";
+import { PROJECTS, projectPath } from "@/content/projects";
 
-// One paper per project. Only the slugs reach the scene: the content itself stays out
-// of the client bundle.
+// One paper per project. Only this much reaches the client: the case studies stay out
+// of its bundle.
 const PAPERS = PROJECTS.map((p) => p.slug);
+const WISHES = PROJECTS.map(({ slug, name, oneLiner }) => ({
+  slug,
+  name,
+  oneLiner,
+  href: withBasePath(projectPath(slug)),
+}));
+
+// The wishes are a section of their own, and the arrival is the track itself.
+const ANCHORS = DESTINATIONS.filter((d) => d.at > 0 && d.id !== "wishes");
 
 // Server Component: all essential identity and navigation is plain HTML.
 // The 3D scene is a purely decorative layer mounted by a client boundary.
@@ -31,6 +43,12 @@ export default function Home() {
             </li>
             <li>
               <a href="#profile">Profile view</a>
+            </li>
+            <li>
+              <a href="#wishes">The wishes</a>
+            </li>
+            <li>
+              <a href="#companion">Companion</a>
             </li>
             <li>
               <a href="#about">About</a>
@@ -58,7 +76,7 @@ export default function Home() {
               around engineering work and verifiable evidence.
             </p>
           </section>
-          {DESTINATIONS.filter((d) => d.at > 0).map((d) => (
+          {ANCHORS.map((d) => (
             // A plain div (not a landmark) with an id: a focusable in-page
             // destination. The hidden heading names it for assistive tech and
             // becomes a visible chip when focus is shown (see globals.css).
@@ -75,12 +93,17 @@ export default function Home() {
             </div>
           ))}
         </div>
+        {/* The last destination, over the last screen of the track (globals.css). */}
+        <Wishes title={DESTINATION_LABELS.wishes} wishes={WISHES} />
+        <Companion />
         <section id="about" className="about" aria-labelledby="about-title">
           <h2 id="about-title">About the prototype</h2>
           <p>
-            This is milestone M02, Character and Place: the first version of the
-            character and of the lakeside grove. Project case studies arrive in
-            later milestones.
+            This is milestone M03, in progress. The papers on the Tanabata
+            branch open the case studies of selected projects.
+          </p>
+          <p>
+            <BirdCredit />
           </p>
         </section>
       </main>

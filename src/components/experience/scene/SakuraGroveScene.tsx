@@ -6,6 +6,7 @@ import {
   readJourneyProgress,
   subscribeJourneyProgress,
 } from "../scroll/journeyProgress";
+import { Bird } from "./Bird";
 import { Character } from "./Character";
 import type { CharacterState } from "./characterAnimator";
 import { Environment } from "./Environment";
@@ -39,14 +40,16 @@ type Props = {
 // journey and this scene never moves it. `quality` only scales cost.
 export function SakuraGroveScene({ papers, quality, onModelSettled }: Props) {
   const animation = useCharacterState();
-  const environmentSettled = useCallback(
-    () => onModelSettled("environment"),
-    [onModelSettled],
-  );
-  const characterSettled = useCallback(
-    () => onModelSettled("character"),
-    [onModelSettled],
-  );
+  const [environmentSettled, setEnvironmentSettled] = useState(false);
+  const [characterSettled, setCharacterSettled] = useState(false);
+  const onEnvironment = useCallback(() => {
+    onModelSettled("environment");
+    setEnvironmentSettled(true);
+  }, [onModelSettled]);
+  const onCharacter = useCallback(() => {
+    onModelSettled("character");
+    setCharacterSettled(true);
+  }, [onModelSettled]);
 
   return (
     <>
@@ -66,15 +69,22 @@ export function SakuraGroveScene({ papers, quality, onModelSettled }: Props) {
           args={[-6, 6, 6, -6, 1, 24]}
         />
       </directionalLight>
-      <ModelBoundary name="Environment" onError={environmentSettled}>
-        <Environment quality={quality} onLoaded={environmentSettled} />
+      <ModelBoundary name="Environment" onError={onEnvironment}>
+        <Environment quality={quality} onLoaded={onEnvironment} />
       </ModelBoundary>
-      <ModelBoundary name="Character" onError={characterSettled}>
-        <Character animation={animation} onLoaded={characterSettled} />
+      <ModelBoundary name="Character" onError={onCharacter}>
+        <Character animation={animation} onLoaded={onCharacter} />
       </ModelBoundary>
       {/* Small, and at the edge of the opening: the scene does not wait for it to appear. */}
       <ModelBoundary name="Tanabata">
         <Tanabata papers={papers} quality={quality} />
+        {/* Here because it rests on that branch: without it, no bird in the air. It is
+            downloaded after the models the scene waits for, so as not to delay it. */}
+        {environmentSettled && characterSettled && (
+          <ModelBoundary name="Bird">
+            <Bird />
+          </ModelBoundary>
+        )}
       </ModelBoundary>
     </>
   );
