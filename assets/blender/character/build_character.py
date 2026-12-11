@@ -41,7 +41,7 @@ BLAZER = "#5a4b3f"  # owner decision on C-01: neutral dark brown
 BLAZER_TRIM = "#645447"
 SHIRT = "#f3f0e8"
 TIE = "#2a2e31"
-TROUSERS = "#c9b48e"
+TROUSERS = "#76797f"  # a little cool: the afternoon light warms it
 LEATHER = "#1a1715"
 STRAW = "#ece2c8"
 BAND = "#211d1b"
@@ -458,37 +458,75 @@ def build_shirt_and_tie():
 # --- trousers and shoes ------------------------------------------------------
 
 
+CROTCH = 0.800  # height at which the trousers split into two legs
+
+#    z      outer x inner x front  back
+TROUSER = np.array(
+    [
+        (1.030, 0.134, 0.000, 0.085, 0.095),
+        (0.930, 0.151, 0.000, 0.089, 0.109),
+        (0.860, 0.158, 0.000, 0.090, 0.111),
+        (CROTCH, 0.163, 0.000, 0.091, 0.108),
+        (0.740, 0.163, 0.008, 0.089, 0.099),
+        (0.660, 0.159, 0.018, 0.083, 0.088),
+        (0.580, 0.154, 0.026, 0.076, 0.076),
+        (0.500, 0.150, 0.033, 0.069, 0.065),
+        (0.420, 0.147, 0.036, 0.059, 0.063),
+        (0.320, 0.146, 0.039, 0.051, 0.068),
+        (0.200, 0.148, 0.042, 0.047, 0.072),
+        (0.120, 0.150, 0.044, 0.048, 0.076),
+        (0.070, 0.151, 0.044, 0.053, 0.082),
+    ]
+)
+
+
 def build_trousers():
-    th = np.linspace(0, 2 * np.pi, 28, endpoint=False)
-    pelvis = resample([(0.790, 0.050, 0.030, 0.040, 0.000, 2.0), (0.815, 0.100, 0.058, 0.078, 0.002, 2.0), (0.86, 0.150, 0.084, 0.108, 0.004, 2.3),
-                       (0.93, 0.152, 0.093, 0.106, 0.004, 2.3), (1.03, 0.134, 0.088, 0.092, 0.003, 2.3)], 10)
-    loft("Trousers", [ring(*r, th) for r in pelvis], lin(TROUSERS), "cloth", caps=(True, False))
-    #  z      cx     half-w front  back   cy
-    leg = resample([
-        (0.93, 0.076, 0.074, 0.088, 0.100, 0.004), (0.84, 0.080, 0.078, 0.089, 0.102, 0.004),
-        (0.74, 0.083, 0.074, 0.083, 0.090, 0.002), (0.62, 0.085, 0.064, 0.074, 0.074, 0.000),
-        (0.50, 0.088, 0.055, 0.063, 0.059, 0.000), (0.40, 0.091, 0.052, 0.053, 0.063, 0.005),
-        (0.28, 0.094, 0.049, 0.048, 0.060, 0.009), (0.17, 0.096, 0.045, 0.047, 0.052, 0.010),
-        (0.098, 0.096, 0.046, 0.051, 0.050, 0.010), (0.084, 0.096, 0.045, 0.050, 0.049, 0.010)], 40)
+    """Straight legs as wide as the blazer's hem at the thigh, breaking once over the shoe.
+
+    Each side is one surface. Below the crotch a row is a closed ring that starts and ends
+    at the inseam; above it the ring opens into half of the hips, from the front seam to
+    the back one, so the front of the rise reads between the blazer's skirts.
+    """
+    u = np.linspace(0, 1, 29)  # columns 7 and 21 are the front and back creases
+    th = 2 * np.pi * u - np.pi / 2  # 0 = the front crease, like ring()
+    s, c = np.sin(th), np.cos(th)
+    rows = np.concatenate([np.linspace(1.03, 0.87, 5), np.linspace(0.845, 0.72, 8), np.linspace(0.69, 0.40, 15),
+                           np.linspace(0.37, 0.20, 6), np.linspace(0.175, 0.07, 9)])
     for side in (1, -1):
-        bind(rig.leg(side))
-        P = []
-        for z, cx, a, f, b, cy in leg:
-            R = ring(z, a, f, b, cy, 2.15, th)
-            d = R - np.array([0, cy, z])
-            lean = th + 0.5 * (side < 0)  # the two legs do not crease alike
-            fold = (0.050 * np.sin(z * 85 + 2.2 * np.cos(lean)) * gauss(z - 0.48, 0.085)
-                    + 0.070 * np.sin(z * 100 + 2.0 * np.sin(lean + 1)) * gauss(z - 0.145, 0.055)
-                    + 0.040 * np.sin(z * 60 + 3 * np.sin(lean)) * gauss(z - 0.76, 0.07))
-            # Pressed crease down the front, fading at the seat.
-            fold += 0.045 * gauss(np.sin(th / 2), 0.11) * smooth(0.86, 0.66, z)
-            R = R + d * fold[:, None]
-            R[:, 0] += cx
+        bind(rig.trousers)
+        P, centers = [], []
+        lean = th + 0.5 * (side < 0)  # the two legs do not crease alike
+        for z in rows:
+            xo, xi, f, b = pchip(-TROUSER[:, 0], TROUSER[:, 1:], [-z])[0]
+            cy = (b - f) / 2
+            center = np.array([(xo + xi) / 2, cy, z])
+            leg = ring(z, (xo - xi) / 2, (f + b) / 2, (f + b) / 2, cy, 2.15, th) + (center[0], 0, 0)
+            behind = 0.35 + 0.65 * smooth(0.3, -0.6, c)
+            fold = (0.035 * np.sin(z * 85 + 2.2 * np.cos(lean)) * gauss(z - 0.48, 0.075) * behind
+                    + 0.030 * np.sin(z * 75 - 2.5 * lean) * gauss(z - 0.765, 0.045))
+            # One break over the instep: the front caves in and then bulges onto the shoe.
+            fold += 0.085 * (gauss(z - 0.098, 0.020) - gauss(z - 0.142, 0.024)) * smooth(0.1, 0.9, np.cos(lean - 0.2))
+            fold += 0.020 * np.sin(z * 110 + 2 * np.sin(lean)) * gauss(z - 0.16, 0.05) * smooth(0.4, -0.4, c)
+            # Pressed creases, front and back, fading at the seat.
+            press = smooth(0.84, 0.66, z)
+            fold += 0.075 * gauss(np.sin(th / 2), 0.12) * press + 0.015 * gauss(np.cos(th / 2), 0.12) * press
+            leg = leg + (leg - center) * fold[:, None]
+            # The hem falls from the instep to the heel.
+            leg[:, 2] += 0.014 * np.sign(c) * np.abs(c) ** 1.3 * smooth(0.20, 0.08, z)
+            hips = ring(z, xo, (f + b) / 2, (f + b) / 2, cy, 2.3, np.pi * u)
+            rise = float(smooth(CROTCH, 0.90, z))
+            R = leg * (1 - rise) + hips * rise
+            R[:, 0] = np.maximum(R[:, 0], 0)
             P.append(R * (side, 1, 1))
-        # Turn the hem inward so the opening has an edge.
-        c = np.array([0.096 * side, 0.010, 0])
-        P.append((P[-1] - c) * (0.86, 0.86, 1) + c + (0, 0, 0.012))
-        loft("Trousers", P, lin(TROUSERS), "cloth")
+            centers.append(center * (side, 1, 1))
+        # Turn the hem inward, up to the ankle, so nothing shows through the opening.
+        hem = P[-1]
+        mid = hem.mean(axis=0)
+        P += [mid + (hem - mid) * (k, k, 1) + (0, 0, up) for k, up in ((0.94, 0.003), (0.60, 0.030))]
+        P, centers = np.array(P), np.array(centers + centers[-1:] * 2)[:, None]
+        # Three strips that share no vertices: the edges between them are the hard creases.
+        for strip in (slice(0, 8), slice(7, 22), slice(21, 29)):
+            loft("Trousers", P[:, strip], lin(TROUSERS), "cloth", wrap=False, ref=centers)
         build_shoe(side)
 
 

@@ -72,7 +72,7 @@ def side_name(side):
 
 
 def torso(V):
-    """Blazer, shirt, tie and the seat of the trousers."""
+    """Blazer, shirt and tie."""
     x, z, ax = V[:, 0], V[:, 2], np.abs(V[:, 0])
     above_hips = smooth(0.975, 1.085, z)
     chest = smooth(1.10, 1.25, z)
@@ -95,16 +95,20 @@ def torso(V):
     return table(V, **w)
 
 
-def leg(side):
-    n = side_name(side)
-
-    def weights(V):
-        z = V[:, 2]
-        hips = smooth(0.74, 0.95, z)
-        shin = 1 - smooth(0.425, 0.565, z)
-        return table(V, **{"Hips": hips, f"{n}UpperLeg": (1 - hips) * (1 - shin), f"{n}LowerLeg": shin})
-
-    return weights
+def trousers(V):
+    """Both legs and the rise; the seat follows the blazer over it (see `torso`)."""
+    x, z = V[:, 0], V[:, 2]
+    hips = smooth(0.74, 0.95, z)
+    shin = 1 - smooth(0.425, 0.565, z)
+    hem = 0.4 * (1 - smooth(0.06, 0.13, z))  # the cloth rests on the shoe
+    reach = 1e-4 + 0.035 * smooth(0.77, 0.87, z)  # below the crotch the legs share nothing
+    left = smooth(-reach, reach, x)
+    w = {"Hips": hips}
+    for n, on in (("Left", left), ("Right", 1 - left)):
+        w[f"{n}UpperLeg"] = (1 - hips) * (1 - shin) * on
+        w[f"{n}LowerLeg"] = shin * (1 - hem) * on
+        w[f"{n}Foot"] = shin * hem * on
+    return table(V, **w)
 
 
 def foot(side):

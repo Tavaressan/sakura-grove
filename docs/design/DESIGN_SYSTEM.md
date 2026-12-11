@@ -48,7 +48,7 @@ Typography must remain readable over imagery. Keep primary identity and navigati
 
 Character: stylized human figure based on supplied photos, with natural human proportions and recognizable hair/face silhouette.
 
-Opening outfit: light hat with dark band, brown blazer, white shirt, dark tie, beige trousers and black shoes.
+Opening outfit: light hat with dark band, brown blazer, white shirt, dark tie, gray trousers and black shoes.
 
 Katawaredoki prop state: hat removed and resting on the grass beside the character while he lies on his back.
 

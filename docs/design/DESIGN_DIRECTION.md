@@ -61,7 +61,7 @@ Primary outfit reference:
 - brown blazer;
 - white shirt;
 - dark tie;
-- beige trousers;
+- gray trousers;
 - black shoes.
 
 The outfit should remain consistent in the opening chapters unless a deliberate narrative reason requires a change. Preserve the recognizable silhouette and details. Use the side-profile photograph near the blossom as a pose/animation reference.
