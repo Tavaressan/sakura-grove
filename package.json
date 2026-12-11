@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit",
     "build": "next build",
     "preview": "npx --yes serve@14 out",
+    "companion:check": "node --no-warnings --import ./scripts/companion/register.mjs scripts/companion/check.ts",
+    "companion:eval": "node --no-warnings --import ./scripts/companion/register.mjs scripts/companion/eval.ts",
     "validate": "npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
