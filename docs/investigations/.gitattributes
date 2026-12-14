@@ -1,0 +1,2 @@
+# Prototype patches keep the whitespace of the code they capture.
+*.patch -whitespace
