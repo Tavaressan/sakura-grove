@@ -1,0 +1,256 @@
+diff --git i/src/app/layout.tsx w/src/app/layout.tsx
+index 28ca3a9..6c0d8bd 100644
+--- i/src/app/layout.tsx
++++ w/src/app/layout.tsx
+@@ -1,4 +1,5 @@
+ import type { Metadata, Viewport } from "next";
++import Script from "next/script";
+ import "./globals.css";
+ 
+ export const metadata: Metadata = {
+@@ -16,9 +17,33 @@ export default function RootLayout({
+ }: {
+   children: React.ReactNode;
+ }) {
++  const preloadScript = `
++    const models = new URLSearchParams(location.search).get("models");
++    if (models === "preload" || models === "combined") {
++      for (const path of ${JSON.stringify([
++        `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/models/environment/grove-environment.glb`,
++        `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/models/character/vitor-character.glb`,
++      ])}) {
++        const link = document.createElement("link");
++        link.rel = "preload";
++        link.as = "fetch";
++        link.crossOrigin = "anonymous";
++        link.href = path;
++        document.head.append(link);
++      }
++    }
++  `;
++
+   return (
+     // The inline script of the home page sets attributes on it before React does.
+     <html lang="en" suppressHydrationWarning>
++      <head>
++        <Script
++          id="model-preload-spike"
++          strategy="beforeInteractive"
++          dangerouslySetInnerHTML={{ __html: preloadScript }}
++        />
++      </head>
+       <body>{children}</body>
+     </html>
+   );
+diff --git i/src/components/experience/runtime/SceneCanvas.tsx w/src/components/experience/runtime/SceneCanvas.tsx
+index 908c384..2060e46 100644
+--- i/src/components/experience/runtime/SceneCanvas.tsx
++++ w/src/components/experience/runtime/SceneCanvas.tsx
+@@ -6,6 +6,18 @@ import { JourneyCamera } from "../camera/JourneyCamera";
+ import { SakuraGroveScene } from "../scene/SakuraGroveScene";
+ import type { QualityProfile } from "./quality";
+ 
++type ModelStrategy = "current" | "defer" | "adaptive" | "preload" | "combined";
++
++function readModelStrategy(): ModelStrategy {
++  const value = new URLSearchParams(window.location.search).get("models");
++  return value === "defer" ||
++    value === "adaptive" ||
++    value === "preload" ||
++    value === "combined"
++    ? value
++    : "current";
++}
++
+ type Props = {
+   /** Slugs of the projects that hang as papers, in order. */
+   papers: readonly string[];
+@@ -65,6 +77,7 @@ function FrameController({
+ }
+ 
+ export default function SceneCanvas(props: Props) {
++  const modelStrategy = readModelStrategy();
+   // Until both models have loaded or failed to, the page keeps its still instead of
+   // fading in an empty scene.
+   const settled = useRef(new Set<string>());
+@@ -87,6 +100,7 @@ export default function SceneCanvas(props: Props) {
+       <SakuraGroveScene
+         papers={props.papers}
+         quality={props.quality}
++        modelStrategy={modelStrategy}
+         onModelSettled={onModelSettled}
+         onError={props.onError}
+       />
+diff --git i/src/components/experience/scene/ModelLoader.ts w/src/components/experience/scene/ModelLoader.ts
+index 7fd38c2..f5e2e3c 100644
+--- i/src/components/experience/scene/ModelLoader.ts
++++ w/src/components/experience/scene/ModelLoader.ts
+@@ -1,4 +1,5 @@
+ import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
++import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+ 
+ const ATTEMPTS = 3;
+ /** With no data for this long, a download has stalled. */
+@@ -45,6 +46,11 @@ async function download(url: string, onProgress?: OnProgress) {
+ 
+ /** For models in a single file. */
+ export class ModelLoader extends GLTFLoader {
++  constructor() {
++    super();
++    this.setMeshoptDecoder(MeshoptDecoder);
++  }
++
+   override load(
+     url: string,
+     onLoad: (model: GLTF) => void,
+diff --git i/src/components/experience/scene/SakuraGroveScene.tsx w/src/components/experience/scene/SakuraGroveScene.tsx
+index 31f0a49..de443ed 100644
+--- i/src/components/experience/scene/SakuraGroveScene.tsx
++++ w/src/components/experience/scene/SakuraGroveScene.tsx
+@@ -20,6 +20,22 @@ const PROFILE_AT = WAYPOINTS.find((w) => w.id === "profile")?.at;
+ const stateAt = (progress: number): CharacterState =>
+   snapToWaypoint(progress) === PROFILE_AT ? "LookAtSakura" : "Idle";
+ 
++type ModelStrategy = "current" | "defer" | "adaptive" | "preload" | "combined";
++const PAPER_TARGETS = new Set([
++  "profile",
++  "wishes",
++  "paper-vetor",
++  "companion",
++]);
++const PAPER_CHAPTER_AT = Math.max(0, (PROFILE_AT ?? 0) - 0.01);
++
++function enteredPaperChapter() {
++  return (
++    PAPER_TARGETS.has(window.location.hash.slice(1)) ||
++    readJourneyProgress() >= PAPER_CHAPTER_AT
++  );
++}
++
+ /** Follows the scroll, but only re-renders when the state changes. */
+ function useCharacterState() {
+   const [state, setState] = useState<CharacterState>(() =>
+@@ -33,6 +49,7 @@ type Props = {
+   /** Slugs of the projects that hang as papers, in order. */
+   papers: readonly string[];
+   quality: QualityProfile;
++  modelStrategy: ModelStrategy;
+   /** Called with the name of each model once it has loaded, or failed to. */
+   onModelSettled: (name: string) => void;
+   /** The environment failed to load: there is no scene without it. */
+@@ -44,12 +61,20 @@ type Props = {
+ export function SakuraGroveScene({
+   papers,
+   quality,
++  modelStrategy,
+   onModelSettled,
+   onError,
+ }: Props) {
+   const animation = useCharacterState();
+   const [environmentSettled, setEnvironmentSettled] = useState(false);
+   const [characterSettled, setCharacterSettled] = useState(false);
++  const [branchRequested, setBranchRequested] = useState(
++    () =>
++      modelStrategy === "current" ||
++      modelStrategy === "preload" ||
++      ((modelStrategy === "adaptive" || modelStrategy === "combined") &&
++        enteredPaperChapter()),
++  );
+   const onEnvironment = useCallback(() => {
+     onModelSettled("environment");
+     setEnvironmentSettled(true);
+@@ -59,6 +84,29 @@ export function SakuraGroveScene({
+     setCharacterSettled(true);
+   }, [onModelSettled]);
+ 
++  useEffect(() => {
++    if (
++      (modelStrategy !== "adaptive" && modelStrategy !== "combined") ||
++      branchRequested
++    )
++      return;
++    const check = () => {
++      if (enteredPaperChapter()) setBranchRequested(true);
++    };
++    const unsubscribe = subscribeJourneyProgress(check);
++    window.addEventListener("hashchange", check);
++    const frame = window.requestAnimationFrame(check);
++    return () => {
++      window.cancelAnimationFrame(frame);
++      unsubscribe();
++      window.removeEventListener("hashchange", check);
++    };
++  }, [modelStrategy, branchRequested]);
++
++  const shouldRenderBranch =
++    branchRequested ||
++    (modelStrategy === "defer" && environmentSettled && characterSettled);
++
+   return (
+     <>
+       <Haze />
+@@ -84,16 +132,18 @@ export function SakuraGroveScene({
+         <Character animation={animation} onLoaded={onCharacter} />
+       </ModelBoundary>
+       {/* Small, and at the edge of the opening: the scene does not wait for it to appear. */}
+-      <ModelBoundary name="Tanabata">
+-        <Tanabata papers={papers} quality={quality} />
+-        {/* Here because it rests on that branch: without it, no bird in the air. It is
+-            downloaded after the models the scene waits for, so as not to delay it. */}
+-        {environmentSettled && characterSettled && (
+-          <ModelBoundary name="Bird">
+-            <Bird />
+-          </ModelBoundary>
+-        )}
+-      </ModelBoundary>
++      {shouldRenderBranch && (
++        <ModelBoundary name="Tanabata">
++          <Tanabata papers={papers} quality={quality} />
++          {/* Here because it rests on that branch: without it, no bird in the air. It is
++              downloaded after the models the scene waits for, so as not to delay it. */}
++          {environmentSettled && characterSettled && (
++            <ModelBoundary name="Bird">
++              <Bird />
++            </ModelBoundary>
++          )}
++        </ModelBoundary>
++      )}
+     </>
+   );
+ }
+diff --git i/src/components/experience/scene/Tanabata.tsx w/src/components/experience/scene/Tanabata.tsx
+index c25cf3e..95d2094 100644
+--- i/src/components/experience/scene/Tanabata.tsx
++++ w/src/components/experience/scene/Tanabata.tsx
+@@ -59,6 +59,7 @@ function turn(paper: Paper, seconds: number) {
+ 
+ const upper = new Vector3();
+ const lower = new Vector3();
++const worldUp = new Vector3();
+ 
+ /**
+  * Lays the link of a paper over its sheet, where it hangs still (globals.css).
+@@ -69,9 +70,11 @@ function placeLink(
+   camera: Camera,
+   size: { width: number; height: number },
+ ) {
+-  const { position, userData } = paper.node;
+-  lower.set(position.x, position.y + paper.bottom, position.z);
+-  upper.copy(lower).setY(lower.y + SHEET_HEIGHT);
++  const { node } = paper;
++  node.updateWorldMatrix(true, false);
++  lower.set(0, paper.bottom, 0).applyMatrix4(node.matrixWorld);
++  worldUp.set(0, 1, 0).transformDirection(node.matrixWorld);
++  upper.copy(lower).addScaledVector(worldUp, SHEET_HEIGHT);
+   lower.project(camera);
+   upper.project(camera);
+   if (lower.z > 1) return 0; // behind the camera
+@@ -83,7 +86,7 @@ function placeLink(
+   const place = [left, top, width, height].map(Math.round).join();
+   if (place !== paper.place) {
+     paper.place = place;
+-    const style = document.getElementById(`paper-${userData.slug}`)
++    const style = document.getElementById(`paper-${node.userData.slug}`)
+       ?.parentElement?.style;
+     style?.setProperty("--x", `${left}px`);
+     style?.setProperty("--y", `${top}px`);
