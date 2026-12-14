@@ -1,22 +1,22 @@
 Recommendation: meshopt-compress the GLBs and losslessly resample character animation.
 Defer Tanabata and Bird until Environment and Character settle; request them early for paper routes and scroll.
 Do not preload models in HTML: it spends bytes on About and non-WebGL visits.
-Measured opening: 10.141 s at 1.4 Mbps versus 19.109 s today; at 4 Mbps, 3.811 s versus 7.045 s.
+Measured opening: 10.141 s at 1.4 Mbps versus 19.109 s today; at 4 Mbps, 3.811 s versus 7.045 s (prototype taken before the final paper-position and scroll-threshold fixes).
 Treat this as a candidate, not a production guarantee; GitHub Pages was not tested.
 
 | Option | Verdict | Measured gain | Cost / risk |
 |---|---|---|---|
 | Defer Tanabata/Bird | Adapt | Opening +1.361 s at 1.4 Mbps; +0.483 s at 4 Mbps | Paper models arrive late on deep links or fast scroll unless prioritized. |
-| Route/scroll-aware priority | Adapt | Restores early paper loading; details below | Extra hash/scroll trigger; trigger slightly before Profile to cover pixel rounding. |
-| HTML preload | Reject | No FCP gain shown: 0.388 s current vs 0.392 s preload (one run) | Fetches both models on About and without WebGL; one transfer each, no duplicate observed. |
+| Route/scroll-aware priority | Adapt | Restores early paper loading for direct hashes and fast scroll to Companion | Fast scroll to Profile still regresses: 6.99 s versus 3.799 s today (one run), close to defer-only. The trigger needs to fire earlier before this is adopted. |
+| HTML preload | Reject | No FCP gain shown: 0.388 s current vs 0.392 s preload (one run); time to models ready was not measured, so this verdict is low-confidence | Fetches both models on About and without WebGL; one transfer each, no duplicate observed. |
 | KHR_mesh_quantization alone | Reject | Smaller files, but meshopt compresses substantially more | No decoder, but less benefit than meshopt; pixel comparison was not made for this variant. |
-| EXT_meshopt_compression | Adopt | Opening Environment + Character: 726,523 gzip bytes including decoder vs 2,041,377 current | Add 7,812 gzip bytes of decoder; retain feature/fidelity checks. |
+| EXT_meshopt_compression | Adopt | Opening Environment + Character: 726,523 gzip bytes including decoder, meshopt alone (716,984 with resampling) vs 2,041,377 current | Add 7,812 gzip bytes of decoder; retain feature/fidelity checks. |
 | Character animation resampling | Adapt | Character gzip 1,103,524 → 915,016 without meshopt; 214,524 → 204,985 with meshopt | Regenerate asset and validate animation; removing clips adds little. |
 | Remove scene code | Reject | No safe, obvious removal found | Meshopt scene chunk is 266,575 gzip bytes vs 258,747 baseline. |
 
 ## Opening and direct entry
 
-| Case (4 Mbps, CPU 4x) | Current | Defer | Adaptive |
+| Case (CPU 4x; 4 Mbps unless noted) | Current | Defer | Adaptive |
 |---|---:|---:|---:|
 | Cold opening, 1.4 Mbps; 5 interleaved runs; median (range) | 19.109 s (19.100–19.168) | 17.748 s (17.743–17.823) | — |
 | Cold opening, 4 Mbps; 5 interleaved runs; median (range) | 7.045 s (7.024–7.094) | 6.563 s (6.510–6.630) | — |
