@@ -39,7 +39,6 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     environment: {
       Terrain_Stones: 0,
       Sakura_FallenPetals: 0,
-      Sakura_Hero_Blossoms: 0.4,
       Sakura_LowBranch_Blossoms: 0.6,
       Sakura_Grove_Wood: 0,
       Sakura_Grove_Blossoms: 0,
