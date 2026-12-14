@@ -4,7 +4,7 @@ Issue [#46](https://github.com/Tavaressan/sakura-grove/issues/46). Reviewed on 2
 
 **Result:** the M03 journey, project case studies and text-first Columbina pass the tested desktop and emulated-mobile checks. Two layout defects were fixed. **Open:** the first visit is slow on a phone ([below](#first-visit)). Real-phone frame rate and screen-reader behavior are **not measured**.
 
-The owner approved the four M02 animations (#60) and the close-ups (#61) on 2026-12-11. They also opened the site on a phone; the rest of the retest from M02 issue #39 is outstanding.
+The owner approved the four M02 animations (#60) and the close-ups (#61) on 2026-12-11. They also opened the site on a phone. On 2026-12-14 the owner retested it on a phone (Galaxy A56, Brave, 4G, scene in under 3 s) and approved it, which closes the retest of M02 issue #39 ([M02 review](../m02/REVIEW.md#update-2026-12-14-real-phone-retest)).
 
 ## Captures
 
@@ -88,8 +88,8 @@ So a slow first download is the likely cause, not a confirmed one: nothing tells
 | REINTERPRETED | The companion is deterministic corpus search, not a live model; this follows ADR-0001 and avoids an unapproved endpoint |
 | LOST | None identified in the tested M03 criteria |
 | UNINTENTIONAL | On windows up to about 900 px tall, the card of a paper ran past the bottom and could hide its link: fixed, measured at ten sizes. Zoomed in, Columbina's card ran off the right edge: fixed. The slow first visit: open |
-| NEEDS DECISION | How to make the first visit faster; the rest of the phone retest (#39); screen-reader testing |
+| NEEDS DECISION | How to make the first visit faster; screen-reader testing. The phone retest (#39) was approved on 2026-12-14 |
 
 ## Deferred
 
-M04+ owns twilight, constellations, reactive lake reflections, audio, TTS, the next sakura version, and repositioning the tanzaku and Columbina for that tree version. The real-phone M02 retest also remains open. No visual comparison or real-device performance claim is made here.
+M04+ owns twilight, constellations, reactive lake reflections, audio, TTS, the next sakura version, and repositioning the tanzaku and Columbina for that tree version. The real-phone M02 retest was approved by the owner on 2026-12-14, on one phone and without tool measurements. No visual comparison or real-device performance claim is made here.

@@ -2,11 +2,11 @@
 
 Issue [#25](https://github.com/Tavaressan/sakura-grove/issues/25), epic [#19](https://github.com/Tavaressan/sakura-grove/issues/19). Reviewed on 2026-12-09 against section 8 of the [M02 plan](../../implementation/M02-CHARACTER-AND-PLACE.md). Earlier reviews: [blockout](./character-blockout/REVIEW.md), [rig](./character-rig/REVIEW.md), [animation](./character-animation/REVIEW.md), [environment](./environment/README.md), [scene integration](./scene-integration/REVIEW.md).
 
-**Result:** everything in M02 is built and working, on desktop. What is left is the owner's:
+**Result:** everything in M02 is built and working. The owner's checks are done:
 
-1. Test on a real phone ([script below](#test-on-a-real-phone)). No phone was available, so phone performance is **not measured**.
-2. Look at the [new phone hero](./final/hero-mobile.jpg). The framing was approved before this review changed it.
-3. The owner approved the motion of the four animations on 2026-12-11 ([recording](./final/walkthrough.mp4), issue #60).
+1. **Real phone:** tested and approved by the owner on 2026-12-14 ([below](#update-2026-12-14-real-phone-retest), issue #39). One phone, reported by the owner; no frame rate or other tool measurement.
+2. **Phone hero:** seen by the owner on that phone, as the opening of the approved test. The framing has changed since the [capture in this review](./final/hero-mobile.jpg): see the [opening update](#update-2026-12-10-the-opening-view).
+3. **Motion:** the owner approved the four animations on 2026-12-11, after the polish of issue #60 ([review](../m03/animation/README.md)).
 
 ## Update, 2026-12-10: the opening view
 
@@ -21,6 +21,22 @@ The owner asked for a new opening: **the camera starts behind the character, wit
 The owner opened the site on a phone: **no stutter, but jagged edges.** The mobile profile drew at pixel ratio 1 without antialiasing, on a screen of 2x to 3x. It now draws at up to 2x, with antialiasing.
 
 That is about four times the pixels, so smoothness has to be **checked again on the phone**. The phone model, loading time and heat were not recorded.
+
+## Update, 2026-12-14: real-phone retest
+
+Issue [#39](https://github.com/Tavaressan/sakura-grove/issues/39). The owner retested the published site on a phone, after the antialiasing and pixel-ratio change and after M03: **approved.**
+
+| | |
+| --- | --- |
+| Phone | Samsung Galaxy A56 |
+| Browser | Brave |
+| Network | 4G |
+| Time to the scene | Under 3 s |
+| Result | Approved by the owner |
+
+**Not recorded:** the version of Android, orientation, whether the page was already cached, smoothness on slow and fast scrolling, heat and clipped text. The time was observed by the owner, not measured by a tool. The site under test includes M03 (papers, Columbina, loading screen), so it is the current scene, not only M02's.
+
+This covers one phone. It says nothing about weaker phones, iOS or Safari.
 
 ## Captures
 
@@ -145,11 +161,11 @@ The hidden tab was simulated through `document.visibilityState`. A screen reader
 | 8 | "About" text and README still described M01; the profile state compared against a literal `1`; environment README numbers | UNINTENTIONAL | **Fixed** |
 | 9 | He looks past the visitor, toward the tree | REINTERPRETED | Approved by the owner, then replaced on 2026-12-10 (see the update above) |
 | 10 | Fuller blossom than in the photographs (C-08); the rise overlooks the lake (C-07) | REINTERPRETED | Deliberate; C-07 is the owner's decision |
-| 11 | `Walk` and `LyingDown` have no photograph behind them | REINTERPRETED | Awaits the owner's look at the motion |
+| 11 | `Walk` and `LyingDown` have no photograph behind them | REINTERPRETED | Motion approved by the owner on 2026-12-11 (#60) |
 | 12 | Reflections and lights on the far bank (ENV-001), branches over the view from the rise (ENV-003), young leaves (ENV-005) | LOST | Accepted; reflections and dusk are out of scope |
 | 13 | `Walk` and `LyingDown` exist but nothing in the site triggers them | IMPLEMENTED | The chapters that use them come later |
 | 14 | The static background is still the M01 one: dark, with rectangular "trees". On slow 4G it is on screen for about 14 s | NEEDS DECISION | Suggestion: replace it with a still of the scene |
-| 15 | Phone performance unknown | NEEDS DECISION | Owner's test, above |
+| 15 | Phone performance unknown | NEEDS DECISION | **Resolved:** the owner tested one phone and approved it on 2026-12-14 (#39) |
 
 ## Acceptance criteria: M02 plan, section 8
 
@@ -160,36 +176,36 @@ The hidden tab was simulated through `document.visibilityState`. A screen reader
 | Head, hair, proportions and face consistent across views | Met, with the rig review's limits (hair line visible without the hat) |
 | Opening outfit; hat separate | Met |
 | Rig without severe deformation | Met. The blazer follows the thighs stiffly when seated |
-| Four named clips that play at run time | Met. Motion **not approved yet** |
+| Four named clips that play at run time | Met. Motion approved by the owner on 2026-12-11 (#60) |
 | Lying pose: supine, hat beside him | Met, in a temporary build |
 | **Environment and composition** | |
 | Lake, tree line, rise, ground, horizon; traceable to the references | Met |
 | Distinct depth planes; organic silhouettes | Met. Up close, leaves are flat diamonds |
 | Materials and light tie character and place together | Met on desktop. **Partly** on phones: without shadows he is lightly grounded |
-| Hero leaves room for the text; character stays the focus | Met on desktop. Phone hero: met, **awaits the owner's look** |
+| Hero leaves room for the text; character stays the focus | Met on desktop. Phone hero: met, seen by the owner on a phone on 2026-12-14 |
 | Profile shows character and sakura | Met. The crown is cut at the top on desktop |
 | **Run time, accessibility, performance** | |
 | Loads through the existing R3F boundary; one camera owner; no Vetor abstraction | Met |
 | Usable without WebGL and with reduced motion | Met |
 | Cheaper mobile profile, same narrative | Met: 30% of the desktop triangles |
-| Sizes, loading and representative-device performance recorded | **Partly:** recorded on one desktop. No phone |
+| Sizes, loading and representative-device performance recorded | Met: measured on one desktop; one phone tested by the owner (Galaxy A56, 4G, scene under 3 s), observed, not measured |
 | `npm run validate` | Met |
 | **Evidence** | |
 | Captures, recording, deviations, limits | Met |
 
 ## Epic #19
 
-All criteria of the epic are met with the evidence above. Its performance criterion asks for recorded observations; they are recorded, with the phone declared as not measured. **Recommendation:** close it after the owner accepts the phone hero and the motion. The phone test can be done before closing, or be the first task of M03.
+All criteria of the epic are met with the evidence above. The epic was closed on 2026-12-10; the two open checks moved to issue #39: the motion was approved on 2026-12-11 and the phone test on 2026-12-14.
 
 ## Limitations
 
-- One machine and one browser. No phone, no Firefox, no Safari, no screen reader.
+- One machine and one browser for the measurements. One phone, tested by the owner without tools. No Firefox, no Safari, no screen reader.
 - Throttled numbers are indicative.
 - The site uses fallback fonts: Cormorant Garamond and Inter are named in the CSS but not loaded, so line breaks differ between devices.
 
 ## Deferred to M03 and later
 
-- Real-phone measurement, and a lighter character only if it shows a problem.
+- Real-phone measurement: one phone approved by the owner (2026-12-14); no tool measurement yet. A lighter character only if a phone shows a problem.
 - A still of the scene as the static background (deviation 14).
 - Smaller models: mesh compression would need a decoder. Gzip already halves them.
 - Bring `Walk` and `LyingDown` into the journey. Moving the shadow area, and what a visitor sees if they leave during the 7 s it takes him to get up, are noted in the earlier reviews.
