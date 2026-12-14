@@ -1,6 +1,6 @@
 # Sakura Grove M02 — Character and Place
 
-**Status:** Ready for implementation  
+**Status:** Implemented; see the [M02 review](../review/m02/REVIEW.md).  
 **Design baseline:** Design Direction v3, Design System v3, Motion System v3, Prototype Specification v0.3  
 **Repository:** `Tavaressan/sakura-grove`  
 **Previous milestone:** [M01 — The First Walk](./M01-THE-FIRST-WALK.md)
@@ -146,7 +146,7 @@ src/components/experience/
 - [ ] Character is a coherent stylized likeness based on the supplied references, not a primitive mannequin.
 - [ ] The reference matrix is reviewed and the character passes the visual-fidelity gate using the relevant identity/outfit/pose IDs.
 - [ ] Head/hair silhouette, body proportions and facial read are intentional and consistent across front, side and three-quarter views.
-- [ ] Opening outfit is preserved: light hat with dark band, brown blazer, white shirt, dark tie, beige trousers and black shoes.
+- [ ] Opening outfit is preserved: light hat with dark band, brown blazer, white shirt, dark tie, gray trousers (beige until [#51](https://github.com/Tavaressan/sakura-grove/issues/51)) and black shoes.
 - [ ] Hat is independently removable/positionable.
 - [ ] Rig supports the required body poses without obvious mesh collapse or severe deformation.
 - [ ] Named animation clips `Idle`, `Walk`, `LookAtSakura` and `LyingDown` are available and play in the runtime.
