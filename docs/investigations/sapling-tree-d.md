@@ -1,6 +1,6 @@
 Recommendation: adopt D as **D-own**: the preset's skeleton generated at 6 m, wood at the lowest resolution, and **our own flower** (60 triangles, Tanabata colors) instanced where Sapling puts its flowers. The owner chose this flower on 2026-12-14. Turn the tree 250° and move its foot 17 cm, so its trunk carries the Tanabata branch we already have.
 The papers, Columbina, the bird and the `#wishes` and `#companion` cameras stay as they are; no new camera positions are needed.
-The gesture twig (the one the character points at) now grows from a limb of D; its tip stays where it was. The owner accepted the license of the generated tree on 2026-12-14. Before shipping, the ground under the moved foot still has to be checked.
+The gesture twig (the one the character points at) now grows from a limb of D; its tip stays where it was. The owner accepted the license of the generated tree on 2026-12-14. The ground under the moved foot is level; it was checked too.
 The tree costs about +0.85 MB raw (+0.5 MB gzip) in the environment GLB and about +1 ms per frame on the test machine. A real phone has not been tested.
 Our flower costs the same as Sapling's (D1): same bytes, same frame time. D2 and D3 use a lighter flower that saves no frame time and looks broken up close.
 
@@ -98,7 +98,11 @@ These pictures show the Tanabata branch and the gesture twig as they are today. 
 
 **Still open:**
 - **Gesture twig:** solved in the prototype; see the next section.
-- **Ground under the moved foot:** not checked. The foot moves 17 cm, and the ground height there must be checked.
+- **Ground under the moved foot: level.** `build_grove.height` flattens the ground within 1.2 m of `SAKURA` (the `flat` term), and the foot moved only 17 cm. The height is 0.02 m at today's foot and at D's, and around both at 0.17, 0.3 and 0.5 m (72 points per ring). The tree stands at y = 0, as today's does, so its foot sinks 2 cm into the ground and leaves no gap. In the scene mesh, too, the trunk meets the ground cleanly. Unlike today's tree, D's trunk has no flare at the foot: it reads more like a post. A small flare can be added in the implementation.
+
+  **Foot of the tree.** Top row: today's tree, then D, both from the path. Bottom row: the same from the lake side. Each picture is captioned.
+
+  ![Foot of the tree, today's and D](sapling-tree-d/tree-foot.jpg)
 - **Branch and crown:** the Tanabata branch is 3.3 m long and reaches beyond D's crown (about 3.1 m). In the views tested this reads as a long limb of the tree, but it has not been seen from the lake side, because the hill hides it there.
 
 ## Gesture twig
@@ -128,4 +132,4 @@ In the root close-up, today's twig ends in a hook in the air; the new one runs i
 ## Next steps (for the owner to choose)
 1. ~~Flowers~~: decided on 2026-12-14, our own flower (D-own).
 2. ~~License of the generated tree~~: accepted by the owner on 2026-12-14.
-3. Then: carry `build_d.py` into `assets/blender/environment/` as a generator (with `gesture_twig` in place of `low_branch`), check the ground, rebuild `grove-environment.glb`, and run a real-phone test like #39's.
+3. Then: carry `build_d.py` into `assets/blender/environment/` as a generator (with `gesture_twig` in place of `low_branch`), rebuild `grove-environment.glb`, and run a real-phone test like #39's.
