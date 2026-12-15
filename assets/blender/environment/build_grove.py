@@ -27,7 +27,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[3]
-OUTPUT = ROOT / "public" / "models" / "environment" / "grove-environment.glb"
+OUTPUT = ROOT / "assets" / "source-models" / "environment" / "grove-environment.glb"
 SEED = 23
 rng = np.random.default_rng(SEED)
 

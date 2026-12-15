@@ -1,4 +1,5 @@
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const ATTEMPTS = 3;
 /** With no data for this long, a download has stalled. */
@@ -45,6 +46,11 @@ async function download(url: string, onProgress?: OnProgress) {
 
 /** For models in a single file. */
 export class ModelLoader extends GLTFLoader {
+  constructor() {
+    super();
+    this.setMeshoptDecoder(MeshoptDecoder);
+  }
+
   override load(
     url: string,
     onLoad: (model: GLTF) => void,

@@ -127,7 +127,7 @@ Other decisions:
 - **D14:** names only, no logos.
 - **D15:** usage text is drafted from the case studies, linked to its source section and approved with the list.
 - **D16:** no byte cap for M04 (decided 2026-12-15, against the recommendation of a net change of 0 or less). Trade-off: the environment can grow again, as it did with tree D (885 KB to 1.43 MB gzip), and nothing will stop it. Mitigation: the milestone 8 review reports the gzip size next to the time, so growth is visible.
-- **D17:** the time budget is not set yet; milestone 1 measures on a real phone first and then fixes the number.
+- **D17:** the time budget remains unset after milestone 1's asset work. The Galaxy A56 / Brave / 4G cold-cache opening measurement and the limit derived from it are pending the owner; see the [M04.1 review](../review/m04-1/REVIEW.md). Do not substitute the desktop Chromium capture for this measurement.
 
 ## Risks
 

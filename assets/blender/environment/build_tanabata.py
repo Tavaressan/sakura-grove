@@ -29,7 +29,7 @@ import build_grove as grove  # noqa: E402
 import numpy as np  # noqa: E402
 from build_grove import ROOT, SAKURA, Mesh, Scatter, frame, mix, rgb, tube, unit  # noqa: E402
 
-OUTPUT = ROOT / "public" / "models" / "environment" / "tanabata.glb"
+OUTPUT = ROOT / "assets" / "source-models" / "environment" / "tanabata.glb"
 grove.rng = rng = np.random.default_rng(41)
 
 # From the right trunk out toward the lake, then across the view of the `wishes` and

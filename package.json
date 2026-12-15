@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "build": "next build",
+    "models:optimize": "node scripts/models/optimize.mjs",
     "preview": "npx --yes serve@14 out",
     "companion:check": "node --no-warnings --import ./scripts/companion/register.mjs scripts/companion/check.ts",
     "companion:eval": "node --no-warnings --import ./scripts/companion/register.mjs scripts/companion/eval.ts",
@@ -25,12 +26,16 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.1",
+    "meshoptimizer": "1.2.0",
     "typescript": "6.0.3"
   }
 }

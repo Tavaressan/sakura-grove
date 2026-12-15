@@ -5,7 +5,7 @@
 ```bash
 blender --background --factory-startup --python-exit-code 1 \
   --python assets/blender/character/build_character.py -- \
-  --glb public/models/character/vitor-character.glb --renders <dir> --only head,pose
+  --glb assets/source-models/character/vitor-character.glb --renders <dir> --only head,pose
 ```
 
 `--renders` writes review images; `--only` limits them by name prefix (`body`, `head`, `pose`). Without `--renders`, the script only exports.

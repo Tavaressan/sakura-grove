@@ -26,7 +26,7 @@ These documents supersede conflicting v2 decisions.
 - Next.js + TypeScript for the application shell, routes, metadata, accessible HTML and fallback.
 - Three.js + React Three Fiber + Drei for the browser-based 3D experience.
 - Blender for authored assets and composition when needed.
-- GLTF/GLB for runtime 3D assets.
+- GLTF/GLB for runtime 3D assets. Blender exports to `assets/source-models/`; `npm run models:optimize` writes the meshopt-compressed GLBs that `public/models/` serves.
 - Native scrolling and a single camera controller for the continuous journey.
 
 Exact versions are pinned in `package.json` (`.npmrc` sets `save-exact`) and recorded under [Versions](#versions). The repository is independent from the legacy portfolio repository.
@@ -62,6 +62,8 @@ Requires Node.js 22 or newer and npm (developed with Node 26.13.1 / npm 11.20.0)
 | typescript         | 6.0.3 (eslint-config-next 16.5.1 supports `<6.1`) |
 | three              | 0.187.0 (`@types/three` 0.187.0)                  |
 | @react-three/fiber | 9.8.2                                             |
+| @gltf-transform    | 4.5.1 (core, extensions, functions; dev only)     |
+| meshoptimizer      | 1.2.0 (dev only, `npm run models:optimize`)       |
 | eslint             | 9.39.5 (+ eslint-config-next 16.5.1)              |
 
 Drei is intentionally not installed; add it only when it materially reduces complexity.
