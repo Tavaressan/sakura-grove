@@ -35,7 +35,7 @@ export const TOOLS: readonly Tool[] = [
     domain: "Languages",
     role: "main",
     usage:
-      "The language of Vetor, and of the Next.js front ends of Delphos and Portfolio Gisele.",
+      "The language of Vetor, and of the Next.js front ends of Delphos and of Gisele Tavares Portfolio.",
     source: "stack",
     projects: ["vetor", "delphos", "portfolio-gisele"],
   },
