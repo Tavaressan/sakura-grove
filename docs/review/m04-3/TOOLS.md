@@ -116,7 +116,7 @@ No evidenced tool in the five projects, so no constellation: Design, Observabili
 
 ## Owner approval
 
-Pending for the list as a whole.
+Approved by the owner on 2026-12-15: the list, the texts and the domain names as they stand above. D13 stays a strict rule: a tool backed by two or more projects is main, and the build fails otherwise.
 
 - 2026-12-15: the owner confirmed three texts that went beyond the literal case study: Vercel hosts the Gisele Tavares Portfolio site, Flyway versions Caféy's PostgreSQL schema, and the CI of Caféy and Delphos runs on GitHub Actions.
 - 2026-12-15: the owner set the KiCad text: the Caféy schematic was drawn in KiCad, without the revision B check.
