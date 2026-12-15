@@ -48,5 +48,5 @@ On the way, desktop: [warming](warming-desktop.jpg) (640svh), [twilight](twiligh
 
 ## Open
 
-- The `#katawaredoki` and `#constellations` views are temporary (`VETOR-PLACEHOLDER(#80)`): the camera path from the rest to the night passes close to a tree on the right (see the quiet pause), and the composition is settled with the character on the rise.
+- The `#katawaredoki` and `#constellations` views were temporary (settled in the [M04.5 review](../m04-5/REVIEW.md)): the camera path from the rest to the night passes close to a tree on the right (see the quiet pause), and the composition is settled with the character on the rise.
 - The night is dark; whether the trees and the lake read well enough on a phone screen is left to the M04.8 review on the real phone.

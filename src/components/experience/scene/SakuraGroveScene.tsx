@@ -1,35 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
-import { snapToWaypoint } from "../camera/interpolate";
-import { WAYPOINTS } from "../camera/waypoints";
+import { useCallback, useState } from "react";
 import type { QualityProfile } from "../runtime/quality";
-import {
-  readJourneyProgress,
-  subscribeJourneyProgress,
-} from "../scroll/journeyProgress";
 import { Bird } from "./Bird";
 import { Character } from "./Character";
-import type { CharacterState } from "./characterAnimator";
 import { Daylight } from "./Daylight";
 import { Environment } from "./Environment";
 import { Haze } from "./Haze";
 import { ModelBoundary } from "./ModelBoundary";
 import { Stars } from "./Stars";
 import { Tanabata } from "./Tanabata";
-
-const PROFILE_AT = WAYPOINTS.find((w) => w.id === "profile")?.at;
-
-// He reaches for the blossom while the profile is the nearest view.
-const stateAt = (progress: number): CharacterState =>
-  snapToWaypoint(progress) === PROFILE_AT ? "LookAtSakura" : "Idle";
-
-/** Follows the scroll, but only re-renders when the state changes. */
-function useCharacterState() {
-  const [state, setState] = useState<CharacterState>(() =>
-    stateAt(readJourneyProgress()),
-  );
-  useEffect(() => subscribeJourneyProgress((p) => setState(stateAt(p))), []);
-  return state;
-}
 
 type Props = {
   /** Slugs of the projects that hang as papers, in order. */
@@ -53,7 +31,6 @@ export function SakuraGroveScene({
   onModelSettled,
   onError,
 }: Props) {
-  const animation = useCharacterState();
   const [environmentSettled, setEnvironmentSettled] = useState(false);
   const [characterSettled, setCharacterSettled] = useState(false);
   const onEnvironment = useCallback(() => {
@@ -75,7 +52,7 @@ export function SakuraGroveScene({
         <Stars tools={tools} />
       </ModelBoundary>
       <ModelBoundary name="Character" onError={onCharacter}>
-        <Character animation={animation} onLoaded={onCharacter} />
+        <Character onLoaded={onCharacter} />
       </ModelBoundary>
       {/* Small, and at the edge of the opening: the scene does not wait for it to appear. */}
       <ModelBoundary name="Tanabata">

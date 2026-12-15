@@ -68,6 +68,17 @@ export class CharacterAnimator {
     this.wanted = this.tracks.get(state) ?? this.tracks.get("Idle");
   }
 
+  /**
+   * Starts in a state as if it had been playing for a while, at the start of its held
+   * part: a direct link waits for no clip. Only before the first state; later, `play`.
+   */
+  settle(state: CharacterState) {
+    this.play(state);
+    if (this.current || !this.wanted) return;
+    this.enter(this.wanted);
+    this.wanted.action.time = this.wanted.hold;
+  }
+
   /** Reduced motion: hold one pose per state instead of animating. */
   setStill(still: boolean) {
     this.still = still;

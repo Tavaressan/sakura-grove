@@ -21,6 +21,13 @@ export const CHARACTER_POSITION: Vec3 = [1.45, 0.02, -0.45];
  */
 export const CHARACTER_FACING_Y = 2.4;
 
+/**
+ * On the crown of the rise, facing the lake (−Z). LyingDown lays him back from here, so
+ * his body ends up across the level spot the generator keeps for it (`LYING`).
+ */
+export const RISE_POSITION: Vec3 = [10.6, 2.2, -7.5];
+export const RISE_FACING_Y = Math.PI;
+
 /** On top of the Tanabata branch, past the papers: build_tanabata.py prints it. */
 export const BIRD_POSITION: Vec3 = [5.94, 2.2554, -5.2248];
 /** Almost square to the branch, so that both feet hold it, and toward the conversation. */

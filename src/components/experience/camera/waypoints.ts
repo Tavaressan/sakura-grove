@@ -13,6 +13,11 @@ export type Waypoint = {
   /** Progress span the camera rests in before moving on. */
   hold: number;
   position: Vector3Tuple;
+  /**
+   * Optional point the camera bends toward on its way here from the previous waypoint
+   * (a quadratic curve instead of a straight line), to keep the path clear of the scene.
+   */
+  via?: Vector3Tuple;
   target: Vector3Tuple;
   fov: number;
   /**
@@ -127,22 +132,25 @@ export const WAYPOINTS: readonly Waypoint[] = [
     // or more past the companion, whose overlay and the wishes' are gone by then.
     at: M03_SHARE + scrolled(140),
     hold: scrolled(40),
-    // VETOR-PLACEHOLDER(#80) temporary view: from the shore, across to the rise and the
-    // lake behind it (RISE_CENTER in assets/blender/environment/build_grove.py).
-    position: [15, 4, 4],
-    target: [11, 2.2, -9],
-    fov: 42,
-    minHfov: 46,
+    // Low over the crown of the rise, from behind his right shoulder: he lies down and
+    // lays the hat beside him, with the lake behind (RISE_POSITION in scene/layout.ts).
+    position: [13.6, 3.6, -2.4],
+    // Back off the branch and around the small sakura beside the rise, not through it.
+    via: [6, 4.2, 3],
+    target: [10.2, 2.3, -8],
+    fov: 40,
+    minHfov: 44,
   },
   {
     id: "constellations",
     at: 1,
     hold: 0,
-    // VETOR-PLACEHOLDER(#80) temporary view: from the top of the rise, up over the lake
-    // to the night sky (RISE_CENTER in assets/blender/environment/build_grove.py).
-    position: [11.5, 4, -6.8],
-    target: [11, 9, -30],
-    fov: 50,
+    // A step back and up from the golden view, over him and the hat to the lake and the
+    // night sky. He lies in the middle third, above the introduction to the tools.
+    position: [12.6, 3.9, -1.2],
+    target: [9.6, 2.6, -14],
+    fov: 56,
+    minHfov: 40,
   },
 ];
 

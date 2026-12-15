@@ -7,18 +7,19 @@ import {
   readJourneyProgress,
   subscribeJourneyProgress,
 } from "../scroll/journeyProgress";
-import { sampleJourney, snapToWaypoint, type CameraPose } from "./interpolate";
+import { setDrawnJourney } from "./drawnJourney";
+import {
+  cameraFov,
+  sampleJourney,
+  snapToWaypoint,
+  type CameraPose,
+} from "./interpolate";
 import { waypointsFor } from "./waypoints";
 
 // Time constant of the follow smoothing (seconds). Small: the camera tracks
 // the scroll closely and never makes the visitor wait for it.
 const FOLLOW_TAU = 0.18;
 const SETTLE_EPSILON = 0.0005;
-
-const DEG = Math.PI / 180;
-/** Vertical fov (degrees) that yields the given horizontal fov at `aspect`. */
-const vfovForHfov = (hfov: number, aspect: number) =>
-  (2 * Math.atan(Math.tan((hfov * DEG) / 2) / aspect)) / DEG;
 
 /**
  * The single writer of camera transforms. Reads native scroll progress, samples
@@ -85,6 +86,7 @@ export function JourneyCamera() {
       current.current += diff * (1 - Math.exp(-elapsed / FOLLOW_TAU));
       if (running.current) invalidate(); // keep going until settled
     }
+    setDrawnJourney(current.current);
 
     const p = sampleJourney(
       current.current,
@@ -95,12 +97,7 @@ export function JourneyCamera() {
     look.current.set(p.target[0], p.target[1], p.target[2]);
     camera.lookAt(look.current);
     if (camera instanceof PerspectiveCamera) {
-      // On portrait viewports widen the vertical fov until the horizontal span
-      // reaches the waypoint's floor, so the composed subject still fits.
-      const fov =
-        p.minHfov > 0
-          ? Math.max(p.fov, vfovForHfov(p.minHfov, camera.aspect))
-          : p.fov;
+      const fov = cameraFov(p, camera.aspect);
       if (camera.fov !== fov) {
         camera.fov = fov;
         camera.updateProjectionMatrix();
