@@ -12,6 +12,9 @@ export const ENVIRONMENT_MODEL_URL = `${BASE_PATH}/models/environment/grove-envi
 export const TANABATA_MODEL_URL = `${BASE_PATH}/models/environment/tanabata.glb`;
 export const BIRD_MODEL_URL = `${BASE_PATH}/models/companion/bird.glb`;
 
+/** Height of the lake's surface (`LAKE_LEVEL` in build_grove.py). */
+export const LAKE_LEVEL = -0.4;
+
 /** Beside the path, with the soles on the ground (it is 2 cm above zero there). */
 export const CHARACTER_POSITION: Vec3 = [1.45, 0.02, -0.45];
 /**

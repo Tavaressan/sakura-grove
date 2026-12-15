@@ -18,8 +18,10 @@ import {
 } from "three";
 import { CONSTELLATIONS_ID, toolStarId } from "../constellations/ids";
 import type { SkyDomain } from "../constellations/skyLayout";
+import type { QualityProfile } from "../runtime/quality";
 import { drawnStars } from "./dusk";
 import { isToolLit } from "./selectedTool";
+import { StarReflection } from "./StarReflection";
 import { SKY_RADIUS, starPlaces } from "./starPlaces";
 
 /** World size of a star's glow: the main tools are the brighter stars (D13). */
@@ -33,6 +35,8 @@ const LINE_REST = 0.16;
 const LINE_LIT = 0.7;
 /** Seconds to brighten fully. */
 const BRIGHTEN_TIME = 0.4;
+/** Size of a background star, px. */
+const DOT = 1.6;
 
 /** A soft round glow, bright in the middle: every star is one. */
 let glowTexture: Texture | null = null;
@@ -163,16 +167,18 @@ function useHeaderBottom() {
  * The tool stars, one per tool, in constellations by domain, with background stars
  * around them. The scene holds no tool text: it places each button of the
  * #constellations list over its star, and a star and its constellation's lines
- * brighten while its tool is pointed at or selected (scene/selectedTool.ts).
+ * brighten while its tool is pointed at or selected (scene/selectedTool.ts). The lake
+ * mirrors them (StarReflection.tsx).
  */
 export function Stars({
   constellations,
-  decorative,
+  quality,
 }: {
   constellations: readonly SkyDomain[];
-  /** How many background stars to draw (runtime/quality.ts). */
-  decorative: number;
+  /** How many background stars to draw, and how the lake mirrors them. */
+  quality: QualityProfile;
 }) {
+  const decorative = quality.decorativeStars;
   const size = useThree((s) => s.size);
   const header = useHeaderBottom();
   // Laid out for this viewport, as the camera frames it at #constellations.
@@ -204,6 +210,14 @@ export function Stars({
     [decorative],
   );
   useEffect(() => () => background.dispose(), [background]);
+  const reflected = useMemo(
+    () =>
+      (sky?.stars ?? []).map(({ slug, position }) => {
+        const role = roles.get(slug) ?? "supporting";
+        return { slug, position, size: SIZE[role], tint: DIM[role] };
+      }),
+    [sky, roles],
+  );
   useEffect(
     () => () => lineGeometries.forEach((l) => l.geometry.dispose()),
     [lineGeometries],
@@ -308,7 +322,7 @@ export function Stars({
       <points geometry={background} frustumCulled={false}>
         <pointsMaterial
           ref={points}
-          size={1.6}
+          size={DOT}
           sizeAttenuation={false}
           vertexColors
           transparent
@@ -358,6 +372,16 @@ export function Stars({
           </sprite>
         );
       })}
+      {quality.reflection !== "off" && (
+        <StarReflection
+          stars={reflected}
+          decorative={background}
+          dotSize={DOT}
+          bright={BRIGHT}
+          map={glow()}
+          quality={quality}
+        />
+      )}
     </>
   );
 }

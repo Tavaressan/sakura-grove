@@ -158,7 +158,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
 ];
 
 /** Width / height below which the hero copy and the character cannot sit side by side. */
-const NARROW_ASPECT = 1.4;
+export const NARROW_ASPECT = 1.4;
 const NARROW_WAYPOINTS: readonly Waypoint[] = WAYPOINTS.map((w) => ({
   ...w,
   ...w.narrow,
