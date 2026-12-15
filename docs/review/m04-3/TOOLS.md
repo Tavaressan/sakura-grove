@@ -30,7 +30,7 @@ Issue #78, blueprint milestone 3 (D5, D9, D13-D15). Source: `src/content/tools/i
 | Embedded and hardware | ESP-IDF | supporting | Caféy | architecture |
 | Embedded and hardware | FreeRTOS | supporting | Caféy | architecture |
 | Embedded and hardware | MQTT | supporting | Caféy | architecture |
-| Embedded and hardware | KiCad | supporting | Caféy | implementation |
+| Embedded and hardware | KiCad | supporting | Caféy | stack |
 | Cloud and delivery | AWS IoT Core | supporting | Caféy | architecture |
 | Cloud and delivery | Docker | main | Caféy, Delphos, UP Barber | stack |
 | Cloud and delivery | GitHub Actions | main | Caféy, Delphos | stack |
@@ -90,7 +90,7 @@ No evidenced tool in the five projects, so no constellation: Design, Observabili
 - **ESP-IDF** (source: architecture): The Caféy firmware is C++ on ESP-IDF.
 - **FreeRTOS** (source: architecture): The Caféy firmware runs on FreeRTOS.
 - **MQTT** (source: architecture): The Caféy device talks over MQTT with mutual TLS, publishing state, health and brew events and receiving commands and schedules.
-- **KiCad** (source: implementation): The Caféy schematic was checked with KiCad's command-line tools, and the notes record zero electrical-rule errors for revision B.
+- **KiCad** (source: stack): The Caféy electronic schematic was drawn in KiCad.
 
 ### Cloud and delivery
 
@@ -116,4 +116,7 @@ No evidenced tool in the five projects, so no constellation: Design, Observabili
 
 ## Owner approval
 
-Pending. Not filled in.
+Pending for the list as a whole.
+
+- 2026-12-15: the owner confirmed three texts that went beyond the literal case study: Vercel hosts the Gisele Tavares Portfolio site, Flyway versions Caféy's PostgreSQL schema, and the CI of Caféy and Delphos runs on GitHub Actions.
+- 2026-12-15: the owner set the KiCad text: the Caféy schematic was drawn in KiCad, without the revision B check.

@@ -267,9 +267,8 @@ export const TOOLS: readonly Tool[] = [
     name: "KiCad",
     domain: "Embedded and hardware",
     role: "supporting",
-    usage:
-      "The Caféy schematic was checked with KiCad's command-line tools, and the notes record zero electrical-rule errors for revision B.",
-    source: "implementation",
+    usage: "The Caféy electronic schematic was drawn in KiCad.",
+    source: "stack",
     projects: ["cafey"],
   },
   {
