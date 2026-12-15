@@ -53,7 +53,7 @@ export const TOOLS: readonly Tool[] = [
     domain: "Languages",
     role: "main",
     usage:
-      "Listed in the stacks of Vetor, Delphos and Gisele Tavares Portfolio. In the last two it comes with Next.js and React.",
+      "Gisele Tavares Portfolio is a Next.js 16 site in TypeScript with React 19, and the Delphos frontend pairs it with Next.js and React. The Vetor repository is TypeScript too.",
     source: "stack",
     projects: ["vetor", "delphos", "portfolio-gisele"],
   },
@@ -73,8 +73,8 @@ export const TOOLS: readonly Tool[] = [
     domain: "Languages",
     role: "main",
     usage:
-      "Listed in the stacks of Delphos and UP Barber, in both as Java and Spring Boot.",
-    source: "stack",
+      "In Delphos the core API is Java with Spring Boot and handles JWT authentication, role-based access and metadata. UP Barber's REST API is Java with Spring Boot as well.",
+    source: "architecture",
     projects: ["delphos", "up-barber"],
   },
   {
@@ -121,8 +121,8 @@ export const TOOLS: readonly Tool[] = [
     domain: "Front end",
     role: "main",
     usage:
-      "Listed in the stacks of Delphos and Gisele Tavares Portfolio, in both beside Next.js.",
-    source: "stack",
+      "Gisele Tavares Portfolio runs React 19 on the Next.js 16 App Router, and the Delphos frontend is a Next.js and React app that talks to the core API through a reverse proxy.",
+    source: "architecture",
     projects: ["delphos", "portfolio-gisele"],
   },
   {
@@ -151,8 +151,8 @@ export const TOOLS: readonly Tool[] = [
     domain: "Data and messaging",
     role: "main",
     usage:
-      "Listed in the stacks of Caféy (with Flyway), Delphos (with pgvector) and UP Barber (with Docker, in the API).",
-    source: "stack",
+      "Caféy's Kotlin Spring Boot backend ingests the device's messages into PostgreSQL. Delphos keeps its data and embeddings in PostgreSQL with pgvector, and UP Barber's API uses it as its relational database.",
+    source: "architecture",
     projects: ["cafey", "delphos", "up-barber"],
   },
   {
@@ -170,7 +170,8 @@ export const TOOLS: readonly Tool[] = [
     name: "Flyway",
     domain: "Data and messaging",
     role: "supporting",
-    usage: "Listed beside PostgreSQL in the stack of Caféy.",
+    usage:
+      "Versions the PostgreSQL schema of Caféy's Kotlin Spring Boot backend.",
     source: "stack",
     projects: ["cafey"],
   },
@@ -267,7 +268,7 @@ export const TOOLS: readonly Tool[] = [
     domain: "Embedded and hardware",
     role: "supporting",
     usage:
-      "I checked the Caféy schematic with KiCad's command-line tools, and the notes record zero electrical-rule errors for revision B.",
+      "The Caféy schematic was checked with KiCad's command-line tools, and the notes record zero electrical-rule errors for revision B.",
     source: "implementation",
     projects: ["cafey"],
   },
@@ -287,7 +288,7 @@ export const TOOLS: readonly Tool[] = [
     domain: "Cloud and delivery",
     role: "main",
     usage:
-      "Listed in the stacks of Caféy (with GitHub Actions), Delphos (as Docker Compose) and UP Barber (with PostgreSQL, in the API).",
+      "Caféy's CI builds the firmware in an ESP-IDF container. Delphos builds a Docker image for every service and runs on Docker Compose, and UP Barber's API runs with Docker and PostgreSQL.",
     source: "stack",
     projects: ["cafey", "delphos", "up-barber"],
   },
@@ -296,7 +297,8 @@ export const TOOLS: readonly Tool[] = [
     name: "GitHub Actions",
     domain: "Cloud and delivery",
     role: "main",
-    usage: "Listed in the stacks of Caféy (with Docker) and Delphos.",
+    usage:
+      "Caféy's CI builds the firmware, tests the backend and apps, lints, and deploys the backend and web app. In Delphos it builds and tests each module and deploys with short-lived OIDC credentials instead of stored keys.",
     source: "stack",
     projects: ["cafey", "delphos"],
   },
@@ -305,7 +307,7 @@ export const TOOLS: readonly Tool[] = [
     name: "Vercel",
     domain: "Cloud and delivery",
     role: "supporting",
-    usage: "Listed in the stack of Gisele Tavares Portfolio.",
+    usage: "Hosts the public Gisele Tavares Portfolio site.",
     source: "stack",
     projects: ["portfolio-gisele"],
   },
@@ -324,8 +326,9 @@ export const TOOLS: readonly Tool[] = [
     name: "JUnit",
     domain: "Testing",
     role: "supporting",
-    usage: "Listed in the stack of UP Barber, with JaCoCo, for the API tests.",
-    source: "stack",
+    usage:
+      "The unit tests for the service layer of UP Barber's API are written with JUnit.",
+    source: "role",
     projects: ["up-barber"],
   },
   {
@@ -334,7 +337,7 @@ export const TOOLS: readonly Tool[] = [
     domain: "Testing",
     role: "supporting",
     usage:
-      "In the UP Barber API I added unit tests for the service layer and a JaCoCo coverage setup.",
+      "Measures the coverage of the unit tests for the service layer of UP Barber's API.",
     source: "role",
     projects: ["up-barber"],
   },
@@ -343,7 +346,7 @@ export const TOOLS: readonly Tool[] = [
     name: "Deno",
     domain: "Agent tooling",
     role: "supporting",
-    usage: "Listed in the stack of Vetor.",
+    usage: "The runtime for Vetor's skills and inspection scripts.",
     source: "stack",
     projects: ["vetor"],
   },
@@ -352,7 +355,7 @@ export const TOOLS: readonly Tool[] = [
     name: "GitHub CLI (gh)",
     domain: "Agent tooling",
     role: "supporting",
-    usage: "Listed in the stack of Vetor.",
+    usage: "Connects Vetor to GitHub issues and pull requests.",
     source: "stack",
     projects: ["vetor"],
   },

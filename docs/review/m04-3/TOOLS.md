@@ -10,15 +10,15 @@ Issue #78, blueprint milestone 3 (D5, D9, D13-D15). Source: `src/content/tools/i
 |---|---|---|---|---|
 | Languages | TypeScript | main | Vetor, Delphos, Gisele Tavares Portfolio | stack |
 | Languages | Kotlin | main | Caféy, UP Barber | architecture |
-| Languages | Java | main | Delphos, UP Barber | stack |
+| Languages | Java | main | Delphos, UP Barber | architecture |
 | Languages | Rust | supporting | Delphos | architecture |
 | Languages | Python | supporting | Delphos | architecture |
 | Languages | C++ | supporting | Caféy | architecture |
 | Front end | Next.js | main | Delphos, Gisele Tavares Portfolio | architecture |
-| Front end | React | main | Delphos, Gisele Tavares Portfolio | stack |
+| Front end | React | main | Delphos, Gisele Tavares Portfolio | architecture |
 | Front end | Tailwind CSS | supporting | Gisele Tavares Portfolio | architecture |
 | Back end | Spring Boot | main | Caféy, Delphos, UP Barber | architecture |
-| Data and messaging | PostgreSQL | main | Caféy, Delphos, UP Barber | stack |
+| Data and messaging | PostgreSQL | main | Caféy, Delphos, UP Barber | architecture |
 | Data and messaging | pgvector | supporting | Delphos | architecture |
 | Data and messaging | Flyway | supporting | Caféy | stack |
 | Data and messaging | RabbitMQ | supporting | Delphos | architecture |
@@ -36,7 +36,7 @@ Issue #78, blueprint milestone 3 (D5, D9, D13-D15). Source: `src/content/tools/i
 | Cloud and delivery | GitHub Actions | main | Caféy, Delphos | stack |
 | Cloud and delivery | Vercel | supporting | Gisele Tavares Portfolio | stack |
 | Content | Sanity | supporting | Gisele Tavares Portfolio | architecture |
-| Testing | JUnit | supporting | UP Barber | stack |
+| Testing | JUnit | supporting | UP Barber | role |
 | Testing | JaCoCo | supporting | UP Barber | role |
 | Agent tooling | Deno | supporting | Vetor | stack |
 | Agent tooling | GitHub CLI (gh) | supporting | Vetor | stack |
@@ -50,9 +50,9 @@ No evidenced tool in the five projects, so no constellation: Design, Observabili
 
 ### Languages
 
-- **TypeScript** (source: stack): Listed in the stacks of Vetor, Delphos and Gisele Tavares Portfolio. In the last two it comes with Next.js and React.
+- **TypeScript** (source: stack): Gisele Tavares Portfolio is a Next.js 16 site in TypeScript with React 19, and the Delphos frontend pairs it with Next.js and React. The Vetor repository is TypeScript too.
 - **Kotlin** (source: architecture): Caféy's backend is a Kotlin Spring Boot service, and its apps share one Kotlin Multiplatform codebase. UP Barber's manager dashboard is a Kotlin Multiplatform Compose app.
-- **Java** (source: stack): Listed in the stacks of Delphos and UP Barber, in both as Java and Spring Boot.
+- **Java** (source: architecture): In Delphos the core API is Java with Spring Boot and handles JWT authentication, role-based access and metadata. UP Barber's REST API is Java with Spring Boot as well.
 - **Rust** (source: architecture): Rust services handle ingestion, embeddings, retrieval and answers in Delphos.
 - **Python** (source: architecture): A Python worker runs the agents in Delphos.
 - **C++** (source: architecture): The firmware of the Caféy base is C++, running on an ESP32.
@@ -60,7 +60,7 @@ No evidenced tool in the five projects, so no constellation: Design, Observabili
 ### Front end
 
 - **Next.js** (source: architecture): Delphos has a Next.js frontend that talks through a reverse proxy to its core API. Gisele Tavares Portfolio is a Next.js 16 App Router site.
-- **React** (source: stack): Listed in the stacks of Delphos and Gisele Tavares Portfolio, in both beside Next.js.
+- **React** (source: architecture): Gisele Tavares Portfolio runs React 19 on the Next.js 16 App Router, and the Delphos frontend is a Next.js and React app that talks to the core API through a reverse proxy.
 - **Tailwind CSS** (source: architecture): Gisele Tavares Portfolio uses Tailwind CSS 4 with React 19 and TypeScript.
 
 ### Back end
@@ -69,9 +69,9 @@ No evidenced tool in the five projects, so no constellation: Design, Observabili
 
 ### Data and messaging
 
-- **PostgreSQL** (source: stack): Listed in the stacks of Caféy (with Flyway), Delphos (with pgvector) and UP Barber (with Docker, in the API).
+- **PostgreSQL** (source: architecture): Caféy's Kotlin Spring Boot backend ingests the device's messages into PostgreSQL. Delphos keeps its data and embeddings in PostgreSQL with pgvector, and UP Barber's API uses it as its relational database.
 - **pgvector** (source: architecture): Delphos uses PostgreSQL with pgvector to store data and embeddings.
-- **Flyway** (source: stack): Listed beside PostgreSQL in the stack of Caféy.
+- **Flyway** (source: stack): Versions the PostgreSQL schema of Caféy's Kotlin Spring Boot backend.
 - **RabbitMQ** (source: architecture): RabbitMQ carries the jobs in Delphos.
 
 ### AI
@@ -90,14 +90,14 @@ No evidenced tool in the five projects, so no constellation: Design, Observabili
 - **ESP-IDF** (source: architecture): The Caféy firmware is C++ on ESP-IDF.
 - **FreeRTOS** (source: architecture): The Caféy firmware runs on FreeRTOS.
 - **MQTT** (source: architecture): The Caféy device talks over MQTT with mutual TLS, publishing state, health and brew events and receiving commands and schedules.
-- **KiCad** (source: implementation): I checked the Caféy schematic with KiCad's command-line tools, and the notes record zero electrical-rule errors for revision B.
+- **KiCad** (source: implementation): The Caféy schematic was checked with KiCad's command-line tools, and the notes record zero electrical-rule errors for revision B.
 
 ### Cloud and delivery
 
 - **AWS IoT Core** (source: architecture): The Caféy device connects to AWS IoT Core, which carries the MQTT messages that the backend ingests.
-- **Docker** (source: stack): Listed in the stacks of Caféy (with GitHub Actions), Delphos (as Docker Compose) and UP Barber (with PostgreSQL, in the API).
-- **GitHub Actions** (source: stack): Listed in the stacks of Caféy (with Docker) and Delphos.
-- **Vercel** (source: stack): Listed in the stack of Gisele Tavares Portfolio.
+- **Docker** (source: stack): Caféy's CI builds the firmware in an ESP-IDF container. Delphos builds a Docker image for every service and runs on Docker Compose, and UP Barber's API runs with Docker and PostgreSQL.
+- **GitHub Actions** (source: stack): Caféy's CI builds the firmware, tests the backend and apps, lints, and deploys the backend and web app. In Delphos it builds and tests each module and deploys with short-lived OIDC credentials instead of stored keys.
+- **Vercel** (source: stack): Hosts the public Gisele Tavares Portfolio site.
 
 ### Content
 
@@ -105,13 +105,13 @@ No evidenced tool in the five projects, so no constellation: Design, Observabili
 
 ### Testing
 
-- **JUnit** (source: stack): Listed in the stack of UP Barber, with JaCoCo, for the API tests.
-- **JaCoCo** (source: role): In the UP Barber API I added unit tests for the service layer and a JaCoCo coverage setup.
+- **JUnit** (source: role): The unit tests for the service layer of UP Barber's API are written with JUnit.
+- **JaCoCo** (source: role): Measures the coverage of the unit tests for the service layer of UP Barber's API.
 
 ### Agent tooling
 
-- **Deno** (source: stack): Listed in the stack of Vetor.
-- **GitHub CLI (gh)** (source: stack): Listed in the stack of Vetor.
+- **Deno** (source: stack): The runtime for Vetor's skills and inspection scripts.
+- **GitHub CLI (gh)** (source: stack): Connects Vetor to GitHub issues and pull requests.
 - **git worktree** (source: architecture): In Vetor each issue worker works in a worktree prepared by the worktree-create skill.
 
 ## Owner approval
