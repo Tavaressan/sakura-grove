@@ -45,10 +45,11 @@ export function LoadingScreen({
       setLoading({ open: dataset.loading !== undefined });
       return;
     }
-    const timer = setTimeout(
-      () => setLoading({ open: !readLoading().ready }),
-      GRACE_MS,
-    );
+    const timer = setTimeout(() => {
+      // Só abre se ninguém decidiu antes: sem WebGL, o SceneStage já fechou a tela.
+      const { open, ready } = readLoading();
+      if (open === null) setLoading({ open: !ready });
+    }, GRACE_MS);
     return () => clearTimeout(timer);
   }, []);
 
