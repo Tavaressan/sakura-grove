@@ -151,6 +151,9 @@ export const WAYPOINTS: readonly Waypoint[] = [
     target: [9.6, 2.6, -14],
     fov: 56,
     minHfov: 40,
+    // Upright, the menu takes the top of the screen: the camera looks a little higher,
+    // so every tool star has room above the trees (scene/starPlaces.ts).
+    narrow: { target: [9.6, 5.1, -14], minHfov: 52 },
   },
 ];
 

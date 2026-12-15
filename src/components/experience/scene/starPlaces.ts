@@ -1,0 +1,134 @@
+import { PerspectiveCamera, Vector3 } from "three";
+import {
+  cameraFov,
+  sampleJourney,
+  type CameraPose,
+} from "../camera/interpolate";
+import { WAYPOINTS, waypointsFor } from "../camera/waypoints";
+import {
+  layoutSky,
+  type Rect,
+  type SkyDomain,
+  type SkyLayout,
+} from "../constellations/skyLayout";
+
+/** Degrees above the horizon where the open sky starts, over the far trees and hills. */
+export const SKY_FLOOR = 6;
+/**
+ * Degrees to either side of the view where the near trees leave the sky open. An
+ * upright screen is narrow: its stars need all of it but the corners.
+ */
+const skySide = (width: number, height: number) => (width < height ? 22 : 18);
+/** Room kept from the screen edges and the menu, px. */
+const MARGIN = 8;
+/** The stars lie on a sphere around the camera, beyond the hills and inside the sky (230 m). */
+export const SKY_RADIUS = 210;
+
+const NIGHT = WAYPOINTS.find((w) => w.id === "constellations")!;
+const DEG = Math.PI / 180;
+
+/** The camera as JourneyCamera poses it at #constellations, at a viewport size. */
+function nightCamera(width: number, height: number) {
+  const aspect = width / height;
+  const pose: CameraPose = {
+    position: [0, 0, 0],
+    target: [0, 0, 0],
+    fov: 45,
+    minHfov: 0,
+  };
+  sampleJourney(NIGHT.at, pose, waypointsFor(aspect));
+  const camera = new PerspectiveCamera(cameraFov(pose, aspect), aspect);
+  camera.position.set(...pose.position);
+  camera.lookAt(new Vector3(...pose.target));
+  camera.updateMatrixWorld();
+  return {
+    camera,
+    yaw: Math.atan2(
+      pose.target[0] - pose.position[0],
+      pose.position[2] - pose.target[2],
+    ),
+  };
+}
+
+const point = new Vector3();
+
+/** Screen position, px, of the direction at `side` degrees right of the view and `up` degrees high. */
+function onScreen(
+  { camera, yaw }: ReturnType<typeof nightCamera>,
+  width: number,
+  height: number,
+  side: number,
+  up: number,
+) {
+  const a = yaw + side * DEG;
+  point
+    .set(
+      Math.sin(a) * Math.cos(up * DEG),
+      Math.sin(up * DEG),
+      -Math.cos(a) * Math.cos(up * DEG),
+    )
+    .add(camera.position)
+    .project(camera);
+  return { x: ((1 + point.x) / 2) * width, y: ((1 - point.y) / 2) * height };
+}
+
+/**
+ * The open sky at #constellations, in CSS px: under the menu, over the far trees and
+ * between the near ones, inside the screen.
+ */
+export function skyRect(
+  width: number,
+  height: number,
+  headerBottom: number,
+): Rect {
+  const view = nightCamera(width, height);
+  const side = skySide(width, height);
+  const top = Math.max(headerBottom, 0) + MARGIN;
+  let bottom = height - MARGIN;
+  for (let at = -side; at <= side; at += side / 4)
+    bottom = Math.min(bottom, onScreen(view, width, height, at, SKY_FLOOR).y);
+  let left = MARGIN;
+  let right = width - MARGIN;
+  for (let up = SKY_FLOOR; up < 85; up += 1) {
+    const l = onScreen(view, width, height, -side, up);
+    const r = onScreen(view, width, height, side, up);
+    if (l.y >= top && l.y <= bottom) left = Math.max(left, l.x);
+    if (r.y >= top && r.y <= bottom) right = Math.min(right, r.x);
+  }
+  return { left, top, right, bottom };
+}
+
+export type StarPlaces = Omit<SkyLayout, "stars"> & {
+  stars: (SkyLayout["stars"][number] & { position: Vector3 })[];
+};
+
+/**
+ * Lays the tool stars out for a viewport (constellations/skyLayout.ts) and places each in
+ * the sky where the #constellations camera sees it at its spot. Null when they do not fit.
+ */
+export function starPlaces(
+  domains: readonly SkyDomain[],
+  width: number,
+  height: number,
+  headerBottom: number,
+): StarPlaces | null {
+  const layout = layoutSky(domains, skyRect(width, height, headerBottom));
+  if (!layout) return null;
+  const { camera } = nightCamera(width, height);
+  return {
+    ...layout,
+    stars: layout.stars.map((star) => ({
+      ...star,
+      position: new Vector3(
+        (star.x / width) * 2 - 1,
+        1 - (star.y / height) * 2,
+        0.5,
+      )
+        .unproject(camera)
+        .sub(camera.position)
+        .normalize()
+        .multiplyScalar(SKY_RADIUS)
+        .add(camera.position),
+    })),
+  };
+}

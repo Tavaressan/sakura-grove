@@ -11,7 +11,7 @@ import { LOADING_SCRIPT } from "@/components/experience/runtime/loadingScript";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
 import { Wishes } from "@/components/experience/wishes/Wishes";
 import { getProject, PROJECTS, projectPath } from "@/content/projects";
-import { TOOLS } from "@/content/tools";
+import { TOOLS, visibleDomains } from "@/content/tools";
 
 // One paper per project. Only this much reaches the client: the case studies stay out
 // of its bundle.
@@ -23,16 +23,26 @@ const WISHES = PROJECTS.map(({ slug, name, oneLiner }) => ({
   href: withBasePath(projectPath(slug)),
 }));
 
-// One star per tool. The list reads the same records, with the links to the section of
-// each case study the usage comes from.
-const STARS = TOOLS.map((t) => t.slug);
-const TOOL_ENTRIES = TOOLS.map(({ slug, name, usage, source, projects }) => ({
-  slug,
-  name,
-  usage,
-  projects: projects.map((p) => ({
-    name: getProject(p)?.name ?? p,
-    href: withBasePath(`${projectPath(p)}#${p}-${source}`),
+// One constellation per domain, one star per tool. The list reads the same records,
+// with the links to the section of each case study the usage comes from.
+const CONSTELLATIONS = visibleDomains(TOOLS).map((domain) => ({
+  domain,
+  tools: TOOLS.filter((t) => t.domain === domain),
+}));
+const STARS = CONSTELLATIONS.map(({ domain, tools }) => ({
+  domain,
+  tools: tools.map(({ slug, role }) => ({ slug, role })),
+}));
+const TOOL_ENTRIES = CONSTELLATIONS.map(({ domain, tools }) => ({
+  domain,
+  tools: tools.map(({ slug, name, usage, source, projects }) => ({
+    slug,
+    name,
+    usage,
+    projects: projects.map((p) => ({
+      name: getProject(p)?.name ?? p,
+      href: withBasePath(`${projectPath(p)}#${p}-${source}`),
+    })),
   })),
 }));
 
@@ -81,6 +91,9 @@ export default function Home() {
               <a href="#katawaredoki">Katawaredoki</a>
             </li>
             <li>
+              <a href="#constellations">Constellations</a>
+            </li>
+            <li>
               <a href="#about">About</a>
             </li>
             <li>
@@ -96,7 +109,7 @@ export default function Home() {
             direct navigation needs no scripting. */}
         <div id="arrival" className="journey">
           <div className="hero" data-journey-stage aria-hidden="true">
-            <SceneStage papers={PAPERS} tools={STARS} />
+            <SceneStage papers={PAPERS} constellations={STARS} />
           </div>
           <section className="hero-copy" aria-labelledby="hero-title">
             <p className="eyebrow">Portfolio · Sakura Grove</p>
@@ -128,7 +141,7 @@ export default function Home() {
         <Companion title={DESTINATION_LABELS.companion} projects={WISHES} />
         <Constellations
           title={DESTINATION_LABELS.constellations}
-          tools={TOOL_ENTRIES}
+          constellations={TOOL_ENTRIES}
         />
         <section id="about" className="about" aria-labelledby="about-title">
           <h2 id="about-title">About the prototype</h2>

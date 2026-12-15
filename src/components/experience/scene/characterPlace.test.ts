@@ -25,6 +25,7 @@ const NIGHT = waypoint("constellations");
 const VIEWPORTS = [
   ["desktop", 1440, 900],
   ["phone", 390, 844],
+  ["small phone", 360, 640],
 ] as const;
 
 /** A point in a place's own axes (x: his left, z: ahead), in the world. */

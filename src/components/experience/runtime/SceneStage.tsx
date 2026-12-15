@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { SkyDomain } from "../constellations/skyLayout";
 import { readLoading, setLoading } from "./loading";
 import { detectQuality, type QualityProfile } from "./quality";
 
@@ -95,12 +96,12 @@ class SceneErrorBoundary extends Component<
  */
 export function SceneStage({
   papers,
-  tools,
+  constellations,
 }: {
   /** Slugs of the projects that hang as papers, in order. */
   papers: readonly string[];
-  /** Slugs of the tools that shine as stars, in order. */
-  tools: readonly string[];
+  /** The tools that shine as stars, by constellation, in order. */
+  constellations: readonly SkyDomain[];
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // Without IntersectionObserver the scene can never start: begin in the static
@@ -200,7 +201,7 @@ export function SceneStage({
         <SceneErrorBoundary onError={fail}>
           <SceneCanvas
             papers={papers}
-            tools={tools}
+            constellations={constellations}
             quality={quality}
             running={inView && tabVisible && !lost}
             onReady={onReady}
