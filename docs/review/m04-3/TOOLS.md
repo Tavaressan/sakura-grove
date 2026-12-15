@@ -1,6 +1,6 @@
 # M04.3 — Tools content for approval
 
-Issue #78, blueprint milestone 3 (D5, D9, D13-D15). Source: `src/content/tools/index.ts`, drafted from the `stack` and the case studies of the five projects. The build fails on a tool with no project, an unknown project, an unknown domain, or a source section that a cited project does not render. A tool backed by two or more projects is main (D13); the owner can override. Names only, no logos (D14).
+Issue #78, blueprint milestone 3 (D5, D9, D13-D15). Source: `src/content/tools/index.ts`, drafted from the `stack` and the case studies of the five projects. The build fails on a tool with no project, an unknown project, an unknown domain, or a source section that a cited project does not render. A tool backed by two or more projects is main (D13), as a strict rule the owner approved. Names only, no logos (D14).
 
 33 tools in 11 domains.
 
