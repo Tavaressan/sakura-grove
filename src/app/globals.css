@@ -119,7 +119,7 @@ html[data-scene="static"] .site-header {
 }
 
 :root {
-  --journey-length: 800svh;
+  --journey-length: 940svh; /* JOURNEY_LENGTH in camera/waypoints.ts */
 }
 
 .journey {
@@ -128,10 +128,10 @@ html[data-scene="static"] .site-header {
 }
 
 /* Reduced motion: the camera snaps instead of travelling, so one screen per
-   destination is enough (6 waypoints = 600svh). Anchors follow the variable. */
+   destination is enough (7 waypoints = 700svh). Anchors follow the variable. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --journey-length: 600svh;
+    --journey-length: 700svh;
   }
 }
 

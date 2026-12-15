@@ -9,6 +9,7 @@ import {
 import { Bird } from "./Bird";
 import { Character } from "./Character";
 import type { CharacterState } from "./characterAnimator";
+import { Daylight } from "./Daylight";
 import { Environment } from "./Environment";
 import { Haze } from "./Haze";
 import { ModelBoundary } from "./ModelBoundary";
@@ -42,8 +43,9 @@ type Props = {
   onError: () => void;
 };
 
-// Afternoon (ENV-003). Positions live in ./layout.ts; the camera is owned by the
-// journey and this scene never moves it. `quality` only scales cost.
+// From the afternoon (ENV-003) to the night, with the journey (dusk.ts). Positions
+// live in ./layout.ts; the camera is owned by the journey and this scene never moves
+// it. `quality` only scales cost.
 export function SakuraGroveScene({
   papers,
   tools,
@@ -66,21 +68,7 @@ export function SakuraGroveScene({
   return (
     <>
       <Haze />
-      <hemisphereLight args={["#e4edf5", "#c4ac7c", 2.3]} />
-      {/* Over the opening camera's shoulder: it lights his back there and his cheek in the profile. */}
-      <directionalLight
-        position={[1.5, 8, 9]}
-        intensity={2.7}
-        color="#ffe6bd"
-        castShadow={quality.shadows}
-        shadow-mapSize={[2048, 2048]}
-        shadow-normalBias={0.03}
-      >
-        <orthographicCamera
-          attach="shadow-camera"
-          args={[-6, 6, 6, -6, 1, 24]}
-        />
-      </directionalLight>
+      <Daylight shadows={quality.shadows} />
       <ModelBoundary name="Environment" onError={onError}>
         <Environment quality={quality} onLoaded={onEnvironment} />
         {/* Under the night sky, which the environment draws. */}

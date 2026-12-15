@@ -9,7 +9,7 @@ import {
   Vector3,
   type Camera,
 } from "three";
-import { drawnTimeOfDay } from "./nightSky";
+import { drawnStars } from "./dusk";
 import { selectedTool } from "./selectedTool";
 
 // VETOR-PLACEHOLDER(#81) the single star's look: a plain dot over the lake, which
@@ -28,13 +28,13 @@ type Star = { mesh: Mesh; slug: string; glow: number; place: string };
 
 const point = new Vector3();
 
-/** Toward bright while its tool is selected, and back; sized by the time of day. */
-function brighten(star: Star, night: number, seconds: number) {
+/** Toward bright while its tool is selected, and back; sized by how far the stars are out. */
+function brighten(star: Star, out: number, seconds: number) {
   const goal = star.slug === selectedTool() ? 1 : 0;
   const step = seconds / BRIGHTEN_TIME;
   star.glow += MathUtils.clamp(goal - star.glow, -step, step);
-  star.mesh.visible = night > 0;
-  star.mesh.scale.setScalar(night * (1 + GROWTH * star.glow));
+  star.mesh.visible = out > 0;
+  star.mesh.scale.setScalar(out * (1 + GROWTH * star.glow));
   (star.mesh.material as MeshBasicMaterial).color
     .copy(DIM)
     .lerp(BRIGHT, star.glow);
@@ -87,10 +87,10 @@ export function Stars({ tools }: { /** Tool slugs. */ tools: readonly string[] }
   }, [tools]);
 
   useFrame(({ camera, size }, delta) => {
-    const night = drawnTimeOfDay();
-    let inView = night > 0;
+    const out = drawnStars();
+    let inView = out > 0;
     for (const star of group.current) {
-      brighten(star, night, delta);
+      brighten(star, out, delta);
       inView = placeButton(star, camera, size) && inView;
     }
     if (inView === shown.current) return;

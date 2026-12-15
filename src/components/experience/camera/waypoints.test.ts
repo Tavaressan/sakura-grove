@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { WAYPOINTS } from "./waypoints";
+import { JOURNEY_LENGTH, WAYPOINTS } from "./waypoints";
 
-// The track before the constellations (M03): 660svh, or 500svh with reduced motion,
+// The track before the dusk (M03): 660svh, or 500svh with reduced motion,
 // and these progress values. Their scroll positions must not move.
 const BEFORE = {
   length: 660,
@@ -35,7 +35,7 @@ for (const [name, now, then] of [
   ["default", length, BEFORE.length],
   ["reduced motion", reduced, BEFORE.reduced],
 ] as const) {
-  test(`the anchors before #constellations keep their scroll positions (${name})`, () => {
+  test(`the anchors before #katawaredoki keep their scroll positions (${name})`, () => {
     for (const [id, old] of Object.entries(BEFORE.waypoints)) {
       const w = WAYPOINTS.find((w) => w.id === id);
       assert.ok(w, id);
@@ -53,6 +53,23 @@ for (const [name, now, then] of [
     }
   });
 }
+
+test("the track is as long in the code as in globals.css", () => {
+  assert.equal(length, JOURNEY_LENGTH);
+});
+
+test("#katawaredoki comes after the companion and before the constellations", () => {
+  const ids = WAYPOINTS.map((w) => w.id);
+  assert.deepEqual(ids.slice(-3), ["companion", "katawaredoki", "constellations"]);
+});
+
+test("#katawaredoki is in the navigation", () => {
+  const page = readFileSync(
+    new URL("../../../app/page.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(page, /href="#katawaredoki"/);
+});
 
 test("the constellations end the journey", () => {
   assert.equal(WAYPOINTS.at(-1)?.id, "constellations");

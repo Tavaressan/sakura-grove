@@ -78,6 +78,9 @@ export default function Home() {
               <a href="#companion">Companion</a>
             </li>
             <li>
+              <a href="#katawaredoki">Katawaredoki</a>
+            </li>
+            <li>
               <a href="#about">About</a>
             </li>
             <li>
