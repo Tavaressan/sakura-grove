@@ -90,10 +90,11 @@ The app is a static export (`output: "export"`), so any static host can serve `o
 | antialiasing | on | on |
 | shadows | character and sakura | none |
 | vegetation | all | thinned per node; some nodes hidden |
+| stars in the lake | swaying | still |
 
 The composition and camera journey are identical; only cost changes. There is no post-processing in either profile; new effects must be gated by a profile field. Vegetation is instanced in the environment model, stored in shuffled order, so the mobile profile just draws fewer instances. Measured cost: [M02 review](docs/review/m02/REVIEW.md).
 
-**Reduced motion** (`prefers-reduced-motion: reduce`): there is no scroll-linked camera travel and no smoothing. The camera jumps to the waypoint nearest to the scroll position (`snapToWaypoint`), so `#arrival`, `#grove`, `#profile` and `#wishes` each show their composed view, and an in-place change of the preference applies immediately. Smooth scrolling and the stage fade-in are also disabled. Identity, content and navigation are plain HTML and unaffected.
+**Reduced motion** (`prefers-reduced-motion: reduce`): there is no scroll-linked camera travel and no smoothing. The camera jumps to the waypoint nearest to the scroll position (`snapToWaypoint`), so `#arrival`, `#grove`, `#profile` and `#wishes` each show their composed view, and an in-place change of the preference applies immediately. Smooth scrolling and the stage fade-in are also disabled, and the stars in the lake hold still. Identity, content and navigation are plain HTML and unaffected.
 
 **While the scene loads**: a screen shows the progress of the download, and can be closed without waiting. It does not show to visitors who have seen the scene in the same session, unless it takes more than 1.5 s, or without JavaScript. Failed or stalled downloads are tried again; when that does not help, it says so. See the [loading screen review](docs/review/m03/loading/REVIEW.md).
 

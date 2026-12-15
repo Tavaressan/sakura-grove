@@ -16,7 +16,7 @@ test("a star shines while its tool is pointed at or selected", () => {
   setPointedTool("rust");
   assert.equal(pointedTool(), "rust");
   assert.equal(isToolLit("rust"), true);
-  // Pointing is not selecting: the reflection (#82) follows the selection only.
+  // Pointing is not selecting.
   assert.equal(selectedTool(), null);
 
   setSelectedTool("java");

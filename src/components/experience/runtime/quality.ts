@@ -22,6 +22,11 @@ export type QualityProfile = {
   environment: Readonly<Record<string, number>>;
   /** Background stars around the tool stars, which a phone always keeps all of (D12). */
   decorativeStars: number;
+  /**
+   * The stars mirrored in the lake (scene/StarReflection.tsx): swaying with the water,
+   * still, or not drawn. A phone keeps them, still (S5).
+   */
+  reflection: "wobbling" | "still" | "off";
 };
 
 export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
@@ -32,6 +37,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     shadows: true,
     environment: {},
     decorativeStars: 900,
+    reflection: "wobbling",
   },
   mobile: {
     id: "mobile",
@@ -56,6 +62,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
       Undergrowth_Bushes: 0.2,
     },
     decorativeStars: 300,
+    reflection: "still",
   },
 };
 
