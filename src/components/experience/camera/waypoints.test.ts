@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { sampleJourney, type CameraPose } from "./interpolate";
 import { JOURNEY_LENGTH, WAYPOINTS } from "./waypoints";
 
 // The track before the dusk (M03): 660svh, or 500svh with reduced motion,
@@ -97,3 +98,23 @@ for (const [name, track] of [
     }
   });
 }
+
+// The small sakura beside the rise (SMALL_SAKURAS in build_grove.py): its canopy reaches
+// about 1.5 m from the trunk, and the companion view is 1.7 m from it.
+test("the travel to #katawaredoki keeps out of the small sakura", () => {
+  const companion = WAYPOINTS.find((w) => w.id === "companion");
+  const dusk = WAYPOINTS.find((w) => w.id === "katawaredoki");
+  assert.ok(companion && dusk);
+  const pose: CameraPose = {
+    position: [0, 0, 0],
+    target: [0, 0, 0],
+    fov: 0,
+    minHfov: 0,
+  };
+  for (let i = 0; i <= 200; i++) {
+    const p: number = companion.at + ((dusk.at - companion.at) * i) / 200;
+    const [x, , z] = sampleJourney(p, pose).position;
+    const d = Math.hypot(x - 7.6, z + 4.4);
+    assert.ok(d >= 1.55, `${d.toFixed(2)} m from the trunk at ${p}`);
+  }
+});

@@ -53,14 +53,36 @@ export function sampleJourney(
     }
     from = to = b; // reached b; the next segment may override
   }
+  // A quadratic curve through `to.via` when it has one; resting, from === to and t = 0.
+  const via = from !== to ? to.via : undefined;
   for (let k = 0; k < 3; k++) {
-    out.position[k] = lerp(from.position[k], to.position[k], t);
+    out.position[k] = via
+      ? lerp(
+          lerp(from.position[k], via[k], t),
+          lerp(via[k], to.position[k], t),
+          t,
+        )
+      : lerp(from.position[k], to.position[k], t);
     out.target[k] = lerp(from.target[k], to.target[k], t);
   }
   out.fov = lerp(from.fov, to.fov, t);
   out.minHfov = lerp(from.minHfov ?? 0, to.minHfov ?? 0, t);
   return out;
 }
+
+const DEG = Math.PI / 180;
+/** Vertical fov (degrees) that yields the given horizontal fov at `aspect`. */
+const vfovForHfov = (hfov: number, aspect: number) =>
+  (2 * Math.atan(Math.tan((hfov * DEG) / 2) / aspect)) / DEG;
+
+/**
+ * The vertical fov (degrees) of a pose at a viewport aspect. On portrait viewports it
+ * widens until the horizontal span reaches the pose's floor, so the subject still fits.
+ */
+export const cameraFov = (pose: CameraPose, aspect: number) =>
+  pose.minHfov > 0
+    ? Math.max(pose.fov, vfovForHfov(pose.minHfov, aspect))
+    : pose.fov;
 
 /**
  * Reduced-motion policy: no travel. Returns the progress of the waypoint
