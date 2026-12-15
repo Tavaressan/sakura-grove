@@ -51,8 +51,8 @@ const SKY = new ShaderMaterial({
     diffuse: { value: new Color(1, 1, 1) },
     time: { value: 0 },
     golden: { value: GOLDEN_HOUR },
-    goldenLow: { value: new Color("#f2b483") },
-    goldenHigh: { value: new Color("#6c79a8") },
+    goldenLow: { value: new Color("#f4a46c") },
+    goldenHigh: { value: new Color("#7a7aa8") },
     nightLow: { value: new Color("#18213a") },
     nightHigh: { value: new Color("#03060f") },
   },
@@ -96,7 +96,7 @@ const SKY = new ShaderMaterial({
 // The far hills are painted with their own haze; the lake is lit, and takes the color
 // of the sky over it.
 const HILLS = dayColors("#ffffff", "#e9a988", "#1f2944");
-const WATER = dayColors("#ffffff", "#ffc29a", "#2c3c6a");
+const WATER = dayColors("#ffffff", "#d8c4e0", "#2c3c6a");
 
 let drawnStarlight = 0;
 

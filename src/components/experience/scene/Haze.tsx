@@ -13,7 +13,7 @@ const REACH = { from: 5, to: 1.4 };
 const BRANCH = new Vector3(...BIRD_POSITION);
 
 /** Its color at the afternoon, the golden hour and night: the low sky (dusk.ts). */
-const COLORS = dayColors("#d7dccb", "#e3ae86", "#18213a");
+const COLORS = dayColors("#d7dccb", "#e2a67c", "#18213a");
 
 /**
  * The haze, colored by the time of day. Beside the Tanabata branch it comes closer, so

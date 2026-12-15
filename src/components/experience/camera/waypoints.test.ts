@@ -76,6 +76,24 @@ test("the constellations end the journey", () => {
   assert.equal(WAYPOINTS.at(-1)?.at, 1);
 });
 
-test("reduced motion keeps one screen per destination", () => {
-  assert.equal(reduced, WAYPOINTS.length * 100);
+test("reduced motion keeps a screen per destination, and no more than one spare", () => {
+  assert.ok(reduced >= WAYPOINTS.length * 100);
+  assert.ok(reduced <= (WAYPOINTS.length + 1) * 100);
 });
+
+// The wishes and the companion lie over the track up to a screen past the bird: the
+// views after her start once they are gone.
+for (const [name, track] of [
+  ["default", length],
+  ["reduced motion", reduced],
+] as const) {
+  test(`the views after the companion are a screen apart (${name})`, () => {
+    const after = WAYPOINTS.slice(
+      WAYPOINTS.findIndex((w) => w.id === "companion"),
+    );
+    for (let i = 1; i < after.length; i++) {
+      const gap = scroll(track, after[i].at) - scroll(track, after[i - 1].at);
+      assert.ok(gap >= 100 - 1e-9, `${after[i].id}: ${gap}svh`);
+    }
+  });
+}

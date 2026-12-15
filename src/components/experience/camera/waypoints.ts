@@ -42,10 +42,11 @@ const besideCharacter = (
 };
 
 /**
- * Height of the journey track in svh: --journey-length in globals.css, where the
- * reduced-motion track is one screen per waypoint. Change both together.
+ * Height of the journey track in svh: --journey-length in globals.css, which gives the
+ * reduced-motion track a screen per waypoint, and one more for the dusk to start a
+ * screen past the companion. Change both together.
  */
-export const JOURNEY_LENGTH = 940;
+export const JOURNEY_LENGTH = 1080;
 
 /** The progress of a scroll distance (svh) along the track, whose last screen stays. */
 export const scrolled = (svh: number) => svh / (JOURNEY_LENGTH - 100);
@@ -122,14 +123,16 @@ export const WAYPOINTS: readonly Waypoint[] = [
   },
   {
     id: "katawaredoki",
-    // The light warms to the golden hour on the way here (scene/timeOfDay.ts).
-    at: M03_SHARE + scrolled(80),
+    // The light warms to the golden hour on the way here (scene/timeOfDay.ts). A screen
+    // or more past the companion, whose overlay and the wishes' are gone by then.
+    at: M03_SHARE + scrolled(140),
     hold: scrolled(40),
     // VETOR-PLACEHOLDER(#80) temporary view: from the shore, across to the rise and the
     // lake behind it (RISE_CENTER in assets/blender/environment/build_grove.py).
-    position: [4.5, 2.4, -1.5],
-    target: [11.5, 2.6, -7.5],
-    fov: 45,
+    position: [15, 4, 4],
+    target: [11, 2.2, -9],
+    fov: 42,
+    minHfov: 46,
   },
   {
     id: "constellations",
