@@ -41,13 +41,18 @@ const besideCharacter = (
   ];
 };
 
+// VETOR-PLACEHOLDER(#79) temporary progress of the constellations. The views up to the
+// companion keep their scroll positions in the first part of the journey, which grew
+// to make room for the rest (--journey-length in globals.css): change both together.
+const M03_SHARE = 0.8;
+
 // He stands facing the sakura. The journey opens behind him, sharing his view of
 // the tree, and comes around his right side to the profile.
 export const WAYPOINTS: readonly Waypoint[] = [
   {
     id: "arrival",
     at: 0,
-    hold: 0.0825,
+    hold: 0.0825 * M03_SHARE,
     position: besideCharacter(-4.4, 1.7, 1.7),
     target: besideCharacter(0.1, -0.35, 1.7),
     fov: 44,
@@ -60,8 +65,8 @@ export const WAYPOINTS: readonly Waypoint[] = [
   },
   {
     id: "grove",
-    at: 0.27,
-    hold: 0.0525,
+    at: 0.27 * M03_SHARE,
+    hold: 0.0525 * M03_SHARE,
     position: besideCharacter(-3.8, 4.4, 1.9),
     target: besideCharacter(1.2, 0, 1.9),
     fov: 42,
@@ -69,8 +74,8 @@ export const WAYPOINTS: readonly Waypoint[] = [
   },
   {
     id: "profile",
-    at: 0.54,
-    hold: 0.0525,
+    at: 0.54 * M03_SHARE,
+    hold: 0.0525 * M03_SHARE,
     // His right side (POSE-001), with the tree ahead of him. A step back from square,
     // so that no trunk stands behind his face and hand.
     position: besideCharacter(-0.9, 4.3, 1.45),
@@ -84,8 +89,8 @@ export const WAYPOINTS: readonly Waypoint[] = [
   },
   {
     id: "wishes",
-    at: 0.75,
-    hold: 0.07,
+    at: 0.75 * M03_SHARE,
+    hold: 0.07 * M03_SHARE,
     // Past him and under the sakura, out to the Tanabata branch, square to it, with the
     // lake behind the papers (assets/blender/environment/build_tanabata.py).
     position: [5.3, 2.1, -3.9],
@@ -95,7 +100,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
   },
   {
     id: "companion",
-    at: 1,
+    at: M03_SHARE,
     hold: 0,
     // On along the branch, to the bird. It leaves the right half to the conversation.
     position: [5.9, 2.33, -4.62],
@@ -106,6 +111,16 @@ export const WAYPOINTS: readonly Waypoint[] = [
       position: [5.74, 2.235, -4.25],
       target: [5.94, 2.214, -5.23],
     },
+  },
+  {
+    id: "constellations",
+    at: 1,
+    hold: 0,
+    // VETOR-PLACEHOLDER(#79) temporary view: from the top of the rise, up over the lake
+    // to the night sky (RISE_CENTER in assets/blender/environment/build_grove.py).
+    position: [11.5, 4, -6.8],
+    target: [11, 9, -30],
+    fov: 50,
   },
 ];
 
@@ -127,6 +142,7 @@ export const DESTINATION_LABELS: Record<string, string> = {
   profile: "Profile view",
   wishes: "The wishes",
   companion: "Columbina",
+  constellations: "Constellations",
 };
 
 /**

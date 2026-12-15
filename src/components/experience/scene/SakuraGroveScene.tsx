@@ -12,6 +12,7 @@ import type { CharacterState } from "./characterAnimator";
 import { Environment } from "./Environment";
 import { Haze } from "./Haze";
 import { ModelBoundary } from "./ModelBoundary";
+import { Stars } from "./Stars";
 import { Tanabata } from "./Tanabata";
 
 const PROFILE_AT = WAYPOINTS.find((w) => w.id === "profile")?.at;
@@ -32,6 +33,8 @@ function useCharacterState() {
 type Props = {
   /** Slugs of the projects that hang as papers, in order. */
   papers: readonly string[];
+  /** Slugs of the tools that shine as stars, in order. */
+  tools: readonly string[];
   quality: QualityProfile;
   /** Called with the name of each model once it has loaded, or failed to. */
   onModelSettled: (name: string) => void;
@@ -43,6 +46,7 @@ type Props = {
 // journey and this scene never moves it. `quality` only scales cost.
 export function SakuraGroveScene({
   papers,
+  tools,
   quality,
   onModelSettled,
   onError,
@@ -79,6 +83,8 @@ export function SakuraGroveScene({
       </directionalLight>
       <ModelBoundary name="Environment" onError={onError}>
         <Environment quality={quality} onLoaded={onEnvironment} />
+        {/* Under the night sky, which the environment draws. */}
+        <Stars tools={tools} />
       </ModelBoundary>
       <ModelBoundary name="Character" onError={onCharacter}>
         <Character animation={animation} onLoaded={onCharacter} />

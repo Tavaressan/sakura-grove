@@ -119,7 +119,7 @@ html[data-scene="static"] .site-header {
 }
 
 :root {
-  --journey-length: 660svh;
+  --journey-length: 800svh;
 }
 
 .journey {
@@ -128,10 +128,10 @@ html[data-scene="static"] .site-header {
 }
 
 /* Reduced motion: the camera snaps instead of travelling, so one screen per
-   destination is enough (5 waypoints = 500svh). Anchors follow the variable. */
+   destination is enough (6 waypoints = 600svh). Anchors follow the variable. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --journey-length: 500svh;
+    --journey-length: 600svh;
   }
 }
 
@@ -181,15 +181,17 @@ html[data-scene="static"] {
 }
 
 /* The projects (wishes/Wishes.tsx) lie over the track, from the end of the rest on the
-   profile to the end of it: all along, their content sticks to the screen, as the scene
-   does, so that the links stay over the papers. Only the links take the pointer. */
+   profile to the screen of the bird (--to): all along, their content sticks to the
+   screen, as the scene does, so that the links stay over the papers. Only the links
+   take the pointer. The margins give the rest of the track back. */
 .wishes {
   --travel: calc(var(--journey-length) - 100svh);
-  --length: calc(var(--travel) * (1 - var(--from)) + 100svh);
+  --length: calc(var(--travel) * (var(--to) - var(--from)) + 100svh);
   position: relative;
   z-index: 2;
   height: var(--length);
-  margin-top: calc(-1 * var(--length));
+  margin-top: calc(-1 * (var(--travel) * (1 - var(--from)) + 100svh));
+  margin-bottom: calc(var(--travel) * (1 - var(--to)));
   scroll-margin-top: calc(var(--travel) * (var(--from) - var(--at)));
   pointer-events: none;
 }
@@ -443,6 +445,200 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     .wishes-intro,
     .wish-card {
       transition-duration: 160ms, 0s, 0s;
+    }
+  }
+}
+
+/* The tools (constellations/Constellations.tsx) take no height, so their content sits
+   over the last screen of the journey, where the stars are. As a destination, it
+   scrolls exactly to that screen. */
+.constellations {
+  position: relative;
+  z-index: 2;
+  height: 0;
+  scroll-margin-top: 100svh;
+}
+
+.constellations:focus {
+  outline: none;
+}
+
+.constellations-screen {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100svh;
+  padding: 10rem clamp(1rem, 4vw, 3rem) 3rem; /* clear of the header and its scrim */
+  background: rgb(23 26 23 / 0.72);
+}
+
+.constellations h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.constellations p {
+  margin: 0;
+}
+
+.constellations ul {
+  width: 100%;
+  max-width: 40rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Over its star only (below). */
+.tool-star {
+  display: none;
+}
+
+.tool-panel {
+  padding: 1rem 1.25rem;
+  border-top: 0.3rem solid var(--sage);
+  background: var(--paper);
+  color: var(--bark);
+}
+
+.tool-panel h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.tool-panel p + p {
+  margin-top: 0.5rem;
+}
+
+.tool-panel a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+
+.tool-panel a:focus-visible {
+  outline-color: var(--night);
+}
+
+/* No scene: the list follows the companion. */
+html[data-scene="static"] .constellations {
+  height: auto;
+  scroll-margin-top: 0;
+}
+
+html[data-scene="static"] .constellations-screen {
+  position: static;
+  height: auto;
+  padding-top: 4rem;
+  background: none;
+}
+
+@media (scripting: none) {
+  .constellations {
+    height: auto;
+    scroll-margin-top: 0;
+  }
+
+  .constellations-screen {
+    position: static;
+    height: auto;
+    padding-top: 4rem;
+    background: none;
+  }
+}
+
+/* The stars shine in the scene, which is on screen: each button lies over its own
+   (scene/Stars.tsx sets the variables), and selecting it opens its panel. The same
+   condition is in constellations/Constellations.tsx.
+   VETOR-PLACEHOLDER(#81) the minimal panel and the ring around the star. */
+html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
+  .constellations-screen {
+    display: block;
+    padding: 0;
+    overflow: clip;
+    background: none;
+    pointer-events: none;
+  }
+
+  .constellations ul {
+    max-width: none;
+    margin: 0;
+  }
+
+  .tool-star {
+    display: block;
+    position: absolute;
+    top: var(--y, -50vh);
+    left: var(--x, -50vw);
+    width: 2.75rem;
+    height: 2.75rem;
+    translate: -50% -50%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgb(246 237 226 / 0.45);
+    border-radius: 50%;
+    background: none;
+    color: var(--paper);
+    text-indent: 100vw;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .tool[data-selected="true"] .tool-star {
+    border-color: var(--paper);
+  }
+
+  .constellations-intro,
+  .tool-panel {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    width: min(22rem, 100vw - 2rem);
+    translate: -50% 0;
+    padding: 0.9rem 1.25rem 0.7rem;
+    border-top: 0.3rem solid var(--sage);
+    background: var(--paper);
+    color: var(--bark);
+    box-shadow: 0 0.25rem 1.5rem rgb(23 26 23 / 0.3);
+    pointer-events: auto;
+    transition:
+      opacity 280ms ease,
+      visibility 0s;
+  }
+
+  .constellations-intro {
+    text-align: center;
+  }
+
+  /* A tool takes the place of the introduction. */
+  .tool:not([data-selected="true"]) .tool-panel,
+  &:has(.tool[data-selected="true"]) .constellations-intro {
+    visibility: hidden;
+    opacity: 0;
+    transition-delay: 0s, 280ms;
+  }
+
+  /* Before the camera gets to the stars. Still focusable: that brings it there. */
+  .constellations:not([data-in-view="true"])
+    :is(.constellations-intro, .tool-panel, .tool-star) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .constellations-intro,
+    .tool-panel {
+      transition-duration: 160ms, 0s;
     }
   }
 }

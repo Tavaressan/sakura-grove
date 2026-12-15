@@ -5,6 +5,7 @@ import { reportBytes } from "../runtime/loading";
 import type { QualityProfile } from "../runtime/quality";
 import { ENVIRONMENT_MODEL_URL } from "./layout";
 import { ModelLoader } from "./ModelLoader";
+import { useNightSky } from "./nightSky";
 import { thinInstances } from "./thinInstances";
 
 // Nodes, instances and budget: docs/review/m02/environment/README.md.
@@ -36,6 +37,8 @@ export function Environment({
     onLoaded();
     return thinInstances(scene, quality.environment);
   }, [scene, quality, onLoaded]);
+
+  useNightSky(scene);
 
   return <primitive object={scene} dispose={null} />;
 }
