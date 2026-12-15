@@ -3,14 +3,15 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { JourneyCamera } from "../camera/JourneyCamera";
+import type { SkyDomain } from "../constellations/skyLayout";
 import { SakuraGroveScene } from "../scene/SakuraGroveScene";
 import type { QualityProfile } from "./quality";
 
 type Props = {
   /** Slugs of the projects that hang as papers, in order. */
   papers: readonly string[];
-  /** Slugs of the tools that shine as stars, in order. */
-  tools: readonly string[];
+  /** The tools that shine as stars, by constellation, in order. */
+  constellations: readonly SkyDomain[];
   /** Chosen once when the canvas is created (it is not reactive). */
   quality: QualityProfile;
   /** When false the render loop is suspended (off-screen, hidden tab or lost context). */
@@ -88,7 +89,7 @@ export default function SceneCanvas(props: Props) {
       <JourneyCamera />
       <SakuraGroveScene
         papers={props.papers}
-        tools={props.tools}
+        constellations={props.constellations}
         quality={props.quality}
         onModelSettled={onModelSettled}
         onError={props.onError}

@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import type { SkyDomain } from "../constellations/skyLayout";
 import type { QualityProfile } from "../runtime/quality";
 import { Bird } from "./Bird";
 import { Character } from "./Character";
@@ -12,8 +13,8 @@ import { Tanabata } from "./Tanabata";
 type Props = {
   /** Slugs of the projects that hang as papers, in order. */
   papers: readonly string[];
-  /** Slugs of the tools that shine as stars, in order. */
-  tools: readonly string[];
+  /** The tools that shine as stars, by constellation, in order. */
+  constellations: readonly SkyDomain[];
   quality: QualityProfile;
   /** Called with the name of each model once it has loaded, or failed to. */
   onModelSettled: (name: string) => void;
@@ -26,7 +27,7 @@ type Props = {
 // it. `quality` only scales cost.
 export function SakuraGroveScene({
   papers,
-  tools,
+  constellations,
   quality,
   onModelSettled,
   onError,
@@ -49,7 +50,10 @@ export function SakuraGroveScene({
       <ModelBoundary name="Environment" onError={onError}>
         <Environment quality={quality} onLoaded={onEnvironment} />
         {/* Under the night sky, which the environment draws. */}
-        <Stars tools={tools} />
+        <Stars
+          constellations={constellations}
+          decorative={quality.decorativeStars}
+        />
       </ModelBoundary>
       <ModelBoundary name="Character" onError={onCharacter}>
         <Character onLoaded={onCharacter} />

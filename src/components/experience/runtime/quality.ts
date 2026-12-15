@@ -20,6 +20,8 @@ export type QualityProfile = {
    * lives in another node, so it would float (docs/review/m02/environment/README.md).
    */
   environment: Readonly<Record<string, number>>;
+  /** Background stars around the tool stars, which a phone always keeps all of (D12). */
+  decorativeStars: number;
 };
 
 export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
@@ -29,6 +31,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     antialias: true,
     shadows: true,
     environment: {},
+    decorativeStars: 900,
   },
   mobile: {
     id: "mobile",
@@ -52,6 +55,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
       Shore_Reeds: 0.2,
       Undergrowth_Bushes: 0.2,
     },
+    decorativeStars: 300,
   },
 };
 
