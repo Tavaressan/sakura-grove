@@ -41,10 +41,19 @@ const besideCharacter = (
   ];
 };
 
-// VETOR-PLACEHOLDER(#79) temporary progress of the constellations. The views up to the
-// companion keep their scroll positions in the first part of the journey, which grew
-// to make room for the rest (--journey-length in globals.css): change both together.
-const M03_SHARE = 0.8;
+/**
+ * Height of the journey track in svh: --journey-length in globals.css, which gives the
+ * reduced-motion track a screen per waypoint, and one more for the dusk to start a
+ * screen past the companion. Change both together.
+ */
+export const JOURNEY_LENGTH = 1080;
+
+/** The progress of a scroll distance (svh) along the track, whose last screen stays. */
+export const scrolled = (svh: number) => svh / (JOURNEY_LENGTH - 100);
+
+// The views up to the companion keep the scroll positions they had in M03, over the
+// first 560svh of travel; the dusk and the night take the rest.
+const M03_SHARE = scrolled(560);
 
 // He stands facing the sakura. The journey opens behind him, sharing his view of
 // the tree, and comes around his right side to the profile.
@@ -113,10 +122,23 @@ export const WAYPOINTS: readonly Waypoint[] = [
     },
   },
   {
+    id: "katawaredoki",
+    // The light warms to the golden hour on the way here (scene/timeOfDay.ts). A screen
+    // or more past the companion, whose overlay and the wishes' are gone by then.
+    at: M03_SHARE + scrolled(140),
+    hold: scrolled(40),
+    // VETOR-PLACEHOLDER(#80) temporary view: from the shore, across to the rise and the
+    // lake behind it (RISE_CENTER in assets/blender/environment/build_grove.py).
+    position: [15, 4, 4],
+    target: [11, 2.2, -9],
+    fov: 42,
+    minHfov: 46,
+  },
+  {
     id: "constellations",
     at: 1,
     hold: 0,
-    // VETOR-PLACEHOLDER(#79) temporary view: from the top of the rise, up over the lake
+    // VETOR-PLACEHOLDER(#80) temporary view: from the top of the rise, up over the lake
     // to the night sky (RISE_CENTER in assets/blender/environment/build_grove.py).
     position: [11.5, 4, -6.8],
     target: [11, 9, -30],
@@ -142,6 +164,7 @@ export const DESTINATION_LABELS: Record<string, string> = {
   profile: "Profile view",
   wishes: "The wishes",
   companion: "Columbina",
+  katawaredoki: "Katawaredoki",
   constellations: "Constellations",
 };
 

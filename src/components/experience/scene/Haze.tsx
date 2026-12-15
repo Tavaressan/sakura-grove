@@ -1,6 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import { MathUtils, Vector3, type Fog } from "three";
+import { dayColors, drawnTimeOfDay, mixDay } from "./dusk";
 import { BIRD_POSITION } from "./layout";
 
 /** Distances of the haze (m), from the grove and beside the Tanabata branch. */
@@ -11,14 +12,18 @@ const REACH = { from: 5, to: 1.4 };
 
 const BRANCH = new Vector3(...BIRD_POSITION);
 
+/** Its color at the afternoon, the golden hour and night: the low sky (dusk.ts). */
+const COLORS = dayColors("#d7dccb", "#e2a67c", "#18213a");
+
 /**
- * The haze of the afternoon. Beside the Tanabata branch it comes closer, so that the
- * papers and the bird stand out from a soft background.
+ * The haze, colored by the time of day. Beside the Tanabata branch it comes closer, so
+ * that the papers and the bird stand out from a soft background.
  */
 export function Haze() {
   const fog = useRef<Fog>(null);
   useFrame(({ camera }) => {
     if (!fog.current) return;
+    mixDay(fog.current.color, COLORS, drawnTimeOfDay());
     const t = MathUtils.smoothstep(
       camera.position.distanceTo(BRANCH),
       REACH.to,
@@ -31,7 +36,7 @@ export function Haze() {
     <fog
       ref={fog}
       attach="fog"
-      args={["#d7dccb", FAR_VIEW.near, FAR_VIEW.far]}
+      args={[COLORS[0], FAR_VIEW.near, FAR_VIEW.far]}
     />
   );
 }
