@@ -21,12 +21,13 @@ export type Wish = {
 
 const progressOf = (id: string) => WAYPOINTS.find((w) => w.id === id);
 
-/** Where in the journey the section starts, as the camera leaves the view before, and
-    where the papers are (globals.css). */
+/** Where in the journey the section starts, as the camera leaves the view before,
+    where the papers are, and where it ends, at the bird (globals.css). */
 const { at, hold } = progressOf("profile") ?? { at: 0, hold: 0 };
 const PLACE = {
   "--from": at + hold,
   "--at": progressOf("wishes")?.at,
+  "--to": progressOf("companion")?.at,
 } as CSSProperties;
 
 const paperId = (slug: string) => `paper-${slug}`;
