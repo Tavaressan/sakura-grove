@@ -17,7 +17,7 @@ import {
   type Texture,
 } from "three";
 import { CONSTELLATIONS_ID, toolStarId } from "../constellations/ids";
-import type { SkyDomain } from "../constellations/skyLayout";
+import { targetSizes, type SkyDomain } from "../constellations/skyLayout";
 import type { QualityProfile } from "../runtime/quality";
 import { drawnStars } from "./dusk";
 import { isToolLit } from "./selectedTool";
@@ -163,6 +163,23 @@ function useHeaderBottom() {
   return bottom;
 }
 
+/** A mouse or another precise pointer that can hover: the targets then hug the stars. */
+const PRECISE_POINTER = "(hover: hover) and (pointer: fine)";
+
+/** Whether the primary pointer is precise, kept up as it changes (a tablet's keyboard). */
+function usePrecisePointer() {
+  const [precise, setPrecise] = useState(
+    () => window.matchMedia(PRECISE_POINTER).matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia(PRECISE_POINTER);
+    const change = () => setPrecise(query.matches);
+    query.addEventListener("change", change);
+    return () => query.removeEventListener("change", change);
+  }, []);
+  return precise;
+}
+
 /**
  * The tool stars, one per tool, in constellations by domain, with background stars
  * around them. The scene holds no tool text: it places each button of the
@@ -181,10 +198,18 @@ export function Stars({
   const decorative = quality.decorativeStars;
   const size = useThree((s) => s.size);
   const header = useHeaderBottom();
+  const precise = usePrecisePointer();
   // Laid out for this viewport, as the camera frames it at #constellations.
   const sky = useMemo(
-    () => starPlaces(constellations, size.width, size.height, header),
-    [constellations, size.width, size.height, header],
+    () =>
+      starPlaces(
+        constellations,
+        size.width,
+        size.height,
+        header,
+        targetSizes(precise),
+      ),
+    [constellations, size.width, size.height, header, precise],
   );
   const roles = useMemo(
     () =>

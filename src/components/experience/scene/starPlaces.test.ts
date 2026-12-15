@@ -8,6 +8,7 @@ import {
   type CameraPose,
 } from "../camera/interpolate";
 import { WAYPOINTS, waypointsFor } from "../camera/waypoints";
+import { targetSizes } from "../constellations/skyLayout";
 import { QUALITY_PROFILES } from "../runtime/quality";
 import { SKY_FLOOR, skyRect, starPlaces } from "./starPlaces";
 
@@ -21,11 +22,13 @@ const DOMAINS = visibleDomains(TOOLS).map((domain) => ({
 
 const NIGHT = WAYPOINTS.find((w) => w.id === "constellations")!;
 
-// The bottom of the fixed header (with its eight links), measured in Chromium.
+// The bottom of the fixed header (with its eight links), measured in Chromium; whether
+// the viewport has a mouse; and the target size it gets: one that hugs the star with a
+// mouse, the sizes the owner accepted in #81 on the phones.
 const VIEWPORTS = [
-  ["desktop", 1440, 900, 64],
-  ["phone", 390, 844, 175],
-  ["small phone", 360, 640, 175],
+  ["desktop", 1440, 900, 64, true, 24],
+  ["phone", 390, 844, 175, false, 32],
+  ["small phone", 360, 640, 175, false, 28],
 ] as const;
 
 /** The camera as JourneyCamera poses it at #constellations. */
@@ -45,12 +48,19 @@ function nightCamera(width: number, height: number) {
   return camera;
 }
 
-for (const [name, width, height, header] of VIEWPORTS) {
+for (const [name, width, height, header, mouse, target] of VIEWPORTS) {
   test(`each star's button lies over it, clear of the menu and the others (${name})`, () => {
     const rect = skyRect(width, height, header);
     assert.ok(rect.top >= header, "under the menu");
-    const sky = starPlaces(DOMAINS, width, height, header);
+    const sky = starPlaces(
+      DOMAINS,
+      width,
+      height,
+      header,
+      targetSizes(mouse),
+    );
     assert.ok(sky, "no layout");
+    assert.equal(sky.size, target);
     assert.equal(sky.stars.length, TOOLS.length);
     const camera = nightCamera(width, height);
     const half = sky.size / 2;
