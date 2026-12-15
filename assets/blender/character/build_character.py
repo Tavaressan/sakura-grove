@@ -4,7 +4,7 @@ Run from the repository root:
 
   blender --background --factory-startup --python-exit-code 1 \
     --python assets/blender/character/build_character.py -- \
-    --glb public/models/character/vitor-character.glb [--renders <dir>]
+    --glb assets/source-models/character/vitor-character.glb [--renders <dir>]
 
 Every shape is generated here, the armature in rig.py and the clips in animation.py,
 so the three scripts are the source of the asset: there is no .blend to keep in sync.

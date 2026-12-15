@@ -17,7 +17,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[3]
-OUTPUT = ROOT / "public" / "models" / "companion" / "bird.glb"
+OUTPUT = ROOT / "assets" / "source-models" / "companion" / "bird.glb"
 
 # The downloaded bird is 3.8 cm long, beak to tail: make it 14 cm, a robin's size.
 SCALE = 3.7
