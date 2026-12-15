@@ -58,7 +58,11 @@ type Star = {
   size: number;
   dim: Color;
   glow: number;
-  place: string;
+  /** The list item of its button, which the variables are set on. */
+  item: HTMLElement | null;
+  /** Where its button was last placed, px (rounded). */
+  x: number;
+  y: number;
 };
 type Lines = { line: LineSegments; slugs: readonly string[]; glow: number };
 
@@ -90,15 +94,14 @@ function placeButton(
   size: { width: number; height: number },
 ) {
   point.copy(star.sprite.position).project(camera);
-  const x = ((1 + point.x) / 2) * size.width;
-  const y = ((1 - point.y) / 2) * size.height;
-  const place = `${Math.round(x)},${Math.round(y)}`;
-  if (place !== star.place) {
-    star.place = place;
-    const style = document.getElementById(toolStarId(star.slug))?.parentElement
-      ?.style;
-    style?.setProperty("--x", `${x}px`);
-    style?.setProperty("--y", `${y}px`);
+  const x = Math.round(((1 + point.x) / 2) * size.width);
+  const y = Math.round(((1 - point.y) / 2) * size.height);
+  // Every frame: the style is written only when the place changes.
+  if (star.item && (x !== star.x || y !== star.y)) {
+    star.x = x;
+    star.y = y;
+    star.item.style.setProperty("--x", x + "px");
+    star.item.style.setProperty("--y", y + "px");
   }
   return point.z < 1 && x > 0 && x < size.width && y > 0 && y < size.height;
 }
@@ -210,26 +213,74 @@ export function Stars({
   const lines = useRef(new Map<string, Lines>());
   const points = useRef<PointsMaterial>(null);
   const shown = useRef<boolean | null>(null);
+  const list = useRef<HTMLElement | null>(null);
+
+  // One ref callback per star and per constellation, kept while the layout is.
+  const starRefs = useMemo(
+    () =>
+      new Map(
+        (sky?.stars ?? []).map(({ slug }) => {
+          const role = roles.get(slug) ?? "supporting";
+          return [
+            slug,
+            (sprite: Sprite | null) => {
+              if (!sprite) {
+                stars.current.delete(slug);
+                return;
+              }
+              stars.current.set(slug, {
+                sprite,
+                slug,
+                size: SIZE[role],
+                dim: DIM[role],
+                glow: 0,
+                item:
+                  document.getElementById(toolStarId(slug))?.parentElement ??
+                  null,
+                x: NaN,
+                y: NaN,
+              });
+            },
+          ];
+        }),
+      ),
+    [sky, roles],
+  );
+  const lineRefs = useMemo(
+    () =>
+      new Map(
+        lineGeometries.map(({ domain, slugs }) => [
+          domain,
+          (line: LineSegments | null) => {
+            if (line) lines.current.set(domain, { line, slugs, glow: 0 });
+            else lines.current.delete(domain);
+          },
+        ]),
+      ),
+    [lineGeometries],
+  );
 
   useLayoutEffect(() => {
-    const list = document.getElementById(CONSTELLATIONS_ID);
+    const section = document.getElementById(CONSTELLATIONS_ID);
     // Their buttons lie over them only while every star has its place.
-    if (!sky || !list) return;
+    if (!sky || !section) return;
     const root = document.documentElement;
     const placed = stars.current;
+    list.current = section;
     root.dataset.stars = "lit";
-    list.style.setProperty("--star-target", `${sky.size}px`);
+    section.style.setProperty("--star-target", `${sky.size}px`);
     // The panels stay below the stars.
     const lowest = Math.max(...sky.stars.map((s) => s.y)) + sky.size / 2;
-    list.style.setProperty("--stars-bottom", `${lowest}px`);
+    section.style.setProperty("--stars-bottom", `${lowest}px`);
     return () => {
       delete root.dataset.stars;
-      list.style.removeProperty("--star-target");
-      list.style.removeProperty("--stars-bottom");
+      section.style.removeProperty("--star-target");
+      section.style.removeProperty("--stars-bottom");
       // A remount (a lost context, a new layout) works it out again.
-      delete list.dataset.inView;
+      delete section.dataset.inView;
+      list.current = null;
       shown.current = null;
-      for (const star of placed.values()) star.place = "";
+      for (const star of placed.values()) star.x = star.y = NaN;
     };
   }, [sky]);
 
@@ -247,10 +298,9 @@ export function Stars({
         out * MathUtils.lerp(LINE_REST, LINE_LIT, l.glow);
     }
     if (points.current) points.current.opacity = out;
-    if (!sky || inView === shown.current) return;
+    if (!list.current || inView === shown.current) return;
     shown.current = inView;
-    const list = document.getElementById(CONSTELLATIONS_ID);
-    if (list) list.dataset.inView = String(inView);
+    list.current.dataset.inView = inView ? "true" : "false";
   });
 
   return (
@@ -268,15 +318,12 @@ export function Stars({
           toneMapped={false}
         />
       </points>
-      {lineGeometries.map(({ domain, geometry, slugs }) => (
+      {lineGeometries.map(({ domain, geometry }) => (
         <lineSegments
           key={domain}
           geometry={geometry}
           visible={false}
-          ref={(line) => {
-            if (line) lines.current.set(domain, { line, slugs, glow: 0 });
-            else lines.current.delete(domain);
-          }}
+          ref={lineRefs.get(domain)}
         >
           <lineBasicMaterial
             color={LINE}
@@ -295,20 +342,11 @@ export function Stars({
             key={slug}
             position={position}
             visible={false}
-            ref={(sprite) => {
-              if (sprite)
-                stars.current.set(slug, {
-                  sprite,
-                  slug,
-                  size: SIZE[role],
-                  dim: DIM[role],
-                  glow: stars.current.get(slug)?.glow ?? 0,
-                  place: "",
-                });
-              else stars.current.delete(slug);
-            }}
+            ref={starRefs.get(slug)}
           >
+            {/* The glow is one texture for every star, kept across remounts. */}
             <spriteMaterial
+              dispose={null}
               map={glow()}
               color={DIM[role]}
               blending={AdditiveBlending}

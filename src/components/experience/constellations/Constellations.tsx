@@ -56,6 +56,14 @@ export function Constellations({
     return () => setSelectedTool(null);
   }, [selected]);
   useEffect(() => () => setPointedTool(null), []);
+  // The panel is a dialog, but not a modal one: the focus goes into it when it
+  // opens, and may leave it.
+  useEffect(() => {
+    if (selected)
+      document
+        .getElementById(panelId(selected))
+        ?.focus({ preventScroll: true });
+  }, [selected]);
 
   // Back to the star: the focus may be in the panel that is about to be hidden.
   const close = () => {
@@ -116,11 +124,21 @@ export function Constellations({
                     >
                       {name}
                     </button>
-                    <div id={panelId(slug)} className="tool-panel">
+                    {/* Without the stars every panel shows, as plain content: only
+                        the open one is a dialog. */}
+                    <div
+                      id={panelId(slug)}
+                      className="tool-panel"
+                      role={selected === slug ? "dialog" : undefined}
+                      aria-labelledby={
+                        selected === slug ? `${panelId(slug)}-name` : undefined
+                      }
+                      tabIndex={-1}
+                    >
                       <p className="tool-domain" aria-hidden="true">
                         {domain}
                       </p>
-                      <h4>{name}</h4>
+                      <h4 id={`${panelId(slug)}-name`}>{name}</h4>
                       <p>{usage}</p>
                       <p>
                         Used in{" "}

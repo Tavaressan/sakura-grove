@@ -545,6 +545,15 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   padding-block: 0.25rem;
 }
 
+.tool-panel:focus {
+  outline: none;
+}
+
+.tool-panel:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 2px;
+}
+
 .tool-panel :is(a, button):focus-visible {
   outline: 2px solid var(--night);
   outline-offset: 3px;
