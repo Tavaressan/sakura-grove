@@ -136,7 +136,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
     // lays the hat beside him, with the lake behind (RISE_POSITION in scene/layout.ts).
     position: [13.6, 3.6, -2.4],
     // Back off the branch and around the small sakura beside the rise, not through it.
-    via: [6.5, 3, 0.5],
+    via: [6, 4.2, 3],
     target: [10.2, 2.3, -8],
     fov: 40,
     minHfov: 44,
