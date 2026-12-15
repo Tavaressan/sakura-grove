@@ -4,7 +4,7 @@ Issue #76, blueprint milestone 1 (D2, D17). Run on 2026-12-15 against `main` at 
 
 ## Result
 
-The four runtime GLBs are meshopt-compressed (`EXT_meshopt_compression`) and the scene decodes them with three's `MeshoptDecoder`. The character's animation is resampled losslessly. The models served on the opening (environment and character) go from 2,470,024 to 1,038,770 gzip bytes (−58%). All four models go from 2,953,712 to 1,314,579 (−55%).
+The four runtime GLBs are meshopt-compressed (`EXT_meshopt_compression`) and the scene decodes them with three's `MeshoptDecoder`. The character's animation is resampled by glTF-Transform's `resample()`, which drops keyframes within its default tolerance. The models served on the opening (environment and character) go from 2,470,024 to 1,038,770 gzip bytes (−58%). All four models go from 2,953,712 to 1,314,579 (−55%).
 
 Position is **not** quantized, unlike the default of `gltf-transform meshopt`. The first draft of this change used that default. glTF-Transform 4.5.1 dequantizes positions by rewriting the transform of every mesh's parent node, with either quantization volume (`transformMeshParents` in `packages/functions/src/quantize.ts`). The scene reads those nodes and their local geometry:
 
@@ -71,4 +71,4 @@ Not measured here, because it needs the device. This sets the D17 limit:
 ## Reproduce
 
 - `npm run models:optimize` rebuilds `public/models/` from `assets/source-models/`. Two runs give identical bytes.
-- The Blender build scripts now export to `assets/source-models/`.
+- The Blender build scripts now export to `assets/source-models/`. The bird keeps its CC BY-NC-SA 4.0 `LICENSE.md` beside both copies.

@@ -25,7 +25,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 for (const [name, animated] of models) {
   const document = await io.read(`${root}assets/source-models/${name}`);
   await document.transform(
-    // Resample sem perdas: só tira keyframes redundantes da animação do personagem.
+    // Resample: tira keyframes redundantes da animação do personagem, dentro da tolerância padrão.
     ...(animated ? [resample()] : []),
     reorder({ encoder: MeshoptEncoder, target: "size" }),
     // Os padrões do modo "high" do meshopt(), sem POSITION; NORMAL fica com o filtro octaédrico.
