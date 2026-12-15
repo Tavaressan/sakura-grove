@@ -22,7 +22,18 @@
       "Bash(bash *vetor-checks.sh\" stalled-workers)",
       "Bash(bash *vetor-status.sh)",
       "Bash(bash *vetor-status.sh\")",
-      "Bash(npm run validate)"
+      "Bash(npm run validate)",
+      "Bash(blender --version)",
+      "Bash(ffprobe *)",
+      "Bash(orca bot item list *)",
+      "Bash(gh label list *)",
+      "Bash(npm view *)",
+      "Bash(npm run companion:eval)",
+      "mcp__plugin_chrome-devtools-mcp_chrome-devtools__take_screenshot",
+      "mcp__plugin_chrome-devtools-mcp_chrome-devtools__take_snapshot",
+      "mcp__plugin_chrome-devtools-mcp_chrome-devtools__list_console_messages",
+      "mcp__claude_ai_Claude_Docs__guide",
+      "mcp__claude_ai_Claude_Docs__read"
     ]
   }
 }

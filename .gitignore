@@ -19,3 +19,5 @@ npm-debug.log*
 
 #references
 docs/visual_references
+# arquivos de terceiros, não redistribuir
+docs/models/
