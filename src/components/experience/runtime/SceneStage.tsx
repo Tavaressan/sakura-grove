@@ -95,9 +95,12 @@ class SceneErrorBoundary extends Component<
  */
 export function SceneStage({
   papers,
+  tools,
 }: {
   /** Slugs of the projects that hang as papers, in order. */
   papers: readonly string[];
+  /** Slugs of the tools that shine as stars, in order. */
+  tools: readonly string[];
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // Without IntersectionObserver the scene can never start: begin in the static
@@ -197,6 +200,7 @@ export function SceneStage({
         <SceneErrorBoundary onError={fail}>
           <SceneCanvas
             papers={papers}
+            tools={tools}
             quality={quality}
             running={inView && tabVisible && !lost}
             onReady={onReady}

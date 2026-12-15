@@ -5,11 +5,13 @@ import {
   DESTINATIONS,
   DESTINATION_LABELS,
 } from "@/components/experience/camera/waypoints";
+import { Constellations } from "@/components/experience/constellations/Constellations";
 import { LoadingScreen } from "@/components/experience/runtime/LoadingScreen";
 import { LOADING_SCRIPT } from "@/components/experience/runtime/loadingScript";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
 import { Wishes } from "@/components/experience/wishes/Wishes";
-import { PROJECTS, projectPath } from "@/content/projects";
+import { getProject, PROJECTS, projectPath } from "@/content/projects";
+import { TOOLS } from "@/content/tools";
 
 // One paper per project. Only this much reaches the client: the case studies stay out
 // of its bundle.
@@ -21,14 +23,27 @@ const WISHES = PROJECTS.map(({ slug, name, oneLiner }) => ({
   href: withBasePath(projectPath(slug)),
 }));
 
+// One star per tool. The list reads the same records, with the links to the section of
+// each case study the usage comes from.
+const STARS = TOOLS.map((t) => t.slug);
+const TOOL_ENTRIES = TOOLS.map(({ slug, name, usage, source, projects }) => ({
+  slug,
+  name,
+  usage,
+  projects: projects.map((p) => ({
+    name: getProject(p)?.name ?? p,
+    href: withBasePath(`${projectPath(p)}#${p}-${source}`),
+  })),
+}));
+
 // The host compresses the models, so the browser is not told their real size.
 const MODEL_BYTES = [
   "environment/grove-environment.glb",
   "character/vitor-character.glb",
 ].reduce((sum, file) => sum + statSync(`public/models/${file}`).size, 0);
 
-// The last two are sections of their own, and the arrival is the track itself.
-const SECTIONS = ["arrival", "wishes", "companion"];
+// The last three are sections of their own, and the arrival is the track itself.
+const SECTIONS = ["arrival", "wishes", "companion", "constellations"];
 const ANCHORS = DESTINATIONS.filter((d) => !SECTIONS.includes(d.id));
 
 // Server Component: all essential identity and navigation is plain HTML.
@@ -78,7 +93,7 @@ export default function Home() {
             direct navigation needs no scripting. */}
         <div id="arrival" className="journey">
           <div className="hero" data-journey-stage aria-hidden="true">
-            <SceneStage papers={PAPERS} />
+            <SceneStage papers={PAPERS} tools={STARS} />
           </div>
           <section className="hero-copy" aria-labelledby="hero-title">
             <p className="eyebrow">Portfolio · Sakura Grove</p>
@@ -105,9 +120,13 @@ export default function Home() {
             </div>
           ))}
         </div>
-        {/* These two lie over the end of the track (globals.css, companion.module.css). */}
+        {/* These lie over the end of the track (globals.css, companion.module.css). */}
         <Wishes title={DESTINATION_LABELS.wishes} wishes={WISHES} />
         <Companion title={DESTINATION_LABELS.companion} projects={WISHES} />
+        <Constellations
+          title={DESTINATION_LABELS.constellations}
+          tools={TOOL_ENTRIES}
+        />
         <section id="about" className="about" aria-labelledby="about-title">
           <h2 id="about-title">About the prototype</h2>
           <p>

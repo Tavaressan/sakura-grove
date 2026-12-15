@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import { WAYPOINTS } from "@/components/experience/camera/waypoints";
 import { CORPUS, starterQuestions } from "@/content/companion";
 import styles from "./companion.module.css";
 import { Conversation, type ProjectLink } from "./Conversation";
@@ -19,8 +21,13 @@ export function BirdCredit() {
   );
 }
 
+/** Where the bird is in the journey (companion.module.css). */
+const PLACE = {
+  "--at": WAYPOINTS.find((w) => w.id === "companion")?.at,
+} as CSSProperties;
+
 /**
- * The companion: plain HTML at the end of the journey, beside the bird. It opens
+ * The companion: plain HTML near the end of the journey, beside the bird. It opens
  * without the scene, and without scripting. A Server Component: it takes the examples
  * from the corpus, which stays out of the page.
  */
@@ -35,6 +42,7 @@ export function Companion({
     <section
       id="companion"
       className={styles.companion}
+      style={PLACE}
       aria-labelledby="companion-title"
     >
       <Conversation starters={starterQuestions(CORPUS)} projects={projects}>

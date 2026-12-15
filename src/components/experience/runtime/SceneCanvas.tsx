@@ -9,6 +9,8 @@ import type { QualityProfile } from "./quality";
 type Props = {
   /** Slugs of the projects that hang as papers, in order. */
   papers: readonly string[];
+  /** Slugs of the tools that shine as stars, in order. */
+  tools: readonly string[];
   /** Chosen once when the canvas is created (it is not reactive). */
   quality: QualityProfile;
   /** When false the render loop is suspended (off-screen, hidden tab or lost context). */
@@ -86,6 +88,7 @@ export default function SceneCanvas(props: Props) {
       <JourneyCamera />
       <SakuraGroveScene
         papers={props.papers}
+        tools={props.tools}
         quality={props.quality}
         onModelSettled={onModelSettled}
         onError={props.onError}
