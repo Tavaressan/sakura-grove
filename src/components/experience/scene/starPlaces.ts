@@ -103,16 +103,22 @@ export type StarPlaces = Omit<SkyLayout, "stars"> & {
 };
 
 /**
- * Lays the tool stars out for a viewport (constellations/skyLayout.ts) and places each in
- * the sky where the #constellations camera sees it at its spot. Null when they do not fit.
+ * Lays the tool stars out for a viewport (constellations/skyLayout.ts), with the target
+ * sizes it gets, and places each in the sky where the #constellations camera sees it at
+ * its spot. Null when they do not fit.
  */
 export function starPlaces(
   domains: readonly SkyDomain[],
   width: number,
   height: number,
   headerBottom: number,
+  sizes: readonly number[],
 ): StarPlaces | null {
-  const layout = layoutSky(domains, skyRect(width, height, headerBottom));
+  const layout = layoutSky(
+    domains,
+    skyRect(width, height, headerBottom),
+    sizes,
+  );
   if (!layout) return null;
   const { camera } = nightCamera(width, height);
   return {
