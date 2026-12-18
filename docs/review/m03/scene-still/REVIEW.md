@@ -6,6 +6,8 @@ The hero paints a still of its opening view until the live scene fades in over i
 
 **Redone on 2026-12-11** for the new hands and pose ([#60](https://github.com/Tavaressan/sakura-grove/issues/60)) and the close-ups ([#61](https://github.com/Tavaressan/sakura-grove/issues/61)): the three stills and the six captures. 1440x900 and 390x844 were measured again, with the same result; the other numbers are from the first version.
 
+**Redone again on 2026-12-18** for tree D ([#73](https://github.com/Tavaressan/sakura-grove/pull/73)), by the method below: the three stills only. Their sizes and the comparison with the live scene are in the [M04 review](../../m04/REVIEW.md#opening-still); the captures and numbers on this page are from the earlier versions.
+
 | View | Still | Live scene | With the text, no WebGL |
 | --- | --- | --- | --- |
 | Desktop, 1440x900 | [still](./still-1440x900.jpg) | [live](./live-1440x900.jpg) | [page](./no-webgl-1440x900.jpg) |
