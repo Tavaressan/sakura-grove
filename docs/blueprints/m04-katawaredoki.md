@@ -4,7 +4,7 @@ type: blueprint
 project: sakura-grove
 status: approved
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-18
 ---
 # Blueprint: M04 — Katawaredoki and Constellations
 
@@ -45,7 +45,7 @@ Out:
 
 Budget:
 - Download: no byte cap for M04 (D16). The risk is recorded below.
-- Time: the opening-time limit is deferred to milestone 1, after a real-phone measurement (D17).
+- Time: no opening-time limit (D17). The real-phone opening was measured instead: under 3 s on a Galaxy A56 with Brave over 4G, cold cache (owner, 2026-12-18).
 - Cost: no new service and no recurring cost; the site stays a static export on GitHub Pages.
 
 ## Parts and boundaries
@@ -127,7 +127,7 @@ Other decisions:
 - **D14:** names only, no logos.
 - **D15:** usage text is drafted from the case studies, linked to its source section and approved with the list.
 - **D16:** no byte cap for M04 (decided 2026-12-15, against the recommendation of a net change of 0 or less). Trade-off: the environment can grow again, as it did with tree D (885 KB to 1.43 MB gzip), and nothing will stop it. Mitigation: the milestone 8 review reports the gzip size next to the time, so growth is visible.
-- **D17:** the time budget remains unset after milestone 1's asset work. The Galaxy A56 / Brave / 4G cold-cache opening measurement and the limit derived from it are pending the owner; see the [M04.1 review](../review/m04-1/REVIEW.md). Do not substitute the desktop Chromium capture for this measurement.
+- **D17:** no opening-time limit (decided by the owner on 2026-12-18). D17 records the measurement only: on a Galaxy A56 with Brave over 4G and a cold cache, the opening took under 3 s, as reported by the owner, with smooth scrolling (no exact figure was taken). See the [M04.1 review](../review/m04-1/REVIEW.md#opening-time-on-the-real-phone) and the [M04 review](../review/m04/REVIEW.md#download-and-opening-time). The desktop Chromium captures do not stand in for this measurement.
 
 ## Risks
 
@@ -135,14 +135,14 @@ Other decisions:
 - **The off-frame move needs checking.** D11 assumes the character is off-frame at Wishes and Companion. If he is visible, it becomes a short walk at the edge of the frame.
 - **Night blending may not hold up.** The baked vertex colors and `MeshBasicMaterial` sky may not tint well; the sky, and maybe the far tree line, may need new materials.
 - **Phone cost is unknown.** Additive stars and the water shader may cost more than the M03 views, and there is no phone figure yet.
-- **Nothing caps the download.** With D16 only the time budget (still unset, D17) can catch growth, so a heavy sky or star asset could land unnoticed until milestone 8.
+- **Nothing caps the download.** D16 sets no byte cap and D17 no time limit, so nothing stops the download from growing for now. The milestone 8 review sets the gzip bytes of every model next to the real-phone opening (under 3 s), so growth is visible; it is not blocked.
 - **The numbers are lab results.** The meshopt gains are from the lab; GitHub Pages and a real phone were not tested.
 
 ## Open questions
 
 Nothing blocks approval. Deferred, each with where it is settled:
 
-- **Deferred to milestone 1:** the opening-time limit at 1.4 Mbps (D17). The lab figures are 19.1 s today and 10.1 s with meshopt plus resampling; the real-phone number (Galaxy A56, Brave, 4G) decides it.
+- **Settled on 2026-12-18 (D17):** no opening-time limit. The lab figures at 1.4 Mbps were 19.1 s before and 10.1 s with meshopt plus resampling; on the real phone (Galaxy A56, Brave, 4G, cold cache) the opening took under 3 s, reported by the owner, and the owner chose to record that figure rather than set a limit.
 - **Deferred to implementation:** the length of the "quiet pause" before the stars, in scroll distance. It is a constant tuned in milestone 4 and checked in the review.
 - **Deferred to milestone 5:** does the character's place at night keep the hat and the lake in the same frame on phone and desktop? Settled in the composition review.
 

@@ -59,14 +59,15 @@ Main on the left, this branch on the right:
 - Desktop: [arrival](arrival-desktop.jpg), [grove](grove-desktop.jpg), [profile](profile-desktop.jpg), [wishes](wishes-desktop.jpg), [companion](companion-desktop.jpg)
 - Phone: [arrival](arrival-phone.jpg), [grove](grove-phone.jpg), [profile](profile-phone.jpg), [wishes](wishes-phone.jpg), [companion](companion-phone.jpg)
 
-## Pending: opening time on the real phone (owner)
+## Opening time on the real phone
 
-Not measured here, because it needs the device. This sets the D17 limit:
+Measured by the owner on 2026-12-18:
 
 - Device: Galaxy A56, Brave, 4G, cold cache.
-- Measure: time from navigation to the scene being ready, at least 3 runs, median and range.
-- Result: _pending_.
-- D17 limit set from it: _pending_.
+- Result: the opening took **under 3 s**, as reported by the owner, and scrolling was smooth. No exact figure, number of runs or range was taken, so the planned median of 3 runs was not recorded.
+- D17: the owner decided on 2026-12-18 **not** to set an opening-time limit. D17 records this measurement only ([blueprint](../../blueprints/m04-katawaredoki.md)). The criterion of #76 that asked for a limit is met by that decision: no limit is set, by choice.
+
+The [M04 review](../m04/REVIEW.md#download-and-opening-time) sets the gzip bytes of every model next to this figure (D16).
 
 ## Reproduce
 
