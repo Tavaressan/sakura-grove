@@ -86,6 +86,14 @@ html[data-scene="static"] .site-header {
   }
 }
 
+/* A short window (a zoom of 200% or more on a desktop): the menu wraps and would take a
+   third of the height or more, over whatever has the focus. It goes with the page. */
+@media (max-height: 30rem) {
+  .site-header {
+    position: absolute;
+  }
+}
+
 /* The sky behind the navigation is bright: a scrim that stays dark over the text
    and fades out below it. */
 .site-header::before {
