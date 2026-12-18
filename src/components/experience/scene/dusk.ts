@@ -98,6 +98,15 @@ const SKY = new ShaderMaterial({
 const HILLS = dayColors("#ffffff", "#e9a988", "#1f2944");
 const WATER = dayColors("#ffffff", "#d8c4e0", "#2c3c6a");
 
+/** The light of the grove (Daylight.tsx): afternoon (ENV-003), golden hour and moonlight. */
+export const LIGHT = {
+  sky: dayColors("#e4edf5", "#ffcf9e", "#5a6c9e"),
+  ground: dayColors("#c4ac7c", "#8c5a44", "#141a2a"),
+  sun: dayColors("#ffe6bd", "#ffa45c", "#a9bce8"),
+  skyIntensity: [2.3, 1.9, 1.1],
+  sunIntensity: [2.7, 2.4, 1.2],
+} as const;
+
 let drawnStarlight = 0;
 
 /** The time of day the sky was last drawn with. */
