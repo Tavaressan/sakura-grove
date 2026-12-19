@@ -124,4 +124,11 @@ None open. Deferred:
 
 ## Derived items
 
-Empty until the breakdown.
+- Epic: #103.
+- Delivery step 3, skeleton: #104 (M05.1).
+- Delivery step 1: #105 (M05.2), blocked by #104.
+- Delivery step 2: #106 (M05.3), parallel (D13).
+- Delivery step 3, the rest: #107 (M05.4), blocked by #104.
+- Delivery step 4: #108 (M05.5), blocked by #105, #106 and #107.
+- Outside the epic (D15): spike #109.
+- Specs: none.
