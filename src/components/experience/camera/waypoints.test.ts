@@ -69,6 +69,17 @@ for (const before of BEFORE) {
   }
 }
 
+test("the constellations' content sits over their view, on both tracks", () => {
+  // Its place is a share of the scroll, from the end of the track (globals.css).
+  const rule = css.match(
+    /\.constellations \{[^}]*top: calc\(\(var\(--journey-length\) - 100svh\) \* -([\d.]+)\)/,
+  );
+  assert.ok(rule, "the top of .constellations");
+  const view = WAYPOINTS.find((w) => w.id === "constellations");
+  assert.ok(view);
+  assert.ok(Math.abs(1 - view.at - Number(rule[1])) < 1e-9);
+});
+
 test("the track is as long in the code as in globals.css", () => {
   assert.equal(length, JOURNEY_LENGTH);
 });

@@ -460,11 +460,11 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
 
 /* The tools (constellations/Constellations.tsx) take no height, so their content sits
    over the screen of the journey where the stars are, which is no longer the last: the
-   horizon view follows 140svh on (constellations to horizon in camera/waypoints.ts).
-   As a destination, it scrolls exactly to that screen. */
+   horizon view follows, an eighth of the scroll on (1 - `at` in camera/waypoints.ts), on
+   the reduced-motion track too. As a destination, it scrolls exactly to that screen. */
 .constellations {
   position: relative;
-  top: -140svh;
+  top: calc((var(--journey-length) - 100svh) * -0.125);
   z-index: 2;
   height: 0;
   scroll-margin-top: 100svh;
