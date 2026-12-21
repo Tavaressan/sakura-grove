@@ -21,6 +21,7 @@ const WISHES = waypoint("wishes");
 const COMPANION = waypoint("companion");
 const DUSK = waypoint("katawaredoki");
 const NIGHT = waypoint("constellations");
+const HORIZON = waypoint("horizon");
 
 const VIEWPORTS = [
   ["desktop", 1440, 900],
@@ -49,6 +50,8 @@ const body = (place: keyof typeof PLACES) =>
 const HAT = inPlace("rise", 0.56, 0.012, -0.66);
 /** Open water beyond the rise, on the lake (build_grove.py). */
 const LAKE = new Vector3(12, -0.4, -26);
+/** The low bank at the far end of the lake, with the gap in the trees over it. */
+const FAR_BANK = new Vector3(5, 0, -70);
 /** The level crown of the rise, where he can lie (LYING in build_grove.py). */
 const LYING = { x: 10.6, y: 2.2, z: -6.6, radius: 1.7 };
 
@@ -182,4 +185,38 @@ for (const [name, width, height] of VIEWPORTS) {
     // Above the introduction to the tools, at the foot of the screen (globals.css).
     assert.ok(onScreen(HAT, camera).y < 0.72, "hat above the introduction");
   });
+
+  // D16: small in the foreground, with the lake and the far tree line past him.
+  test(`he and the hat stay small in the frame at the horizon (${name})`, () => {
+    const camera = cameraAt(HORIZON.at, width, height);
+    // His head, his feet and his middle: LyingDown lays him back from the root.
+    const parts = [
+      ["head", inPlace("rise", 0, 0.2, -1.8)],
+      ["middle", inPlace("rise", 0, 0.3, -0.9)],
+      ["feet", inPlace("rise", 0, 0.1, 0.1)],
+      ["hat", HAT],
+    ] as const;
+    const at = parts.map(([part, point]) => {
+      assert.ok(inFrame(point, camera), part);
+      return onScreen(point, camera);
+    });
+    const tall =
+      Math.max(...at.map((s) => s.y)) - Math.min(...at.map((s) => s.y));
+    assert.ok(tall < 0.15, `${tall} of the height`);
+    // The far bank, down the lake (build_grove.py), over him and in the frame.
+    const bank = onScreen(FAR_BANK, camera);
+    assert.ok(bank.ahead && bank.x > 0 && bank.x < 1, "far bank");
+    assert.ok(bank.y > 0.1 && bank.y < Math.min(...at.map((s) => s.y)));
+    // Clear of the text (globals.css): beside it on a desktop, over it on a phone.
+    if (width > height)
+      assert.ok(at.every((s) => s.x * width > 48 + 30 * 16 + 64));
+    else assert.ok(at.every((s) => s.y < 0.57));
+  });
 }
+
+test("the camera rises to the horizon", () => {
+  for (const [, width, height] of VIEWPORTS) {
+    const from = cameraAt(NIGHT.at, width, height).position.y;
+    assert.ok(cameraAt(HORIZON.at, width, height).position.y > from + 1.5);
+  }
+});

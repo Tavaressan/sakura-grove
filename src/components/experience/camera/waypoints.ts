@@ -162,13 +162,20 @@ export const WAYPOINTS: readonly Waypoint[] = [
     id: "horizon",
     at: 1,
     hold: 0,
-    // VETOR-PLACEHOLDER(#107): a temporary camera, a little higher than the night view,
-    // and no narrow framing yet. The final view lifts from the rise and opens out over
-    // the lake to the far tree line, with him and the hat small in the foreground.
-    position: [12.6, 4.4, -1.2],
-    target: [9.6, 3.2, -14],
-    fov: 56,
+    // Up from the rise and out over the lake, to the low bank at its far end, where the
+    // trees and the hills leave the sky open. He and the hat stay small in the foreground,
+    // right of the text (.horizon in globals.css); the big tree closes the right side.
+    position: [9.2, 8, 3],
+    target: [4, -4.8, -60],
+    fov: 50,
     minHfov: 40,
+    // Upright, lower and square to the lake: he lies in the middle of the screen, under
+    // the menu and the far trees and over the text, which has the slope of the rise.
+    narrow: {
+      position: [11.8, 5.6, 4],
+      target: [5, -10.7, -59],
+      minHfov: 48,
+    },
   },
 ];
 

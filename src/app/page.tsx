@@ -163,15 +163,13 @@ export default function Home() {
                 ))}
               </ul>
               <p>If something here caught your eye, write to me.</p>
-              <p>
+              <p className="horizon-note">
                 This is a prototype, still growing. The papers on the Tanabata
                 branch open the case studies of my projects. Columbina, the bird
                 on that branch, answers questions about my work.
               </p>
-              <p>
-                <BirdCredit />
-              </p>
-              <p>
+              <p className="horizon-note">
+                <BirdCredit />{" "}
                 <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
               </p>
             </div>

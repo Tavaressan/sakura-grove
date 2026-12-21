@@ -604,7 +604,21 @@ html[data-scene="static"] .constellations-screen {
    (scene/Stars.tsx sets the variables), and selecting it opens its panel. The same
    condition is in constellations/Constellations.tsx. */
 html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
+  /* The screen stays under the stars until the buttons leave, halfway to the horizon
+     (constellations/leaving.ts), which is half of `top` above. The margin gives the
+     height back, so the screen starts where it did and nothing after it moves. */
+  .constellations {
+    --stay: calc((var(--journey-length) - 100svh) * 0.0625);
+    top: calc(-1 * var(--stay));
+    height: calc(100svh + var(--stay));
+    margin-top: calc(-100svh - var(--stay));
+    scroll-margin-top: 0;
+    pointer-events: none;
+  }
+
   .constellations-screen {
+    position: sticky;
+    top: 0;
     display: block;
     padding: 0;
     overflow: clip;
@@ -733,6 +747,16 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     pointer-events: none;
   }
 
+  /* On the way to the horizon: not focusable either, or it would bring them back. */
+  .constellations[data-left="true"] .tool-star {
+    visibility: hidden;
+  }
+
+  .constellations[data-left="true"] .constellations-intro {
+    opacity: 0;
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .constellations-intro,
     .tool-panel {
@@ -854,7 +878,8 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 }
 
 /* The horizon (page.tsx) takes no height either: its content sits over the last screen
-   of the journey, the horizon view. */
+   of the journey, the horizon view. It keeps to the bottom left corner, so that the view
+   stays open over it and, on a wide screen, beside it. */
 .horizon {
   position: relative;
   z-index: 2;
@@ -873,17 +898,16 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   left: 0;
   display: flex;
   flex-direction: column;
-  justify-content: safe center;
+  justify-content: safe flex-end;
   height: 100svh;
   padding: 10rem clamp(1rem, 4vw, 3rem) 3rem; /* clear of the header and its scrim */
-  overflow-y: auto;
+  overflow: hidden auto;
   background: rgb(23 26 23 / 0.72);
 }
 
 .horizon-content {
-  width: 100%;
-  max-width: 40rem;
-  margin: 0 auto;
+  position: relative;
+  max-width: 30rem;
 }
 
 .horizon h2 {
@@ -891,14 +915,24 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 2rem;
+  line-height: 1.2;
+}
+
+.horizon-content p {
+  margin: 0.75rem 0 0;
+}
+
+.horizon-content .horizon-note {
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 /* The contact links: touch targets of at least 44 px, side by side where they fit. */
 .contact-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin: 1rem 0;
+  gap: 0 1.25rem;
+  margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -908,6 +942,34 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   align-items: center;
   min-height: 2.75rem;
   min-width: 2.75rem;
+}
+
+/* The scene is on screen, at night: a scrim that goes with the text is enough, and it
+   fades out before him and the lake. */
+html:has(.scene-stage[data-ready="true"]) {
+  .horizon-screen {
+    background: none;
+    pointer-events: none;
+  }
+
+  .horizon-content {
+    isolation: isolate;
+    pointer-events: auto;
+  }
+
+  .horizon-content::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -5rem -10rem -3rem -3rem;
+    background: radial-gradient(
+      ellipse 100% 100% at 0% 100%,
+      rgb(23 26 23 / 0.78),
+      rgb(23 26 23 / 0.66) 62%,
+      transparent
+    );
+    pointer-events: none;
+  }
 }
 
 /* No scene: the section follows the list. */
@@ -924,6 +986,12 @@ html[data-scene="static"] .horizon-screen {
   background: none;
 }
 
+html[data-scene="static"] .horizon-content {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
 @media (scripting: none) {
   .horizon {
     height: auto;
@@ -936,6 +1004,12 @@ html[data-scene="static"] .horizon-screen {
     padding-top: 5rem;
     overflow: visible;
     background: none;
+  }
+
+  .horizon-content {
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
   }
 }
 
@@ -953,6 +1027,36 @@ html[data-scene="static"] .horizon-screen {
     gap: 0 1.25rem;
   }
 
+  /* The text goes under him and the lake (`narrow` in camera/waypoints.ts), so it takes
+     as little of the height as it can. */
+  .horizon-screen {
+    padding: 12rem 1rem 1rem;
+  }
+
+  .horizon h2 {
+    font-size: 1.75rem;
+  }
+
+  .horizon-content p {
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+  }
+
+  .horizon-content .horizon-note {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  html:has(.scene-stage[data-ready="true"]) .horizon-content::before {
+    inset: -3rem -1rem -1rem;
+    background: linear-gradient(
+      to top,
+      rgb(23 26 23 / 0.78),
+      rgb(23 26 23 / 0.66) calc(100% - 3rem),
+      transparent
+    );
+  }
+
   /* Which then reaches the title of this section, with no scene. */
   html[data-scene="static"] .horizon-screen {
     padding-top: 9rem;
@@ -968,6 +1072,13 @@ html[data-scene="static"] .horizon-screen {
   .site-header nav a {
     display: inline-block;
     padding-block: 0.4rem;
+  }
+}
+
+/* A short window, where the menu goes with the page (.site-header): no need to clear it. */
+@media (max-height: 30rem) {
+  .horizon-screen {
+    padding-top: 1rem;
   }
 }
 
