@@ -51,7 +51,7 @@ const besideCharacter = (
  * reduced-motion track a screen per waypoint, and one more for the dusk to start a
  * screen past the companion. Change both together.
  */
-export const JOURNEY_LENGTH = 1080;
+export const JOURNEY_LENGTH = 1220;
 
 /** The progress of a scroll distance (svh) along the track, whose last screen stays. */
 export const scrolled = (svh: number) => svh / (JOURNEY_LENGTH - 100);
@@ -143,7 +143,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
   },
   {
     id: "constellations",
-    at: 1,
+    at: scrolled(980),
     hold: 0,
     // A step back and up from the golden view, over him and the hat to the lake and the
     // night sky. He lies in the middle third, above the introduction to the tools.
@@ -154,6 +154,18 @@ export const WAYPOINTS: readonly Waypoint[] = [
     // Upright, the menu takes the top of the screen: the camera looks a little higher,
     // so every tool star has room above the trees (scene/starPlaces.ts).
     narrow: { target: [9.6, 5.1, -14], minHfov: 52 },
+  },
+  {
+    id: "horizon",
+    at: 1,
+    hold: 0,
+    // VETOR-PLACEHOLDER(#107): a temporary camera, a little higher than the night view,
+    // and no narrow framing yet. The final view lifts from the rise and opens out over
+    // the lake to the far tree line, with him and the hat small in the foreground.
+    position: [12.6, 4.4, -1.2],
+    target: [9.6, 3.2, -14],
+    fov: 56,
+    minHfov: 40,
   },
 ];
 
@@ -177,6 +189,7 @@ export const DESTINATION_LABELS: Record<string, string> = {
   companion: "Columbina",
   katawaredoki: "Katawaredoki",
   constellations: "Constellations",
+  horizon: "The Horizon",
 };
 
 /**

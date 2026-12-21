@@ -127,7 +127,7 @@ html[data-scene="static"] .site-header {
 }
 
 :root {
-  --journey-length: 1080svh; /* JOURNEY_LENGTH in camera/waypoints.ts */
+  --journey-length: 1220svh; /* JOURNEY_LENGTH in camera/waypoints.ts */
 }
 
 .journey {
@@ -136,11 +136,11 @@ html[data-scene="static"] .site-header {
 }
 
 /* Reduced motion: the camera snaps instead of travelling, so one screen per
-   destination is enough (7 waypoints), plus one so that the dusk starts a screen past
-   the companion (camera/waypoints.ts): 800svh. Anchors follow the variable. */
+   destination is enough (8 waypoints), plus one so that the dusk starts a screen past
+   the companion (camera/waypoints.ts): 900svh. Anchors follow the variable. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --journey-length: 800svh;
+    --journey-length: 900svh;
   }
 }
 
@@ -459,10 +459,12 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
 }
 
 /* The tools (constellations/Constellations.tsx) take no height, so their content sits
-   over the last screen of the journey, where the stars are. As a destination, it
-   scrolls exactly to that screen. */
+   over the screen of the journey where the stars are, which is no longer the last: the
+   horizon view follows 140svh on (constellations to horizon in camera/waypoints.ts).
+   As a destination, it scrolls exactly to that screen. */
 .constellations {
   position: relative;
+  top: -140svh;
   z-index: 2;
   height: 0;
   scroll-margin-top: 100svh;
@@ -569,6 +571,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
 
 /* No scene: the list follows the companion. */
 html[data-scene="static"] .constellations {
+  top: 0;
   height: auto;
   scroll-margin-top: 0;
 }
@@ -583,6 +586,7 @@ html[data-scene="static"] .constellations-screen {
 
 @media (scripting: none) {
   .constellations {
+    top: 0;
     height: auto;
     scroll-margin-top: 0;
   }
@@ -849,23 +853,72 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   }
 }
 
-.about {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 5rem clamp(1rem, 4vw, 3rem);
+/* The horizon (page.tsx) takes no height either: its content sits over the last screen
+   of the journey, the horizon view. */
+.horizon {
+  position: relative;
+  z-index: 2;
+  height: 0;
+  scroll-margin-top: 100svh;
 }
 
-.about h2 {
+.horizon:focus {
+  outline: none;
+}
+
+.horizon-screen {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  height: 100svh;
+  padding: 10rem clamp(1rem, 4vw, 3rem) 3rem; /* clear of the header and its scrim */
+  overflow-y: auto;
+  background: rgb(23 26 23 / 0.72);
+}
+
+.horizon-content {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.horizon h2 {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 2rem;
 }
 
-/* Small screens: as a destination it fills the screen, so that the navigation, which
-   stays, does not end over a card of the papers. */
-@media (max-width: 56rem) and (scripting: enabled) {
-  html:not([data-scene="static"]) .about {
-    min-height: 100svh;
+/* No scene: the section follows the list. */
+html[data-scene="static"] .horizon {
+  height: auto;
+  scroll-margin-top: 0;
+}
+
+html[data-scene="static"] .horizon-screen {
+  position: static;
+  height: auto;
+  padding-top: 5rem;
+  overflow: visible;
+  background: none;
+}
+
+@media (scripting: none) {
+  .horizon {
+    height: auto;
+    scroll-margin-top: 0;
+  }
+
+  .horizon-screen {
+    position: static;
+    height: auto;
+    padding-top: 5rem;
+    overflow: visible;
+    background: none;
   }
 }
 
@@ -883,9 +936,15 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     gap: 0 1.25rem;
   }
 
-  /* Which then reaches the title of this section. */
-  .about {
+  /* Which then reaches the title of this section, with no scene. */
+  html[data-scene="static"] .horizon-screen {
     padding-top: 9rem;
+  }
+
+  @media (scripting: none) {
+    .horizon-screen {
+      padding-top: 9rem;
+    }
   }
 
   /* A finger needs a taller target than a line of text. */

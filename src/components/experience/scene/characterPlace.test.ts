@@ -109,6 +109,7 @@ test("the clip of each view", () => {
     companion: "Idle",
     katawaredoki: "LyingDown",
     constellations: "LyingDown",
+    horizon: "LyingDown",
   };
   for (const w of WAYPOINTS)
     assert.equal(characterState(w.at), want[w.id], w.id);

@@ -2,21 +2,32 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { sampleJourney, type CameraPose } from "./interpolate";
-import { JOURNEY_LENGTH, WAYPOINTS } from "./waypoints";
+import { DESTINATIONS, JOURNEY_LENGTH, WAYPOINTS } from "./waypoints";
 
-// The track before the dusk (M03): 660svh, or 500svh with reduced motion,
-// and these progress values. Their scroll positions must not move.
-const BEFORE = {
-  length: 660,
-  reduced: 500,
-  waypoints: {
-    arrival: { at: 0, hold: 0.0825 },
-    grove: { at: 0.27, hold: 0.0525 },
-    profile: { at: 0.54, hold: 0.0525 },
-    wishes: { at: 0.75, hold: 0.07 },
-    companion: { at: 1, hold: 0 },
-  } as Record<string, { at: number; hold: number }>,
-};
+// The tracks before: M03's (660svh, or 500svh with reduced motion) and M04's, before the
+// horizon (1080svh, or 800svh). Each view's progress values, and so its scroll position,
+// must not move.
+const BEFORE = [
+  {
+    length: 660,
+    reduced: 500,
+    waypoints: {
+      arrival: { at: 0, hold: 0.0825 },
+      grove: { at: 0.27, hold: 0.0525 },
+      profile: { at: 0.54, hold: 0.0525 },
+      wishes: { at: 0.75, hold: 0.07 },
+      companion: { at: 1, hold: 0 },
+    } as Record<string, { at: number; hold: number }>,
+  },
+  {
+    length: 1080,
+    reduced: 800,
+    waypoints: {
+      katawaredoki: { at: 700 / 980, hold: 40 / 980 },
+      constellations: { at: 1, hold: 0 },
+    } as Record<string, { at: number; hold: number }>,
+  },
+];
 
 // The heights of the track, as globals.css declares them.
 const css = readFileSync(
@@ -32,27 +43,30 @@ const [length, reduced] = lengths;
 const scroll = (trackLength: number, progress: number) =>
   (trackLength - 100) * progress;
 
-for (const [name, now, then] of [
-  ["default", length, BEFORE.length],
-  ["reduced motion", reduced, BEFORE.reduced],
-] as const) {
-  test(`the anchors before #katawaredoki keep their scroll positions (${name})`, () => {
-    for (const [id, old] of Object.entries(BEFORE.waypoints)) {
-      const w = WAYPOINTS.find((w) => w.id === id);
-      assert.ok(w, id);
-      assert.ok(
-        Math.abs(scroll(now, w.at) - scroll(then, old.at)) < 1e-9,
-        `${id}: ${scroll(now, w.at)}svh, was ${scroll(then, old.at)}svh`,
-      );
-      // And where the camera leaves it, which places the wishes (globals.css).
-      if (id === "companion") continue;
-      assert.ok(
-        Math.abs(scroll(now, w.at + w.hold) - scroll(then, old.at + old.hold)) <
-          1e-9,
-        `${id}: rest ends at ${scroll(now, w.at + w.hold)}svh`,
-      );
-    }
-  });
+for (const before of BEFORE) {
+  for (const [name, now, then] of [
+    ["default", length, before.length],
+    ["reduced motion", reduced, before.reduced],
+  ] as const) {
+    test(`the anchors of the ${before.length}svh track keep their scroll positions (${name})`, () => {
+      for (const [id, old] of Object.entries(before.waypoints)) {
+        const w = WAYPOINTS.find((w) => w.id === id);
+        assert.ok(w, id);
+        assert.ok(
+          Math.abs(scroll(now, w.at) - scroll(then, old.at)) < 1e-9,
+          `${id}: ${scroll(now, w.at)}svh, was ${scroll(then, old.at)}svh`,
+        );
+        // And where the camera leaves it, which places the wishes (globals.css).
+        if (id === "companion") continue;
+        assert.ok(
+          Math.abs(
+            scroll(now, w.at + w.hold) - scroll(then, old.at + old.hold),
+          ) < 1e-9,
+          `${id}: rest ends at ${scroll(now, w.at + w.hold)}svh`,
+        );
+      }
+    });
+  }
 }
 
 test("the track is as long in the code as in globals.css", () => {
@@ -61,7 +75,12 @@ test("the track is as long in the code as in globals.css", () => {
 
 test("#katawaredoki comes after the companion and before the constellations", () => {
   const ids = WAYPOINTS.map((w) => w.id);
-  assert.deepEqual(ids.slice(-3), ["companion", "katawaredoki", "constellations"]);
+  assert.deepEqual(ids.slice(-4), [
+    "companion",
+    "katawaredoki",
+    "constellations",
+    "horizon",
+  ]);
 });
 
 test("#katawaredoki is in the navigation", () => {
@@ -72,9 +91,30 @@ test("#katawaredoki is in the navigation", () => {
   assert.match(page, /href="#katawaredoki"/);
 });
 
-test("the constellations end the journey", () => {
-  assert.equal(WAYPOINTS.at(-1)?.id, "constellations");
+test("the horizon ends the journey", () => {
+  assert.equal(WAYPOINTS.at(-1)?.id, "horizon");
   assert.equal(WAYPOINTS.at(-1)?.at, 1);
+});
+
+test("#horizon is a destination, and the menu reaches it", () => {
+  assert.ok(DESTINATIONS.some((d) => d.id === "horizon"));
+  const page = readFileSync(
+    new URL("../../../app/page.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(page, /href="#horizon"/);
+});
+
+test("#about is an alias inside the #horizon section", () => {
+  const page = readFileSync(
+    new URL("../../../app/page.tsx", import.meta.url),
+    "utf8",
+  );
+  const section = page.match(/<section[^>]*id="horizon"[\s\S]*?<\/section>/);
+  assert.ok(section, "the #horizon section");
+  assert.match(section[0], /id="about"/);
+  assert.match(section[0], /<BirdCredit/);
+  assert.match(section[0], /href="https:\/\/github\.com\/Tavaressan\/sakura-grove"/);
 });
 
 test("reduced motion keeps a screen per destination, and no more than one spare", () => {
