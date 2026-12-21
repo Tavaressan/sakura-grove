@@ -24,7 +24,8 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[3]
 OUTPUT = ROOT / "assets" / "source-models" / "environment" / "grove-environment.glb"
@@ -599,6 +600,55 @@ def hero_twig(skeleton, radii):
     return low_branch([tuple(cand[i])] + LOW_BRANCH[1:], min(0.8 * cand_r[i], 0.07))
 
 
+def triangles(faces):
+    return [(f[0], f[i], f[i + 1]) for f in faces for i in range(1, len(f) - 1)]
+
+
+# How far a flower may be pushed (m): its own radius. Past that it would float beside its branch.
+PUSH_REACH, PUSH_STEP = 0.06, 0.003
+
+
+def clear_of_wood(arrays, flower, facing, wood):
+    """Pushes each flower that a branch cuts through out of the wood, by the shortest way in any
+    direction (the way it opens first), and drops the few that have none within PUSH_REACH. It works
+    on the instances already shuffled, so everything drawn from the generator stays the same.
+    Returns the new arrays, and how many flowers intersect the wood before and after."""
+    shape, faces = np.array(flower.v), triangles(flower.f)
+    around = fibonacci(60)
+
+    def cut(verts):
+        return bool(BVHTree.FromPolygons(verts.tolist(), faces, all_triangles=True).overlap(wood))
+
+    def placed(at, scale, quat):
+        x, y, z, w = quat.tolist()
+        turn = np.array(Quaternion((w, x, y, z)).to_matrix())
+        return (shape * scale) @ turn.T + at, turn
+
+    def way_out(verts, ahead):
+        for step in np.arange(PUSH_STEP, PUSH_REACH + 1e-9, PUSH_STEP):
+            for d in (ahead, *around):
+                if not cut(verts + d * step):
+                    return d * step
+        return None
+
+    out = {k: v.copy() for k, v in arrays.items()}
+    keep, before = np.ones(len(out["TRANSLATION"]), dtype=bool), 0
+    for i, (at, scale, quat) in enumerate(zip(out["TRANSLATION"], out["SCALE"], out["ROTATION"])):
+        verts, turn = placed(at, scale, quat)
+        if not cut(verts):
+            continue
+        before += 1
+        push = way_out(verts, turn @ facing)
+        if push is None:
+            keep[i] = False
+        else:
+            out["TRANSLATION"][i] += push
+    out = {k: v[keep] for k, v in out.items()}
+    # Counted again from what is exported.
+    after = sum(cut(placed(*row)[0]) for row in zip(out["TRANSLATION"], out["SCALE"], out["ROTATION"]))
+    return out, before, after
+
+
 def overhang_tree():
     """Dark foreground tree whose limbs lean over the upper left (ENV-001)."""
     t = Tree()
@@ -1153,8 +1203,8 @@ def main():
     place("Sakura", "Sakura_Hero_Wood", to_blender(wood, "Sakura_Hero_Wood", mats["bark"]))
 
     first, rot, size, centers = flower_fits(sapling["flowers"])
-    flower, facing = hero_flower(first)
-    flower = to_blender(flower, "Blossom_Flower", mats["blossom"])
+    own_flower, facing = hero_flower(first)
+    flower = to_blender(own_flower, "Blossom_Flower", mats["blossom"])
     blossoms = Scatter()
     for c, r, k in zip(centers @ turn.T + foot, turn @ rot, size):
         blossoms.put(c, k, tint=0.93 + 0.14 * rng.random(), quat=quat_of(r))
@@ -1170,6 +1220,19 @@ def main():
         r = axis_angle(out, rng.uniform(0, math.tau)) @ rotation_between(facing, out)
         blossoms.put(p, float(np.median(size)), tint=0.93 + 0.14 * rng.random(), quat=quat_of(r))
     place("Sakura", "Sakura_LowBranch_Blossoms", flower, scatter=blossoms)
+
+    # No flower is cut by a branch (#106).
+    all_wood = Mesh()
+    for m in (wood, twig.mesh):
+        all_wood.add(m.v, m.f, m.c, m.n)
+    solid = BVHTree.FromPolygons(np.array(all_wood.v).tolist(), triangles(all_wood.f), all_triangles=True)
+    cut_flowers = {}
+    for name in ("Sakura_Hero_Blossoms", "Sakura_LowBranch_Blossoms"):
+        total = len(instances[name]["TRANSLATION"])
+        instances[name], before, after = clear_of_wood(instances[name], own_flower, facing, solid)
+        kept = len(instances[name]["TRANSLATION"])
+        stats[name] = (stats[name][0], kept)
+        cut_flowers[name] = {"flowers": total, "cut_before": before, "cut_after": after, "dropped": total - kept}
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
@@ -1187,6 +1250,7 @@ def main():
         "unique_triangles": sum(t for t, _ in stats.values()),
         "draw_calls": len(stats),
         "nodes": {k: {"triangles": t, "instances": n} for k, (t, n) in stats.items()},
+        "flowers_cut_by_wood": cut_flowers,
         "lying_marker": [round(float(a), 3) for a in lie],
     }))
 
