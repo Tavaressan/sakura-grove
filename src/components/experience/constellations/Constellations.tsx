@@ -1,12 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   pointedTool,
   setPointedTool,
   setSelectedTool,
 } from "../scene/selectedTool";
+import {
+  readJourneyProgress,
+  subscribeJourneyProgress,
+} from "../scroll/journeyProgress";
 import { CONSTELLATIONS_ID, toolStarId } from "./ids";
+import { starsHaveLeft } from "./leaving";
 
 /** What the list shows of a tool: its record, with the links resolved. */
 export type ToolEntry = {
@@ -30,6 +41,8 @@ const overStars = () =>
     '[data-stars="lit"]:has(.scene-stage[data-ready="true"])',
   );
 
+const haveLeft = () => starsHaveLeft(readJourneyProgress());
+
 /** The star of a tool stops shining when the pointer or the focus leaves its button. */
 const unpoint = (slug: string) => {
   if (pointedTool() === slug) setPointedTool(null);
@@ -39,7 +52,8 @@ const unpoint = (slug: string) => {
  * The tools: a plain list of the constellations and their tools, at the end of the
  * journey. While the stars shine in the scene, each tool's button lies over its star
  * (scene/Stars.tsx): pointing at it brightens the star and its constellation, and
- * selecting it opens its panel. Without them, every panel shows.
+ * selecting it opens its panel. On the way to the horizon the buttons leave, and an open
+ * panel closes. Without the stars, every panel shows.
  */
 export function Constellations({
   title,
@@ -50,7 +64,19 @@ export function Constellations({
 }) {
   const section = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const left = useSyncExternalStore(
+    subscribeJourneyProgress,
+    haveLeft,
+    () => false,
+  );
+  if (left && selected) setSelected(null);
 
+  // The focus may be on a star or in the panel, which are hidden now: it stays in the
+  // section, so the next Tab goes on to the horizon.
+  useLayoutEffect(() => {
+    if (left && overStars() && section.current?.contains(document.activeElement))
+      section.current.focus({ preventScroll: true });
+  }, [left]);
   useEffect(() => {
     setSelectedTool(selected);
     return () => setSelectedTool(null);
@@ -78,6 +104,7 @@ export function Constellations({
       id={CONSTELLATIONS_ID}
       className="constellations"
       aria-labelledby="constellations-title"
+      data-left={left}
       tabIndex={-1}
       onKeyDown={(e) => {
         if (e.key === "Escape") close();
