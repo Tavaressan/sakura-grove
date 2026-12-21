@@ -5,7 +5,7 @@
 export const LOADING_SCRIPT = `(() => {
   const root = document.documentElement.dataset;
   // Nothing of the scene shows at these.
-  if (/^#(about|main)$/.test(location.hash)) return;
+  if (/^#main$/.test(location.hash)) return;
 
   let seen = false;
   try {

@@ -1,0 +1,57 @@
+# Resume PDF metadata check (issue #105)
+Original left untouched. Published copy made with qpdf 12.4.2: /Creator, /Producer, /CreationDate, /ModDate removed from the Info dictionary; /Title kept; page content untouched.
+
+## pdfinfo, original
+Title:           Vitor Tavares Chaves — Résumé
+Creator:         Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+Producer:        Skia/PDF m159
+CreationDate:    Sat Dec 19 19:00:44 2026 -03
+ModDate:         Sat Dec 19 19:00:44 2026 -03
+Custom Metadata: no
+Metadata Stream: no
+Tagged:          yes
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           1
+Encrypted:       no
+Page size:       594.96 x 841.92 pts (A4)
+Page rot:        0
+File size:       60858 bytes
+Optimized:       no
+PDF version:     1.4
+
+## pdfinfo, published copy (public/resume-portfolio-en.pdf)
+Title:           Vitor Tavares Chaves — Résumé
+Custom Metadata: no
+Metadata Stream: no
+Tagged:          yes
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           1
+Encrypted:       no
+Page size:       594.96 x 841.92 pts (A4)
+Page rot:        0
+File size:       61067 bytes
+Optimized:       no
+PDF version:     1.4
+
+## count of raw Creator/Producer/Skia/Chrome/Metadata/xmp markers in published copy
+0
+
+## pdftotext -layout, original vs published
+identical
+
+## 80 dpi page render, original vs published (cmp of PNGs)
+identical
+
+## qpdf --check
+checking public/resume-portfolio-en.pdf
+PDF Version: 1.4
+File is not encrypted
+File is not linearized
+No syntax or stream encoding errors found; the file may still contain
+errors that qpdf cannot detect
