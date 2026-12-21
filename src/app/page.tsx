@@ -10,6 +10,7 @@ import { LoadingScreen } from "@/components/experience/runtime/LoadingScreen";
 import { LOADING_SCRIPT } from "@/components/experience/runtime/loadingScript";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
 import { Wishes } from "@/components/experience/wishes/Wishes";
+import { contactLinks } from "@/content/contact";
 import { getProject, PROJECTS, projectPath } from "@/content/projects";
 import { TOOLS, visibleDomains } from "@/content/tools";
 
@@ -94,8 +95,7 @@ export default function Home() {
               <a href="#constellations">Constellations</a>
             </li>
             <li>
-              {/* VETOR-PLACEHOLDER(#105): "About" becomes "Contact" with the contact links. */}
-              <a href="#horizon">About</a>
+              <a href="#horizon">Contact</a>
             </li>
             <li>
               <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
@@ -144,7 +144,6 @@ export default function Home() {
           title={DESTINATION_LABELS.constellations}
           constellations={TOOL_ENTRIES}
         />
-        {/* VETOR-PLACEHOLDER(#105): the section has no contact links yet. */}
         <section
           id="horizon"
           className="horizon"
@@ -156,6 +155,14 @@ export default function Home() {
               {/* The old anchor, so that the links to #about still land here. */}
               <span id="about" />
               <h2 id="horizon-title">{DESTINATION_LABELS.horizon}</h2>
+              <ul className="contact-links" aria-label="Contact">
+                {contactLinks().map((l) => (
+                  <li key={l.id}>
+                    <a href={l.href}>{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+              <p>If something here caught your eye, write to me.</p>
               <p>
                 This is a prototype, still growing. The papers on the Tanabata
                 branch open the case studies of my projects. Columbina, the bird

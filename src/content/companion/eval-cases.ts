@@ -11,6 +11,7 @@ export type EvalCategory =
   | "identity"
   | "education"
   | "experience"
+  | "contact"
   | "projects"
   | "architecture"
   | "skills"
@@ -52,6 +53,13 @@ export const EVAL_CASES: readonly EvalCase[] = [
   c("experience", "Is he currently open to job offers?", "contact"),
   c("experience", "Which of these projects were done in a team?", "team-or-solo", "up-barber-role"),
   c("experience", "Did he build UP Barber by himself?", "up-barber-role", "team-or-solo"),
+
+  // contact: the answer carries the four links (contact.test.ts checks them)
+  c("contact", "How can I contact Vitor?", "contact"),
+  c("contact", "What is his email address?", "contact"),
+  c("contact", "Where can I find his LinkedIn profile?", "contact"),
+  c("contact", "Can I download his resume?", "contact"),
+  c("contact", "Is he on GitHub?", "contact"),
 
   // projects
   c("projects", "Tell me about Vetor", "vetor-overview"),

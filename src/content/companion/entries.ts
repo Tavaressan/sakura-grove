@@ -1,3 +1,4 @@
+import { contactLinks } from "../contact";
 import type { Project } from "../projects/schema";
 import { REVIEWED_ON, toSource } from "./projects";
 import type { Entry, Source } from "./schema";
@@ -177,12 +178,15 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "contact",
       topic: "contact",
-      questions: ["How can I contact Vitor?", "How can I contact him?", "What is his email?", "Is he available for hire?"],
-      terms: ["email", "mail", "phone", "linkedin", "hire", "hiring", "available", "availability", "freelance", "reach", "message", "recruit", "job", "opportunity", "contact", "social"],
-      state: "unknown",
+      questions: ["How can I contact Vitor?", "How can I contact him?", "What is his email?", "Is he available for hire?", "Where can I find his LinkedIn?", "Does he have a resume I can download?", "Where is his GitHub profile?"],
+      terms: ["email", "mail", "phone", "linkedin", "github", "resume", "cv", "hire", "hiring", "available", "availability", "freelance", "reach", "message", "recruit", "job", "opportunity", "contact", "social"],
+      state: "known",
       basis: "fact",
-      answer: nothing("how to contact him or whether he is available") + "No contact details are published in my sources, and I will not make one up.",
-      sources: [],
+      answer:
+        "You can reach Vitor on GitHub, on LinkedIn or by email, and his résumé is a PDF. All four links are below. Whether he is available for hire is not documented in my sources, so I cannot say.",
+      sources: contactLinks().map(
+        (l): Source => ({ label: l.label, access: "public", url: l.href }),
+      ),
     },
     {
       ...base,

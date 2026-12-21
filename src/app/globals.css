@@ -893,6 +893,23 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   font-size: 2rem;
 }
 
+/* The contact links: touch targets of at least 44 px, side by side where they fit. */
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
 /* No scene: the section follows the list. */
 html[data-scene="static"] .horizon {
   height: auto;
