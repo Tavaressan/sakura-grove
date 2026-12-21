@@ -1,0 +1,687 @@
+diff --git a/assets/blender/character/animation.py b/assets/blender/character/animation.py
+index 79add8f..ff78611 100644
+--- a/assets/blender/character/animation.py
++++ b/assets/blender/character/animation.py
+@@ -12,6 +12,7 @@ POSE-nnn are logical IDs of docs/references/reference-matrix.md. `Walk` and
+ 
+ import functools
+ import math
++import sys
+ 
+ import bpy
+ import numpy as np
+@@ -141,6 +142,12 @@ class Pose:
+         for n, _ in rig.SIDES:
+             self.q[f"{n}Lid"] = quat((rig.LID_CLOSED * closed, 0, 0))
+ 
++    def gaze(self, left=0.0, up=0.0):
++        """Turn both eyes, in degrees. Only the anime face has eyes that turn (rig.py)."""
++        if rig.ANIME:
++            for n, _ in rig.SIDES:
++                self.q[f"{n}Eye"] = quat((-up, left, 0))
++
+     def close(self, side, to, weight=1.0):
+         """Bring a hand to a shape. `weight`: one number, or one per finger."""
+         hand = self.hands[side]
+@@ -264,6 +271,44 @@ def idle(t):
+     return p
+ 
+ 
++def lively_idle(t):
++    """Spike #109. In the 10 s of `idle` he breathes deeper, moves his weight to the left
++    leg and back, and looks around: the eyes go first, the head follows, the trunk is last."""
++    a = 2 * math.pi * t / DURATION["Idle"]
++    # Which leg carries him, from -1 (right) to 1 (left).
++    hips = track(t, (0, -0.85), (1.6, -0.95), (3.3, 0.80), (6.0, 0.95), (7.9, -0.75), (DURATION["Idle"], -0.85))
++    trunk = track(t, (0, -0.85), (1.9, -0.95), (3.7, 0.80), (6.2, 0.95), (8.3, -0.75), (DURATION["Idle"], -0.85))
++    p = stand(hips, 0.8 * trunk, 0.4 * trunk)
++    # A step of the weight dips in the middle: the knees give and take it back.
++    shifting = ease(t, 1.6, 2.4) * (1 - ease(t, 2.4, 3.3)) + ease(t, 6.0, 6.9) * (1 - ease(t, 6.9, 7.9))
++    p.hips += Vector((0.013 * hips, -0.007 * shifting, 0.004 * math.sin(a)))
++
++    # Glances: up to the blossoms on his left, then over the lake on his right.
++    def glance(late, left, right):
++        return track(t, (0, 0), (0.7 + late, 0), (1.25 + 2 * late, left), (3.1 + late, left), (4.0 + 2 * late, 0.15 * right),
++                     (4.6 + late, 0.15 * right), (5.3 + 2 * late, right), (7.3 + late, right), (8.6 + late, 0), (DURATION["Idle"], 0))
++
++    yaw = glance(0.12, 15, -17)
++    pitch = glance(0.12, -7, 2)
++    eyes = glance(0.0, 21, -23) - yaw  # what is left for the eyes once the head has turned
++    p.turn(Neck=(0.35 * pitch, 0.35 * yaw, 0), Head=(0.65 * pitch, 0.65 * yaw, 0.16 * yaw),
++           Chest=(0, 0.22 * glance(0.45, 15, -17), 0))
++    p.gaze(min(max(eyes, -7), 7), -0.25 * pitch)
++
++    b = breath(t, DURATION["Idle"] / 3)
++    breathe(p, 1.7 * b)
++    p.hips.y -= 0.0015 * b
++    # The arms settle after the weight; the hands open and close a little.
++    settle = track(t, (0, 0), (2.2, 0), (3.8, 1), (6.6, 1), (8.4, 0), (DURATION["Idle"], 0))
++    p.turn(LeftUpperArm=(-2.5 * settle, 0, 1.5 * settle), LeftLowerArm=(-7 * settle, -5 * settle, 0),
++           RightUpperArm=(2.0 * settle, 0, 0), RightLowerArm=(-5 * (1 - settle), 0, 0))
++    p.close("Left", RELAXED + fidget(a, 6.0))
++    p.close("Right", RELAXED + fidget(a - 0.8, 5.0))
++    plant_feet(p)
++    p.lids(blink(t, 0.85, 3.75, 4.05, 5.0, 8.1))
++    return p
++
++
+ def walk_foot(side, u):
+     """Ankle and pitch of a foot at phase `u` of the cycle (0 = the heel lands)."""
+     stance = 0.62
+@@ -416,7 +461,7 @@ def lying_down(t):
+     return p
+ 
+ 
+-CLIPS = {"Idle": idle, "Walk": walk, "LookAtSakura": look_at_sakura, "LyingDown": lying_down}
++CLIPS = {"Idle": lively_idle if "--lively" in sys.argv else idle, "Walk": walk, "LookAtSakura": look_at_sakura, "LyingDown": lying_down}
+ 
+ 
+ # --- baking ---------------------------------------------------------------------
+diff --git a/assets/blender/character/build_character.py b/assets/blender/character/build_character.py
+index 3a832fa..b9b35be 100644
+--- a/assets/blender/character/build_character.py
++++ b/assets/blender/character/build_character.py
+@@ -51,6 +51,11 @@ IRIS = "#3a2417"
+ PUPIL = "#120c0a"
+ 
+ 
++if rig.ANIME:  # spike #109: clearer, flatter colors for cel shading
++    SKIN, LIP_LOWER, MOUTH = "#e2ae88", "#cf9274", "#6e3a30"
++    HAIR, HAIR_LIGHT, IRIS, EYE_WHITE = "#241a18", "#4b372e", "#7a4a28", "#f6f1ea"
++
++
+ def lin(hex_color):
+     c = np.array([int(hex_color[i : i + 2], 16) for i in (1, 3, 5)]) / 255
+     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+@@ -747,9 +752,31 @@ HEAD = np.array([
+ # is short and the chin is long. The face narrows from the cheekbones to the chin.
+ EYE_Z, EYE_X, MOUTH_Z = 1.628, 0.0315, 1.5565
+ 
++if rig.ANIME:  # spike #109: a slimmer neck and a shorter jaw (it narrows in `head_points`)
++    HEAD[1:6, 2] *= (0.94, 0.93, 0.94, 0.95, 0.97)
++    HEAD[2:7, 3] += (0.004, 0.010, 0.011, 0.009, 0.005)
++    MOUTH_Z = 1.5605
++
++
++def anime_face_offset(x, z):
++    """The same face, simplified: small nose, hinted lips, no eye sockets."""
++    ax = np.abs(x)
++    prof = pchip([1.568, 1.573, 1.578, 1.583, 1.590, 1.602, 1.618, 1.640],
++                 [0.0, 0.0050, 0.0130, 0.0172, 0.0150, 0.0085, 0.0035, 0.0], z)
++    f = prof * (0.70 * gauss(x, 0.0062) + 0.30 * gauss(x, 0.0130))
++    f += 0.0026 * gauss(ax - 0.042, 0.018) * gauss(z - 1.592, 0.015)
++    f += 0.0056 * gauss(x, 0.026) * gauss(z - 1.556, 0.020)
++    f += 0.0026 * gauss(x, 0.013) * gauss(z - 1.5650, 0.0045)
++    f += 0.0024 * gauss(x, 0.012) * gauss(z - 1.5530, 0.0050)
++    f -= 0.0016 * gauss(x, 0.018) * gauss(z - 1.5435, 0.0050)
++    f += 0.0062 * gauss(x, 0.0170) * gauss(z - 1.5280, 0.0095)
++    return f
++
+ 
+ def face_offset(x, z):
+     """Forward displacement of the face (meters), in front view."""
++    if rig.ANIME:
++        return anime_face_offset(x, z)
+     ax = np.abs(x)
+     f = np.zeros_like(x)
+     # Nose: a narrow ridge over a wide base, so the bridge melts into the cheeks
+@@ -788,6 +815,9 @@ def head_points(k, th):
+     cy = np.where(kr < 13, np.clip(0.012, F + 0.02, np.maximum(B - 0.02, F + 0.02)), (F + B) / 2)
+     x = A * spow(s, 2 / n)
+     y = cy - np.where(c >= 0, cy - F, B - cy) * spow(c, 2 / n)
++    if rig.ANIME:
++        narrow = pchip([1.470, 1.500, 1.515, 1.530, 1.560, 1.600, 1.630], [0, 0.16, 0.24, 0.21, 0.12, 0.03, 0], zf)
++        x = x * (1 - narrow * smooth(0.035, -0.045, y))
+     z = zf + (zb - zf) * np.clip((y - F) / (B - F), 0, 1)
+     y = y - face_offset(x, z) * smooth(0.0, 0.5, c) * smooth(3.2, 4.0, kr)
+     return np.stack([x, y, z], -1).reshape(k.shape + (3,))
+@@ -809,7 +839,7 @@ def build_head():
+     u = np.linspace(-1, 1, 68, endpoint=False)
+     th = np.pi * (0.36 * u + 0.64 * u**3)  # denser at the face
+     # Rows are dense where the features are, sparse on the neck and under the hat.
+-    k = np.concatenate([[0, 1, 1.6, 2, 2.4, 2.8, 3.2, 3.6], row_at(np.linspace(1.508, 1.532, 8)),
++    k = np.concatenate([[0, 1, 1.6, 2, 2.4, 2.8, 3.2, 3.6], row_at(np.linspace(1.520 if rig.ANIME else 1.508, 1.532, 8)),
+                         row_at(np.linspace(1.535, 1.600, 24)), row_at(np.linspace(1.6045, 1.656, 13)),
+                         np.linspace(10.4, 12, 7), [12.5, 13, 13.5, 14]])
+     K, TH = np.meshgrid(k, th, indexing="ij")
+@@ -823,6 +853,8 @@ def build_head():
+     col = skin * (1 + warm[..., None] * np.array([0.03, -0.17, -0.19]))
+     # Nostrils and the shadow under the nose.
+     under = face * gauss(np.abs(x) - 0.0075, 0.0055) * gauss(z - 1.5765, 0.0028)
++    if rig.ANIME:
++        under = 0.35 * face * gauss(x, 0.0060) * gauss(z - 1.5740, 0.0024)
+     col = col * (1 - 0.5 * under[..., None])
+     # Side fade: skin to hair over the temple and nape (CHAR-002).
+     span = 0.25 + 1.7 * smooth(0.75, 1.3, np.abs(TH)) + 0.8 * smooth(1.6, 2.6, np.abs(TH))
+@@ -851,8 +883,11 @@ def build_head():
+         loft("Face", np.array(G), c, mat, wrap=False, ref=np.array([0, 0.05, 1.6]))
+ 
+     for side in (1, -1):
+-        build_eye(side, strip, project)
++        (build_anime_eye if rig.ANIME else build_eye)(side, strip, project)
+         build_ear(side)
++    if rig.ANIME:
++        build_anime_mouth(strip)
++        return
+ 
+     # Lips: full, closed, with the corners just above the center line.
+     s = np.linspace(-1, 1, 19)
+@@ -936,6 +971,179 @@ def build_eye(side, strip, project):
+     strip(list(zip(bx, bz + bt)), list(zip(bx, bz - bt)), (0.0007, 0.0024, 0.0024, 0.0007), HAIR, "hair", cols=4, tint=(1.5, 1.1, 1.1, 1.3))
+ 
+ 
++def build_anime_mouth(strip):
++    """A closed line, thicker in the middle, with one relaxed corner; a hint of lower lip."""
++    s = np.linspace(-1, 1, 15)
++    mx = 0.0165 * s
++    mid = MOUTH_Z - 0.0010 + 0.0026 * np.abs(s) ** 2 + 0.0004 * s
++    half = 0.00085 * (1 - 0.65 * np.abs(s) ** 1.5)
++    strip(list(zip(mx, mid + half)), list(zip(mx, mid - half)), 0.0009, MOUTH, "skin", cols=2)
++    s = np.linspace(-1, 1, 9)
++    low, half = MOUTH_Z - 0.0090 + 0.0006 * s**2, 0.0007 * (1 - 0.8 * s**2)
++    strip(list(zip(0.0065 * s, low + half)), list(zip(0.0065 * s, low - half)), 0.0006, LIP_LOWER, "skin", cols=2)
++
++
++def build_anime_eye(side, strip, project):
++    """Anime eye (spike #109): layers on concentric spheres, so that the iris (`Eye` bone)
++    and the upper lid (`Lid` bone) slide over the face when they turn about their center.
++
++    From the skin out: white, iris, glints, a band of skin around the opening that hides
++    the rest of the iris, and the lashes.
++    """
++    cx, cy, cz = rig.EYE_PIVOT
++    EZ = 1.6180
++    white, iris_r, glint_r, cover, lash_r = (rig.EYE_RADIUS + d for d in (0.0013, 0.0018, 0.0021, 0.0036, 0.0043))
++
++    def on(x, z, r):
++        """Point of the sphere of radius `r` seen at (x, z) in front view; x > 0 is outward."""
++        return (x * side, cy - math.sqrt(max(r * r - (x - cx) ** 2 - (z - cz) ** 2, 1e-9)), z)
++
++    s = np.linspace(0, 1, 19)
++    ex = 0.0135 + 0.0335 * s
++    tilt = 0.0022 * (s - 0.5)  # the outer corner is a little higher
++    lid = EZ + tilt + 0.0128 * np.sin(np.pi * s**0.86) ** 0.58
++    low = EZ + tilt - 0.0098 * np.sin(np.pi * s**1.12) ** 0.70
++    ref = np.array([0, 0.05, 1.6])
++
++    def sheet(rows, color, mat, weights=None):
++        bind(weights or rig.skull)
++        loft("Face", np.array(rows), np.asarray(color).reshape(-1, 3), mat, wrap=False, ref=ref)
++
++    # White, in the shadow of the upper lid at the top. It ends under the band of skin.
++    t = np.array([-0.06, 0.16, 0.24, 1.06])
++    tint = np.array([0.62, 0.62, 1.0, 1.0])
++    sheet([[on(x, a * (1 - k) + b * k, white) for k in t] for x, a, b in zip(ex, lid, low)],
++          lin(EYE_WHITE) * tint[None, :, None] * np.ones((len(s), 1, 1)), "skin")
++
++    # Iris: dark rim, brown that gets lighter toward the bottom, tall pupil. Whole: the
++    # band hides what passes the lids, whichever way it looks.
++    n = 24
++    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
++    ix, iz, wide, tall = 0.0308, EZ + 0.0012, 0.0096, 0.0122
++    deep, rim, pupil = lin(IRIS), lin("#2a1610"), lin(PUPIL)
++    G, C = [], []
++    for r, kind in ((1.0, 0), (0.88, 0), (0.86, 1), (0.52, 1), (0.50, 2), (0.0, 2)):
++        G.append([on(ix + r * wide * math.cos(q), iz + r * tall * math.sin(q), iris_r) for q in a])
++        up = np.clip(0.5 + 0.5 * r * np.sin(a), 0, 1)[:, None]
++        light = deep * (0.42 + 1.75 * (1 - up) ** 1.6)
++        C.append(np.ones((n, 1)) * (rim if kind == 0 else pupil) if kind != 1 else light)
++    bind(rig.eye(side))
++    loft("Face", np.array(G), np.clip(np.array(C), 0, 1).reshape(-1, 3), "skin", ref=np.array([ix * side, 0.1, iz]))
++    a = np.linspace(0, 2 * np.pi, 12, endpoint=False)
++    # Both eyes catch the same light: the glints are not mirrored.
++    for dx, dz, rx, rz in ((-0.0032, 0.0046, 0.0028, 0.0036), (0.0038, -0.0056, 0.0014, 0.0017)):
++        G = [[on(ix + dx * side + r * rx * math.cos(q), iz + dz + r * rz * math.sin(q), glint_r) for q in a] for r in (1, 0.5)]
++        loft("Face", np.array(G), lin("#fffaf2"), "skin", caps=(False, True), ref=np.array([ix * side, 0.1, iz]))
++
++    def skin_y(x, z):
++        return project(x * side, z, 0)[1]
++
++    turn = math.radians(rig.LID_CLOSED)
++
++    def drop(x, z, r):
++        """How far the lid bone lowers that point when it is shut."""
++        y = on(x, z, r)[1]
++        return z - (cz + (y - cy) * math.sin(turn) + (z - cz) * math.cos(turn))
++
++    # Upper band: its edge follows the bone just enough to land on the lower lid.
++    edge = np.clip([(p - q) / drop(x, p, cover) for x, p, q in zip(ex, lid, low)], 0, 1)
++    rows = np.array([0, 0.30, 0.42, 0.50, 0.58, 0.78, 1.0])  # 1 = the edge of the lid
++    height = 0.0125
++    G = []
++    for x, z in zip(ex, lid):
++        row = []
++        for k in rows:
++            q = z + height * (1 - k) * (0.55 + 0.45 * math.sin(math.pi * np.clip((x - ex[0]) / 0.0335, 0, 1)))
++            flat = float(smooth(0.0, 0.42, k))
++            y = on(x, q, cover)[1]
++            row.append((x * side, y * flat + (skin_y(x, q) + 0.0006) * (1 - flat), q))
++        G.append(row)
++    fold = np.array([1, 1, 1, 0.55, 1, 1, 0.94])  # the crease of the lid, a line
++    fold = 1 - (1 - fold)[None] * np.sin(np.pi * np.clip(0.08 + 0.95 * s, 0, 1))[:, None] ** 0.5
++    sheet(G, lin(SKIN) * fold[..., None], "skin", rig.lid(side, np.outer(edge, rows**1.15).ravel()))
++
++    # Lower band.
++    G = []
++    for x, z in zip(ex, low):
++        row = []
++        for k in (0, 0.4, 0.7, 1.0):
++            q = z - 0.0085 * k * (0.45 + 0.55 * math.sin(math.pi * np.clip((x - ex[0]) / 0.0335, 0, 1)))
++            flat = 1 - float(smooth(0.5, 1.0, k))
++            row.append((x * side, on(x, q, cover)[1] * flat + (skin_y(x, q) + 0.0006) * (1 - flat), q))
++        G.append(row)
++    sheet(G, lin(SKIN) * np.ones((len(s), 4, 1)), "skin")
++
++    # Corners: patches of the band past both ends of the opening.
++    for x0, x1, z in ((ex[0] + 0.0004, ex[0] - 0.0050, lid[0]), (ex[-1] - 0.0004, ex[-1] + 0.0060, lid[-1])):
++        G = []
++        for k in (0, 0.5, 1.0):
++            x = x0 + (x1 - x0) * k
++            flat = 1 - float(smooth(0.3, 1.0, k))
++            G.append([(x * side, on(x, z + h, cover)[1] * flat + (skin_y(x, z + h) + 0.0006) * (1 - flat), z + h)
++                      for h in np.array([0.0105, 0.004, 0, -0.004, -0.0075]) * (1 - 0.45 * k)])
++        sheet(G, lin(SKIN) * np.ones((3, 5, 1)), "skin")
++
++    # Upper lash line, heavier and winged at the outer corner; a thin lower one.
++    thick = 0.0014 + 0.0036 * smooth(0.0, 0.75, s) * (1 - 0.35 * smooth(0.85, 1, s))
++    G = [[on(x, p + k * h, lash_r) for k in (0.75, -0.25)] for x, p, h in zip(ex, lid, thick)]
++    G.append([on(ex[-1] + 0.0032, lid[-1] + d, lash_r) for d in (0.0014, 0.0008)])
++    weights = np.repeat([*edge, edge[-1]], 2)
++    sheet(G, lin(HAIR) * np.ones((len(G), 2, 1)), "hair", rig.lid(side, weights))
++    part = slice(6, None)
++    G = [[on(x, p + d, lash_r - 0.0003) for d in (0.0003, 0.0003 - h)]
++         for x, p, h in zip(ex[part], low[part], 0.0011 * np.sin(np.pi * np.linspace(0.05, 0.95, 13)))]
++    sheet(G, lin("#5a3527") * np.ones((len(G), 2, 1)), "skin")
++
++    # Straight dark brow, as his: heavier inside, tapered outside.
++    bind(rig.skull)
++    q = np.linspace(0, 1, 14)
++    bx = (0.0120 + 0.0425 * q) * side
++    bz = 1.6455 + 0.0052 * np.sin(np.pi * np.minimum(q / 1.35, 1)) - 0.0034 * smooth(0.66, 1, q)
++    bt = 0.0036 * (1 - 0.80 * smooth(0.45, 1, q)) * (0.55 + 0.45 * smooth(0, 0.15, q))
++    strip(list(zip(bx, bz + bt)), list(zip(bx, bz - bt)), (0.0010, 0.0026, 0.0026, 0.0010), HAIR, "hair", cols=4)
++
++
++def build_anime_locks():
++    """Pointed locks that leave the hat: a fringe swept to his left, and the temples.
++    The short, faded sides and nape stay as they are: they are his."""
++    bind(rig.skull)
++    dark, light = lin(HAIR), lin(HAIR_LIGHT)
++    skin = lambda x, z: float(head_points(row_at(z), math.asin(np.clip(x / 0.0735, -1, 1)))[1])
++    #   x root, x tip, z tip, width
++    fringe = ((-0.050, -0.060, 1.6440, 0.0115), (-0.036, -0.040, 1.6600, 0.0105), (-0.024, -0.021, 1.6480, 0.0125),
++              (-0.008, 0.000, 1.6620, 0.0110), (0.006, 0.019, 1.6520, 0.0130), (0.022, 0.036, 1.6640, 0.0105),
++              (0.036, 0.053, 1.6500, 0.0120), (0.050, 0.063, 1.6560, 0.0090))
++    for j, (x0, x1, z1, w) in enumerate(fringe):
++        path = []
++        for k in np.linspace(0, 1, 5):
++            x, z = x0 + (x1 - x0) * k**1.5, 1.7060 + (z1 - 1.7060) * k
++            path.append((x, skin(x, min(z, 1.70)) - 0.0040 - 0.0050 * math.sin(math.pi * min(k * 1.1, 1)), z))
++        tube("Hair", path, [(w * 0.9, 0.0040), (w, 0.0045), (w * 0.85, 0.0040), (w * 0.5, 0.0026), (0.0006, 0.0006)],
++             dark + (light - dark) * (0.15 + 0.40 * (j % 2)), "hair", seg=6, n=8, ref_dir=(0, -1, 0.2))
++    for side in (1, -1):
++        path = [(side * (0.0690 + 0.0030 * math.sin(math.pi * k)), -0.028 - 0.012 * k, 1.692 + (1.6060 - 1.692) * k)
++                for k in np.linspace(0, 1, 5)]
++        tube("Hair", path, [(0.0120, 0.0040), (0.0125, 0.0042), (0.0100, 0.0038), (0.0055, 0.0026), (0.0006, 0.0006)],
++             dark, "hair", seg=6, n=8, ref_dir=(side, 0, 0))
++
++
++def face_normals(me, V, smooth_from=(0.0, 0.030, 1.600)):
++    """Normals of a plain oval over the face, so the cel shadow falls in one clean shape
++    instead of following the nose, the lids and the bands around the eyes."""
++    N = np.array([c.vector for c in me.corner_normals])
++    corner = np.array([l.vertex_index for l in me.loops])
++    skin = np.zeros(len(corner), bool)
++    for p in me.polygons:
++        if me.materials[p.material_index].name.startswith("character-skin"):
++            skin[list(p.loop_indices)] = True
++    P = V[corner]
++    round_ = (P - smooth_from) * (1.25, 1.0, 0.55)
++    round_ /= np.linalg.norm(round_, axis=1, keepdims=True)
++    k = skin * smooth(1.505, 1.530, P[:, 2]) * smooth(0.0, -0.035, P[:, 1]) * smooth(0.070, 0.060, np.abs(P[:, 0]))
++    N = N * (1 - k[:, None]) + round_ * k[:, None]
++    me.normals_split_custom_set((N / np.linalg.norm(N, axis=1, keepdims=True)).tolist())
++
++
+ def build_ear(side):
+     """Helix rim, inner fold, bowl, tragus and lobe; the back stands off the head."""
+     n = 28
+@@ -1138,6 +1346,9 @@ def assemble():
+             me.materials.append(mats[s])
+         # The hat is removable, so it never darkens the head and is shaded on its own.
+         ao = occlusion(V, F, strength=0.4 if name == "HatMesh" else 0.58)
++        if rig.ANIME:  # less baked shadow under the cel one, and almost none on the face
++            face = smooth(1.50, 1.53, V[:, 2]) * smooth(0.0, -0.03, V[:, 1])
++            ao = 1 - (1 - ao) * (0.55 - 0.40 * face)
+         col = np.ones((len(V), 4))
+         col[:, :3] = np.clip(C * ao[:, None], 0, 1)
+         attr = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
+@@ -1155,6 +1366,8 @@ def assemble():
+         # Smooth, but keep cloth and shoe edges crisp at hard angles.
+         me.shade_smooth()
+         me.set_sharp_from_angle(angle=math.radians(58))
++        if rig.ANIME and name == "Body":
++            face_normals(me, V)
+     bpy.context.view_layer.update()
+     return arm_ob
+ 
+@@ -1237,9 +1450,13 @@ def main():
+     ap.add_argument("--glb")
+     ap.add_argument("--renders")
+     ap.add_argument("--only", default="", help="comma-separated prefixes of the renders to make")
++    ap.add_argument("--anime", action="store_true", help="spike #109: anime face, eyes, hair and colors (read in rig.py)")
++    ap.add_argument("--lively", action="store_true", help="spike #109: livelier Idle (read in animation.py)")
+     args = ap.parse_args(argv)
+     for step in (build_head, build_hair, build_hat, build_blazer, build_sleeves, build_shirt_and_tie, build_trousers):
+         step()
++    if rig.ANIME:
++        build_anime_locks()
+     arm_ob = assemble()
+     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+     print("CHARACTER triangles", {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in meshes},
+diff --git a/assets/blender/character/rig.py b/assets/blender/character/rig.py
+index 8d34c00..d187e00 100644
+--- a/assets/blender/character/rig.py
++++ b/assets/blender/character/rig.py
+@@ -15,6 +15,7 @@ through the blazer.
+ """
+ 
+ import math
++import sys
+ 
+ import bpy
+ import numpy as np
+@@ -103,6 +104,16 @@ for _n, _s in SIDES:
+             _parent = f"{_n}{_d}{_i}" if _i else f"{_n}Hand"
+             BONES[f"{_n}{_d}{_i + 1}"] = (_parent, tuple(hand_point(_s, _p)))
+ LID_CLOSED = 44  # degrees about X that bring an upper lid down onto the lower one
++
++# Spike #109: `--anime` moves the lid joints to the center of the sphere on which the
++# anime eye is laid out (build_character.py), and adds a bone there that turns the iris.
++ANIME = "--anime" in sys.argv
++EYE_PIVOT, EYE_RADIUS = (0.0021, -0.0364, 1.6180), 0.0565
++if ANIME:
++    LID_CLOSED = 21
++    for _n, _s in SIDES:
++        BONES[f"{_n}Lid"] = ("Head", (EYE_PIVOT[0] * _s, *EYE_PIVOT[1:]))
++        BONES[f"{_n}Eye"] = ("Head", (EYE_PIVOT[0] * _s, *EYE_PIVOT[1:]))
+ NAMES = list(BONES)
+ COLUMN = {n: i for i, n in enumerate(NAMES)}
+ 
+@@ -207,6 +218,11 @@ def lid(side, w):
+     return lambda V: table(V, **{"Head": 1 - w, f"{side_name(side)}Lid": w})
+ 
+ 
++def eye(side):
++    """The iris of the anime eye, which turns on its own."""
++    return lambda V: table(V, **{f"{side_name(side)}Eye": np.ones(len(V))})
++
++
+ # --- armature ------------------------------------------------------------------
+ 
+ 
+diff --git a/scripts/models/optimize.mjs b/scripts/models/optimize.mjs
+index 1db3a1c..c073840 100644
+--- a/scripts/models/optimize.mjs
++++ b/scripts/models/optimize.mjs
+@@ -12,6 +12,10 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
+ const models = [
+   ["environment/grove-environment.glb", false],
+   ["character/vitor-character.glb", true],
++  // Spike #109: npm run models:optimize depois de gerar as variantes (ver o relatório).
++  ["character/vitor-character-face.glb", true],
++  ["character/vitor-character-idle.glb", true],
++  ["character/vitor-character-face-idle.glb", true],
+   ["environment/tanabata.glb", false],
+   ["companion/bird.glb", false],
+ ];
+diff --git a/src/components/experience/camera/JourneyCamera.tsx b/src/components/experience/camera/JourneyCamera.tsx
+index 60788fd..7ffc724 100644
+--- a/src/components/experience/camera/JourneyCamera.tsx
++++ b/src/components/experience/camera/JourneyCamera.tsx
+@@ -14,6 +14,8 @@ import {
+   snapToWaypoint,
+   type CameraPose,
+ } from "./interpolate";
++import { VIEW } from "../scene/animeLook";
++import { CHARACTER_FACING_Y, CHARACTER_POSITION } from "../scene/layout";
+ import { waypointsFor } from "./waypoints";
+ 
+ // Time constant of the follow smoothing (seconds). Small: the camera tracks
+@@ -95,6 +97,20 @@ export function JourneyCamera() {
+     );
+     camera.position.set(p.position[0], p.position[1], p.position[2]);
+     look.current.set(p.target[0], p.target[1], p.target[2]);
++    if (VIEW) {
++      // Spike #109: in front of him, by the sakura.
++      const [x, y, z] = CHARACTER_POSITION;
++      const [away, up] = VIEW === "face" ? [1.25, 1.6] : [3.2, 0.95];
++      const angle = CHARACTER_FACING_Y - 0.3;
++      camera.position.set(
++        x + away * Math.sin(angle),
++        y + up,
++        z + away * Math.cos(angle),
++      );
++      look.current.set(x, y + up, z);
++      p.fov = 36;
++      p.minHfov = 0;
++    }
+     camera.lookAt(look.current);
+     if (camera instanceof PerspectiveCamera) {
+       const fov = cameraFov(p, camera.aspect);
+diff --git a/src/components/experience/scene/Character.tsx b/src/components/experience/scene/Character.tsx
+index e213c5f..301763c 100644
+--- a/src/components/experience/scene/Character.tsx
++++ b/src/components/experience/scene/Character.tsx
+@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from "react";
+ import { Group, Mesh, SkinnedMesh } from "three";
+ import { drawnJourney } from "../camera/drawnJourney";
+ import { reportBytes } from "../runtime/loading";
++import { applyLook, MODEL_SUFFIX } from "./animeLook";
+ import { CharacterAnimator } from "./characterAnimator";
+ import {
+   characterPlace,
+@@ -22,7 +23,7 @@ import { ModelLoader } from "./ModelLoader";
+ export function Character({ onLoaded }: { onLoaded: () => void }) {
+   const { scene, animations } = useLoader(
+     ModelLoader,
+-    CHARACTER_MODEL_URL,
++    CHARACTER_MODEL_URL.replace(".glb", `${MODEL_SUFFIX}.glb`),
+     undefined,
+     reportBytes("character"),
+   );
+@@ -31,9 +32,10 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
+   const place = useRef<CharacterPlace | null>(null);
+ 
+   useLayoutEffect(() => {
++    applyLook(scene);
+     scene.traverse((node) => {
+       if (!(node instanceof Mesh)) return;
+-      node.castShadow = true; // only has an effect where the profile has shadows
++      node.castShadow = !node.name.endsWith("_line"); // only has an effect where the profile has shadows
+       // Three measures a skinned mesh once, in the pose it first sees, so a later
+       // pose could be culled while still on screen.
+       if (node instanceof SkinnedMesh) node.frustumCulled = false;
+diff --git a/src/components/experience/scene/animeLook.ts b/src/components/experience/scene/animeLook.ts
+new file mode 100644
+index 0000000..3027ea2
+--- /dev/null
++++ b/src/components/experience/scene/animeLook.ts
+@@ -0,0 +1,177 @@
++import {
++  BackSide,
++  BufferAttribute,
++  Color,
++  DataTexture,
++  Mesh,
++  MeshBasicMaterial,
++  MeshStandardMaterial,
++  MeshToonMaterial,
++  NearestFilter,
++  RedFormat,
++  ShaderChunk,
++  SkinnedMesh,
++  type BufferGeometry,
++  type Object3D,
++} from "three";
++import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
++
++// Spike #109, for evaluation only: the look is chosen in the address, so that one build
++// shows every variant on the same phone. `?look=toon,outline,face,idle` in any mix, and
++// `&view=face` or `&view=body` for a camera in front of him, which the journey never has.
++const query = new URLSearchParams(
++  typeof window === "undefined" ? "" : window.location.search,
++);
++const look = new Set(query.get("look")?.split(","));
++
++export const VIEW = query.get("view");
++
++/** Ends the name of the model file: "", "-face", "-idle" or "-face-idle". */
++export const MODEL_SUFFIX = ["face", "idle"]
++  .filter((part) => look.has(part))
++  .map((part) => `-${part}`)
++  .join("");
++
++/** Where the light falls below the second step he is in shadow; above it, lit. */
++const STEPS = new DataTexture(
++  new Uint8Array([70, 70, 70, 175, 255, 255, 255, 255]),
++  8,
++  1,
++  RedFormat,
++);
++STEPS.minFilter = STEPS.magFilter = NearestFilter;
++STEPS.needsUpdate = true;
++
++const toonMaterial = () => {
++  const material = new MeshToonMaterial({
++    vertexColors: true,
++    gradientMap: STEPS,
++  });
++  if (look.has("stock")) return material;
++  // The sky light is a smooth gradient over the normals and washes the steps out: here it
++  // is one flat value, that of a normal a little above the horizon.
++  material.onBeforeCompile = (shader) => {
++    shader.fragmentShader = shader.fragmentShader.replace(
++      "#include <lights_fragment_begin>",
++      ShaderChunk.lights_fragment_begin.replace(
++        "getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal )",
++        "mix( hemisphereLights[ i ].groundColor, hemisphereLights[ i ].skyColor, 0.6 )",
++      ),
++    );
++  };
++  return material;
++};
++
++/** Width of the line, as a share of the height of the view, and its cap in meters. */
++const LINE = { share: 0.0017, cap: 0.0045 };
++
++/** The back faces of the model, pushed out along the normals: they show as a line. */
++const outlineMaterial = () => {
++  const material = new MeshBasicMaterial({
++    color: new Color("#1a100c"),
++    side: BackSide,
++  });
++  material.onBeforeCompile = (shader) => {
++    shader.vertexShader = shader.vertexShader
++      .replace(
++        "#include <common>",
++        "#include <common>\nattribute vec3 lineNormal;",
++      )
++      .replace(
++        "#include <begin_vertex>",
++        "#include <begin_vertex>\nvec3 lineDirection = lineNormal;",
++      )
++      .replace(
++        "#include <skinning_vertex>",
++        `#include <skinning_vertex>
++        #ifdef USE_SKINNING
++          lineDirection = ( bindMatrixInverse * ( boneMatX * skinWeight.x + boneMatY * skinWeight.y
++            + boneMatZ * skinWeight.z + boneMatW * skinWeight.w ) * bindMatrix * vec4( lineDirection, 0.0 ) ).xyz;
++        #endif`,
++      )
++      .replace(
++        "#include <project_vertex>",
++        `vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );
++        float lineWidth = min( ${LINE.share.toFixed(5)} * 2.0 * -mvPosition.z / projectionMatrix[ 1 ][ 1 ], ${LINE.cap.toFixed(5)} );
++        mvPosition.xyz += normalize( normalMatrix * lineDirection ) * lineWidth;
++        gl_Position = projectionMatrix * mvPosition;`,
++      );
++  };
++  return material;
++};
++
++/** Normals averaged over the vertices that share a place, so the line has no gaps at creases. */
++function addLineNormals(geometry: BufferGeometry) {
++  const { position, normal } = geometry.attributes;
++  const key = (i: number) =>
++    `${Math.round(position.getX(i) * 1e5)},${Math.round(position.getY(i) * 1e5)},${Math.round(position.getZ(i) * 1e5)}`;
++  const sums = new Map<string, [number, number, number]>();
++  for (let i = 0; i < position.count; i += 1) {
++    const sum = sums.get(key(i)) ?? [0, 0, 0];
++    sum[0] += normal.getX(i);
++    sum[1] += normal.getY(i);
++    sum[2] += normal.getZ(i);
++    sums.set(key(i), sum);
++  }
++  const out = new Int8Array(position.count * 4);
++  for (let i = 0; i < position.count; i += 1) {
++    const [x, y, z] = sums.get(key(i))!;
++    const length = Math.hypot(x, y, z) || 1;
++    out.set(
++      [(127 * x) / length, (127 * y) / length, (127 * z) / length],
++      i * 4,
++    );
++  }
++  geometry.setAttribute("lineNormal", new BufferAttribute(out, 4, true));
++}
++
++/** One mesh per skeleton or bone instead of one per material: toon needs no roughness. */
++function mergeSiblings(meshes: Mesh[]): Mesh {
++  const [first] = meshes;
++  if (meshes.length === 1) return first;
++  const geometry = mergeGeometries(meshes.map((m) => m.geometry));
++  if (!geometry) return first;
++  const merged =
++    first instanceof SkinnedMesh
++      ? new SkinnedMesh(geometry, first.material)
++      : new Mesh(geometry, first.material);
++  if (merged instanceof SkinnedMesh && first instanceof SkinnedMesh)
++    merged.bind(first.skeleton, first.bindMatrix);
++  merged.name = first.name;
++  first.parent!.add(merged);
++  for (const m of meshes) m.removeFromParent();
++  return merged;
++}
++
++/** Restyles the loaded model, once. Call it before the first frame. */
++export function applyLook(scene: Object3D) {
++  if (scene.userData.look || !(look.has("toon") || look.has("outline"))) return;
++  scene.userData.look = true;
++  const start = performance.now();
++  const groups = new Map<Object3D, Mesh[]>();
++  scene.traverse((node) => {
++    if (!(node instanceof Mesh) || !node.parent) return;
++    groups.set(node.parent, [...(groups.get(node.parent) ?? []), node]);
++  });
++  for (const meshes of groups.values()) {
++    if (look.has("toon")) {
++      const mesh = mergeSiblings(meshes);
++      if (mesh.material instanceof MeshStandardMaterial)
++        mesh.material = toonMaterial();
++      meshes.splice(0, meshes.length, mesh);
++    }
++    if (!look.has("outline")) continue;
++    for (const mesh of meshes) {
++      addLineNormals(mesh.geometry);
++      const line =
++        mesh instanceof SkinnedMesh
++          ? new SkinnedMesh(mesh.geometry, outlineMaterial())
++          : new Mesh(mesh.geometry, outlineMaterial());
++      if (line instanceof SkinnedMesh && mesh instanceof SkinnedMesh)
++        line.bind(mesh.skeleton, mesh.bindMatrix);
++      line.name = `${mesh.name}_line`;
++      mesh.parent!.add(line);
++    }
++  }
++  performance.measure("applyLook", { start, end: performance.now() });
++}
