@@ -20,6 +20,7 @@ EXT_mesh_gpu_instancing block added after the export (see `add_instancing`).
 import json
 import math
 import struct
+import sys
 from pathlib import Path
 
 import bpy
@@ -40,6 +41,10 @@ RISE_CENTER = np.array([11.5, -6.8])  # x, z
 RISE_RADII = np.array([7.6, 6.2])
 RISE_HEIGHT = 2.3
 LYING = np.array([10.6, 2.2, -6.6])  # middle of the level spot on the crown where the character lies
+# The view of the papers: the `wishes` waypoint (camera/waypoints.ts), and the half width and
+# half height it shows a meter ahead, at 1440x900 and at 390x844.
+WISHES_CAMERA, WISHES_TARGET = np.array([4.715, 2.25, -3.13]), np.array([4.941, 2.21, -4.41])
+WISHES_SCREENS = ((0.429, 0.268), (0.264, 0.57))
 
 
 def path_x(z):
@@ -464,8 +469,8 @@ SAPLING = "bl_ext.blender_org.sapling_tree_gen"
 SAPLING_VERSION = "1.3.0"
 HERO_HEIGHT = 6.0
 HERO_YAW = math.radians(250)
-# The root of the Tanabata branch (build_tanabata.py, LIMB[0]): the hero's trunk goes through it.
-TANABATA_ROOT = SAKURA + np.array([0.2, 1.72, -0.06])
+# A point of the trunk, which sets the foot of the hero: the Tanabata branch grew from it until #106.
+TRUNK_POINT = SAKURA + np.array([0.2, 1.72, -0.06])
 FLOWER_HEART, FLOWER_PETAL, FLOWER_EDGE = rgb("#e07f9e"), rgb("#fdeef1"), rgb("#f7cfda")  # as build_tanabata.py
 BLENDER_TO_SCENE = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], dtype=float)
 SAPLING_FLOWER_VERTS = 46  # each of Sapling's flowers, in order
@@ -479,8 +484,6 @@ def sapling_tree():
     addon_utils.enable(SAPLING, default_set=False, persistent=False, handle_error=None)
     if not hasattr(bpy.ops.curve, "tree_add"):
         raise RuntimeError(f"Install Sapling Tree Gen {SAPLING_VERSION} from extensions.blender.org ({SAPLING})")
-    import sys
-
     package = Path(sys.modules[SAPLING].__file__).parent
     manifest = (package / "blender_manifest.toml").read_text()
     if f'version = "{SAPLING_VERSION}"' not in manifest:
@@ -647,6 +650,23 @@ def clear_of_wood(arrays, flower, facing, wood):
     # Counted again from what is exported.
     after = sum(cut(placed(*row)[0]) for row in zip(out["TRANSLATION"], out["SCALE"], out["ROTATION"]))
     return out, before, after
+
+
+def before_the_papers(arrays, flower):
+    """Which flowers the `wishes` view shows between the camera and the papers: any vertex inside
+    one of WISHES_SCREENS and nearer than the plane of the papers."""
+    ahead = WISHES_TARGET - WISHES_CAMERA
+    reach = np.linalg.norm(ahead)
+    ahead = ahead / reach
+    right = unit(np.cross(ahead, (0, 1, 0)))
+    up = np.cross(right, ahead)
+    shape, out = np.array(flower.v), []
+    for at, scale, (x, y, z, w) in zip(arrays["TRANSLATION"], arrays["SCALE"], arrays["ROTATION"].tolist()):
+        p = (shape * scale) @ np.array(Quaternion((w, x, y, z)).to_matrix()).T + at - WISHES_CAMERA
+        depth, across, rise = p @ ahead, np.abs(p @ right), np.abs(p @ up)
+        near = (depth > 0) & (depth < reach)
+        out.append(any((near & (across < depth * half_w) & (rise < depth * half_h)).any() for half_w, half_h in WISHES_SCREENS))
+    return np.array(out)
 
 
 def overhang_tree():
@@ -1192,11 +1212,11 @@ def main():
         link(name, None, group("Markers"), at)
 
     # Hero sakura (Sapling) ---------------------------------------------------------
-    # Turned, and set on its foot so that its trunk goes through the root of the Tanabata branch.
+    # Turned, and set on its foot so that its trunk goes through TRUNK_POINT.
     turn = yaw_matrix(HERO_YAW)
     trunk = sapling["trunk"]
-    axis = turn @ np.array([np.interp(TANABATA_ROOT[1], trunk[:, 1], trunk[:, i]) for i in range(3)])
-    foot = np.array([TANABATA_ROOT[0] - axis[0], SAKURA[1], TANABATA_ROOT[2] - axis[2]])
+    axis = turn @ np.array([np.interp(TRUNK_POINT[1], trunk[:, 1], trunk[:, i]) for i in range(3)])
+    foot = np.array([TRUNK_POINT[0] - axis[0], SAKURA[1], TRUNK_POINT[2] - axis[2]])
     wv, wn, wt = sapling["wood"]
     wood = Mesh()
     wood.add(wv @ turn.T + foot, wt, SAKURA_BARK * (0.92 + 0.08 * rng.random(len(wv)))[:, None], unit(wn @ turn.T))
@@ -1221,18 +1241,27 @@ def main():
         blossoms.put(p, float(np.median(size)), tint=0.93 + 0.14 * rng.random(), quat=quat_of(r))
     place("Sakura", "Sakura_LowBranch_Blossoms", flower, scatter=blossoms)
 
-    # No flower is cut by a branch (#106).
+    # No flower is cut by a branch, the Tanabata branch included, and none hangs before the
+    # papers in the `wishes` view (#106).
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_tanabata  # it imports this file as a module of its own, with its own generator
+
     all_wood = Mesh()
-    for m in (wood, twig.mesh):
+    for m in (wood, twig.mesh, build_tanabata.limb()[0].mesh):
         all_wood.add(m.v, m.f, m.c, m.n)
     solid = BVHTree.FromPolygons(np.array(all_wood.v).tolist(), triangles(all_wood.f), all_triangles=True)
-    cut_flowers = {}
+    flower_report = {}
     for name in ("Sakura_Hero_Blossoms", "Sakura_LowBranch_Blossoms"):
         total = len(instances[name]["TRANSLATION"])
-        instances[name], before, after = clear_of_wood(instances[name], own_flower, facing, solid)
-        kept = len(instances[name]["TRANSLATION"])
-        stats[name] = (stats[name][0], kept)
-        cut_flowers[name] = {"flowers": total, "cut_before": before, "cut_after": after, "dropped": total - kept}
+        clear, before, after = clear_of_wood(instances[name], own_flower, facing, solid)
+        front = before_the_papers(clear, own_flower)
+        instances[name] = {k: v[~front] for k, v in clear.items()}
+        stats[name] = (stats[name][0], len(front) - int(front.sum()))
+        flower_report[name] = {
+            "flowers": total, "cut_before": before, "cut_after": after,
+            "dropped": total - len(front), "before_the_papers": int(front.sum()), "kept": stats[name][1],
+        }
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
@@ -1250,7 +1279,7 @@ def main():
         "unique_triangles": sum(t for t, _ in stats.values()),
         "draw_calls": len(stats),
         "nodes": {k: {"triangles": t, "instances": n} for k, (t, n) in stats.items()},
-        "flowers_cut_by_wood": cut_flowers,
+        "hero_flowers": flower_report,
         "lying_marker": [round(float(a), 3) for a in lie],
     }))
 

@@ -6,7 +6,7 @@ Run from the repository root (Blender 4.2 or later; authored on 5.3.0):
         --python assets/blender/environment/build_tanabata.py
 
 It shares the conventions and the mesh tools of build_grove.py (scene space, fixed
-seed, vertex colors, no external asset), and starts on the trunk built there. It is
+seed, vertex colors, no external asset), and grows from a limb of the tree built there. It is
 seen from about a meter away, so unlike that tree it has real sizes: a branch as thick
 as a finger, flowers of 4 cm and papers of 7.5 x 27 cm.
 
@@ -27,20 +27,39 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402
 import build_grove as grove  # noqa: E402
 import numpy as np  # noqa: E402
-from build_grove import ROOT, SAKURA, Mesh, Scatter, frame, mix, rgb, tube, unit  # noqa: E402
+from build_grove import ROOT, Mesh, Scatter, frame, mix, rgb, tube, unit  # noqa: E402
 
 OUTPUT = ROOT / "assets" / "source-models" / "environment" / "tanabata.glb"
 grove.rng = rng = np.random.default_rng(41)
 
-# From the right trunk out toward the lake, then across the view of the `wishes` and
-# `companion` waypoints (camera/waypoints.ts), which show it from x = 4.7 on: almost
-# level there, with nothing but the lake behind.
-LIMB = np.array([
-    SAKURA + (0.2, 1.72, -0.06), (3.74, 2.04, -3.15), (3.93, 2.22, -3.8), (4.2, 2.3, -4.45), (4.52, 2.31, -4.93), (4.85, 2.29, -5.14),
-    (5.1, 2.268, -5.2), (5.3, 2.262, -5.21), (5.55, 2.262, -5.19), (5.8, 2.247, -5.2), (6.05, 2.245, -5.25), (6.28, 2.222, -5.31), (6.5, 2.215, -5.38),
+# The branch is laid out along x and then put in its place, turned by YAW around PIVOT, the
+# middle of the papers (place A of #106, docs/review/m05-3/REVIEW.md). Everything below is in
+# the layout's axes; `in_place` and `facing_in_place` take it to scene space.
+YAW = math.radians(-10)
+PIVOT, PLACE = np.array([5.36, 0, -5.2]), np.array([5.0, 0.15, -4.4])
+TURN = grove.yaw_matrix(YAW)
+
+
+def in_place(p):
+    return (np.asarray(p) - PIVOT) @ TURN.T + PLACE
+
+
+def facing_in_place(d):
+    return np.asarray(d) @ TURN.T
+
+
+# It grows from the limb of the hero that reaches for the lake (scene space), and then goes
+# across the view of the `wishes` and `companion` waypoints (camera/waypoints.ts), almost
+# level, with the lake behind.
+ROOT_ON_TREE = (np.array([3.7, 1.79, -3.62]) - PLACE) @ TURN + PIVOT
+ACROSS = np.array([
+    (4.52, 2.31, -4.93), (4.85, 2.29, -5.14), (5.1, 2.268, -5.2), (5.3, 2.262, -5.21), (5.55, 2.262, -5.19),
+    (5.8, 2.247, -5.2), (6.05, 2.245, -5.25), (6.28, 2.222, -5.31), (6.5, 2.215, -5.38),
 ])
-# Radius by x.
-LIMB_RADII = ([3.6, 3.93, 4.3, 4.8, 5.1, 5.6, 6.0, 6.25, 6.5], [0.055, 0.03, 0.019, 0.0125, 0.0095, 0.0088, 0.0085, 0.006, 0.0025])
+RISE = [ROOT_ON_TREE + (ACROSS[0] - ROOT_ON_TREE) * k + np.array([0, 0.07, 0]) * math.sin(math.pi * k) for k in (1 / 3, 2 / 3)]
+LIMB = np.vstack([ROOT_ON_TREE, *RISE, ACROSS])
+# Radius by x. It starts at 80% of the limb it grows from (26 mm).
+LIMB_RADII = ([ROOT_ON_TREE[0], 4.3, 4.8, 5.1, 5.6, 6.0, 6.25, 6.5], [0.0208, 0.0175, 0.0125, 0.0095, 0.0088, 0.0085, 0.006, 0.0025])
 STEP = 0.014  # between the rings of the bark
 
 BIRD_X = 5.94
@@ -144,7 +163,7 @@ class Branch:
 
 
 def limb():
-    """The branch, and a function that gives its center and radius at an x."""
+    """The branch, in place, and a function that gives its center and radius at an x."""
     line = resample(grove.polyline(LIMB, 8), STEP)
     # A branch is not a wire: it turns a little at every node.
     kinks = np.cumsum(rng.normal(0, 1, (len(line), 3)), axis=0)
@@ -182,7 +201,10 @@ def limb():
     t.spur(line[-1], line[-1] - line[-3], 3, 2)
     clear = [k for k in range(len(line)) if abs(line[k, 0] - BIRD_X) < 0.2]
     slope = (line[clear[-1]] - line[clear[0]])
-    return t, at, slope
+    t.mesh.v, t.mesh.n = list(in_place(t.mesh.v)), list(facing_in_place(t.mesh.n))
+    for sites in (t.flowers, t.buds):
+        sites[:] = [(in_place(p), facing_in_place(d), size) for p, d, size in sites]
+    return t, lambda x: (in_place(at(x)[0]), at(x)[1]), facing_in_place(slope)
 
 
 # --- Flowers --------------------------------------------------------------------
@@ -347,7 +369,7 @@ def main():
 
     for i, (x, cord, yaw) in enumerate(PAPERS, 1):
         center, r = at(x)
-        yaw = math.radians(yaw)
+        yaw = math.radians(yaw) + YAW
         ahead = at(x + 0.02)[0] - at(x - 0.02)[0]
         # In the paper's own axes, which the node turns back.
         ahead = np.array([ahead[0] * math.cos(yaw) - ahead[2] * math.sin(yaw), ahead[1], ahead[0] * math.sin(yaw) + ahead[2] * math.cos(yaw)])

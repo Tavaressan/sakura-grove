@@ -8,6 +8,8 @@ The hero paints a still of its opening view until the live scene fades in over i
 
 **Redone again on 2026-12-18** for tree D ([#73](https://github.com/Tavaressan/sakura-grove/pull/73)), by the method below: the three stills only. Their sizes and the comparison with the live scene are in the [M04 review](../../m04/REVIEW.md#opening-still); the captures and numbers on this page are from the earlier versions.
 
+**Redone again on 2026-12-21** for the flowers moved out of the wood ([#106](https://github.com/Tavaressan/sakura-grove/issues/106)): the three stills only. Sizes and comparison are in the [M05.3 review](../../m05-3/REVIEW.md#opening-stills).
+
 | View | Still | Live scene | With the text, no WebGL |
 | --- | --- | --- | --- |
 | Desktop, 1440x900 | [still](./still-1440x900.jpg) | [live](./live-1440x900.jpg) | [page](./no-webgl-1440x900.jpg) |
@@ -28,7 +30,7 @@ There are three because the camera has three behaviors (`JourneyCamera`, `waypoi
 **To redo them** when the opening view changes:
 
 1. Serve the production build. The scene is ready before `tanabata.glb` loads: wait for it and `bird.glb` too. Open it in Chromium on the real GPU, with `prefers-reduced-motion: reduce` (the character holds the first pose of `Idle`) and `--force-color-profile=srgb`.
-2. Once `.scene-stage` has `data-ready="true"`, hide `.site-header`, `.hero-copy`, `.skip-link`, `.wishes`, `#companion` and `.about`. Take a PNG screenshot at each viewport: 2160x900 at pixel ratio 1.5, 768x549 at 2, and 390x867 at 2. The last two are narrow enough to get the mobile quality profile.
+2. Once `.scene-stage` has `data-ready="true"`, hide `.site-header`, `.hero-copy`, `.skip-link`, `.wishes`, `#companion`, `.about`, `.constellations` and `.horizon`. Take a PNG screenshot at each viewport: 2160x900 at pixel ratio 1.5, 768x549 at 2, and 390x867 at 2. The last two are narrow enough to get the mobile quality profile.
 3. Resize the first to 2160x900 and the second to 1260x900. Encode each: `avifenc -q 45 -s 0 -y 420 -d 8 --ignore-exif --ignore-xmp --ignore-icc in.png out.avif`.
 
 They show only the models. `avifdec --info` reports no Exif, XMP or color profile.
