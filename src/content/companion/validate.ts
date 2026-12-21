@@ -37,7 +37,10 @@ export function validateCorpus(entries: readonly Entry[]): void {
     for (const s of e.sources) {
       if (s.label.trim() === "") fail(`${e.id}: source without label`);
       if (s.access === "public") {
-        if (!s.url?.startsWith("https://")) fail(`${e.id}: public source needs an https url`);
+        // https: for pages, mailto: for the email, a path for a file of this site (the résumé).
+        if (!s.url || !/^(https:\/\/|mailto:|\/)/.test(s.url)) {
+          fail(`${e.id}: public source needs an https, mailto or site path url`);
+        }
       } else if (s.url !== undefined) {
         fail(`${e.id}: ${s.access} source must not have a url`);
       }
