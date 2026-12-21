@@ -10,6 +10,7 @@ import { LoadingScreen } from "@/components/experience/runtime/LoadingScreen";
 import { LOADING_SCRIPT } from "@/components/experience/runtime/loadingScript";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
 import { Wishes } from "@/components/experience/wishes/Wishes";
+import { contactLinks } from "@/content/contact";
 import { getProject, PROJECTS, projectPath } from "@/content/projects";
 import { TOOLS, visibleDomains } from "@/content/tools";
 
@@ -52,8 +53,8 @@ const MODEL_BYTES = [
   "character/vitor-character.glb",
 ].reduce((sum, file) => sum + statSync(`public/models/${file}`).size, 0);
 
-// The last three are sections of their own, and the arrival is the track itself.
-const SECTIONS = ["arrival", "wishes", "companion", "constellations"];
+// The last four are sections of their own, and the arrival is the track itself.
+const SECTIONS = ["arrival", "wishes", "companion", "constellations", "horizon"];
 const ANCHORS = DESTINATIONS.filter((d) => !SECTIONS.includes(d.id));
 
 // Server Component: all essential identity and navigation is plain HTML.
@@ -94,7 +95,7 @@ export default function Home() {
               <a href="#constellations">Constellations</a>
             </li>
             <li>
-              <a href="#about">About</a>
+              <a href="#horizon">Contact</a>
             </li>
             <li>
               <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
@@ -143,16 +144,38 @@ export default function Home() {
           title={DESTINATION_LABELS.constellations}
           constellations={TOOL_ENTRIES}
         />
-        <section id="about" className="about" aria-labelledby="about-title">
-          <h2 id="about-title">About the prototype</h2>
-          <p>
-            This is a prototype, still growing. The papers on the Tanabata
-            branch open the case studies of my projects. Columbina, the bird on
-            that branch, answers questions about my work.
-          </p>
-          <p>
-            <BirdCredit />
-          </p>
+        <section
+          id="horizon"
+          className="horizon"
+          aria-labelledby="horizon-title"
+          tabIndex={-1}
+        >
+          <div className="horizon-screen">
+            <div className="horizon-content">
+              {/* The old anchor, so that the links to #about still land here. */}
+              <span id="about" />
+              <h2 id="horizon-title">{DESTINATION_LABELS.horizon}</h2>
+              <ul className="contact-links" aria-label="Contact">
+                {contactLinks().map((l) => (
+                  <li key={l.id}>
+                    <a href={l.href}>{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+              <p>If something here caught your eye, write to me.</p>
+              <p>
+                This is a prototype, still growing. The papers on the Tanabata
+                branch open the case studies of my projects. Columbina, the bird
+                on that branch, answers questions about my work.
+              </p>
+              <p>
+                <BirdCredit />
+              </p>
+              <p>
+                <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
+              </p>
+            </div>
+          </div>
         </section>
       </main>
     </>
