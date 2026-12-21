@@ -43,6 +43,7 @@ const STATES: Record<string, CharacterState> = {
   profile: "LookAtSakura",
   katawaredoki: "LyingDown",
   constellations: "LyingDown",
+  horizon: "LyingDown",
 };
 
 /**

@@ -91,3 +91,15 @@ test("reduced motion: the time cuts between the views, as the camera snaps", () 
   for (let i = 0; i <= 1000; i++) seen.add(timeOfDay(snapToWaypoint(i / 1000)));
   assert.deepEqual([...seen].sort(), [0, GOLDEN_HOUR, 1]);
 });
+
+test("night and full stars from the constellations to the end, through the horizon", () => {
+  const horizon = waypoint("horizon");
+  assert.ok(horizon.at > NIGHT.at);
+  for (let i = 0; i <= 200; i++) {
+    const p = NIGHT.at + ((1.5 - NIGHT.at) * i) / 200;
+    assert.equal(timeOfDay(p), 1, `night at ${p}`);
+    assert.equal(starlight(p), 1, `stars at ${p}`);
+  }
+  assert.equal(timeOfDay(horizon.at), 1);
+  assert.equal(starlight(horizon.at), 1);
+});
