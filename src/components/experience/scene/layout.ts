@@ -32,6 +32,6 @@ export const RISE_POSITION: Vec3 = [10.6, 2.2, -7.5];
 export const RISE_FACING_Y = Math.PI;
 
 /** On top of the Tanabata branch, past the papers: build_tanabata.py prints it. */
-export const BIRD_POSITION: Vec3 = [5.94, 2.2554, -5.2248];
+export const BIRD_POSITION: Vec3 = [5.5755, 2.4053, -4.3239];
 /** Almost square to the branch, so that both feet hold it, and toward the conversation. */
-export const BIRD_FACING_Y = 0.4;
+export const BIRD_FACING_Y = 0.225;

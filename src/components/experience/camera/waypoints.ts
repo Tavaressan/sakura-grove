@@ -106,9 +106,12 @@ export const WAYPOINTS: readonly Waypoint[] = [
     at: 0.75 * M03_SHARE,
     hold: 0.07 * M03_SHARE,
     // Past him and under the sakura, out to the Tanabata branch, square to it, with the
-    // lake behind the papers (assets/blender/environment/build_tanabata.py).
-    position: [5.3, 2.1, -3.9],
-    target: [5.3, 2.06, -5.2],
+    // lake behind the papers (assets/blender/environment/build_tanabata.py). The generator
+    // clears the blossoms before this view: a new camera means a new WISHES_CAMERA there.
+    position: [4.715, 2.25, -3.13],
+    // Over the low blossoms of the crown, not through them.
+    via: [2, 4.5, 8],
+    target: [4.941, 2.21, -4.41],
     fov: 30,
     minHfov: 29.5,
   },
@@ -117,13 +120,13 @@ export const WAYPOINTS: readonly Waypoint[] = [
     at: M03_SHARE,
     hold: 0,
     // On along the branch, to the bird. It leaves the right half to the conversation.
-    position: [5.9, 2.33, -4.62],
-    target: [6.02, 2.305, -5.23],
+    position: [5.431, 2.48, -3.735],
+    target: [5.655, 2.455, -4.315],
     fov: 30,
     // Or, where that goes below it, the lower half.
     narrow: {
-      position: [5.74, 2.235, -4.25],
-      target: [5.94, 2.214, -5.23],
+      position: [5.209, 2.385, -3.398],
+      target: [5.576, 2.364, -4.329],
     },
   },
   {
@@ -136,7 +139,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
     // lays the hat beside him, with the lake behind (RISE_POSITION in scene/layout.ts).
     position: [13.6, 3.6, -2.4],
     // Back off the branch and around the small sakura beside the rise, not through it.
-    via: [6, 4.2, 3],
+    via: [5, 5, 4],
     target: [10.2, 2.3, -8],
     fov: 40,
     minHfov: 44,

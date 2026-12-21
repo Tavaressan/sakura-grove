@@ -2,6 +2,8 @@
 
 Issues [#41](https://github.com/Tavaressan/sakura-grove/issues/41) and [#61](https://github.com/Tavaressan/sakura-grove/issues/61). Reviewed on 2026-12-11. The owner chose 7.5 × 27 cm sheets and a close-up at `#wishes`.
 
+**Moved on 2026-12-21** ([#106](https://github.com/Tavaressan/sakura-grove/issues/106)): the branch now grows from another limb of the tree. Its place, the cameras and the captures are in the [M05.3 review](../../m05-3/REVIEW.md); the location on this page is the earlier one.
+
 | View | Capture |
 | --- | --- |
 | Wishes, 1440x900 | [wishes-desktop.jpg](./wishes-desktop.jpg) |
