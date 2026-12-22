@@ -40,8 +40,5 @@ test("the card appears and leaves with opacity only, never sliding", () => {
 
 test("the component marks the screen while the camera is at the bird", () => {
   assert.match(tsx, /data-here=/);
-  assert.match(
-    tsx,
-    /snapToWaypoint\(readJourneyProgress\(\)\) === COMPANION_AT/,
-  );
+  assert.match(tsx, /restsAt\("companion", readJourneyProgress\(\)\)/);
 });

@@ -8,8 +8,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { snapToWaypoint } from "@/components/experience/camera/interpolate";
-import { WAYPOINTS } from "@/components/experience/camera/waypoints";
+import { restsAt } from "@/components/experience/camera/arrival";
 import {
   readJourneyProgress,
   subscribeJourneyProgress,
@@ -23,7 +22,6 @@ export type ProjectLink = { slug: string; name: string; href: string };
 type Knowledge = typeof import("@/content/companion");
 
 const PANEL = "companion-panel";
-const COMPANION_AT = WAYPOINTS.find((w) => w.id === "companion")?.at;
 
 function Answer({
   result,
@@ -107,7 +105,7 @@ export function Conversation({
   // Whether the camera rests at the bird: the card shows only then.
   const atBird = useSyncExternalStore(
     subscribeJourneyProgress,
-    () => snapToWaypoint(readJourneyProgress()) === COMPANION_AT,
+    () => restsAt("companion", readJourneyProgress()),
     () => false,
   );
   // An object, so that asking the same thing again counts as new.

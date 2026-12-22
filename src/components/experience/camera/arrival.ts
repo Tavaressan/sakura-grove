@@ -15,6 +15,19 @@ function stay(id: string) {
   return { from: w.at - LEAD * approach, to: w.at + w.hold };
 }
 
+/**
+ * Whether the camera rests at a waypoint: the last tenth of the way in, the hold, and
+ * the first tenth of the way out. Unlike `hasArrived`, it ends once the camera turns
+ * toward the next view.
+ */
+export function restsAt(id: string, progress: number) {
+  const i = WAYPOINTS.findIndex((w) => w.id === id);
+  const next = WAYPOINTS[i + 1];
+  const { from, to } = stay(id);
+  const departure = next ? next.at - to : 0;
+  return progress >= from && progress <= to + LEAD * departure;
+}
+
 /** Whether the camera, drawn at `progress`, has reached a waypoint (and maybe gone on). */
 export const hasArrived = (id: string, progress: number) =>
   progress >= stay(id).from;
