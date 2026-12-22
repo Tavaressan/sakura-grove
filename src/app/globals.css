@@ -94,23 +94,58 @@ html[data-scene="static"] .site-header {
   }
 }
 
-/* The sky behind the name and the button is bright: a scrim that stays dark over them
-   and fades out below. It takes only what the closed menu needs. */
-.site-header::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 -1.5rem;
-  background: linear-gradient(
-    to bottom,
-    rgb(23 26 23 / 0.82),
-    rgb(23 26 23 / 0.66) calc(100% - 2rem),
-    transparent
-  );
+/* Hides while scrolling down and returns on scrolling up (HeaderVisibility.tsx sets
+   data-header on the root; without script it never does, so it stays). It overlays, it
+   pushes nothing. The menu open or the focus inside keep it in sight. No gradient band:
+   the name and the icon carry a soft shadow. */
+.site-header {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+html[data-header="hidden"]
+  .site-header:not(:focus-within):not(:has(.site-menu[open])) {
+  opacity: 0;
+  transform: translateY(-100%);
   pointer-events: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: opacity 0.15s linear;
+  }
+
+  html[data-header="hidden"]
+    .site-header:not(:focus-within):not(:has(.site-menu[open])) {
+    transform: none;
+  }
+}
+
+/* The sky behind the name and the icon is bright: a soft dark patch behind each, only
+   as big as it, and no band across the width. It goes and comes with the header. */
+.site-mark::before,
+.site-menu summary::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: rgb(23 26 23 / 0.76);
+  border-radius: 999px;
+  filter: blur(0.45rem);
+  pointer-events: none;
+}
+
+.site-mark::before {
+  inset: -0.2rem -0.7rem;
+}
+
+.site-menu summary::before {
+  inset: 0.25rem;
+}
+
 .site-mark {
+  position: relative;
+  isolation: isolate;
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: 600;
@@ -177,6 +212,8 @@ html[data-scene="static"] .motion-toggle {
 }
 
 .site-menu summary {
+  position: relative;
+  isolation: isolate;
   display: flex;
   gap: 0.5rem;
   align-items: center;
