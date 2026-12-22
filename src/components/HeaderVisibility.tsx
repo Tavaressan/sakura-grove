@@ -2,18 +2,39 @@
 
 import { useEffect } from "react";
 
-import { HEADER_THRESHOLD, nextHeaderHidden } from "./headerRule";
+import { snapToWaypoint } from "./experience/camera/interpolate";
+import { readJourneyProgress } from "./experience/scroll/journeyProgress";
+import { timeOfDay } from "./experience/scene/timeOfDay";
+import {
+  HEADER_THRESHOLD,
+  headerInkIsDark,
+  nextHeaderHidden,
+} from "./headerRule";
 
-// Sets data-header on the root ("hidden" or absent); the CSS does the rest. No state:
-// a scroll event only writes the attribute when it changes. Without script it never runs,
-// so the header stays visible.
+// Sets data-header on the root ("hidden" or absent) and data-header-ink ("dark" or
+// absent); the CSS does the rest. No state: a scroll event only writes an attribute
+// when it changes. Without script neither exists, so the header stays visible and light.
 export function HeaderVisibility() {
   useEffect(() => {
     const root = document.documentElement;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let lastY = window.scrollY;
     let hidden = false;
+    let dark = false;
+
+    const updateInk = () => {
+      const p = readJourneyProgress();
+      const next = headerInkIsDark(
+        timeOfDay(reduced.matches ? snapToWaypoint(p) : p),
+      );
+      if (next === dark) return;
+      dark = next;
+      if (dark) root.dataset.headerInk = "dark";
+      else delete root.dataset.headerInk;
+    };
 
     const onScroll = () => {
+      updateInk();
       const y = window.scrollY;
       if (Math.abs(y - lastY) < HEADER_THRESHOLD && y > 0) return;
       const atEnd =
@@ -26,10 +47,14 @@ export function HeaderVisibility() {
       else delete root.dataset.header;
     };
 
+    updateInk();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", updateInk, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", updateInk);
       delete root.dataset.header;
+      delete root.dataset.headerInk;
     };
   }, []);
 

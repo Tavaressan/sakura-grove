@@ -1,0 +1,429 @@
+diff --git i/src/components/experience/camera/waypoints.ts w/src/components/experience/camera/waypoints.ts
+index a0dc268..89c68d8 100644
+--- i/src/components/experience/camera/waypoints.ts
++++ w/src/components/experience/camera/waypoints.ts
+@@ -1,5 +1,6 @@
+ import type { Vector3Tuple } from "three";
+ import { CHARACTER_FACING_Y, CHARACTER_POSITION } from "../scene/layout";
++import { DAWN, SPIKE_CAMERA } from "../spike156";
+ 
+ /**
+  * A point of interest on the journey. The camera arrives at `at` and rests
+@@ -62,7 +63,7 @@ const M03_SHARE = scrolled(560);
+ 
+ // He stands facing the sakura. The journey opens behind him, sharing his view of
+ // the tree, and comes around his right side to the profile.
+-export const WAYPOINTS: readonly Waypoint[] = [
++const TODAY_WAYPOINTS: readonly Waypoint[] = [
+   {
+     id: "arrival",
+     at: 0,
+@@ -183,6 +184,37 @@ export const WAYPOINTS: readonly Waypoint[] = [
+   },
+ ];
+ 
++// Spike #156: a alvorada toma o lugar da vista do #horizon, no mesmo ponto do scroll.
++const DAWN_VIEWS: Record<"a" | "b", Partial<Waypoint>> = {
++  // a: atrás dele, à direita, ele virado para o sol que nasce à esquerda do quadro.
++  a: {
++    position: [11.55, 3.7, -9.75],
++    target: [10.25, 3.75, -4.5],
++    fov: 34,
++    minHfov: 30,
++    narrow: { position: [10.25, 3.7, -10.8], target: [10.75, 3.1, -4.5], fov: 50, minHfov: 24 },
++  },
++  // b: de frente para ele, mais baixo que os olhos, o sol logo ao lado da cabeça.
++  b: {
++    position: [10.05, 3.6, -10.0],
++    target: [11.25, 3.7, -7.5],
++    fov: 32,
++    minHfov: 30,
++    narrow: { position: [10.3, 3.45, -10.2], target: [10.62, 2.9, -7.5], fov: 50, minHfov: 24 },
++  },
++};
++
++const dawnView: Partial<Waypoint> | null = SPIKE_CAMERA
++  ? { ...SPIKE_CAMERA, minHfov: undefined, narrow: SPIKE_CAMERA }
++  : DAWN === "a" || DAWN === "b"
++    ? DAWN_VIEWS[DAWN]
++    : null;
++export const WAYPOINTS: readonly Waypoint[] = dawnView
++  ? TODAY_WAYPOINTS.map((w) =>
++      w.id === "horizon" ? { ...w, via: undefined, ...dawnView } : w,
++    )
++  : TODAY_WAYPOINTS;
++
+ /** Width / height below which the hero copy and the character cannot sit side by side. */
+ export const NARROW_ASPECT = 1.4;
+ const NARROW_WAYPOINTS: readonly Waypoint[] = WAYPOINTS.map((w) => ({
+diff --git i/src/components/experience/scene/Character.tsx w/src/components/experience/scene/Character.tsx
+index 08afbe6..4b8ecda 100644
+--- i/src/components/experience/scene/Character.tsx
++++ w/src/components/experience/scene/Character.tsx
+@@ -1,11 +1,14 @@
+ import { useFrame, useLoader } from "@react-three/fiber";
+ import { useLayoutEffect, useRef } from "react";
+-import { Group, Mesh, SkinnedMesh } from "three";
++import { Color, Group, Mesh, MeshStandardMaterial, SkinnedMesh, Vector3 } from "three";
++import { DAWN } from "../spike156";
++import { drawnSun } from "./dusk";
+ import { drawnJourney } from "../camera/drawnJourney";
+ import { reportBytes } from "../runtime/loading";
+ import { motionPaused } from "../runtime/motion";
+ import { CharacterAnimator } from "./characterAnimator";
+ import {
++  characterFacing,
+   characterPlace,
+   characterState,
+   PLACES,
+@@ -38,6 +41,11 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
+       // Three measures a skinned mesh once, in the pose it first sees, so a later
+       // pose could be culled while still on screen.
+       if (node instanceof SkinnedMesh) node.frustumCulled = false;
++      // Spike #156: luz de recorte (rim) quando o sol está atrás dele, vista da câmera.
++      if (DAWN) {
++        const materials = Array.isArray(node.material) ? node.material : [node.material];
++        for (const m of materials) if (m instanceof MeshStandardMaterial) withRim(m);
++      }
+     });
+     onLoaded();
+   }, [scene, onLoaded]);
+@@ -56,13 +64,22 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
+     const progress = drawnJourney();
+     const where = characterPlace(progress);
+     const state = characterState(progress);
++    const facing = characterFacing(progress);
++    if (root.current) {
++      const want = facing ?? PLACES[where].facingY;
++      if (place.current !== null && root.current.rotation.y !== want)
++        root.current.rotation.set(0, want, 0);
++    }
++    const s = drawnSun();
++    RIM.rimDir.value.set(s.x, s.y, s.z);
++    RIM.rimStrength.value = s.rim ?? 0;
+     if (root.current && where !== place.current) {
+       // The first frame: a direct link or a reload finds him already in his clip.
+       if (place.current === null) animator.current?.settle(state);
+       place.current = where;
+       const { position, facingY } = PLACES[where];
+       root.current.position.set(...position);
+-      root.current.rotation.set(0, facingY, 0);
++      root.current.rotation.set(0, facing ?? facingY, 0);
+     }
+     // Paused (MotionToggle, or reduced motion), he holds one pose per place.
+     animator.current?.setStill(motionPaused());
+@@ -76,3 +93,35 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
+     </group>
+   );
+ }
++
++// Spike #156: os uniforms da luz de recorte, compartilhados por todos os materiais dele.
++const RIM = {
++  rimDir: { value: new Vector3(0, 1, 0) },
++  rimStrength: { value: 0 },
++  rimColor: { value: new Color("#ffc58a") },
++};
++
++/** Um termo de Fresnel pesado por quanto o sol está atrás dele: o contorno acende contra a luz. */
++function withRim(material: MeshStandardMaterial) {
++  material.onBeforeCompile = (shader) => {
++    Object.assign(shader.uniforms, RIM);
++    shader.fragmentShader = shader.fragmentShader
++      .replace(
++        "void main() {",
++        "uniform vec3 rimDir;\nuniform float rimStrength;\nuniform vec3 rimColor;\nvoid main() {",
++      )
++      .replace(
++        "#include <opaque_fragment>",
++        `{
++    vec3 V = normalize(vViewPosition);
++    vec3 L = normalize((viewMatrix * vec4(rimDir, 0.0)).xyz);
++    float fresnel = pow(1.0 - clamp(dot(normal, V), 0.0, 1.0), 3.0);
++    float behind = clamp(dot(-V, L), 0.0, 1.0);
++    float side = clamp(dot(normal, L) + 0.6, 0.0, 1.0);
++    outgoingLight += rimColor * fresnel * side * (0.25 + 0.75 * behind) * 1.6 * rimStrength;
++  }
++  #include <opaque_fragment>`,
++      );
++  };
++  material.needsUpdate = true;
++}
+diff --git i/src/components/experience/scene/Daylight.tsx w/src/components/experience/scene/Daylight.tsx
+index d5e5d12..225e8ec 100644
+--- i/src/components/experience/scene/Daylight.tsx
++++ w/src/components/experience/scene/Daylight.tsx
+@@ -46,7 +46,8 @@ export function Daylight({ shadows }: { shadows: boolean }) {
+     sun.current.target.position.copy(aim);
+     sun.current.target.updateMatrixWorld();
+     sun.current.intensity *= s.light;
+-    sky.current.intensity *= 1 - BACKLIT * s.glow;
++    // Spike #156: na alvorada, mais contra a luz ainda.
++    sky.current.intensity *= 1 - (BACKLIT + 0.25 * (s.rim ?? 0)) * s.glow;
+   });
+   return (
+     <>
+diff --git i/src/components/experience/scene/SakuraGroveScene.tsx w/src/components/experience/scene/SakuraGroveScene.tsx
+index e512414..aef69d9 100644
+--- i/src/components/experience/scene/SakuraGroveScene.tsx
++++ w/src/components/experience/scene/SakuraGroveScene.tsx
+@@ -9,6 +9,8 @@ import { Haze } from "./Haze";
+ import { ModelBoundary } from "./ModelBoundary";
+ import { Stars } from "./Stars";
+ import { Tanabata } from "./Tanabata";
++import { Ume } from "./Ume";
++import { UME } from "../spike156";
+ 
+ type Props = {
+   /** Slugs of the projects that hang as papers, in order. */
+@@ -52,6 +54,11 @@ export function SakuraGroveScene({
+         {/* Under the night sky, which the environment draws. */}
+         <Stars constellations={constellations} quality={quality} />
+       </ModelBoundary>
++      {UME.length > 0 && (
++        <ModelBoundary name="Ume">
++          <Ume />
++        </ModelBoundary>
++      )}
+       <ModelBoundary name="Character" onError={onCharacter}>
+         <Character onLoaded={onCharacter} />
+       </ModelBoundary>
+diff --git i/src/components/experience/scene/Ume.tsx w/src/components/experience/scene/Ume.tsx
+new file mode 100644
+index 0000000..f1d81d5
+--- /dev/null
++++ w/src/components/experience/scene/Ume.tsx
+@@ -0,0 +1,51 @@
++// Spike #156 (protótipo): as ameixeiras do monte, de assets gerados por
++// docs/investigations/dawn-spike/build_ume.py. Só aparecem com ?ume na URL.
++import { useLoader } from "@react-three/fiber";
++import { useMemo } from "react";
++import { Group, InstancedMesh, Matrix4, Mesh, Raycaster, Vector3 } from "three";
++import { SWAPPED_SAKURA, UME, UME_LITE, UME_SWAP } from "../spike156";
++import { ENVIRONMENT_MODEL_URL } from "./layout";
++import { ModelLoader } from "./ModelLoader";
++
++const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
++const UME_MODEL_URL = `${BASE_PATH}/models/environment/${UME_LITE ? "ume-lite" : "ume"}.glb`;
++
++export function Ume() {
++  const { scene: environment } = useLoader(ModelLoader, ENVIRONMENT_MODEL_URL);
++  const { scene } = useLoader(ModelLoader, UME_MODEL_URL);
++  const trees = useMemo(() => {
++    const ground = environment.getObjectByName("Terrain_Ground");
++    const ray = new Raycaster(new Vector3(), new Vector3(0, -1, 0));
++    environment.updateMatrixWorld(true);
++    if (UME_SWAP) {
++      // A sakura pequena ao lado do monte some: escala zero nas instâncias dela.
++      const m = new Matrix4();
++      const p = new Vector3();
++      const zero = new Matrix4().makeScale(0, 0, 0);
++      for (const name of ["Sakura_Grove_Wood", "Sakura_Grove_Blossoms"]) {
++        environment.traverse((node) => {
++          if (!(node instanceof InstancedMesh) || !node.name.startsWith(name)) return;
++          for (let i = 0; i < node.count; i++) {
++            node.getMatrixAt(i, m);
++            p.setFromMatrixPosition(m).applyMatrix4(node.matrixWorld);
++            if (Math.hypot(p.x - SWAPPED_SAKURA.x, p.z - SWAPPED_SAKURA.z) < SWAPPED_SAKURA.reach)
++              node.setMatrixAt(i, zero);
++          }
++          node.instanceMatrix.needsUpdate = true;
++        });
++      }
++    }
++    const group = new Group();
++    for (const { x, z, scale, yaw } of UME) {
++      ray.set(new Vector3(x, 50, z), new Vector3(0, -1, 0));
++      const hit = ground instanceof Mesh ? ray.intersectObject(ground)[0] : undefined;
++      const tree = scene.clone(true);
++      tree.position.set(x, (hit?.point.y ?? 0) - 0.05, z);
++      tree.scale.setScalar(scale);
++      tree.rotation.y = (yaw * Math.PI) / 180;
++      group.add(tree);
++    }
++    return group;
++  }, [environment, scene]);
++  return <primitive object={trees} dispose={null} />;
++}
+diff --git i/src/components/experience/scene/characterPlace.ts w/src/components/experience/scene/characterPlace.ts
+index 76e4520..1264982 100644
+--- i/src/components/experience/scene/characterPlace.ts
++++ w/src/components/experience/scene/characterPlace.ts
+@@ -8,6 +8,7 @@ import {
+   RISE_POSITION,
+   type Vec3,
+ } from "./layout";
++import { DAWN, DAWN_FACING_Y } from "../spike156";
+ 
+ /** Where the character can be: by the sakura, beside the path, or on the rise. */
+ export type CharacterPlace = "path" | "rise";
+@@ -43,7 +44,8 @@ const STATES: Record<string, CharacterState> = {
+   profile: "LookAtSakura",
+   katawaredoki: "LyingDown",
+   constellations: "LyingDown",
+-  horizon: "LyingDown",
++  // Spike #156: de pé na alvorada.
++  horizon: DAWN === "a" || DAWN === "b" ? "Idle" : "LyingDown",
+ };
+ 
+ /**
+@@ -58,3 +60,15 @@ export function characterState(
+   const id = waypoints.find((w) => w.at === nearest)?.id ?? "";
+   return STATES[id] ?? "Idle";
+ }
++
++/** Spike #156: para onde ele fica virado, na vista mais próxima do progresso. */
++export function characterFacing(
++  progress: number,
++  waypoints: readonly Waypoint[] = WAYPOINTS,
++): number | null {
++  if (DAWN !== "a" && DAWN !== "b") return null;
++  const nearest = snapToWaypoint(progress, waypoints);
++  return waypoints.find((w) => w.at === nearest)?.id === "horizon"
++    ? DAWN_FACING_Y
++    : null;
++}
+diff --git i/src/components/experience/scene/dusk.ts w/src/components/experience/scene/dusk.ts
+index de3b257..49e1ad2 100644
+--- i/src/components/experience/scene/dusk.ts
++++ w/src/components/experience/scene/dusk.ts
+@@ -18,6 +18,17 @@ import {
+ } from "../scroll/journeyProgress";
+ import { duskShaders, sunAt, type Sun } from "./sunset";
+ import { GOLDEN_HOUR, starlight, timeOfDay } from "./timeOfDay";
++import { easeInOutCubic } from "../camera/interpolate";
++import { scrolled } from "../camera/waypoints";
++import { DAWN, DAWN_SUN } from "../spike156";
++
++// Spike #156: a alvorada, do fim da noite (1000 svh) à vista final (1100 svh, a de 1120 é o fim).
++const DAWN_FROM = scrolled(1000);
++const DAWN_TO = scrolled(1100);
++/** A hora do dia da alvorada, na mesma escala de timeOfDay: um pouco depois da hora dourada. */
++const DAWN_TIME = 0.56;
++const dawnAt = (p: number) =>
++  !DAWN || p <= DAWN_FROM ? 0 : p >= DAWN_TO ? 1 : easeInOutCubic((p - DAWN_FROM) / (DAWN_TO - DAWN_FROM));
+ 
+ /** A color at the afternoon, at the golden hour and at night. */
+ export type DayColors = readonly [Color, Color, Color];
+@@ -169,6 +180,7 @@ const SUN: Sun = {
+   light: 1,
+   disc: 0,
+   glow: 0,
++  rim: 0,
+ };
+ 
+ /** Where the sun was when the sky was last drawn (sunset.ts). */
+@@ -333,15 +345,29 @@ export function useDusk(scene: Object3D) {
+     const p = reduced.current
+       ? snapToWaypoint(progress.current)
+       : progress.current;
+-    const time = timeOfDay(p);
++    const dawn = dawnAt(p);
++    const time = timeOfDay(p) + (DAWN_TIME - 1) * dawn;
+     SKY.uniforms.time.value = time;
+-    drawnStarlight = starlight(p);
++    drawnStarlight = starlight(p) * (1 - dawn);
+     const { hills, water, sunWater } = tinted.current;
+     if (hills) mixDay(hills, HILLS, time);
+     if (water) mixDay(water, WATER, time);
+     if (sunWater) mixDay(sunWater, WATER, time);
+ 
+     sunAt(p, SUN);
++    if (dawn > 0) {
++      const el = ((-3 + (DAWN_SUN.elevation + 3) * dawn) * Math.PI) / 180;
++      const az = (DAWN_SUN.azimuth * Math.PI) / 180;
++      SUN.x = Math.cos(el) * Math.sin(az);
++      SUN.y = Math.sin(el);
++      SUN.z = Math.cos(el) * Math.cos(az);
++      SUN.elevation = (el * 180) / Math.PI;
++      SUN.toSun = dawn;
++      SUN.light = dawn;
++      SUN.disc = dawn;
++      SUN.glow = dawn;
++      SUN.rim = dawn;
++    } else SUN.rim = 0;
+     // Only the dusk draws the sun: every other view keeps today's shaders and cost.
+     const dusk = duskShaders(SUN);
+     swap(swapped.current, dusk);
+diff --git i/src/components/experience/scene/sunset.ts w/src/components/experience/scene/sunset.ts
+index 085dadb..c5ec095 100644
+--- i/src/components/experience/scene/sunset.ts
++++ w/src/components/experience/scene/sunset.ts
+@@ -45,6 +45,8 @@ export type Sun = {
+   /** The disc and the glow around it in the sky, and the path on the lake (0..1). */
+   disc: number;
+   glow: number;
++  /** Spike #156: a luz de recorte nele, na alvorada (0..1). */
++  rim?: number;
+ };
+ 
+ /**
+diff --git i/src/components/experience/spike156.ts w/src/components/experience/spike156.ts
+new file mode 100644
+index 0000000..99a403b
+--- /dev/null
++++ w/src/components/experience/spike156.ts
+@@ -0,0 +1,64 @@
++// Spike #156 (protótipo, não vai para a main): a alvorada no fim da jornada e as ameixeiras
++// no monte. Sem `?dawn` e sem `?ume` na URL a página é a de hoje.
++//   ?dawn=a  ele de pé virado para o leste, visto por trás do ombro, o sol à frente dele
++//   ?dawn=b  ele de pé virado para a câmera (oeste), o sol nascendo atrás dele
++//   ?dawn=c  só a luz: a câmera e a pose de hoje no #horizon, com o céu da alvorada
++//   ?ume=a | ?ume=b  as duas disposições das ameixeiras; ?ume=x,z,escala,giro;... para testar
++//   ?sun=az,el  sobrescreve o azimute (graus, a partir de +Z para +X) e a elevação do sol
++
++const params =
++  typeof window === "undefined"
++    ? new URLSearchParams()
++    : new URLSearchParams(window.location.search);
++
++const dawnParam = params.get("dawn");
++export const DAWN: "a" | "b" | "c" | null =
++  dawnParam === "a" || dawnParam === "b" || dawnParam === "c" ? dawnParam : null;
++
++export type UmePlace = { x: number; z: number; scale: number; yaw: number };
++
++const UME_PRESETS: Record<string, UmePlace[]> = {
++  // a: no lugar da sakura pequena ao lado do monte (7.6, -4.4 em build_grove.py), que sai.
++  a: [{ x: 7.6, z: -4.4, scale: 0.9, yaw: 200 }],
++  // b: duas na beira do monte do lado do lago, uma de cada lado dele, contra a água.
++  b: [
++    { x: 7.4, z: -9.2, scale: 1, yaw: 40 },
++    { x: 13.4, z: -10.4, scale: 0.72, yaw: 160 },
++  ],
++};
++
++const umeParam = params.get("ume");
++/** Em a, a sakura pequena ao lado do monte some, e a ameixeira fica no lugar dela. */
++export const UME_SWAP = umeParam === "a";
++export const SWAPPED_SAKURA = { x: 7.6, z: -4.4, reach: 2.4 };
++export const UME: UmePlace[] = !umeParam
++  ? []
++  : (UME_PRESETS[umeParam] ??
++    umeParam.split(";").map((s) => {
++      const [x, z, scale = 1, yaw = 0] = s.split(",").map(Number);
++      return { x, z, scale, yaw };
++    }));
++
++/** ?umelite: as flores em cachos, como nas sakuras pequenas, no lugar das flores uma a uma. */
++export const UME_LITE = params.has("umelite");
++
++const sunParam = params.get("sun")?.split(",").map(Number);
++/** O sol da alvorada: azimute a partir de +Z, girando para +X, e elevação, em graus. */
++export const DAWN_SUN = {
++  azimuth: sunParam?.[0] ?? 8,
++  elevation: sunParam?.[1] ?? 4.5,
++};
++
++/** Onde ele fica virado na alvorada: para o leste (+Z) em a, para a câmera em b. */
++export const DAWN_FACING_Y = DAWN === "a" ? 0.35 : Math.PI;
++
++const camParam = params.get("cam")?.split(",").map(Number);
++/** ?cam=px,py,pz,tx,ty,tz,fov: uma câmera qualquer no lugar da vista final, para as capturas. */
++export const SPIKE_CAMERA =
++  camParam?.length === 7
++    ? {
++        position: camParam.slice(0, 3) as [number, number, number],
++        target: camParam.slice(3, 6) as [number, number, number],
++        fov: camParam[6],
++      }
++    : null;

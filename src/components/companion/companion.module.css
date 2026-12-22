@@ -18,6 +18,32 @@
   pointer-events: none;
 }
 
+/* With the scene, the card stays still on the screen while the camera rests at the
+   bird, instead of rising with the track: it fades in and out (data-here, set by
+   Conversation.tsx), never sliding. Hidden, it is still focusable: that brings the bird
+   into view. Without the scene or without script it reads in the page flow, as above. */
+@media (scripting: enabled) {
+  html:not([data-scene="static"]) .screen {
+    position: fixed;
+    bottom: 0;
+  }
+
+  html:not([data-scene="static"]) .card {
+    transition: opacity 280ms ease;
+  }
+
+  html:not([data-scene="static"]) .screen:not([data-here="true"]) .card {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-scene="static"]) .card {
+      transition-duration: 0s;
+    }
+  }
+}
+
 /* Slips of paper, as the cards of the projects (globals.css), below the bird. */
 .card,
 .panel {
