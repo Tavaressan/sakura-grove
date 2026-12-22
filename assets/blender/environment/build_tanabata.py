@@ -362,6 +362,25 @@ def free_of_stalks(wood):
     return BVHTree.FromPolygons(v.tolist(), faces, all_triangles=True), ignore
 
 
+def blossoms(branch):
+    """As flores e os botões do galho, cada grupo com o seu protótipo e as suas instâncias, logo depois de
+    `limb()` (o gerador segue a mesma ordem). O build_grove.py também os usa, para que os pedúnculos da
+    árvore herói não atravessem nenhum deles (#143)."""
+    grown, cleared = {}, {}
+    free = free_of_stalks(branch.mesh)
+    for name, mesh, sites in (("Tanabata_Blossoms", flower(), branch.flowers), ("Tanabata_Buds", bud(), branch.buds)):
+        group = Scatter()
+        for p, d, size in sites:
+            tint = mix((1.0, 0.88, 0.92), (1.0, 1.0, 1.0), rng.random())
+            group.put(p, size, tint=tint, quat=facing(d))
+        # Nenhuma flor ou botão cortado pela madeira, salvo pelo próprio pedúnculo (#132): girado sobre ele, ou tirado.
+        arrays, cleared[name] = grove.clear_of_wood(group.arrays(), mesh, np.zeros(3), np.array([0, 1.0, 0]), *free)
+        if cleared[name]["cut_after"]:
+            raise RuntimeError(f"{name}: {cleared[name]['cut_after']} still cut by the wood")
+        grown[name] = (mesh, arrays)
+    return grown, cleared
+
+
 def thin(name, color, glow):
     """Seen from both sides, and letting a little light through."""
     m = grove.material(name, rough=0.95, double=True)
@@ -389,18 +408,10 @@ def main():
     branch, at, slope = limb()
     place("Tanabata_Wood", branch.mesh, wood)
 
-    instances, cleared = {}, {}
-    free = free_of_stalks(branch.mesh)
-    for name, mesh, sites in (("Tanabata_Blossoms", flower(), branch.flowers), ("Tanabata_Buds", bud(), branch.buds)):
-        group = Scatter()
-        for p, d, size in sites:
-            tint = mix((1.0, 0.88, 0.92), (1.0, 1.0, 1.0), rng.random())
-            group.put(p, size, tint=tint, quat=facing(d))
-        # Nenhuma flor ou botão cortado pela madeira, salvo pelo próprio pedúnculo (#132): girado sobre ele, ou tirado.
-        instances[name], cleared[name] = grove.clear_of_wood(group.arrays(), mesh, np.zeros(3), np.array([0, 1.0, 0]), *free)
-        if cleared[name]["cut_after"]:
-            raise RuntimeError(f"{name}: {cleared[name]['cut_after']} still cut by the wood")
-        place(name, mesh, petal, count=len(instances[name]["TRANSLATION"]))
+    grown, cleared = blossoms(branch)
+    instances = {name: arrays for name, (mesh, arrays) in grown.items()}
+    for name, (mesh, arrays) in grown.items():
+        place(name, mesh, petal, count=len(arrays["TRANSLATION"]))
 
     for i, (x, cord, yaw) in enumerate(PAPERS, 1):
         center, r = at(x)

@@ -1150,6 +1150,32 @@ html[data-scene="static"] .journey-caption {
   }
 }
 
+/* A phone's toolbar that hides as the page scrolls leaves a taller screen: the large
+   viewport (lvh) rather than the small one (svh) that the screens are laid out in. The
+   stage is as tall as the large one, which never changes while scrolling (dvh would
+   resize the canvas at every step), and its negative margin keeps the small one's room,
+   so the track, its anchors and the end of the sticking are as before. Text and links
+   stay in the small one. The scrim of the projects' list, which sticks too, reaches
+   down with a shadow, which takes no room; the other screens' scrims end where the
+   next one starts or where the page does. Not without the scene: the track is then a
+   screen, followed by the page. */
+@media (scripting: enabled) {
+  html:not([data-scene="static"]) {
+    .hero {
+      height: 100lvh;
+      margin-bottom: calc(100svh - 100lvh);
+    }
+
+    .wishes-stage {
+      box-shadow: 0 calc(100lvh - 100svh) rgb(23 26 23 / 0.72);
+    }
+  }
+
+  html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) .wishes-stage {
+    box-shadow: none;
+  }
+}
+
 /* The horizon (page.tsx) takes no height either: its content sits over the last screen
    of the journey, the horizon view. It keeps to the bottom left corner, so that the view
    stays open over it and, on a wide screen, beside it. */
