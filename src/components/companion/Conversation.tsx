@@ -4,12 +4,16 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type ReactNode,
 } from "react";
 import { snapToWaypoint } from "@/components/experience/camera/interpolate";
 import { WAYPOINTS } from "@/components/experience/camera/waypoints";
-import { subscribeJourneyProgress } from "@/components/experience/scroll/journeyProgress";
+import {
+  readJourneyProgress,
+  subscribeJourneyProgress,
+} from "@/components/experience/scroll/journeyProgress";
 import { prose } from "@/components/prose";
 import type { SearchResult, Suggestion } from "@/content/companion";
 import styles from "./companion.module.css";
@@ -100,6 +104,12 @@ export function Conversation({
   const heading = useRef<HTMLHeadingElement>(null);
   const [knowledge, setKnowledge] = useState<Knowledge | null>(null);
   const [failed, setFailed] = useState(false);
+  // Whether the camera rests at the bird: the card shows only then.
+  const atBird = useSyncExternalStore(
+    subscribeJourneyProgress,
+    () => snapToWaypoint(readJourneyProgress()) === COMPANION_AT,
+    () => false,
+  );
   // An object, so that asking the same thing again counts as new.
   const [asked, setAsked] = useState<{ question: string } | null>(null);
 
@@ -135,18 +145,16 @@ export function Conversation({
 
   // The panel stays beside the bird: it goes when the camera leaves her. Without the
   // scene there is no journey, so it never does.
+  const wasAtBird = useRef(false);
   useEffect(() => {
-    let here = false;
-    return subscribeJourneyProgress((progress) => {
-      const was = here;
-      here = snapToWaypoint(progress) === COMPANION_AT;
-      if (!was || here) return;
-      // Without the focus, which would go back to the button and bring the bird back.
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && panel.current?.contains(active)) active.blur();
-      panel.current?.hidePopover();
-    });
-  }, []);
+    const left = wasAtBird.current && !atBird;
+    wasAtBird.current = atBird;
+    if (!left) return;
+    // Without the focus, which would go back to the button and bring the bird back.
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && panel.current?.contains(active)) active.blur();
+    panel.current?.hidePopover();
+  }, [atBird]);
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -164,7 +172,7 @@ export function Conversation({
 
   return (
     <>
-      <div className={styles.screen}>
+      <div className={styles.screen} data-here={atBird}>
         <div className={styles.card}>
           {children}
           <button
