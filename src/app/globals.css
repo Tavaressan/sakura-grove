@@ -158,6 +158,9 @@ html[data-scene="static"] .site-header {
   top: calc(100% + 0.5rem);
   right: 0;
   min-width: 13rem;
+  /* A short window (zoom): the list scrolls inside, so the focus never lands out of sight. */
+  max-height: calc(100svh - 5.5rem);
+  overflow-y: auto;
   padding: 0.5rem 0.25rem;
   border: 1px solid rgb(246 237 226 / 0.25);
   border-radius: 1rem;

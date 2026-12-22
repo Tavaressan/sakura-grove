@@ -35,3 +35,10 @@ test("the button is at least 44px square and the open list does not animate", ()
   assert.match(summary[1], /min-width:\s*2\.75rem/);
   assert.doesNotMatch(css, /\.site-menu[^{]*\{[^}]*transition/);
 });
+
+test("the open list scrolls inside a short window, so the focus on a link stays in sight", () => {
+  const nav = css.match(/\.site-menu nav \{([^}]*)\}/);
+  assert.ok(nav);
+  assert.match(nav[1], /max-height:\s*calc\(100svh/);
+  assert.match(nav[1], /overflow-y:\s*auto/);
+});
