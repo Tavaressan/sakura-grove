@@ -17,3 +17,9 @@ export function nextHeaderHidden({ hidden, y, lastY, atEnd }: HeaderInput) {
   if (Math.abs(delta) < HEADER_THRESHOLD) return hidden;
   return delta > 0;
 }
+
+/** Time of day (0 afternoon, 1 night) from which the header's ink turns light. */
+export const INK_LIGHT_FROM = 0.75;
+
+/** Dark ink over the daylight sky, light over the night: follows the scene's time of day. */
+export const headerInkIsDark = (time: number) => time < INK_LIGHT_FROM;

@@ -5,6 +5,7 @@ import { test } from "node:test";
 import {
   HEADER_THRESHOLD,
   HEADER_TOP_ZONE,
+  headerInkIsDark,
   nextHeaderHidden,
 } from "./headerRule";
 
@@ -50,16 +51,15 @@ test("the header is hidden only by CSS the script drives, never without it", () 
   );
 });
 
-test("the dark band at the top is gone: a soft patch sits behind the name and behind the icon", () => {
+test("the dark band at the top is gone: the ink goes dark over the daylight sky", () => {
   assert.doesNotMatch(css, /\.site-header::before/);
   assert.match(
     css,
-    /\.site-mark::before,\s*\.site-menu summary::before\s*\{[^}]*blur\(/,
+    /html\[data-header-ink="dark"\]:not\(\[data-scene="static"\]\)\s+:is\(\.site-mark, \.site-menu summary\)\s*\{\s*color:\s*var\(--night\)/,
   );
-  assert.match(
-    css,
-    /\.site-mark::before,\s*\.site-menu summary::before\s*\{[^}]*pointer-events:\s*none/,
-  );
+  assert.equal(headerInkIsDark(0), true);
+  assert.equal(headerInkIsDark(0.5), true);
+  assert.equal(headerInkIsDark(1), false);
 });
 
 test("the header is mounted by the page, and stays visible without script", () => {
