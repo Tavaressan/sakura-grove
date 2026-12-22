@@ -50,5 +50,5 @@ const page = readFileSync(
 
 test("the captions say what the content says", () => {
   assert.match(page, /Rust services, Java APIs, ESP32 firmware\./);
-  assert.match(page, /From requirements to tests and documentation\./);
+  assert.match(page, /Every project starts with something worth noticing\./);
 });

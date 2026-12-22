@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402
 import build_grove as grove  # noqa: E402
 import numpy as np  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
 from build_grove import ROOT, Mesh, Scatter, frame, mix, rgb, tube, unit  # noqa: E402
 
 OUTPUT = ROOT / "assets" / "source-models" / "environment" / "tanabata.glb"
@@ -331,6 +332,36 @@ def paper(direction, radius, cord):
     return m
 
 
+def free_of_stalks(wood):
+    """A madeira como `clear_of_wood` a recebe, e o que pode tocar a flor ou o botão cujo coração está
+    num lugar: o próprio pedúnculo, a peça de madeira que termina ali. Ela só pode girar até onde o
+    pedúnculo continua atrás dela."""
+    faces = grove.triangles(wood.f)
+    v = np.array(wood.v)
+    piece = np.arange(len(v))
+
+    def root(i):
+        while piece[i] != i:
+            piece[i] = piece[piece[i]]
+            i = piece[i]
+        return i
+
+    for f in faces:
+        for j in f[1:]:
+            piece[root(j)] = root(f[0])
+    piece = np.array([root(i) for i in range(len(v))])
+    of_face = piece[[f[0] for f in faces]]
+
+    def ignore(heart, ahead):
+        own = set(piece[np.linalg.norm(v - heart, axis=1) < 0.0015].tolist())
+        if not own:
+            return (), None
+        stalk = unit(heart - v[np.isin(piece, list(own))].mean(0))
+        return set(np.flatnonzero(np.isin(of_face, list(own))).tolist()), lambda g: g @ stalk > 0.3
+
+    return BVHTree.FromPolygons(v.tolist(), faces, all_triangles=True), ignore
+
+
 def thin(name, color, glow):
     """Seen from both sides, and letting a little light through."""
     m = grove.material(name, rough=0.95, double=True)
@@ -358,14 +389,18 @@ def main():
     branch, at, slope = limb()
     place("Tanabata_Wood", branch.mesh, wood)
 
-    instances = {}
+    instances, cleared = {}, {}
+    free = free_of_stalks(branch.mesh)
     for name, mesh, sites in (("Tanabata_Blossoms", flower(), branch.flowers), ("Tanabata_Buds", bud(), branch.buds)):
         group = Scatter()
         for p, d, size in sites:
             tint = mix((1.0, 0.88, 0.92), (1.0, 1.0, 1.0), rng.random())
             group.put(p, size, tint=tint, quat=facing(d))
-        place(name, mesh, petal, count=len(sites))
-        instances[name] = group.arrays()
+        # Nenhuma flor ou botão cortado pela madeira, salvo pelo próprio pedúnculo (#132): girado sobre ele, ou tirado.
+        instances[name], cleared[name] = grove.clear_of_wood(group.arrays(), mesh, np.zeros(3), np.array([0, 1.0, 0]), *free)
+        if cleared[name]["cut_after"]:
+            raise RuntimeError(f"{name}: {cleared[name]['cut_after']} still cut by the wood")
+        place(name, mesh, petal, count=len(instances[name]["TRANSLATION"]))
 
     for i, (x, cord, yaw) in enumerate(PAPERS, 1):
         center, r = at(x)
@@ -389,8 +424,9 @@ def main():
         "file": OUTPUT.relative_to(ROOT).as_posix(),
         "bytes": OUTPUT.stat().st_size,
         "triangles": triangles,
-        "flowers": len(branch.flowers),
-        "buds": len(branch.buds),
+        "flowers": len(instances["Tanabata_Blossoms"]["TRANSLATION"]),
+        "buds": len(instances["Tanabata_Buds"]["TRANSLATION"]),
+        "cleared": cleared,
         "bird": {"top": [round(float(v), 4) for v in perch + (0, r, 0)], "radius": round(r, 4), "branch": [round(float(v), 3) for v in unit(slope)]},
     }))
 

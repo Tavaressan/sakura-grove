@@ -1,0 +1,113 @@
+diff --git i/src/app/globals.css w/src/app/globals.css
+index fb3f977..5bc4eb3 100644
+--- i/src/app/globals.css
++++ w/src/app/globals.css
+@@ -394,7 +394,8 @@ html[data-scene="static"] {
+ }
+ 
+ .wish-name,
+-.wish-open {
++.wish-open,
++.wish-label {
+   display: none;
+ }
+ 
+@@ -460,36 +461,59 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
+     width: max(var(--w, 0px), 2.75rem);
+     height: var(--h, 0);
+     translate: -50% 0;
+-    /* The name, along the paper, as large as its width and its length allow; it
+-       narrows as the paper turns (--face, from Tanabata.tsx). */
+-    display: flex;
+-    align-items: center;
+-    justify-content: center;
++    /* No name on the paper: the link's text is for screen readers. */
+     overflow: hidden;
+-    writing-mode: vertical-rl;
++    text-indent: 100vw;
+     white-space: nowrap;
+-    color: var(--bark);
+-    font-size: min(
+-      var(--w, 0px) * 0.6,
+-      var(--h, 0px) * 1.9 / var(--chars, 10)
+-    );
+-    line-height: 1;
+-    text-decoration: none;
+-    scale: var(--face, 1) 1;
+-    transition: color 280ms ease;
+   }
+ 
+   .wish-paper::after {
+     content: none;
+   }
+ 
++  /* The name, small and horizontal, on a slip under its paper, like a museum label.
++     The paper's own link is what takes the tap. */
++  .wish-label {
++    display: block;
++    position: absolute;
++    top: calc(var(--y, 0px) + var(--h, 0px) + 0.6rem);
++    left: var(--x, -50vw);
++    z-index: 1;
++    width: max-content;
++    max-width: 8rem;
++    translate: -50% 0;
++    padding: 0.2rem 0.4rem;
++    background: var(--paper);
++    color: var(--bark);
++    font-family: var(--font-display);
++    font-size: 0.9rem;
++    font-weight: 600;
++    line-height: 1.15;
++    text-align: center;
++    text-wrap: balance;
++    pointer-events: none;
++    transition: opacity 280ms ease;
++  }
++
++  .wishes:not([data-in-view="true"]) .wish-label {
++    opacity: 0;
++  }
++
++  @media (max-width: 30rem) {
++    .wish-label {
++      max-width: 4rem;
++      padding-inline: 0.25rem;
++      font-size: 0.8rem;
++    }
++  }
++
+   .wishes-intro,
+   .wish-card {
+     --width: min(22rem, 100vw - 2rem);
+     /* Up over the papers, rather than past the bottom of the screen. */
+     --lift: min(0px, 100svh - var(--papers-bottom, 66svh) - 2.75rem - 100%);
+     position: absolute;
+-    top: calc(var(--papers-bottom, 66svh) + 2rem);
++    top: calc(var(--papers-bottom, 66svh) + 3.25rem); /* room for the labels */
+     left: clamp(
+       1rem + var(--width) / 2,
+       var(--x, 50%),
+@@ -526,7 +550,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
+     left: var(--x, -50vw);
+     width: 2px;
+     height: calc(
+-      var(--papers-bottom, 0px) + 2rem - var(--y, 0px) - var(--h, 0px)
++      var(--papers-bottom, 0px) + 3.25rem - var(--y, 0px) - var(--h, 0px)
+     );
+     translate: -50% 0;
+     background: #a4505c;
+diff --git i/src/components/experience/wishes/Wishes.tsx w/src/components/experience/wishes/Wishes.tsx
+index 5841afc..0282442 100644
+--- i/src/components/experience/wishes/Wishes.tsx
++++ w/src/components/experience/wishes/Wishes.tsx
+@@ -145,6 +145,9 @@ export function Wishes({
+               >
+                 {label}
+               </a>
++              <span className="wish-label" aria-hidden="true">
++                {label}
++              </span>
+               <div className="wish-card">
+                 <p className="wish-name" aria-hidden="true">
+                   {name}
