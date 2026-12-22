@@ -29,8 +29,8 @@ export function SiteMenu({ children }: { children: React.ReactNode }) {
       onKeyDown={onKeyDown}
     >
       <summary>
-        <span>Menu</span>
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+        <span className="visually-hidden">Menu</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
       </summary>

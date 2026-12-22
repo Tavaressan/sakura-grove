@@ -99,7 +99,12 @@ export function skyRect(
 }
 
 export type StarPlaces = Omit<SkyLayout, "stars"> & {
-  stars: (SkyLayout["stars"][number] & { position: Vector3 })[];
+  stars: (SkyLayout["stars"][number] & {
+    /** Where the star's target is: its button lies over this. */
+    position: Vector3;
+    /** Where the star is drawn, inside its target. */
+    drawn: Vector3;
+  })[];
 };
 
 /**
@@ -123,18 +128,19 @@ export function starPlaces(
   const { camera } = nightCamera(width, height);
   return {
     ...layout,
-    stars: layout.stars.map((star) => ({
-      ...star,
-      position: new Vector3(
-        (star.x / width) * 2 - 1,
-        1 - (star.y / height) * 2,
-        0.5,
-      )
-        .unproject(camera)
-        .sub(camera.position)
-        .normalize()
-        .multiplyScalar(SKY_RADIUS)
-        .add(camera.position),
-    })),
+    stars: layout.stars.map((star) => {
+      const at = (x: number, y: number) =>
+        new Vector3((x / width) * 2 - 1, 1 - (y / height) * 2, 0.5)
+          .unproject(camera)
+          .sub(camera.position)
+          .normalize()
+          .multiplyScalar(SKY_RADIUS)
+          .add(camera.position);
+      return {
+        ...star,
+        position: at(star.x, star.y),
+        drawn: at(star.sx, star.sy),
+      };
+    }),
   };
 }

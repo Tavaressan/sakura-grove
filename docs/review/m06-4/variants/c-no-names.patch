@@ -1,0 +1,30 @@
+diff --git i/src/app/globals.css w/src/app/globals.css
+index fb3f977..68a0ba8 100644
+--- i/src/app/globals.css
++++ w/src/app/globals.css
+@@ -460,23 +460,10 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
+     width: max(var(--w, 0px), 2.75rem);
+     height: var(--h, 0);
+     translate: -50% 0;
+-    /* The name, along the paper, as large as its width and its length allow; it
+-       narrows as the paper turns (--face, from Tanabata.tsx). */
+-    display: flex;
+-    align-items: center;
+-    justify-content: center;
++    /* No name on the paper: the link's text is for screen readers. */
+     overflow: hidden;
+-    writing-mode: vertical-rl;
++    text-indent: 100vw;
+     white-space: nowrap;
+-    color: var(--bark);
+-    font-size: min(
+-      var(--w, 0px) * 0.6,
+-      var(--h, 0px) * 1.9 / var(--chars, 10)
+-    );
+-    line-height: 1;
+-    text-decoration: none;
+-    scale: var(--face, 1) 1;
+-    transition: color 280ms ease;
+   }
+ 
+   .wish-paper::after {

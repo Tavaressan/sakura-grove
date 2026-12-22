@@ -9,13 +9,20 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 // Measurements are cached and refreshed on resize: reading offsetHeight on every
 // scroll event would force layout. The range uses the same boxes as the CSS
-// (track height minus the sticky stage height), so it matches the anchors.
+// (track height minus the room of the sticky stage: its height and its negative
+// margin, the small viewport, however tall it is under a toolbar), so it matches the
+// anchors.
 let range = 0;
 
 function measure() {
   const track = document.getElementById(JOURNEY_TRACK_ID);
   const sticky = track?.querySelector<HTMLElement>("[data-journey-stage]");
-  range = track && sticky ? track.offsetHeight - sticky.offsetHeight : 0;
+  range =
+    track && sticky
+      ? track.offsetHeight -
+        sticky.offsetHeight -
+        parseFloat(getComputedStyle(sticky).marginBottom)
+      : 0;
 }
 
 /** Progress through the track: 0 when its top meets the viewport top, 1 at the end of its range. */
