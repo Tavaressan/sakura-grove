@@ -1,0 +1,585 @@
+diff --git i/src/components/experience/scene/Character.tsx w/src/components/experience/scene/Character.tsx
+index 08afbe6..62d5f47 100644
+--- i/src/components/experience/scene/Character.tsx
++++ w/src/components/experience/scene/Character.tsx
+@@ -1,6 +1,15 @@
+ import { useFrame, useLoader } from "@react-three/fiber";
+ import { useLayoutEffect, useRef } from "react";
+-import { Group, Mesh, SkinnedMesh } from "three";
++import {
++  Group,
++  Matrix4,
++  Mesh,
++  MeshStandardMaterial,
++  SkinnedMesh,
++  Vector2,
++  Vector3,
++  type Material,
++} from "three";
+ import { drawnJourney } from "../camera/drawnJourney";
+ import { reportBytes } from "../runtime/loading";
+ import { motionPaused } from "../runtime/motion";
+@@ -13,6 +22,54 @@ import {
+ } from "./characterPlace";
+ import { CHARACTER_MODEL_URL } from "./layout";
+ import { ModelLoader } from "./ModelLoader";
++import { GUST_GLSL, WIND, windParts } from "./wind";
++
++// Spike #157: a barra do paletó e a bainha da calça ao vento, no vertex shader, depois do
++// skinning. A máscara sai da posição de repouso e da cor do vértice: marrom quente é o
++// paletó, cinza frio é a calça (paleta de build_character.py).
++const CLOTH = {
++  windLocal: { value: new Vector2() },
++  windOrigin: { value: new Vector2() },
++  clothFree: { value: 1 },
++};
++const CLOTH_GLSL = /* glsl */ `
++  {
++    vec3 tint = color.rgb;
++    float blazer = step(tint.b * 1.12, tint.r);
++    float trousers = step(tint.r * 1.02, tint.b);
++    float skirt = blazer * smoothstep(1.0, 0.80, position.y);
++    skirt *= skirt;
++    float hem = trousers * smoothstep(0.45, 0.08, position.y);
++    float g = gustAt(windOrigin);
++    float flap = windStrength * g * (0.7 + 0.3 * sin(windTime * 2.3 + position.x * 9.0));
++    float flutter = sin(windTime * 7.0 + position.x * 25.0 + position.z * 18.0);
++    vec3 push = vec3(windLocal.x, 0.0, windLocal.y);
++    float leeward = 0.5 + 0.5 * dot(normalize(normal), push);
++    transformed += push * clothFree * flap
++      * (skirt * (0.05 + 0.005 * flutter) + hem * leeward * (0.008 + 0.002 * flutter));
++    transformed.y += skirt * 0.012 * flap * clothFree;
++  }
++`;
++const toLocal = new Vector3();
++const inverse = new Matrix4();
++
++function windyCloth(cloth: MeshStandardMaterial) {
++  const material = cloth.clone();
++  material.onBeforeCompile = (shader) => {
++    Object.assign(shader.uniforms, WIND, CLOTH);
++    shader.vertexShader = shader.vertexShader
++      .replace("void main() {", `${GUST_GLSL}
++uniform vec2 windLocal;
++uniform vec2 windOrigin;
++uniform float clothFree;
++void main() {`)
++      .replace(
++        "#include <skinning_vertex>",
++        `#include <skinning_vertex>\n${CLOTH_GLSL}`,
++      );
++  };
++  return material;
++}
+ 
+ // The model is 1 unit = 1 m with its origin between the feet, so it needs no
+ // scaling. Bones, axes, clips and the hat: assets/blender/character/README.md.
+@@ -42,6 +99,27 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
+     onLoaded();
+   }, [scene, onLoaded]);
+ 
++  const body = useRef<SkinnedMesh | null>(null);
++  useLayoutEffect(() => {
++    if (!windParts().has("clothes")) return;
++    const swapped: [Mesh, Material][] = [];
++    scene.traverse((node) => {
++      if (!(node instanceof SkinnedMesh)) return;
++      const today = node.material as Material;
++      if (today.name !== "character-cloth") return;
++      if (!(today instanceof MeshStandardMaterial)) return;
++      swapped.push([node, today]);
++      node.material = windyCloth(today);
++      body.current = node;
++    });
++    return () =>
++      swapped.forEach(([node, today]) => {
++        (node.material as Material).dispose();
++        node.material = today;
++        body.current = null;
++      });
++  }, [scene]);
++
+   useLayoutEffect(() => {
+     const current = new CharacterAnimator(scene, animations);
+     animator.current = current;
+@@ -68,6 +146,18 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
+     animator.current?.setStill(motionPaused());
+     animator.current?.play(state);
+     animator.current?.update(delta);
++    if (body.current) {
++      // O vento do mundo nos eixos dele, e onde ele está, para a rajada.
++      const d = WIND.windDir.value;
++      toLocal.set(d.x, 0, d.y).transformDirection(
++        inverse.copy(body.current.matrixWorld).invert(),
++      );
++      CLOTH.windLocal.value.set(toLocal.x, toLocal.z).normalize();
++      body.current.getWorldPosition(toLocal);
++      CLOTH.windOrigin.value.set(toLocal.x, toLocal.z);
++      // Deitado, a roupa está no chão: quase não se move.
++      CLOTH.clothFree.value = state === "LyingDown" ? 0.3 : 1;
++    }
+   });
+ 
+   return (
+diff --git i/src/components/experience/scene/Environment.tsx w/src/components/experience/scene/Environment.tsx
+index aee0c3f..aca529a 100644
+--- i/src/components/experience/scene/Environment.tsx
++++ w/src/components/experience/scene/Environment.tsx
+@@ -1,12 +1,80 @@
+ import { useLoader } from "@react-three/fiber";
+ import { useLayoutEffect } from "react";
+-import { Mesh, MeshBasicMaterial } from "three";
++import type { Object3D } from "three";
++import { InstancedMesh, Mesh, MeshBasicMaterial, type Material } from "three";
+ import { reportBytes } from "../runtime/loading";
+ import type { QualityProfile } from "../runtime/quality";
+ import { ENVIRONMENT_MODEL_URL } from "./layout";
+ import { ModelLoader } from "./ModelLoader";
+ import { useDusk } from "./dusk";
+ import { thinInstances } from "./thinInstances";
++import { GUST_GLSL, WIND, windParts } from "./wind";
++
++// Spike #157: folhagem ao vento. Metros que o topo de cada instância anda numa rajada
++// forte; "rigid" move a instância inteira (as flores, presas a galhos que não se movem:
++// por isso milímetros). Os grupos com pedúnculo (_Stalked) ficam parados.
++const SWAY: Record<string, { amp: number; rigid?: boolean }> = {
++  Grass_Short: { amp: 0.05 },
++  Grass_Tall: { amp: 0.08 },
++  Shore_Reeds: { amp: 0.1 },
++  Undergrowth_Bushes: { amp: 0.02 },
++  Trees_Near_Leaves: { amp: 0.025, rigid: true },
++  TreeLine_Spreading: { amp: 0.12 },
++  TreeLine_Round: { amp: 0.12 },
++  TreeLine_Tall: { amp: 0.15 },
++  Sakura_Hero_Blossoms: { amp: 0.004, rigid: true },
++  Sakura_LowBranch_Blossoms: { amp: 0.004, rigid: true },
++  Sakura_Grove_Blossoms: { amp: 0.006, rigid: true },
++};
++const SWAY_GLSL = /* glsl */ `
++  vec4 mvPosition = vec4(transformed, 1.0);
++  mvPosition = instanceMatrix * mvPosition;
++  vec4 windWorld = modelMatrix * mvPosition;
++  vec2 root = (modelMatrix * instanceMatrix[3]).xz;
++  float rise = swayRigid > 0.5 ? 1.0 : pow(clamp(transformed.y / swayHeight, 0.0, 1.0), 2.0);
++  float g = gustAt(root);
++  float wave = sin(windTime * 1.9 + root.x * 1.3 + root.y * 0.7);
++  float tremble = sin(windTime * 6.0 + root.x * 17.0 + root.y * 11.0);
++  windWorld.xz += windStrength * swayAmp * rise * g
++    * (windDir * (0.6 + 0.4 * wave) + vec2(-windDir.y, windDir.x) * 0.25 * tremble);
++  mvPosition = viewMatrix * windWorld;
++  gl_Position = projectionMatrix * mvPosition;
++`;
++
++function swaying(today: Material, amp: number, height: number, rigid: boolean) {
++  const material = today.clone();
++  material.onBeforeCompile = (shader) => {
++    Object.assign(shader.uniforms, WIND, {
++      swayAmp: { value: amp },
++      swayHeight: { value: height },
++      swayRigid: { value: rigid ? 1 : 0 },
++    });
++    shader.vertexShader = shader.vertexShader
++      .replace(
++        "void main() {",
++        `${GUST_GLSL}\nuniform float swayAmp;\nuniform float swayHeight;\nuniform float swayRigid;\nvoid main() {`,
++      )
++      .replace("#include <project_vertex>", SWAY_GLSL);
++  };
++  return material;
++}
++
++function windyFoliage(scene: Object3D) {
++  const undo: (() => void)[] = [];
++  scene.traverse((node) => {
++    const sway = SWAY[node.name];
++    if (!sway || !(node instanceof InstancedMesh)) return;
++    const today = node.material as Material;
++    node.geometry.computeBoundingBox();
++    const height = Math.max(node.geometry.boundingBox?.max.y ?? 1, 0.01);
++    node.material = swaying(today, sway.amp, height, Boolean(sway.rigid));
++    undo.push(() => {
++      (node.material as Material).dispose();
++      node.material = today;
++    });
++  });
++  return () => undo.forEach((restore) => restore());
++}
+ 
+ // Nodes, instances and budget: docs/review/m02/environment/README.md.
+ const CASTS_SHADOW = /^Sakura_Hero_/;
+@@ -35,7 +103,12 @@ export function Environment({
+       if (node.material instanceof MeshBasicMaterial) node.material.fog = false;
+     });
+     onLoaded();
+-    return thinInstances(scene, quality.environment);
++    const thinned = thinInstances(scene, quality.environment);
++    const swayed = windParts().has("foliage") ? windyFoliage(scene) : () => {};
++    return () => {
++      swayed();
++      thinned();
++    };
+   }, [scene, quality, onLoaded]);
+ 
+   useDusk(scene);
+diff --git i/src/components/experience/scene/Petals.tsx w/src/components/experience/scene/Petals.tsx
+new file mode 100644
+index 0000000..515b575
+--- /dev/null
++++ w/src/components/experience/scene/Petals.tsx
+@@ -0,0 +1,145 @@
++// Spike #157: pétalas caindo ao longo da jornada. Protótipo; não é código de produção.
++import { useFrame } from "@react-three/fiber";
++import { useEffect, useMemo } from "react";
++import {
++  BufferAttribute,
++  DoubleSide,
++  InstancedBufferAttribute,
++  InstancedBufferGeometry,
++  Mesh,
++  MeshStandardMaterial,
++  Vector3,
++} from "three";
++import { drawnJourney } from "../camera/drawnJourney";
++import type { QualityProfile } from "../runtime/quality";
++import { atTimeOfDay } from "./dusk";
++import { timeOfDay } from "./timeOfDay";
++import { GUST_GLSL, WIND } from "./wind";
++
++/** Pétalas por perfil. O volume que as contém segue a câmera, então a densidade é a mesma em toda vista. */
++export const PETAL_COUNT = { desktop: 700, mobile: 300 } as const;
++const BOX = new Vector3(10, 6, 10);
++/** Metros à frente da câmera onde fica o centro do volume. */
++const AHEAD = 3.5;
++
++const PETAL_GLSL = /* glsl */ `
++attribute vec4 seed;
++uniform vec3 boxCenter;
++uniform vec3 boxSize;
++uniform float presence;
++uniform float petalSize;
++mat3 aroundAxis(vec3 a, float r) {
++  float s = sin(r), c = cos(r), k = 1.0 - c;
++  return mat3(
++    c + a.x * a.x * k, a.y * a.x * k + a.z * s, a.z * a.x * k - a.y * s,
++    a.x * a.y * k - a.z * s, c + a.y * a.y * k, a.z * a.y * k + a.x * s,
++    a.x * a.z * k + a.y * s, a.y * a.z * k - a.x * s, c + a.z * a.z * k);
++}
++`;
++
++// Tudo é função do tempo do vento e da semente: parado o relógio, as pétalas param.
++const PLACE_GLSL = /* glsl */ `
++  float t = windTime;
++  vec3 start = seed.xyz * boxSize;
++  // Deriva: a integral da parte lenta de gustAt, com a fase do ponto de partida.
++  float tp = t - dot(start.xz, windDir) / 2.5;
++  float push = windStrength * (0.9 * t + 1.4 * (0.5 * tp - 0.81 * cos(tp * 0.37)));
++  float fall = mix(0.32, 0.55, seed.w);
++  vec3 p = start + vec3(windDir.x * push, -fall * t, windDir.y * push);
++  p += vec3(sin(t * 1.7 + seed.x * 40.0), 0.0, cos(t * 1.3 + seed.y * 40.0)) * 0.12;
++  vec3 lo = boxCenter - 0.5 * boxSize;
++  p = lo + mod(p - lo, boxSize);
++  vec3 edge = min(p - lo, lo + boxSize - p) / boxSize;
++  float fade = smoothstep(0.0, 0.08, min(edge.x, min(edge.y, edge.z)));
++  // Perto demais da câmera uma pétala tomaria a tela: some antes.
++  float near = smoothstep(0.35, 0.9, distance(p, cameraPosition));
++  float shown = step(fract(seed.w * 7.31), presence);
++  float size = petalSize * (0.7 + 0.6 * fract(seed.z * 13.7)) * fade * near * shown;
++  mat3 spin = aroundAxis(normalize(seed.xyz - 0.5 + 0.001), t * (1.5 + 2.0 * seed.w) + seed.x * 6.28);
++`;
++
++const uniforms = {
++  ...WIND,
++  boxCenter: { value: new Vector3() },
++  boxSize: { value: BOX.clone() },
++  presence: { value: 1 },
++  petalSize: { value: 0.014 },
++};
++
++function petalMesh(count: number) {
++  const geometry = new InstancedBufferGeometry();
++  // O losango das pétalas caídas (petal() em build_grove.py), com 2 de comprimento: a
++  // 0.014 dá 2.8 cm, o dobro de uma pétala real, para ler na tela.
++  geometry.setAttribute(
++    "position",
++    new BufferAttribute(
++      new Float32Array([-1, 0, 0, 0, 0.2, -0.6, 1, 0, 0, 0, 0.12, 0.6]),
++      3,
++    ),
++  );
++  geometry.setAttribute(
++    "normal",
++    new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3),
++  );
++  geometry.setIndex([0, 3, 2, 0, 2, 1]);
++  const seeds = new Float32Array(count * 4);
++  // Sementes fixas: a mesma visita desenha as mesmas pétalas.
++  let s = 157;
++  const next = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
++  for (let i = 0; i < seeds.length; i++) seeds[i] = next();
++  geometry.setAttribute("seed", new InstancedBufferAttribute(seeds, 4));
++  geometry.instanceCount = count;
++
++  const material = new MeshStandardMaterial({
++    color: "#f6d3dd",
++    roughness: 0.8,
++    side: DoubleSide,
++  });
++  material.onBeforeCompile = (shader) => {
++    Object.assign(shader.uniforms, uniforms);
++    shader.vertexShader = shader.vertexShader
++      .replace("void main() {", `${GUST_GLSL}${PETAL_GLSL}\nvoid main() {`)
++      .replace(
++        "#include <beginnormal_vertex>",
++        `${PLACE_GLSL}\n  vec3 objectNormal = spin * normal;`,
++      )
++      .replace(
++        "#include <begin_vertex>",
++        "vec3 transformed = p + spin * (position * size);",
++      );
++  };
++  const mesh = new Mesh(geometry, material);
++  mesh.frustumCulled = false; // o shader é quem as põe no lugar
++  return mesh;
++}
++
++const forward = new Vector3();
++
++/** Pétalas caindo ao redor da câmera, levadas pelo vento (wind.ts). Uma draw call. */
++export function Petals({ quality }: { quality: QualityProfile }) {
++  const mesh = useMemo(
++    () => petalMesh(PETAL_COUNT[quality.id]),
++    [quality],
++  );
++  useEffect(
++    () => () => {
++      mesh.geometry.dispose();
++      (mesh.material as MeshStandardMaterial).dispose();
++    },
++    [mesh],
++  );
++  useFrame(({ camera }) => {
++    camera.getWorldDirection(forward);
++    uniforms.boxCenter.value
++      .copy(camera.position)
++      .addScaledVector(forward, AHEAD);
++    // Menos pétalas na hora dourada e quase nenhuma à noite, sob as estrelas.
++    uniforms.presence.value = atTimeOfDay(
++      timeOfDay(drawnJourney()),
++      1,
++      0.8,
++      0.2,
++    );
++  });
++  return <primitive object={mesh} />;
++}
+diff --git i/src/components/experience/scene/SakuraGroveScene.tsx w/src/components/experience/scene/SakuraGroveScene.tsx
+index e512414..6220062 100644
+--- i/src/components/experience/scene/SakuraGroveScene.tsx
++++ w/src/components/experience/scene/SakuraGroveScene.tsx
+@@ -1,4 +1,7 @@
++import { useFrame } from "@react-three/fiber";
+ import { useCallback, useState } from "react";
++import { drawnJourney } from "../camera/drawnJourney";
++import { motionPaused } from "../runtime/motion";
+ import type { NamedDomain } from "../constellations/skyNames";
+ import type { QualityProfile } from "../runtime/quality";
+ import { Bird } from "./Bird";
+@@ -8,7 +11,18 @@ import { Environment } from "./Environment";
+ import { Haze } from "./Haze";
+ import { ModelBoundary } from "./ModelBoundary";
+ import { Stars } from "./Stars";
++import { Petals } from "./Petals";
+ import { Tanabata } from "./Tanabata";
++import { timeOfDay } from "./timeOfDay";
++import { advanceWind, windParts } from "./wind";
++
++/** Spike #157: o relógio do vento, antes de quem o lê. */
++function WindClock() {
++  useFrame((_, delta) => {
++    advanceWind(delta, motionPaused(), timeOfDay(drawnJourney()));
++  }, -1);
++  return null;
++}
+ 
+ type Props = {
+   /** Slugs of the projects that hang as papers, in order. */
+@@ -43,8 +57,11 @@ export function SakuraGroveScene({
+     setCharacterSettled(true);
+   }, [onModelSettled]);
+ 
++  const wind = windParts();
+   return (
+     <>
++      {wind.size > 0 && <WindClock />}
++      {wind.has("petals") && <Petals quality={quality} />}
+       <Haze />
+       <Daylight shadows={quality.shadows} />
+       <ModelBoundary name="Environment" onError={onError}>
+diff --git i/src/components/experience/scene/Tanabata.tsx w/src/components/experience/scene/Tanabata.tsx
+index 9565835..7d652f2 100644
+--- i/src/components/experience/scene/Tanabata.tsx
++++ w/src/components/experience/scene/Tanabata.tsx
+@@ -1,6 +1,13 @@
+ import { useFrame, useLoader } from "@react-three/fiber";
+ import { useLayoutEffect, useRef } from "react";
+-import { MathUtils, Mesh, Vector3, type Camera, type Object3D } from "three";
++import {
++  MathUtils,
++  Mesh,
++  Quaternion,
++  Vector3,
++  type Camera,
++  type Object3D,
++} from "three";
+ import { hasArrived } from "../camera/arrival";
+ import { drawnJourney } from "../camera/drawnJourney";
+ import { motionPaused } from "../runtime/motion";
+@@ -9,6 +16,7 @@ import { TANABATA_MODEL_URL } from "./layout";
+ import { ModelLoader } from "./ModelLoader";
+ import { revealedPaper } from "./revealedPaper";
+ import { thinInstances } from "./thinInstances";
++import { gustAt, WIND, windParts } from "./wind";
+ 
+ // Wind: the most a paper swings on its cord and turns around it, in radians.
+ const SWING = 0.045;
+@@ -48,6 +56,50 @@ function sway({ node, yaw }: Paper, index: number, time: number) {
+   );
+ }
+ 
++// Spike #157: o vento compartilhado empurra o papel para sotavento e o balança, com a
++// rajada chegando a cada papel conforme sua posição. Nunca passa dos máximos de hoje.
++const tilt = new Quaternion();
++const twist = new Quaternion();
++const axis = new Vector3();
++const UP = new Vector3(0, 1, 0);
++
++function windSway({ node, yaw }: Paper, index: number, time: number) {
++  const { x, z } = node.position;
++  const d = WIND.windDir.value;
++  const strength = WIND.windStrength.value;
++  const gust = gustAt(time, x, z);
++  const lag = time - (x * d.x + z * d.y) / 2.5;
++  const lean =
++    SWING * strength * (0.55 * gust + 0.45 * Math.sin(lag * 1.3 - index * 0.6));
++  // Girar em torno de (−dz, 0, dx) leva a ponta de baixo na direção do vento.
++  axis.set(-d.y, 0, d.x).normalize();
++  tilt.setFromAxisAngle(axis, lean);
++  twist.setFromAxisAngle(
++    UP,
++    yaw + TURN * strength * gust * Math.sin(time * 0.7 + index * 2.3),
++  );
++  node.quaternion.multiplyQuaternions(tilt, twist);
++}
++
++// Spike #157: quanto a base da folha se afasta, em pixels, de onde o link foi posto.
++const probe = { max: 0, sum: 0, frames: 0 };
++const atRest = new Vector3();
++const moved = new Vector3();
++function probeOffset(paper: Paper, camera: Camera, size: { height: number }) {
++  const { node } = paper;
++  atRest.set(node.position.x, node.position.y + paper.bottom, node.position.z);
++  moved.set(0, paper.bottom, 0);
++  node.updateMatrixWorld();
++  node.localToWorld(moved);
++  atRest.project(camera);
++  moved.project(camera);
++  const px = Math.hypot(atRest.x - moved.x, atRest.y - moved.y) * size.height / 2;
++  probe.max = Math.max(probe.max, px);
++  probe.sum += px;
++  probe.frames++;
++  (window as { __paperProbe?: typeof probe }).__paperProbe = probe;
++}
++
+ /** Over its current pose, calms a revealed paper and turns it around its cord. */
+ function turn(paper: Paper, seconds: number) {
+   const { node } = paper;
+@@ -160,9 +212,13 @@ export function Tanabata({
+     const still = motionPaused();
+     hung.current.forEach((paper, i) => {
+       if (still) paper.node.rotation.set(0, paper.yaw, 0);
++      else if (windParts().has("papers"))
++        windSway(paper, i, WIND.windTime.value);
+       else sway(paper, i, clock.elapsedTime);
+       turn(paper, still ? REVEAL_TIME : delta);
+       const edge = placeLink(paper, camera, size);
++      if (edge > 0 && location.search.includes("probe"))
++        probeOffset(paper, camera, size);
+       inView &&= edge > 0;
+       bottom = Math.max(bottom, edge);
+     });
+diff --git i/src/components/experience/scene/wind.ts w/src/components/experience/scene/wind.ts
+new file mode 100644
+index 0000000..4cfa524
+--- /dev/null
++++ w/src/components/experience/scene/wind.ts
+@@ -0,0 +1,70 @@
++// Spike #157: um vento só, que move papéis, pétalas, roupa e folhagem. Protótipo; não é
++// código de produção. Sem `?wind=` no endereço nada disto roda e a cena é a de hoje.
++import { Vector2 } from "three";
++import { atTimeOfDay } from "./dusk";
++
++export type WindPart = "papers" | "petals" | "clothes" | "foliage";
++const PARTS: readonly WindPart[] = ["papers", "petals", "clothes", "foliage"];
++
++let parts: ReadonlySet<WindPart> | undefined;
++
++/** Quais partes do protótipo estão ligadas: `?wind=all` ou `?wind=papers,petals`. */
++export function windParts(): ReadonlySet<WindPart> {
++  if (parts) return parts;
++  if (typeof window === "undefined") return new Set();
++  const asked = new URLSearchParams(window.location.search).get("wind");
++  const list = asked === "all" ? PARTS : (asked?.split(",") ?? []);
++  parts = new Set(PARTS.filter((p) => list.includes(p)));
++  return parts;
++}
++
++// Direção para onde o vento sopra, no plano XZ: quase +X. Nos eixos dele, junto ao caminho,
++// é para a frente e para a direita, então atravessa a tela tanto na abertura (câmera atrás
++// dele) quanto no perfil (câmera à direita), e de lado nos papéis e em Katawaredoki, que
++// olham para −Z. Um vento na linha de visão não se vê.
++const DIRECTION = new Vector2(1, -0.05).normalize();
++/** Metros por segundo com que uma rajada atravessa a cena. */
++const GUST_SPEED = 2.5;
++
++/** Os uniforms que todo shader do vento lê; a mesma conta roda em JS para os papéis. */
++export const WIND = {
++  windTime: { value: 0 },
++  windDir: { value: DIRECTION.clone() },
++  windStrength: { value: 0.6 },
++};
++
++/**
++ * Rajada de 0 a 1 num ponto (x, z), no tempo do vento: duas senoides lentas que andam na
++ * direção do vento, então a rajada chega antes ao que está a barlavento.
++ */
++export function gustAt(time: number, x: number, z: number) {
++  const t = time - (x * DIRECTION.x + z * DIRECTION.y) / GUST_SPEED;
++  return (
++    0.5 + 0.3 * Math.sin(t * 0.37) + 0.2 * Math.sin(t * 0.91 + 1.3) * Math.sin(t * 0.23)
++  );
++}
++
++/** A mesma função em GLSL, para os shaders. */
++export const GUST_GLSL = /* glsl */ `
++uniform float windTime;
++uniform vec2 windDir;
++uniform float windStrength;
++float gustAt(vec2 p) {
++  float t = windTime - dot(p, windDir) / ${GUST_SPEED.toFixed(2)};
++  return 0.5 + 0.3 * sin(t * 0.37) + 0.2 * sin(t * 0.91 + 1.3) * sin(t * 0.23);
++}
++`;
++
++/**
++ * Avança o relógio do vento. Parado (Pausar movimento, ou movimento reduzido), ele para
++ * onde está: tudo que o lê segura a pose, e uma vista parada desenha sempre o mesmo frame.
++ * A força segue a hora do dia: brisa à tarde, mais presente na hora dourada, calma à noite
++ * (docs/design/DESIGN_DIRECTION.md).
++ */
++export function advanceWind(delta: number, paused: boolean, timeOfDay: number) {
++  // Gancho de captura: um relógio fixo dá frames reprodutíveis.
++  const fixed = (window as { __windT?: number }).__windT;
++  if (fixed !== undefined) WIND.windTime.value = fixed;
++  else if (!paused) WIND.windTime.value += Math.min(delta, 0.1);
++  WIND.windStrength.value = atTimeOfDay(timeOfDay, 0.6, 1, 0.35);
++}
