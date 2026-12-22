@@ -1,0 +1,18 @@
+  bg-new-desktop Vitor Tavares  p95 7.98  max 7.94
+  bg-new-desktop Menu           p95 13.77  max 13.77
+bg-new-desktop     lowest 7.98 (Vitor Tavares)  median of links 11.70
+  bg-new-phone   Vitor Tavares  p95 7.68  max 7.56
+  bg-new-phone   Menu           p95 14.13  max 14.13
+bg-new-phone       lowest 7.68 (Vitor Tavares)  median of links 11.48
+  bg-new-small   Vitor Tavares  p95 7.55  max 7.44
+  bg-new-small   Menu           p95 14.10  max 14.10
+bg-new-small       lowest 7.55 (Vitor Tavares)  median of links 11.23
+  bg-today-desktop Vitor Tavares  p95 7.46  max 7.35
+  bg-today-desktop Menu           p95 13.75  max 13.75
+bg-today-desktop   lowest 7.46 (Vitor Tavares)  median of links 11.46
+  bg-today-phone Vitor Tavares  p95 9.22  max 9.09
+  bg-today-phone Menu           p95 14.10  max 14.01
+bg-today-phone     lowest 9.22 (Vitor Tavares)  median of links 12.07
+  bg-today-small Vitor Tavares  p95 8.40  max 8.27
+  bg-today-small Menu           p95 13.93  max 13.93
+bg-today-small     lowest 8.40 (Vitor Tavares)  median of links 11.67

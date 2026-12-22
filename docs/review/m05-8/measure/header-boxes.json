@@ -1,0 +1,146 @@
+{
+ "bg-today-desktop": [
+  {
+   "text": "Vitor Tavares",
+   "x": 48,
+   "y": 22,
+   "w": 107.5625,
+   "h": 32,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "20px",
+   "weight": "400"
+  },
+  {
+   "text": "Menu",
+   "x": 1282.21875,
+   "y": 16,
+   "w": 94.78125,
+   "h": 44,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "14.4px",
+   "weight": "400"
+  }
+ ],
+ "bg-today-phone": [
+  {
+   "text": "Vitor Tavares",
+   "x": 16,
+   "y": 22,
+   "w": 107.5625,
+   "h": 32,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "20px",
+   "weight": "400"
+  },
+  {
+   "text": "Menu",
+   "x": 279.21875,
+   "y": 16,
+   "w": 94.78125,
+   "h": 44,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "14.4px",
+   "weight": "400"
+  }
+ ],
+ "bg-today-small": [
+  {
+   "text": "Vitor Tavares",
+   "x": 16,
+   "y": 22,
+   "w": 107.5625,
+   "h": 32,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "20px",
+   "weight": "400"
+  },
+  {
+   "text": "Menu",
+   "x": 249.21875,
+   "y": 16,
+   "w": 94.78125,
+   "h": 44,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "14.4px",
+   "weight": "400"
+  }
+ ],
+ "bg-new-desktop": [
+  {
+   "text": "Vitor Tavares",
+   "x": 48,
+   "y": 22,
+   "w": 107.5625,
+   "h": 32,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "20px",
+   "weight": "400"
+  },
+  {
+   "text": "Menu",
+   "x": 1282.21875,
+   "y": 16,
+   "w": 94.78125,
+   "h": 44,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "14.4px",
+   "weight": "400"
+  }
+ ],
+ "bg-new-phone": [
+  {
+   "text": "Vitor Tavares",
+   "x": 16,
+   "y": 22,
+   "w": 107.5625,
+   "h": 32,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "20px",
+   "weight": "400"
+  },
+  {
+   "text": "Menu",
+   "x": 279.21875,
+   "y": 16,
+   "w": 94.78125,
+   "h": 44,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "14.4px",
+   "weight": "400"
+  }
+ ],
+ "bg-new-small": [
+  {
+   "text": "Vitor Tavares",
+   "x": 16,
+   "y": 22,
+   "w": 107.5625,
+   "h": 32,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "20px",
+   "weight": "400"
+  },
+  {
+   "text": "Menu",
+   "x": 249.21875,
+   "y": 16,
+   "w": 94.78125,
+   "h": 44,
+   "color": "rgb(246, 237, 226)",
+   "shadow": "none",
+   "size": "14.4px",
+   "weight": "400"
+  }
+ ]
+}
