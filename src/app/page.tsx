@@ -34,7 +34,16 @@ const WISHES = PROJECTS.map(({ slug, name, oneLiner }) => ({
   href: withBasePath(projectPath(slug)),
 }));
 
-const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+const COUNT_WORDS = [
+  "No",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+];
 /** The number of projects in words: the list decides it, never a literal. */
 const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
 
@@ -62,13 +71,14 @@ const CONSTELLATIONS = visibleDomains(TOOLS).map((domain) => ({
 }));
 const STARS = CONSTELLATIONS.map(({ domain, tools }) => ({
   domain,
-  tools: tools.map(({ slug, role }) => ({ slug, role })),
+  tools: tools.map(({ slug, role, name }) => ({ slug, role, name })),
 }));
 const TOOL_ENTRIES = CONSTELLATIONS.map(({ domain, tools }) => ({
   domain,
-  tools: tools.map(({ slug, name, usage, source, projects }) => ({
+  tools: tools.map(({ slug, name, role, usage, source, projects }) => ({
     slug,
     name,
+    main: role === "main",
     usage,
     projects: projects.map((p) => ({
       name: getProject(p)?.name ?? p,

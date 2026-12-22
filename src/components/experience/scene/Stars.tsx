@@ -17,12 +17,17 @@ import {
   type Texture,
 } from "three";
 import { CONSTELLATIONS_ID, toolStarId } from "../constellations/ids";
-import { targetSizes, type SkyDomain } from "../constellations/skyLayout";
+import { jitter, targetSizes } from "../constellations/skyLayout";
+import {
+  nameRegion,
+  skyNames,
+  type NamedDomain,
+} from "../constellations/skyNames";
 import type { QualityProfile } from "../runtime/quality";
 import { drawnStars } from "./dusk";
 import { isToolLit } from "./selectedTool";
 import { StarReflection } from "./StarReflection";
-import { SKY_RADIUS, starPlaces } from "./starPlaces";
+import { SKY_RADIUS, skyRect, starPlaces } from "./starPlaces";
 
 /** World size of a star's glow: the main tools are the brighter stars (D13). */
 const SIZE = { main: 5.2, supporting: 3.6 };
@@ -37,6 +42,17 @@ const LINE_LIT = 0.7;
 const BRIGHTEN_TIME = 0.4;
 /** Size of a background star, px. */
 const DOT = 1.6;
+
+/**
+ * No two stars alike: each is a little larger or smaller, and a little dimmer, than its
+ * role says, by amounts that stay the same for a tool on every visit.
+ */
+const varied = (slug: string, role: "main" | "supporting") => ({
+  size: SIZE[role] * (1 + 0.22 * jitter(slug, 3)),
+  tint: DIM[role]
+    .clone()
+    .multiplyScalar(0.86 + 0.14 * ((jitter(slug, 4) + 1) / 2)),
+});
 
 /** A soft round glow, bright in the middle: every star is one. */
 let glowTexture: Texture | null = null;
@@ -65,6 +81,15 @@ type Star = {
   /** The list item of its button, which the variables are set on. */
   item: HTMLElement | null;
   /** Where its button was last placed, px (rounded). */
+  x: number;
+  y: number;
+};
+/** A name written in the sky: its element follows its anchor star. */
+type Label = {
+  el: HTMLElement;
+  anchor: string;
+  dx: number;
+  dy: number;
   x: number;
   y: number;
 };
@@ -185,13 +210,15 @@ function usePrecisePointer() {
  * around them. The scene holds no tool text: it places each button of the
  * #constellations list over its star, and a star and its constellation's lines
  * brighten while its tool is pointed at or selected (scene/selectedTool.ts). The lake
- * mirrors them (StarReflection.tsx).
+ * mirrors them (StarReflection.tsx). The names are page text too: the list holds the
+ * elements of the domains and of the main tools, and this places the ones that fit
+ * (constellations/skyNames.ts), each following its star, as sharp as the page.
  */
 export function Stars({
   constellations,
   quality,
 }: {
-  constellations: readonly SkyDomain[];
+  constellations: readonly NamedDomain[];
   /** How many background stars to draw, and how the lake mirrors them. */
   quality: QualityProfile;
 }) {
@@ -210,6 +237,22 @@ export function Stars({
         targetSizes(precise),
       ),
     [constellations, size.width, size.height, header, precise],
+  );
+  // Which names fit at this size, and where, from the star they follow.
+  const names = useMemo(
+    () =>
+      sky
+        ? skyNames(
+            constellations,
+            sky,
+            nameRegion(
+              skyRect(size.width, size.height, header),
+              size.width,
+              size.height,
+            ),
+          )
+        : [],
+    [constellations, sky, size.width, size.height, header],
   );
   const roles = useMemo(
     () =>
@@ -239,7 +282,7 @@ export function Stars({
     () =>
       (sky?.stars ?? []).map(({ slug, position }) => {
         const role = roles.get(slug) ?? "supporting";
-        return { slug, position, size: SIZE[role], tint: DIM[role] };
+        return { slug, position, ...varied(slug, role) };
       }),
     [sky, roles],
   );
@@ -253,6 +296,8 @@ export function Stars({
   const points = useRef<PointsMaterial>(null);
   const shown = useRef<boolean | null>(null);
   const list = useRef<HTMLElement | null>(null);
+  const labels = useRef(new Map<string, Label>());
+  const shownOut = useRef(NaN);
 
   // One ref callback per star and per constellation, kept while the layout is.
   const starRefs = useMemo(
@@ -260,6 +305,7 @@ export function Stars({
       new Map(
         (sky?.stars ?? []).map(({ slug }) => {
           const role = roles.get(slug) ?? "supporting";
+          const { size, tint } = varied(slug, role);
           return [
             slug,
             (sprite: Sprite | null) => {
@@ -270,8 +316,8 @@ export function Stars({
               stars.current.set(slug, {
                 sprite,
                 slug,
-                size: SIZE[role],
-                dim: DIM[role],
+                size,
+                dim: tint,
                 glow: 0,
                 item:
                   document.getElementById(toolStarId(slug))?.parentElement ??
@@ -305,10 +351,19 @@ export function Stars({
     if (!sky || !section) return;
     const root = document.documentElement;
     const placed = stars.current;
+    const named = labels.current;
     list.current = section;
     root.dataset.stars = "lit";
     section.style.setProperty("--star-target", `${sky.size}px`);
     // The panels stay below the stars.
+    for (const { key, anchor, dx, dy } of names) {
+      const el = section.querySelector<HTMLElement>(
+        `[data-sky-name="${CSS.escape(key)}"]`,
+      );
+      if (!el) continue;
+      el.dataset.shown = "true";
+      named.set(key, { el, anchor, dx, dy, x: NaN, y: NaN });
+    }
     const lowest = Math.max(...sky.stars.map((s) => s.y)) + sky.size / 2;
     section.style.setProperty("--stars-bottom", `${lowest}px`);
     return () => {
@@ -317,11 +372,19 @@ export function Stars({
       section.style.removeProperty("--stars-bottom");
       // A remount (a lost context, a new layout) works it out again.
       delete section.dataset.inView;
+      for (const { el } of named.values()) {
+        delete el.dataset.shown;
+        el.style.removeProperty("--x");
+        el.style.removeProperty("--y");
+      }
+      named.clear();
+      section.style.removeProperty("--sky-out");
+      shownOut.current = NaN;
       list.current = null;
       shown.current = null;
       for (const star of placed.values()) star.x = star.y = NaN;
     };
-  }, [sky]);
+  }, [sky, names]);
 
   useFrame(({ camera, size }, delta) => {
     const out = drawnStars();
@@ -337,6 +400,23 @@ export function Stars({
         out * MathUtils.lerp(LINE_REST, LINE_LIT, l.glow);
     }
     if (points.current) points.current.opacity = out;
+    // The names fade in with the stars, and follow them.
+    for (const label of labels.current.values()) {
+      const star = stars.current.get(label.anchor);
+      if (!star || Number.isNaN(star.x)) continue;
+      const x = star.x + Math.round(label.dx);
+      const y = star.y + Math.round(label.dy);
+      if (x === label.x && y === label.y) continue;
+      label.x = x;
+      label.y = y;
+      label.el.style.setProperty("--x", x + "px");
+      label.el.style.setProperty("--y", y + "px");
+    }
+    const faded = Math.round(out * 100) / 100;
+    if (list.current && faded !== shownOut.current) {
+      shownOut.current = faded;
+      list.current.style.setProperty("--sky-out", String(faded));
+    }
     if (!list.current || inView === shown.current) return;
     shown.current = inView;
     list.current.dataset.inView = inView ? "true" : "false";
@@ -387,7 +467,7 @@ export function Stars({
             <spriteMaterial
               dispose={null}
               map={glow()}
-              color={DIM[role]}
+              color={varied(slug, role).tint}
               blending={AdditiveBlending}
               transparent
               depthWrite={false}

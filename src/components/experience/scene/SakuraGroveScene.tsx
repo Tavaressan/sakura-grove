@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import type { SkyDomain } from "../constellations/skyLayout";
+import type { NamedDomain } from "../constellations/skyNames";
 import type { QualityProfile } from "../runtime/quality";
 import { Bird } from "./Bird";
 import { Character } from "./Character";
@@ -14,7 +14,7 @@ type Props = {
   /** Slugs of the projects that hang as papers, in order. */
   papers: readonly string[];
   /** The tools that shine as stars, by constellation, in order. */
-  constellations: readonly SkyDomain[];
+  constellations: readonly NamedDomain[];
   quality: QualityProfile;
   /** Called with the name of each model once it has loaded, or failed to. */
   onModelSettled: (name: string) => void;

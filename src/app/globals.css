@@ -657,6 +657,11 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   margin-top: 1rem;
 }
 
+/* Written in the sky only while the stars shine there (below). */
+.sky-name {
+  display: none;
+}
+
 .constellation-name {
   margin: 1.25rem 0 0.5rem;
   font-family: var(--font-display);
@@ -883,6 +888,41 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     visibility: hidden;
     opacity: 0;
     transition-delay: 0s, 280ms;
+  }
+
+  /* The names written in the sky (scene/Stars.tsx puts them over the stars they follow,
+     as many as fit): light, with a dark halo, over the night. The buttons and the
+     headings already name them for assistive tech, so these are hidden from it. */
+  .sky-name[data-shown="true"] {
+    display: block;
+    position: absolute;
+    top: var(--y, -50vh);
+    left: var(--x, -50vw);
+    translate: -50% -50%;
+    opacity: var(--sky-out, 0);
+    color: var(--paper);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-shadow:
+      0 0 3px rgb(6 9 22 / 0.95),
+      0 0 8px rgb(6 9 22 / 0.8);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .sky-name.sky-domain[data-shown="true"] {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .constellations:not([data-in-view="true"]) .sky-name,
+  .constellations[data-left="true"] .sky-name {
+    opacity: 0;
   }
 
   /* Before the camera gets to the stars. Still focusable: that brings it there. */
