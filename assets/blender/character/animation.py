@@ -246,22 +246,38 @@ def breathe(p, b):
 
 
 def idle(t):
-    """Rests in POSE-003; once per loop drifts part of the way to POSE-002 and back."""
+    """POSE-003, livelier (spike #109): he breathes deeper, moves his weight to the left leg
+    and back, and looks around: the head goes first, the trunk follows."""
     a = 2 * math.pi * t / DURATION["Idle"]
-    shift = 0.16 * math.sin(a - 0.7)
-    p = stand(shift, shift * 0.55, shift * 0.25)
-    p.close("Left", RELAXED + fidget(a))
-    p.close("Right", RELAXED + fidget(a - 0.5, 2.0))
-    away = ease(t, 3.2, 5.0) * (1 - ease(t, 6.9, 9.0))  # POSE-002: head to the right, gaze up and left
-    look = ease(t, 2.9, 4.3) * (1 - ease(t, 6.6, 8.2))  # the head leads the body
-    sway = math.sin(2 * math.pi * t / DURATION["Idle"])
-    p.hips = Vector((-0.013 * away + 0.003 * sway, -0.0015 * away, 0.0))
-    p.turn(Hips=(0, 0, -1.0 * away), Spine=(0, 0.6 * sway, 1.4 * away), Chest=(0, 1.5 * away, 1.0 * away),
-           Neck=(-1.0 * look, 3.5 * look, 1.5 * look), Head=(-2.5 * look - 0.5 * sway, 6.0 * look, 3.5 * look),
-           LeftLowerArm=(-5 * away, 0, 0))
-    breathe(p, breath(t, DURATION["Idle"] / 3))
+    # Which leg carries him, from -1 (right) to 1 (left).
+    hips = track(t, (0, -0.85), (1.6, -0.95), (3.3, 0.80), (6.0, 0.95), (7.9, -0.75), (DURATION["Idle"], -0.85))
+    trunk = track(t, (0, -0.85), (1.9, -0.95), (3.7, 0.80), (6.2, 0.95), (8.3, -0.75), (DURATION["Idle"], -0.85))
+    p = stand(hips, 0.8 * trunk, 0.4 * trunk)
+    # A step of the weight dips in the middle: the knees give and take it back.
+    shifting = ease(t, 1.6, 2.4) * (1 - ease(t, 2.4, 3.3)) + ease(t, 6.0, 6.9) * (1 - ease(t, 6.9, 7.9))
+    p.hips += Vector((0.013 * hips, -0.007 * shifting, 0.004 * math.sin(a)))
+
+    # Glances: up to the blossoms on his left, then over the lake on his right.
+    def glance(late, left, right):
+        return track(t, (0, 0), (0.7 + late, 0), (1.25 + 2 * late, left), (3.1 + late, left), (4.0 + 2 * late, 0.15 * right),
+                     (4.6 + late, 0.15 * right), (5.3 + 2 * late, right), (7.3 + late, right), (8.6 + late, 0), (DURATION["Idle"], 0))
+
+    yaw = glance(0.12, 15, -17)
+    pitch = glance(0.12, -7, 2)
+    p.turn(Neck=(0.35 * pitch, 0.35 * yaw, 0), Head=(0.65 * pitch, 0.65 * yaw, 0.16 * yaw),
+           Chest=(0, 0.22 * glance(0.45, 15, -17), 0))
+
+    b = breath(t, DURATION["Idle"] / 3)
+    breathe(p, 1.7 * b)
+    p.hips.y -= 0.0015 * b
+    # The arms settle after the weight; the hands open and close a little.
+    settle = track(t, (0, 0), (2.2, 0), (3.8, 1), (6.6, 1), (8.4, 0), (DURATION["Idle"], 0))
+    p.turn(LeftUpperArm=(-2.5 * settle, 0, 1.5 * settle), LeftLowerArm=(-7 * settle, -5 * settle, 0),
+           RightUpperArm=(2.0 * settle, 0, 0), RightLowerArm=(-5 * (1 - settle), 0, 0))
+    p.close("Left", RELAXED + fidget(a, 6.0))
+    p.close("Right", RELAXED + fidget(a - 0.8, 5.0))
     plant_feet(p)
-    p.lids(blink(t, 2.7, 6.5))
+    p.lids(blink(t, 0.85, 3.75, 4.05, 5.0, 8.1))
     return p
 
 

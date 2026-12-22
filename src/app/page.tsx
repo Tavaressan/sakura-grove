@@ -5,6 +5,7 @@ import {
   DESTINATIONS,
   DESTINATION_LABELS,
 } from "@/components/experience/camera/waypoints";
+import { SiteMenu } from "@/components/SiteMenu";
 import { Constellations } from "@/components/experience/constellations/Constellations";
 import { LoadingScreen } from "@/components/experience/runtime/LoadingScreen";
 import { LOADING_SCRIPT } from "@/components/experience/runtime/loadingScript";
@@ -54,7 +55,13 @@ const MODEL_BYTES = [
 ].reduce((sum, file) => sum + statSync(`public/models/${file}`).size, 0);
 
 // The last four are sections of their own, and the arrival is the track itself.
-const SECTIONS = ["arrival", "wishes", "companion", "constellations", "horizon"];
+const SECTIONS = [
+  "arrival",
+  "wishes",
+  "companion",
+  "constellations",
+  "horizon",
+];
 const ANCHORS = DESTINATIONS.filter((d) => !SECTIONS.includes(d.id));
 
 // Server Component: all essential identity and navigation is plain HTML.
@@ -71,37 +78,39 @@ export default function Home() {
         <a className="site-mark" href="#arrival">
           Vitor Tavares
         </a>
-        <nav aria-label="Primary">
-          <ul>
-            <li>
-              <a href="#arrival">Arrival</a>
-            </li>
-            <li>
-              <a href="#grove">The grove</a>
-            </li>
-            <li>
-              <a href="#profile">Profile view</a>
-            </li>
-            <li>
-              <a href="#wishes">The wishes</a>
-            </li>
-            <li>
-              <a href="#companion">Companion</a>
-            </li>
-            <li>
-              <a href="#katawaredoki">Katawaredoki</a>
-            </li>
-            <li>
-              <a href="#constellations">Constellations</a>
-            </li>
-            <li>
-              <a href="#horizon">Contact</a>
-            </li>
-            <li>
-              <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
-            </li>
-          </ul>
-        </nav>
+        <SiteMenu>
+          <nav aria-label="Primary">
+            <ul>
+              <li>
+                <a href="#arrival">Arrival</a>
+              </li>
+              <li className="scene-only">
+                <a href="#grove">The grove</a>
+              </li>
+              <li className="scene-only">
+                <a href="#profile">Profile view</a>
+              </li>
+              <li>
+                <a href="#wishes">The wishes</a>
+              </li>
+              <li>
+                <a href="#companion">Companion</a>
+              </li>
+              <li className="scene-only">
+                <a href="#katawaredoki">Katawaredoki</a>
+              </li>
+              <li>
+                <a href="#constellations">Constellations</a>
+              </li>
+              <li>
+                <a href="#horizon">Contact</a>
+              </li>
+              <li>
+                <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
+              </li>
+            </ul>
+          </nav>
+        </SiteMenu>
       </header>
       <main id="main">
         {/* One tall native-scroll track: the stage is sticky inside it and the
