@@ -50,10 +50,16 @@ test("the header is hidden only by CSS the script drives, never without it", () 
   );
 });
 
-test("the dark band at the top is gone: the name and the icon carry a shadow", () => {
+test("the dark band at the top is gone: a soft patch sits behind the name and behind the icon", () => {
   assert.doesNotMatch(css, /\.site-header::before/);
-  assert.match(css, /\.site-mark\s*\{[^}]*text-shadow/);
-  assert.match(css, /\.site-menu summary svg\s*\{[^}]*drop-shadow/);
+  assert.match(
+    css,
+    /\.site-mark::before,\s*\.site-menu summary::before\s*\{[^}]*blur\(/,
+  );
+  assert.match(
+    css,
+    /\.site-mark::before,\s*\.site-menu summary::before\s*\{[^}]*pointer-events:\s*none/,
+  );
 });
 
 test("the header is mounted by the page, and stays visible without script", () => {

@@ -1,0 +1,88 @@
+diff --git c/src/app/globals.css i/src/app/globals.css
+index 7bb7fdb..189f957 100644
+--- c/src/app/globals.css
++++ i/src/app/globals.css
+@@ -122,16 +122,34 @@ html[data-header="hidden"]
+   }
+ }
+ 
++/* The sky behind the name and the icon is bright: a soft dark patch behind each, only
++   as big as it, and no band across the width. It goes and comes with the header. */
++.site-mark::before,
++.site-menu summary::before {
++  content: "";
++  position: absolute;
++  z-index: -1;
++  background: rgb(23 26 23 / 0.76);
++  border-radius: 999px;
++  filter: blur(0.45rem);
++  pointer-events: none;
++}
++
++.site-mark::before {
++  inset: -0.2rem -0.7rem;
++}
++
++.site-menu summary::before {
++  inset: 0.25rem;
++}
++
+ .site-mark {
++  position: relative;
++  isolation: isolate;
+   font-family: var(--font-display);
+   font-size: 1.375rem;
+   font-weight: 600;
+   text-decoration: none;
+-  text-shadow:
+-    0 0 2px rgb(23 26 23 / 0.95),
+-    0 0 6px rgb(23 26 23 / 0.9),
+-    0 0 14px rgb(23 26 23 / 0.75),
+-    0 0 30px rgb(23 26 23 / 0.55);
+ }
+ 
+ /* A link that is the main action where it stands: a pill of paper, 44px tall. */
+@@ -194,6 +212,8 @@ html[data-scene="static"] .motion-toggle {
+ }
+ 
+ .site-menu summary {
++  position: relative;
++  isolation: isolate;
+   display: flex;
+   gap: 0.5rem;
+   align-items: center;
+@@ -221,10 +241,6 @@ html[data-scene="static"] .motion-toggle {
+   stroke: currentcolor;
+   stroke-width: 1.75;
+   stroke-linecap: round;
+-  filter: drop-shadow(0 0 2px rgb(23 26 23 / 0.95))
+-    drop-shadow(0 0 6px rgb(23 26 23 / 0.9))
+-    drop-shadow(0 0 14px rgb(23 26 23 / 0.75))
+-    drop-shadow(0 0 30px rgb(23 26 23 / 0.55));
+ }
+ 
+ .site-menu nav {
+diff --git c/src/components/headerRule.test.ts i/src/components/headerRule.test.ts
+index 55bb5c1..b2ad5c1 100644
+--- c/src/components/headerRule.test.ts
++++ i/src/components/headerRule.test.ts
+@@ -50,10 +50,16 @@ test("the header is hidden only by CSS the script drives, never without it", ()
+   );
+ });
+ 
+-test("the dark band at the top is gone: the name and the icon carry a shadow", () => {
++test("the dark band at the top is gone: a soft patch sits behind the name and behind the icon", () => {
+   assert.doesNotMatch(css, /\.site-header::before/);
+-  assert.match(css, /\.site-mark\s*\{[^}]*text-shadow/);
+-  assert.match(css, /\.site-menu summary svg\s*\{[^}]*drop-shadow/);
++  assert.match(
++    css,
++    /\.site-mark::before,\s*\.site-menu summary::before\s*\{[^}]*blur\(/,
++  );
++  assert.match(
++    css,
++    /\.site-mark::before,\s*\.site-menu summary::before\s*\{[^}]*pointer-events:\s*none/,
++  );
+ });
+ 
+ test("the header is mounted by the page, and stays visible without script", () => {

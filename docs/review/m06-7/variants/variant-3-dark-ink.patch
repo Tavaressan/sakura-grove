@@ -1,0 +1,148 @@
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 7bb7fdb..2675410 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -122,16 +122,19 @@ html[data-header="hidden"]
+   }
+ }
+ 
++/* In daylight the name and the icon go dark, over nothing; at night they are light. The
++   script follows the scene's time of day (HeaderVisibility.tsx). Without the scene or
++   the script, they stay light over the night background. */
++html[data-header-ink="dark"]:not([data-scene="static"])
++  :is(.site-mark, .site-menu summary) {
++  color: var(--night);
++}
++
+ .site-mark {
+   font-family: var(--font-display);
+   font-size: 1.375rem;
+   font-weight: 600;
+   text-decoration: none;
+-  text-shadow:
+-    0 0 2px rgb(23 26 23 / 0.95),
+-    0 0 6px rgb(23 26 23 / 0.9),
+-    0 0 14px rgb(23 26 23 / 0.75),
+-    0 0 30px rgb(23 26 23 / 0.55);
+ }
+ 
+ /* A link that is the main action where it stands: a pill of paper, 44px tall. */
+@@ -221,10 +224,6 @@ html[data-scene="static"] .motion-toggle {
+   stroke: currentcolor;
+   stroke-width: 1.75;
+   stroke-linecap: round;
+-  filter: drop-shadow(0 0 2px rgb(23 26 23 / 0.95))
+-    drop-shadow(0 0 6px rgb(23 26 23 / 0.9))
+-    drop-shadow(0 0 14px rgb(23 26 23 / 0.75))
+-    drop-shadow(0 0 30px rgb(23 26 23 / 0.55));
+ }
+ 
+ .site-menu nav {
+diff --git a/src/components/HeaderVisibility.tsx b/src/components/HeaderVisibility.tsx
+index f31eed2..cd5feae 100644
+--- a/src/components/HeaderVisibility.tsx
++++ b/src/components/HeaderVisibility.tsx
+@@ -2,18 +2,39 @@
+ 
+ import { useEffect } from "react";
+ 
+-import { HEADER_THRESHOLD, nextHeaderHidden } from "./headerRule";
++import { snapToWaypoint } from "./experience/camera/interpolate";
++import { readJourneyProgress } from "./experience/scroll/journeyProgress";
++import { timeOfDay } from "./experience/scene/timeOfDay";
++import {
++  HEADER_THRESHOLD,
++  headerInkIsDark,
++  nextHeaderHidden,
++} from "./headerRule";
+ 
+-// Sets data-header on the root ("hidden" or absent); the CSS does the rest. No state:
+-// a scroll event only writes the attribute when it changes. Without script it never runs,
+-// so the header stays visible.
++// Sets data-header on the root ("hidden" or absent) and data-header-ink ("dark" or
++// absent); the CSS does the rest. No state: a scroll event only writes an attribute
++// when it changes. Without script neither exists, so the header stays visible and light.
+ export function HeaderVisibility() {
+   useEffect(() => {
+     const root = document.documentElement;
++    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+     let lastY = window.scrollY;
+     let hidden = false;
++    let dark = false;
++
++    const updateInk = () => {
++      const p = readJourneyProgress();
++      const next = headerInkIsDark(
++        timeOfDay(reduced.matches ? snapToWaypoint(p) : p),
++      );
++      if (next === dark) return;
++      dark = next;
++      if (dark) root.dataset.headerInk = "dark";
++      else delete root.dataset.headerInk;
++    };
+ 
+     const onScroll = () => {
++      updateInk();
+       const y = window.scrollY;
+       if (Math.abs(y - lastY) < HEADER_THRESHOLD && y > 0) return;
+       const atEnd =
+@@ -26,10 +47,14 @@ export function HeaderVisibility() {
+       else delete root.dataset.header;
+     };
+ 
++    updateInk();
+     window.addEventListener("scroll", onScroll, { passive: true });
++    window.addEventListener("resize", updateInk, { passive: true });
+     return () => {
+       window.removeEventListener("scroll", onScroll);
++      window.removeEventListener("resize", updateInk);
+       delete root.dataset.header;
++      delete root.dataset.headerInk;
+     };
+   }, []);
+ 
+diff --git a/src/components/headerRule.test.ts b/src/components/headerRule.test.ts
+index 55bb5c1..e628ab4 100644
+--- a/src/components/headerRule.test.ts
++++ b/src/components/headerRule.test.ts
+@@ -5,6 +5,7 @@ import { test } from "node:test";
+ import {
+   HEADER_THRESHOLD,
+   HEADER_TOP_ZONE,
++  headerInkIsDark,
+   nextHeaderHidden,
+ } from "./headerRule";
+ 
+@@ -50,10 +51,15 @@ test("the header is hidden only by CSS the script drives, never without it", ()
+   );
+ });
+ 
+-test("the dark band at the top is gone: the name and the icon carry a shadow", () => {
++test("the dark band at the top is gone: the ink goes dark over the daylight sky", () => {
+   assert.doesNotMatch(css, /\.site-header::before/);
+-  assert.match(css, /\.site-mark\s*\{[^}]*text-shadow/);
+-  assert.match(css, /\.site-menu summary svg\s*\{[^}]*drop-shadow/);
++  assert.match(
++    css,
++    /html\[data-header-ink="dark"\]:not\(\[data-scene="static"\]\)\s+:is\(\.site-mark, \.site-menu summary\)\s*\{\s*color:\s*var\(--night\)/,
++  );
++  assert.equal(headerInkIsDark(0), true);
++  assert.equal(headerInkIsDark(0.5), true);
++  assert.equal(headerInkIsDark(1), false);
+ });
+ 
+ test("the header is mounted by the page, and stays visible without script", () => {
+diff --git a/src/components/headerRule.ts b/src/components/headerRule.ts
+index c8f2add..f2125e7 100644
+--- a/src/components/headerRule.ts
++++ b/src/components/headerRule.ts
+@@ -17,3 +17,9 @@ export function nextHeaderHidden({ hidden, y, lastY, atEnd }: HeaderInput) {
+   if (Math.abs(delta) < HEADER_THRESHOLD) return hidden;
+   return delta > 0;
+ }
++
++/** Time of day (0 afternoon, 1 night) from which the header's ink turns light. */
++export const INK_LIGHT_FROM = 0.75;
++
++/** Dark ink over the daylight sky, light over the night: follows the scene's time of day. */
++export const headerInkIsDark = (time: number) => time < INK_LIGHT_FROM;
