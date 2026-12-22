@@ -64,6 +64,9 @@ export function CaseStudy({ project }: { project: Project }) {
     <article aria-labelledby={titleId} className="case-study">
       <header>
         <h1 id={titleId}>{project.name}</h1>
+        <p className="case-study-facts">
+          {[project.summary.role, project.summary.technologies, project.summary.status].join(" · ")}
+        </p>
         <p className="one-liner">{project.oneLiner}</p>
         <p>
           {primary?.url ? (

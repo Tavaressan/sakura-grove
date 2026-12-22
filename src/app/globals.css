@@ -8,8 +8,9 @@
   --sunlight: #d8a66a;
   --mist: #e8e5dd;
   --night: #171a17;
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Served by the site (next/font in layout.tsx), with metric-matched fallbacks. */
+  --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * {
@@ -111,8 +112,62 @@ html[data-scene="static"] .site-header {
 
 .site-mark {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.375rem;
+  font-weight: 600;
   text-decoration: none;
+}
+
+/* A link that is the main action where it stands: a pill of paper, 44px tall. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--bark);
+  font-weight: 600;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+.button:hover {
+  background: var(--mist);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 3px;
+}
+
+/* Pause motion / Play motion (MotionToggle.tsx): discreet, but 44px tall. */
+.motion-toggle {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.motion-toggle:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 3px;
+}
+
+/* No scene, nothing to pause; no script, no button that works. */
+html[data-scene="static"] .motion-toggle {
+  display: none;
+}
+
+@media (scripting: none) {
+  .motion-toggle {
+    display: none;
+  }
 }
 
 /* The index, folded: a button at the top right opens the list under it. A <details>,
@@ -291,7 +346,7 @@ html[data-scene="static"] {
   margin: 0;
   font-family: var(--font-display);
   font-size: 2rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -323,7 +378,8 @@ html[data-scene="static"] {
 .wish-paper {
   scroll-margin-top: 10rem;
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 1.5rem;
+  font-weight: 600;
 }
 
 /* The whole slip is the link. */
@@ -404,9 +460,23 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     width: max(var(--w, 0px), 2.75rem);
     height: var(--h, 0);
     translate: -50% 0;
+    /* The name, along the paper, as large as its width and its length allow; it
+       narrows as the paper turns (--face, from Tanabata.tsx). */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    text-indent: 100vw;
+    writing-mode: vertical-rl;
     white-space: nowrap;
+    color: var(--bark);
+    font-size: min(
+      var(--w, 0px) * 0.6,
+      var(--h, 0px) * 1.9 / var(--chars, 10)
+    );
+    line-height: 1;
+    text-decoration: none;
+    scale: var(--face, 1) 1;
+    transition: color 280ms ease;
   }
 
   .wish-paper::after {
@@ -441,6 +511,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   .wishes-intro {
     --width: min(18rem, 100vw - 2rem);
     text-align: center;
+    text-wrap: balance;
   }
 
   .wish-card {
@@ -469,7 +540,8 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   .wish-name {
     display: block;
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: 1.625rem;
+    font-weight: 600;
     line-height: 1.2;
   }
 
@@ -487,7 +559,13 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     transition-delay: 0s, 0s, 280ms;
   }
 
-  /* Before the camera gets to the papers. Still focusable: that brings it there. */
+  /* Before the camera gets to the papers. Still focusable: that brings it there. The
+     names wait too: on the way the papers pass behind the blossoms, which the names,
+     laid over the scene, would not. */
+  .wishes:not([data-in-view="true"]) .wish-paper {
+    color: transparent;
+  }
+
   .wishes:not([data-in-view="true"]) :is(.wishes-intro, .wish-card),
   .wishes:not([data-in-view="true"]) .wish::before {
     opacity: 0;
@@ -559,7 +637,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   margin: 0;
   font-family: var(--font-display);
   font-size: 2rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -582,8 +660,8 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
 .constellation-name {
   margin: 1.25rem 0 0.5rem;
   font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 500;
+  font-size: 1.5rem;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -608,8 +686,8 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
 .tool-panel h4 {
   margin: 0 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 500;
+  font-size: 1.625rem;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -905,13 +983,6 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   text-shadow: 0 1px 12px rgb(23 26 23 / 0.6);
 }
 
-.eyebrow {
-  margin: 0;
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .hero-copy h1 {
   margin: 0.25rem 0 0.75rem;
   font-family: var(--font-display);
@@ -923,6 +994,91 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 .lede {
   margin: 0;
   font-size: 1.1rem;
+  text-wrap: pretty;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+.hero-actions a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* The quiet views (page.tsx): a line each, like a film's title card, while the camera
+   rests there (JourneyCaptions.tsx names the view). Faded, not hidden, so that assistive
+   tech reads them in order. Not without the scene: those views are not there. */
+.journey-caption {
+  position: fixed;
+  bottom: clamp(2rem, 9svh, 5rem);
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  translate: -50% 0;
+  margin: 0;
+  padding: 1.25rem 3rem;
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 12px rgb(23 26 23 / 0.6);
+  text-wrap: balance;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+
+/* Its scrim: a band with soft edges, dark all over the text. */
+.journey-caption::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.25rem 1rem;
+  border-radius: 999px;
+  background: rgb(23 26 23 / 0.8);
+  filter: blur(12px);
+}
+
+@media (max-width: 40rem) {
+  .journey-caption {
+    padding: 1rem 1.5rem;
+  }
+
+  .journey-caption::before {
+    inset: 0.25rem 0.5rem;
+  }
+}
+
+html[data-caption="grove"]:has(.scene-stage[data-ready="true"])
+  .journey-caption[data-caption="grove"],
+html[data-caption="profile"]:has(.scene-stage[data-ready="true"])
+  .journey-caption[data-caption="profile"] {
+  opacity: 1;
+}
+
+html[data-scene="static"] .journey-caption {
+  display: none;
+}
+
+@media (scripting: none) {
+  .journey-caption {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-caption {
+    transition-duration: 160ms;
+  }
 }
 
 .scene-stage {
@@ -980,28 +1136,38 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 .horizon h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 2rem;
-  line-height: 1.2;
-}
-
-.horizon-content p {
-  margin: 0.75rem 0 0;
-}
-
-.horizon-content .horizon-note {
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-weight: 600;
+  font-size: 2.25rem;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 /* The contact links: touch targets of at least 44 px, side by side where they fit. */
 .contact-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.25rem;
-  margin: 0.25rem 0 0;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
+}
+
+/* The bird's credit (its licence asks for it) and the source, apart and small, and the
+   motion button. */
+.horizon-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+.horizon-credit {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
 }
 
 .contact-links a {
@@ -1092,14 +1258,12 @@ html[data-scene="static"] .horizon-content {
     font-size: 1.75rem;
   }
 
-  .horizon-content p {
-    margin-top: 0.4rem;
-    font-size: 0.9375rem;
+  .contact-links {
+    margin-top: 0.75rem;
   }
 
-  .horizon-content .horizon-note {
-    font-size: 0.8125rem;
-    line-height: 1.45;
+  .horizon-foot {
+    margin-top: 0.5rem;
   }
 
   html:has(.scene-stage[data-ready="true"]) .horizon-content::before {
@@ -1132,7 +1296,7 @@ html[data-scene="static"] .horizon-content {
 }
 
 /* The copy stays where it is and fades over the first screen of scroll, instead of
-   going up with the track. It takes no pointer events (it has no controls) and stays in
+   going up with the track. Only its links take pointer events (below), and it stays in
    the document for assistive tech. Without scroll-driven animations, without the
    scene (no WebGL, no script) or on a short window (a phone on its side, zoom of 200%
    or more: fixed, taller copy would be cut off) it keeps the old place and scrolls
@@ -1146,12 +1310,28 @@ html[data-scene="static"] .horizon-content {
       animation-timeline: scroll(root block);
       animation-range: 0 100svh;
     }
+
+    /* Its links do take it, until the copy has faded halfway: then they go, so that
+       neither the pointer nor the focus lands on them unseen. */
+    html:not([data-scene="static"]) .hero-actions {
+      pointer-events: auto;
+      animation: hero-actions-leave linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100svh;
+    }
   }
 }
 
 @keyframes hero-copy-fade {
   to {
     opacity: 0;
+  }
+}
+
+@keyframes hero-actions-leave {
+  50%,
+  to {
+    visibility: hidden;
   }
 }
 
@@ -1164,9 +1344,9 @@ html[data-scene="static"] .horizon-content {
   z-index: -1;
   inset: 0 -14rem 0 0;
   background: radial-gradient(
-    ellipse 100% 58% at 0% 92%,
-    rgb(23 26 23 / 0.82),
-    rgb(23 26 23 / 0.62) 45%,
+    ellipse 100% 62% at 0% 92%,
+    rgb(23 26 23 / 0.84),
+    rgb(23 26 23 / 0.7) 50%,
     transparent
   );
   pointer-events: none;
@@ -1206,13 +1386,15 @@ html[data-scene="static"] .hero-copy::after {
     max-width: 32rem;
   }
 
+  /* From the bottom up to over the name, which the actions push up: in rem, as the
+     copy is. */
   .hero-copy::before {
     inset: 0;
     background: linear-gradient(
       to top,
       rgb(23 26 23 / 0.86),
-      rgb(23 26 23 / 0.7) 24%,
-      transparent 48%
+      rgb(23 26 23 / 0.76) 20rem,
+      transparent 30rem
     );
   }
 

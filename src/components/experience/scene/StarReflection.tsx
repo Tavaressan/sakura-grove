@@ -11,6 +11,7 @@ import {
   type Vector3,
 } from "three";
 import { NARROW_ASPECT } from "../camera/waypoints";
+import { motionPaused } from "../runtime/motion";
 import type { QualityProfile } from "../runtime/quality";
 import { drawnStars } from "./dusk";
 import { LAKE_LEVEL } from "./layout";
@@ -182,17 +183,6 @@ export function StarReflection({
   );
   useEffect(() => () => material.dispose(), [material]);
 
-  const reduced = useRef(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => {
-      reduced.current = mq.matches;
-    };
-    onChange();
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
   const points = useRef<Points>(null);
   useFrame(({ size, viewport }, delta) => {
     const drawn = points.current;
@@ -206,7 +196,7 @@ export function StarReflection({
     u.squash.value =
       size.width / size.height < NARROW_ASPECT ? SQUASH.upright : SQUASH.wide;
     // Still, each reflection keeps its place, slightly off the true one.
-    if (wobbles(quality, reduced.current)) u.time.value += delta;
+    if (wobbles(quality, motionPaused())) u.time.value += delta;
 
     const glow = drawn.geometry.getAttribute("glow");
     let changed = false;

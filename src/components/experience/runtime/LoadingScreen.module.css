@@ -107,6 +107,11 @@
   outline-offset: 3px;
 }
 
+/* The visitor paused the motion (MotionToggle.tsx). */
+:global(html[data-motion="paused"]) .flower {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .screen,
   .petal {
