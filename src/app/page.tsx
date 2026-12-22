@@ -84,10 +84,10 @@ export default function Home() {
               <li>
                 <a href="#arrival">Arrival</a>
               </li>
-              <li>
+              <li className="scene-only">
                 <a href="#grove">The grove</a>
               </li>
-              <li>
+              <li className="scene-only">
                 <a href="#profile">Profile view</a>
               </li>
               <li>
@@ -96,7 +96,7 @@ export default function Home() {
               <li>
                 <a href="#companion">Companion</a>
               </li>
-              <li>
+              <li className="scene-only">
                 <a href="#katawaredoki">Katawaredoki</a>
               </li>
               <li>

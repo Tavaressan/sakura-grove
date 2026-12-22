@@ -181,6 +181,18 @@ html[data-scene="static"] .site-header {
   border-radius: 0.5rem;
 }
 
+/* Without the scene the track is one screen tall, so the views that exist only in it
+   (grove, profile, Katawaredoki) all resolve to its top: the menu leaves them out. */
+html[data-scene="static"] .site-menu .scene-only {
+  display: none;
+}
+
+@media (scripting: none) {
+  .site-menu .scene-only {
+    display: none;
+  }
+}
+
 :root {
   --journey-length: 1220svh; /* JOURNEY_LENGTH in camera/waypoints.ts */
 }
