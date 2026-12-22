@@ -1,0 +1,610 @@
+{
+ "screens": {
+  "1440x900": {
+   "device_px": [
+    1440,
+    900
+   ],
+   "paper_px": 168455,
+   "papers": [
+    [
+     342.5,
+     263.0,
+     444.9,
+     619.5
+    ],
+    [
+     507.7,
+     332.7,
+     606.4,
+     683.0
+    ],
+    [
+     671.2,
+     258.3,
+     766.6,
+     602.9
+    ],
+    [
+     829.3,
+     308.3,
+     929.4,
+     662.0
+    ],
+    [
+     991.0,
+     276.9,
+     1094.9,
+     627.7
+    ]
+   ],
+   "groups": {
+    "Sakura_Hero_Blossoms_Stalked": {
+     "in_view": 56,
+     "crossing_in_front": 3,
+     "front_px": 8641,
+     "behind_px": 1650,
+     "cord_px": 0,
+     "list": [
+      {
+       "index": 342,
+       "at": [
+        4.5575,
+        2.3197,
+        -5.257
+       ],
+       "front_px": 0,
+       "behind_px": 31,
+       "cord_px": 0,
+       "screen_box": [
+        343,
+        323,
+        345,
+        348
+       ]
+      },
+      {
+       "index": 378,
+       "at": [
+        4.5686,
+        2.3641,
+        -5.1079
+       ],
+       "front_px": 0,
+       "behind_px": 5,
+       "cord_px": 0,
+       "screen_box": [
+        343,
+        320,
+        344,
+        323
+       ]
+      },
+      {
+       "index": 385,
+       "at": [
+        4.96,
+        2.3871,
+        -4.8427
+       ],
+       "front_px": 0,
+       "behind_px": 1614,
+       "cord_px": 0,
+       "screen_box": [
+        672,
+        262,
+        725,
+        301
+       ]
+      },
+      {
+       "index": 438,
+       "at": [
+        4.7602,
+        1.9754,
+        -4.3968
+       ],
+       "front_px": 80,
+       "behind_px": 0,
+       "cord_px": 0,
+       "screen_box": [
+        508,
+        672,
+        520,
+        681
+       ]
+      },
+      {
+       "index": 440,
+       "at": [
+        4.6248,
+        2.0919,
+        -4.23
+       ],
+       "front_px": 636,
+       "behind_px": 0,
+       "cord_px": 0,
+       "screen_box": [
+        344,
+        577,
+        364,
+        618
+       ]
+      },
+      {
+       "index": 443,
+       "at": [
+        4.8402,
+        2.2967,
+        -4.0408
+       ],
+       "front_px": 7925,
+       "behind_px": 0,
+       "cord_px": 0,
+       "screen_box": [
+        561,
+        276,
+        766,
+        411
+       ]
+      }
+     ]
+    },
+    "Sakura_Hero_Stalks": {
+     "in_view": 103,
+     "crossing_in_front": 1,
+     "front_px": 547,
+     "behind_px": 0,
+     "cord_px": 52,
+     "list": [
+      {
+       "index": 887,
+       "at": [
+        4.9243,
+        2.3751,
+        -4.0371
+       ],
+       "front_px": 547,
+       "behind_px": 0,
+       "cord_px": 52,
+       "screen_box": [
+        672,
+        245,
+        721,
+        303
+       ]
+      }
+     ]
+    },
+    "Sakura_Hero_Blossoms": {
+     "in_view": 0,
+     "crossing_in_front": 0,
+     "front_px": 0,
+     "behind_px": 0,
+     "cord_px": 0,
+     "list": []
+    },
+    "Tanabata_Blossoms": {
+     "in_view": 75,
+     "crossing_in_front": 0,
+     "front_px": 0,
+     "behind_px": 0,
+     "cord_px": 0,
+     "list": []
+    },
+    "Tanabata_Buds": {
+     "in_view": 38,
+     "crossing_in_front": 0,
+     "front_px": 0,
+     "behind_px": 0,
+     "cord_px": 0,
+     "list": []
+    }
+   }
+  },
+  "390x844": {
+   "device_px": [
+    780,
+    1688
+   ],
+   "paper_px": 131185,
+   "papers": [
+    [
+     57.1,
+     679.1,
+     147.3,
+     993.5
+    ],
+    [
+     202.7,
+     740.6,
+     289.8,
+     1049.6
+    ],
+    [
+     346.9,
+     674.9,
+     431.1,
+     978.9
+    ],
+    [
+     486.4,
+     719.0,
+     574.7,
+     1031.0
+    ],
+    [
+     629.1,
+     691.4,
+     720.7,
+     1000.7
+    ]
+   ],
+   "groups": {
+    "Sakura_Hero_Blossoms_Stalked": {
+     "in_view": 55,
+     "crossing_in_front": 3,
+     "front_px": 6803,
+     "behind_px": 1311,
+     "cord_px": 0,
+     "list": [
+      {
+       "index": 342,
+       "at": [
+        4.5575,
+        2.3197,
+        -5.257
+       ],
+       "front_px": 0,
+       "behind_px": 24,
+       "cord_px": 0,
+       "screen_box": [
+        57,
+        732,
+        59,
+        753
+       ]
+      },
+      {
+       "index": 378,
+       "at": [
+        4.5686,
+        2.3641,
+        -5.1079
+       ],
+       "front_px": 0,
+       "behind_px": 7,
+       "cord_px": 0,
+       "screen_box": [
+        57,
+        729,
+        58,
+        732
+       ]
+      },
+      {
+       "index": 385,
+       "at": [
+        4.96,
+        2.3871,
+        -4.8427
+       ],
+       "front_px": 0,
+       "behind_px": 1280,
+       "cord_px": 0,
+       "screen_box": [
+        347,
+        678,
+        395,
+        713
+       ]
+      },
+      {
+       "index": 438,
+       "at": [
+        4.7602,
+        1.9754,
+        -4.3968
+       ],
+       "front_px": 64,
+       "behind_px": 0,
+       "cord_px": 0,
+       "screen_box": [
+        203,
+        1040,
+        214,
+        1047
+       ]
+      },
+      {
+       "index": 440,
+       "at": [
+        4.6248,
+        2.0919,
+        -4.23
+       ],
+       "front_px": 501,
+       "behind_px": 0,
+       "cord_px": 0,
+       "screen_box": [
+        59,
+        960,
+        76,
+        992
+       ]
+      },
+      {
+       "index": 443,
+       "at": [
+        4.8402,
+        2.2967,
+        -4.0408
+       ],
+       "front_px": 6238,
+       "behind_px": 0,
+       "cord_px": 0,
+       "screen_box": [
+        250,
+        691,
+        430,
+        809
+       ]
+      }
+     ]
+    },
+    "Sakura_Hero_Stalks": {
+     "in_view": 93,
+     "crossing_in_front": 1,
+     "front_px": 438,
+     "behind_px": 0,
+     "cord_px": 37,
+     "list": [
+      {
+       "index": 887,
+       "at": [
+        4.9243,
+        2.3751,
+        -4.0371
+       ],
+       "front_px": 438,
+       "behind_px": 0,
+       "cord_px": 37,
+       "screen_box": [
+        347,
+        664,
+        391,
+        715
+       ]
+      }
+     ]
+    },
+    "Sakura_Hero_Blossoms": {
+     "in_view": 0,
+     "crossing_in_front": 0,
+     "front_px": 0,
+     "behind_px": 0,
+     "cord_px": 0,
+     "list": []
+    },
+    "Tanabata_Blossoms": {
+     "in_view": 60,
+     "crossing_in_front": 0,
+     "front_px": 0,
+     "behind_px": 0,
+     "cord_px": 0,
+     "list": []
+    },
+    "Tanabata_Buds": {
+     "in_view": 33,
+     "crossing_in_front": 0,
+     "front_px": 0,
+     "behind_px": 0,
+     "cord_px": 0,
+     "list": []
+    }
+   }
+  },
+  "360x640": {
+   "device_px": [
+    720,
+    1280
+   ],
+   "paper_px": 111663,
+   "papers": [
+    [
+     52.7,
+     487.8,
+     136.0,
+     778.0
+    ],
+    [
+     187.1,
+     544.5,
+     267.5,
+     829.7
+    ],
+    [
+     320.2,
+     484.0,
+     398.0,
+     764.5
+    ],
+    [
+     449.0,
+     524.6,
+     530.5,
+     812.6
+    ],
+    [
+     580.7,
+     499.1,
+     665.2,
+     784.7
+    ]
+   ],
+   "groups": {
+    "Sakura_Hero_Blossoms_Stalked": {
+     "in_view": 52,
+     "crossing_in_front": 3,
+     "front_px": 5744,
+     "behind_px": 1099,
+     "cord_px": 0,
+     "list": [
+      {
+       "index": 342,
+       "at": [
+        4.5575,
+        2.3197,
+        -5.257
+       ],
+       "front_px": 0,
+       "behind_px": 22,
+       "cord_px": 0,
+       "screen_box": [
+        53,
+        537,
+        55,
+        557
+       ]
+      },
+      {
+       "index": 378,
+       "at": [
+        4.5686,
+        2.3641,
+        -5.1079
+       ],
+       "front_px": 0,
+       "behind_px": 4,
+       "cord_px": 0,
+       "screen_box": [
+        53,
+        534,
+        53,
+        537
+       ]
+      },
+      {
+       "index": 385,
+       "at": [
+        4.96,
+        2.3871,
+        -4.8427
+       ],
+       "front_px": 0,
+       "behind_px": 1073,
+       "cord_px": 0,
+       "screen_box": [
+        321,
+        487,
+        364,
+        519
+       ]
+      },
+      {
+       "index": 438,
+       "at": [
+        4.7602,
+        1.9754,
+        -4.3968
+       ],
+       "front_px": 56,
+       "behind_px": 0,
+       "cord_px": 0,
+       "screen_box": [
+        187,
+        821,
+        197,
+        828
+       ]
+      },
+      {
+       "index": 440,
+       "at": [
+        4.6248,
+        2.0919,
+        -4.23
+       ],
+       "front_px": 450,
+       "behind_px": 0,
+       "cord_px": 0,
+       "screen_box": [
+        54,
+        745,
+        70,
+        777
+       ]
+      },
+      {
+       "index": 443,
+       "at": [
+        4.8402,
+        2.2967,
+        -4.0408
+       ],
+       "front_px": 5238,
+       "behind_px": 0,
+       "cord_px": 0,
+       "screen_box": [
+        231,
+        499,
+        397,
+        608
+       ]
+      }
+     ]
+    },
+    "Sakura_Hero_Stalks": {
+     "in_view": 85,
+     "crossing_in_front": 1,
+     "front_px": 366,
+     "behind_px": 0,
+     "cord_px": 30,
+     "list": [
+      {
+       "index": 887,
+       "at": [
+        4.9243,
+        2.3751,
+        -4.0371
+       ],
+       "front_px": 366,
+       "behind_px": 0,
+       "cord_px": 30,
+       "screen_box": [
+        321,
+        474,
+        360,
+        520
+       ]
+      }
+     ]
+    },
+    "Sakura_Hero_Blossoms": {
+     "in_view": 0,
+     "crossing_in_front": 0,
+     "front_px": 0,
+     "behind_px": 0,
+     "cord_px": 0,
+     "list": []
+    },
+    "Tanabata_Blossoms": {
+     "in_view": 60,
+     "crossing_in_front": 0,
+     "front_px": 0,
+     "behind_px": 0,
+     "cord_px": 0,
+     "list": []
+    },
+    "Tanabata_Buds": {
+     "in_view": 33,
+     "crossing_in_front": 0,
+     "front_px": 0,
+     "behind_px": 0,
+     "cord_px": 0,
+     "list": []
+    }
+   }
+  }
+ }
+}
