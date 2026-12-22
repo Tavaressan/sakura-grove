@@ -111,7 +111,8 @@ BRIM = shape((52, 20, 4, 8), (-3, 32, 38, 22), (-1, 34, 42, 24), (2, 34, 44, 25)
 # The top of the crown, pinched from above.
 CROWN = shape((40, 22, 10, 10), (-3, 22, 20, 8), (-1, 22, 20, 8), (2, 22, 22, 8), (6, 24, 24, 8))
 FLAT = shape((22, -6, 6, 4), (5, 2, 10, 4), (1, 0, 10, 4), (-3, 2, 11, 4), (-8, 6, 12, 4))  # weight on the palm
-DRAPED = shape((22, 4, 12, 12), (2, 8, 14, 8), (0, 10, 18, 9), (-1, 13, 22, 10), (-2, 17, 26, 12))  # on his own body
+# Polegar rente à mão: aberto para a palma, entrava na barriga (#116).
+DRAPED = shape((-20, 4, 6, 4), (2, 8, 14, 8), (0, 10, 18, 9), (-1, 13, 22, 10), (-2, 17, 26, 12))  # on his own body
 
 HAND, FINGER = {}, {}  # side -> its (along, palm) directions; (side, finger) -> its axes at rest
 for _side, _s in rig.SIDES:
@@ -357,15 +358,29 @@ def lie_back(t):
     p.leg("Right", ANKLE["Right"].lerp(Vector((-0.125, 0.106, 0.285)), out) + Vector((0, 0.05 * out * (1 - out), 0)), -58 * ease(t, 7.2, 8.4), -14 * out,
           Vector((-0.08 * down - 0.15 * out, down, 1)))
 
-    # Right arm: propped behind on the way down, then onto the stomach.
-    back, rest = ease(t, 2.6, 3.4), ease(t, 6.2, 8.9)
+    # Braço direito: apoiado atrás na descida; sai da grama enquanto as costas descem,
+    # pousa ao lado do quadril e sobe por cima do flanco até a barriga, sem atravessar o
+    # corpo (#116). Um alvo ao longo desse caminho, uma solução de IK. As orientações da
+    # mão mantêm punho e antebraço nas faixas humanas medidas em docs/review/m05-5.
+    back = ease(t, 2.6, 3.4)
+    lift, over, onto = ease(t, 5.4, 6.6), ease(t, 7.0, 7.9), ease(t, 7.7, 8.9)
     p.turn(RightUpperArm=(8 * back, 0, -8 * back))
-    p.arm("Right", Vector((-0.25, 0.150, -0.62)), Vector((-0.5, 0.5, -1)),
-          palm("Right", (-0.3, -0.7, -0.65), (0.2, -0.65, 0.7)), ease(t, 3.3, 4.2))
     P, G = p.forward()
-    belly = P["Spine"] + G["Spine"] @ Vector((-0.085, 0.075, 0.134 + 0.004 * chest))
-    p.arm("Right", belly, Vector((-1, -0.5, 0.1)), G["Spine"] @ palm("Right", (0.92, 0.15, 0.10), (0.05, 0, -1)), rest)
-    p.close("Right", RELAXED + (DRAPED - RELAXED) * rest)
+    spine = G["Spine"]
+    at = [Vector((-0.25, 0.150, -0.62)),
+          P["Spine"] + spine @ Vector((-0.30, -0.03, 0.0)),
+          P["Spine"] + spine @ Vector((-0.25, 0.06, 0.25)),
+          P["Spine"] + spine @ Vector((-0.085, 0.075, 0.134 + 0.004 * chest))]
+    elbow = [Vector((-0.5, 0.5, -1)), Vector((-0.4, -1, 0)), Vector((-1, -0.3, 0.1)), Vector((-1, -0.2, 0.1))]
+    hand = [palm("Right", (-0.49, -0.68, -0.54), (0.61, -0.71, 0.34)),
+            spine @ palm("Right", (0, -1, 0.2), (0.7, 0, -0.7)),
+            spine @ palm("Right", (0.75, -0.2, 0.55), (0.6, 0, -0.8)),
+            spine @ palm("Right", (0.92, 0.05, 0.10), (0.05, 0, -1))]
+    wrist, pole, facing = at[0], elbow[0], hand[0]
+    for w, a, e, h in zip((lift, over, onto), at[1:], elbow[1:], hand[1:]):
+        wrist, pole, facing = wrist.lerp(a, w), pole.lerp(e, w), facing.slerp(h, w)
+    p.arm("Right", wrist, pole, facing, ease(t, 3.3, 4.2))
+    p.close("Right", RELAXED + (DRAPED - RELAXED) * onto)
 
     # Left arm: up to the brim, down beside the thigh (POSE-003), out to the grass, at rest.
     side = ease(t, 5.5, 6.45)
@@ -377,8 +392,10 @@ def lie_back(t):
           palm("Left", (-0.62, 0.75, -0.1), (-0.5, -0.3, -0.35)),
           ease(t, 0.35, HAT_GRAB - 0.1) * (1 - ease(t, 1.85, 3.2)))
     above = 0.08 * (1 - ease(t, 4.6, HAT_DROP - 0.1)) + 0.05 * ease(t, HAT_DROP, HAT_DROP + 0.4)
-    p.arm("Left", HAT_DOWN[0] + Vector((-0.045, 0.228 + above, -0.01)),
-          Vector((0.6, 0.5, -0.8)), palm("Left", (0.35, -1, 0.05), (-0.2, -0.2, -0.9)),
+    # Mão inclinada 25° para o lado do mínimo, girando em torno da pinça na copa: o chapéu
+    # cai no mesmo lugar, sem o desvio radial de 50° de antes (#116).
+    p.arm("Left", HAT_DOWN[0] + Vector((-0.102, 0.193 + above, 0.009)),
+          Vector((0.6, 0.5, -0.8)), palm("Left", (0.685, -0.725, -0.072), (-0.241, -0.132, -0.961)),
           ease(t, 3.6, 4.7))
     p.arm("Left", Vector((0.315, 0.075, -0.50)), Vector((1, 0.25, -0.3)), palm("Left", (0.22, 0.02, 1), (0.1, -1, 0)), side)
     grip = ease(t, 0.8, HAT_GRAB) * (1 - ease(t, HAT_DROP, HAT_DROP + 0.5))

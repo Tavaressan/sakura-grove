@@ -1,0 +1,76 @@
+== Idle (241 frames)
+  Left  elbow_flex        min     11.2 @  0  max     16.1 @168
+  Left  forearm_twist     min     14.3 @119  max     14.8 @240
+  Left  wrist_axial       min     -0.3 @  0  max     -0.3 @240
+  Left  pronation         min     14.0 @115  max     14.4 @240
+  Left  wrist_flex        min      4.0 @  0  max      4.0 @240
+  Left  wrist_radial      min     -4.1 @  0  max     -4.1 @240
+  Left  humeral_internal  min      0.3 @  0  max      0.5 @205
+  Left  hand inside torso: none
+  Left  forearm inside torso: none
+  Right elbow_flex        min      8.2 @  0  max      8.2 @240
+  Right forearm_twist     min     18.9 @  0  max     18.9 @240
+  Right wrist_axial       min     -0.5 @  0  max     -0.5 @240
+  Right pronation         min     18.4 @  0  max     18.4 @240
+  Right wrist_flex        min      5.0 @  0  max      5.0 @240
+  Right wrist_radial      min     -3.1 @  0  max     -3.1 @240
+  Right humeral_internal  min      0.1 @  0  max      0.3 @204
+  Right hand inside torso: none
+  Right forearm inside torso: none
+== Walk (30 frames)
+  Left  elbow_flex        min     11.3 @  3  max     26.7 @ 17
+  Left  forearm_twist     min     13.3 @ 17  max     14.8 @  3
+  Left  wrist_axial       min     -0.3 @  0  max     -0.3 @ 29
+  Left  pronation         min     12.9 @ 17  max     14.4 @  3
+  Left  wrist_flex        min      4.0 @  0  max      4.0 @ 29
+  Left  wrist_radial      min     -4.1 @  0  max     -4.1 @ 29
+  Left  humeral_internal  min     -1.4 @ 15  max      2.9 @  1
+  Left  hand inside torso: none
+  Left  forearm inside torso: none
+  Right elbow_flex        min      8.2 @ 17  max     23.4 @  3
+  Right forearm_twist     min     17.4 @  2  max     18.9 @ 17
+  Right wrist_axial       min     -0.5 @  0  max     -0.5 @ 29
+  Right pronation         min     16.9 @  3  max     18.4 @ 17
+  Right wrist_flex        min      5.0 @  0  max      5.0 @ 29
+  Right wrist_radial      min     -3.1 @  0  max     -3.1 @ 29
+  Right humeral_internal  min     -1.5 @  1  max      2.7 @ 16
+  Right hand inside torso: none
+  Right forearm inside torso: none
+== LookAtSakura (183 frames)
+  Left  elbow_flex        min     11.2 @  0  max    105.5 @182
+  Left  forearm_twist     min      3.9 @ 48  max     14.8 @ 13
+  Left  wrist_axial       min     -0.3 @  0  max      0.2 @150
+  Left  pronation         min      3.8 @ 46  max     14.4 @ 13
+  Left  wrist_flex        min      0.1 @ 72  max      4.0 @ 28
+  Left  wrist_radial      min     -4.1 @  0  max      6.0 @182
+  Left  humeral_internal  min     -6.1 @ 55  max      0.3 @ 18
+  Left  hand inside torso: none
+  Left  forearm inside torso: none
+  Right elbow_flex        min      8.2 @  0  max      8.2 @182
+  Right forearm_twist     min     18.9 @  0  max     18.9 @182
+  Right wrist_axial       min     -0.5 @  0  max     -0.5 @182
+  Right pronation         min     18.4 @  0  max     18.4 @182
+  Right wrist_flex        min      5.0 @  0  max      5.0 @182
+  Right wrist_radial      min     -3.1 @  0  max     -3.1 @182
+  Right humeral_internal  min      0.1 @  0  max      0.3 @135
+  Right hand inside torso: none
+  Right forearm inside torso: none
+== LyingDown (337 frames)
+  Left  elbow_flex        min     -6.1 @112  max    103.2 @ 30
+  Left  forearm_twist     min    -54.3 @ 45  max     35.2 @134
+  Left  wrist_axial       min    -27.2 @ 47  max     -0.2 @336
+  Left  pronation         min    -81.4 @ 46  max     34.5 @134
+  Left  wrist_flex        min    -60.2 @151  max     10.4 @ 47
+  Left  wrist_radial      min    -14.2 @152  max     49.8 @112  OUT 31 frames 103-133
+  Left  humeral_internal  min    -48.3 @ 44  max    107.2 @336
+  Left  hand inside torso: none
+  Left  forearm inside torso: none
+  Right elbow_flex        min     -6.1 @101  max     94.6 @336
+  Right forearm_twist     min    -60.4 @107  max     32.7 @169
+  Right wrist_axial       min   -166.9 @160  max    173.8 @161
+  Right pronation         min   -172.4 @160  max    177.5 @161  OUT 83 frames 95-177
+  Right wrist_flex        min   -119.4 @160  max     27.0 @286  OUT 40 frames 140-179
+  Right wrist_radial      min     -3.1 @  0  max    173.8 @151  OUT 53 frames 150-202
+  Right humeral_internal  min      0.1 @  0  max    103.3 @170
+  Right hand inside torso: 165 frames (172-336), worst frame 187: 777 verts, 100.3 mm
+  Right forearm inside torso: 159 frames (178-336), worst frame 187: 43 verts, 26.0 mm
