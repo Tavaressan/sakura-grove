@@ -2,7 +2,7 @@
 
 Issue [#108](https://github.com/Tavaressan/sakura-grove/issues/108), delivery step 4 of the [M05 blueprint](../../blueprints/m05-horizon.md) (S1 to S6, D1, D7, D16), by the method of the [M04 review](../m04/REVIEW.md). Reviewed on 2026-12-21 against `main` at `b63ce8d`, measured again from a fresh build; the reviews [m05-2](../m05-2/resume-metadata.txt), [m05-3](../m05-3/REVIEW.md) and [m05-4](../m05-4/REVIEW.md) are only context.
 
-**Result:** S1 to S6 are met in the cases tested, with one reservation on S2 (below). No scenario fails, so there is no grave defect. Nothing was fixed here: this is a review. **Not done:** the owner's pass on a real phone, which is the only way to close #99 and to get the opening time ([pending](#owners-pass-on-the-phone-pending)). Screen-reader behavior is **not measured**.
+**Result:** S1 to S6 are met in the cases tested, with one reservation on S2 (below). No scenario fails, so there is no grave defect. Nothing was fixed here: this is a review. The owner's pass on a real phone was done on 2026-12-22 and went well ([below](#owners-pass-on-the-phone)); it asked for three follow-ups, #115 to #117. Screen-reader behavior is **not measured**.
 
 Method, unless a section says otherwise: `npm run validate` (lint, typecheck, 94 of 94 tests, build) passes on the tree; the static export in `out/` served with `python3 -m http.server`, one browser context per case, each view opened by its anchor once `.scene-stage` reported `data-ready`, all four models had loaded and the tab was visible (`document.visibilityState`). A tab that is not visible keeps an old frame, so the captures were taken with focus emulation on and the state checked again at the shot. The browser is headless Brave 159 (Chromium 159) over the DevTools protocol, with `--enable-unsafe-swiftshader` (software WebGL; the M04 review used Vulkan ANGLE on an integrated GPU, so lab frame times are not comparable and none were taken). Phones are emulated (pixel ratio 2 at 390×844, 3 at 360×640, touch on). One run each, no throttling. The capture scripts are not in the repository.
 
@@ -91,7 +91,7 @@ D7 sets no byte cap and no opening-time limit. The gzip bytes of every model, by
 
 M05 added no model and the total fell by 7,214 gzip bytes (the tree and the Tanabata branch were rebuilt in #106). The opening stills, which a visitor downloads one of: `hero-wide.avif` 135,408 B, `hero-narrow.avif` 43,198 B, `hero-portrait.avif` 57,541 B (M04: 136,551, 43,667 and 58,284).
 
-**Opening time on the real phone: pending, the owner's.** No lab figure was taken (software WebGL; it would not stand for a phone).
+**Opening time on the real phone:** the owner found it fine on 2026-12-22 but gave no figure. No lab figure was taken (software WebGL; it would not stand for a phone).
 
 ## Tests
 
@@ -122,9 +122,13 @@ Not fixed here; each needs its own issue or a decision. In order of weight:
 5. **13 px notes on a phone.** The owner's phone shows whether they read.
 6. **Carried:** the small touch targets and the grid look of the phones, the reflection and the panel on a phone, the narrow still at 1024×768 (M04); the shade over Columbina at 360×640 (m05-3).
 
-## Owner's pass on the phone (pending)
+## Owner's pass on the phone
 
-**Status: pending. Date of the pass: ______. #99 and #108 stay open until the owner answers; closing #99 is the owner's call.**
+**Done on 2026-12-22, on the owner's phone.** The owner's answer, as given: everything went well. No item was reported as a problem and no opening time was given, so the blanks below stay blank. The pass covers step 5, the owner's check of #99; closing #99 stays the owner's call.
+
+The owner asked for three changes after it, each with its own issue: bring back the flowers between the camera and the papers at `#wishes` that #106 removed (#115; the owner prefers candidate A as first shown), fix the lying-down clip, where the right arm goes through the stomach and a hand twists past what is possible (#116), and make the opening copy fade in place instead of scrolling up (#117).
+
+The script, as it was given:
 
 A short script of about 5 minutes, on the published site (https://tavaressan.github.io/sakura-grove/), on the Galaxy A56, in Brave, with a cold cache. Write the answers in this section.
 
