@@ -23,6 +23,8 @@ import { starsHaveLeft } from "./leaving";
 export type ToolEntry = {
   slug: string;
   name: string;
+  /** A main tool: its name is written beside its star. */
+  main: boolean;
   usage: string;
   projects: readonly { name: string; href: string }[];
 };
@@ -74,7 +76,11 @@ export function Constellations({
   // The focus may be on a star or in the panel, which are hidden now: it stays in the
   // section, so the next Tab goes on to the horizon.
   useLayoutEffect(() => {
-    if (left && overStars() && section.current?.contains(document.activeElement))
+    if (
+      left &&
+      overStars() &&
+      section.current?.contains(document.activeElement)
+    )
       section.current.focus({ preventScroll: true });
   }, [left]);
   useEffect(() => {
@@ -119,8 +125,17 @@ export function Constellations({
           {constellations.map(({ domain, tools }) => (
             <li key={domain} className="constellation">
               <h3 className="constellation-name">{domain}</h3>
+              {/* The names written in the sky (scene/Stars.tsx): the headings and the
+                  buttons already name them for assistive tech. */}
+              <span
+                className="sky-name sky-domain"
+                data-sky-name={`domain:${domain}`}
+                aria-hidden="true"
+              >
+                {domain}
+              </span>
               <ul>
-                {tools.map(({ slug, name, usage, projects }) => (
+                {tools.map(({ slug, name, main, usage, projects }) => (
                   <li
                     key={slug}
                     className="tool"
@@ -151,6 +166,15 @@ export function Constellations({
                     >
                       {name}
                     </button>
+                    {main && (
+                      <span
+                        className="sky-name sky-tool"
+                        data-sky-name={slug}
+                        aria-hidden="true"
+                      >
+                        {name}
+                      </span>
+                    )}
                     {/* Without the stars every panel shows, as plain content: only
                         the open one is a dialog. */}
                     <div

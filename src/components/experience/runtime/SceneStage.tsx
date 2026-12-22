@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { SkyDomain } from "../constellations/skyLayout";
+import type { NamedDomain } from "../constellations/skyNames";
 import { readLoading, setLoading } from "./loading";
 import { detectQuality, type QualityProfile } from "./quality";
 
@@ -101,7 +101,7 @@ export function SceneStage({
   /** Slugs of the projects that hang as papers, in order. */
   papers: readonly string[];
   /** The tools that shine as stars, by constellation, in order. */
-  constellations: readonly SkyDomain[];
+  constellations: readonly NamedDomain[];
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // Without IntersectionObserver the scene can never start: begin in the static
