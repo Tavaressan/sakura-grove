@@ -15,17 +15,26 @@ function stay(id: string) {
   return { from: w.at - LEAD * approach, to: w.at + w.hold };
 }
 
+/** The share of the way in and of the way out that still frames a view (the bird is
+ * in frame from about a quarter of the way in to a quarter of the way out). */
+const FRAMED = 0.25;
+
 /**
- * Whether the camera rests at a waypoint: the last tenth of the way in, the hold, and
- * the first tenth of the way out. Unlike `hasArrived`, it ends once the camera turns
+ * Whether the camera frames a waypoint: the last quarter of the way in, the hold, and
+ * the first quarter of the way out. Unlike `hasArrived`, it ends once the camera turns
  * toward the next view.
  */
 export function restsAt(id: string, progress: number) {
   const i = WAYPOINTS.findIndex((w) => w.id === id);
+  const w = WAYPOINTS[i];
+  const before = WAYPOINTS[i - 1];
   const next = WAYPOINTS[i + 1];
-  const { from, to } = stay(id);
-  const departure = next ? next.at - to : 0;
-  return progress >= from && progress <= to + LEAD * departure;
+  const approach = before ? w.at - (before.at + before.hold) : 0;
+  const departure = next ? next.at - (w.at + w.hold) : 0;
+  return (
+    progress >= w.at - FRAMED * approach &&
+    progress <= w.at + w.hold + FRAMED * departure
+  );
 }
 
 /** Whether the camera, drawn at `progress`, has reached a waypoint (and maybe gone on). */
