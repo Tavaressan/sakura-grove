@@ -17,6 +17,7 @@ Repeated vegetation is exported as one prototype mesh per group plus an
 EXT_mesh_gpu_instancing block added after the export (see `add_instancing`).
 """
 
+import itertools
 import json
 import math
 import struct
@@ -779,7 +780,11 @@ def stalk_routes(h, f, size, bvh, tree, verts, normals, pick):
     loc, normal, _, dist = bvh.find_nearest(h.tolist())
     w = np.array(loc)
     out = unit(h - w) if dist > 0.1 * size else unit(np.array(normal))
-    twig = thickness(w, unit(np.array(normal)))
+    yield from spur_out(w, out, thickness(w, unit(np.array(normal))), size, pick)
+
+
+def spur_out(w, out, twig, size, pick):
+    """Do ponto `w` do galho, um esporão na direção `out` e o pedúnculo dele em várias direções."""
     tip = w + out * SPUR_LENGTH * size
     a, b = frame(out)
     roll, reach = pick.uniform(0, math.tau), pick.uniform(*STALK_LENGTH) * size
@@ -789,6 +794,20 @@ def stalk_routes(h, f, size, bvh, tree, verts, normals, pick):
             d = unit(out + (a * math.cos(t) + b * math.sin(t)) * spread)
             for length in (reach, STALK_LENGTH[0] * size):
                 yield w, out, tip + d * length + UP * (-STALK_DROOP * length), twig
+
+
+# Quando nenhum caminho de `stalk_routes` deixa um papel livre (#155): o esporão sai de pontos do mesmo galho
+# até ALONG_REACH raios da flor, ALONG_SPURS deles, do mais perto ao mais longe.
+ALONG_REACH, ALONG_SPURS = 4.0, 12
+
+
+def along_twig(h, size, bvh, tree, normals, pick):
+    """A flor de coração `h` mudada de lugar ao longo do próprio galho: caminhos como os de `stalk_routes`."""
+    near = sorted(tree.find_range(h.tolist(), ALONG_REACH * size), key=lambda c: (c[2], c[1]))
+    for x, k, _ in near[:: max(1, len(near) // ALONG_SPURS)]:
+        w, n = np.array(x), normals[k]
+        hit = bvh.ray_cast((w - n * 1e-4).tolist(), (-n).tolist())
+        yield from spur_out(w, n, hit[3] / 2 if hit[0] is not None else 0.01, size, pick)
 
 
 def joined(parts):
@@ -805,7 +824,86 @@ def overlaps(verts, faces, bvh):
     return BVHTree.FromPolygons(np.asarray(verts).tolist(), faces, all_triangles=True).overlap(bvh)
 
 
-def stalked_flowers(groups, flower, solid, others, pointed):
+# Os papéis do #wishes (#155): no quadro do #wishes, em cada tela de WISHES_SCREENS (largura, altura), nenhuma
+# flor com pedúnculo nem pedúnculo cobre a silhueta de um papel, nem por trás. A silhueta é a folha parada
+# (build_tanabata.PAPERS, WIDTH, HEIGHT), com PAPER_ROOM de folga dos lados e embaixo para o balanço do vento
+# (Tanabata.tsx: até 0,045 rad num cordão de até 0,375 m) e CURL de profundidade para a curva da folha, e o
+# cordão, do alto do galho à folha, CORD_ROOM para cada lado: uma flor sobre o nó também esconde o papel.
+WISHES_SCREENS = ((1440, 900), (390, 844), (360, 640))
+PAPER_ROOM, CURL, CORD_ROOM = 0.015, 0.025, 0.012
+
+
+def hull(points):
+    """O fecho convexo de pontos 2D (cadeia monótona)."""
+    pts = sorted(set(map(tuple, np.round(points, 9))))
+    if len(pts) < 3:
+        return np.array(pts).reshape(-1, 2)
+
+    def half(seq):
+        out = []
+        for p in seq:
+            while len(out) >= 2 and (out[-1][0] - out[-2][0]) * (p[1] - out[-2][1]) - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0]) <= 0:
+                out.pop()
+            out.append(p)
+        return out[:-1]
+
+    return np.array(half(pts) + half(pts[::-1]))
+
+
+def apart(a, b):
+    """Se dois polígonos convexos 2D não se tocam: algum lado de um os separa."""
+    for poly in (a, b):
+        for k in range(len(poly)):
+            e = poly[(k + 1) % len(poly)] - poly[k]
+            n = np.array([-e[1], e[0]])
+            pa, pb = a @ n, b @ n
+            if pa.max() < pb.min() or pb.max() < pa.min():
+                return True
+    return len(a) == 0 or len(b) == 0
+
+
+def paper_views(paper_at):
+    """Uma função que diz se pontos da cena cobrem, no quadro do #wishes de alguma tela, a silhueta de um
+    papel pendurado ou do cordão dele. `paper_at`: o centro e o raio do galho do Tanabata num x (build_tanabata.limb)."""
+    import build_tanabata
+    import journey
+
+    corners = []
+    for x, cord, yaw in build_tanabata.PAPERS:
+        center, r = paper_at(x)
+        turn = yaw_matrix(math.radians(yaw) + build_tanabata.YAW)
+        w, low = build_tanabata.WIDTH / 2 + PAPER_ROOM, -cord - build_tanabata.HEIGHT - PAPER_ROOM
+        sheet = np.array([(a, b, c) for a in (-w, w) for b in (-cord, low) for c in (-CURL, CURL)])
+        string = np.array([(a, b, c) for a in (-CORD_ROOM, CORD_ROOM) for b in (2 * r, -cord) for c in (-r - CORD_ROOM, r + CORD_ROOM)])
+        corners += [local @ turn.T + center - (0, r, 0) for local in (sheet, string)]
+    views = []
+    for width, height_ in WISHES_SCREENS:
+        w = next(w for w in journey.waypoints_for(width / height_) if w["id"] == "wishes")
+        eye, target = np.array(w["position"], float), np.array(w["target"], float)
+        ahead = unit(target - eye)
+        right = unit(np.cross(ahead, UP))
+        up = np.cross(right, ahead)
+        ty = math.tan(math.radians(journey.vertical_fov(w["fov"], w.get("minHfov", 0), width / height_)) / 2)
+
+        def screen(points, eye=eye, ahead=ahead, right=right, up=up, ty=ty, aspect=width / height_):
+            rel = np.asarray(points) - eye
+            z = rel @ ahead
+            rel, z = rel[z > 0.1], z[z > 0.1]
+            return np.stack([rel @ right / (z * ty * aspect), rel @ up / (z * ty)], 1)
+
+        views.append((screen, [hull(screen(c)) for c in corners]))
+
+    def covers(points):
+        for screen, papers in views:
+            shape = hull(screen(points))
+            if len(shape) and any(not apart(shape, p) for p in papers):
+                return True
+        return False
+
+    return covers
+
+
+def stalked_flowers(groups, flower, solid, others, pointed, covers_paper):
     """Troca pela flor do Tanabata (`flower`, de frente para +Y, coração na origem) as flores dos `groups`
     que a câmera vê de perto (NEAR_PX), cada uma na ponta de um pedúnculo que sai de um esporão do seu
     galho (`stalk_routes`). `groups`: (nome, instâncias, protótipo, coração, frente, madeira do grupo).
@@ -814,8 +912,9 @@ def stalked_flowers(groups, flower, solid, others, pointed):
     onde está, de frente para onde está.
     Cada flor tenta os caminhos de `stalk_routes` em ordem e fica com o primeiro em que a concha dela não
     toca madeira, o próprio esporão nem o pedúnculo de outra, e o pedúnculo dela não atravessa flor alguma;
-    se nenhum serve, é tirada. Devolve as instâncias que ficam leves, as com pedúnculo, os
-    segmentos de cada uma (por dono) e o relatório."""
+    se nenhum serve, é tirada. Se o caminho escolhido cobre um papel no #wishes (`covers_paper`, #155), ela
+    procura de novo, com um gerador só dela, um que não cubra. Devolve as instâncias que ficam leves, as com
+    pedúnculo, os segmentos de cada uma (por dono) e o relatório."""
     import journey
 
     pick = np.random.default_rng(143)  # gerador próprio: nada do que já foi posto muda
@@ -877,7 +976,7 @@ def stalked_flowers(groups, flower, solid, others, pointed):
 
     placed = []  # (grupo, coração, translação, rotação, escala, tinta, concha, segmentos, malha deles)
     placed_hearts = np.zeros((len(chosen), 3))
-    dropped = moved = 0
+    dropped = moved = rerouted = paper_dropped = 0
     # A flor para a qual ele aponta primeiro: as outras se desviam dela.
     chosen.sort(key=lambda c: not (pointed and groups[c[0]][0] == pointed[0] and np.allclose(groups[c[0]][1]["TRANSLATION"][c[1]], pointed[1], atol=1e-5)))
     for n, (g, i, h, f, to_f, size, tint) in enumerate(chosen):
@@ -897,30 +996,43 @@ def stalked_flowers(groups, flower, solid, others, pointed):
             placed_hearts[len(placed)] = tip + toward * ahead
             placed.append((g, tip + toward * ahead, tip + toward * ahead, r, s, tint, shell, [], None))
             continue
-        found = None
-        for p_, d, end, twig in stalk_routes(h, f, size, woods[g], trees[g], wood_v[g], wood_n[g], pick):
-            spur_r = [min(a * size, 0.8 * twig) for a in SPUR_RADII]
-            tip = p_ + d * SPUR_LENGTH * size
-            g_ = into_cone(f, unit(end - tip))
-            r = rotation_between(f, g_) @ to_f
-            shell = (near_v * s) @ r.T + end
-            if overlaps(shell, near_f, solid):
-                continue
-            segs = [(np.array([p_ - d * spur_r[0], tip]), spur_r, TWIG), (np.array([tip, end]), [x * size for x in STALK_RADII], STALK)]
-            if overlaps(shell, near_f, joined([built_stalk(segs[:1])])):  # o próprio esporão
-                continue
-            sv, sf = built_stalk(segs)
-            if overlaps(sv, sf, still):
-                continue
-            close = [placed[j] for j in np.flatnonzero(np.linalg.norm(placed_hearts[: len(placed)] - end, axis=1) < NEIGHBORHOOD)]
-            if close and overlaps(sv, sf, joined([(p[6], near_f) for p in close])):
-                continue
-            stalks = [p[8] for p in close if p[8]]
-            if stalks and overlaps(shell, near_f, joined(stalks)):
-                continue
-            found = (g, end, end, r, s, tint, shell, segs, (sv, sf))
-            moved += bool(np.linalg.norm(end - h) > 1e-6)
-            break
+        def route(pick, clear_of_papers):
+            routes = stalk_routes(h, f, size, woods[g], trees[g], wood_v[g], wood_n[g], pick)
+            if clear_of_papers:
+                routes = itertools.chain(routes, along_twig(h, size, woods[g], trees[g], wood_n[g], pick))
+            for p_, d, end, twig in routes:
+                spur_r = [min(a * size, 0.8 * twig) for a in SPUR_RADII]
+                tip = p_ + d * SPUR_LENGTH * size
+                g_ = into_cone(f, unit(end - tip))
+                r = rotation_between(f, g_) @ to_f
+                shell = (near_v * s) @ r.T + end
+                if overlaps(shell, near_f, solid):
+                    continue
+                segs = [(np.array([p_ - d * spur_r[0], tip]), spur_r, TWIG), (np.array([tip, end]), [x * size for x in STALK_RADII], STALK)]
+                if overlaps(shell, near_f, joined([built_stalk(segs[:1])])):  # o próprio esporão
+                    continue
+                sv, sf = built_stalk(segs)
+                if overlaps(sv, sf, still):
+                    continue
+                close = [placed[j] for j in np.flatnonzero(np.linalg.norm(placed_hearts[: len(placed)] - end, axis=1) < NEIGHBORHOOD)]
+                if close and overlaps(sv, sf, joined([(p[6], near_f) for p in close])):
+                    continue
+                stalks = [p[8] for p in close if p[8]]
+                if stalks and overlaps(shell, near_f, joined(stalks)):
+                    continue
+                if clear_of_papers and (covers_paper(shell) or covers_paper(sv)):
+                    continue
+                return (g, end, end, r, s, tint, shell, segs, (sv, sf))
+            return None
+
+        found = route(pick, False)
+        # Só quem cobre um papel procura de novo, com um gerador próprio: o de todas segue como antes.
+        if found is not None and (covers_paper(found[6]) or covers_paper(found[8][0])):
+            found = route(np.random.default_rng((155, n)), True)
+            rerouted += 1
+            paper_dropped += found is None
+        if found is not None:
+            moved += bool(np.linalg.norm(found[1] - h) > 1e-6)
         if found is None:
             dropped += 1
             continue
@@ -937,6 +1049,7 @@ def stalked_flowers(groups, flower, solid, others, pointed):
         "_COLOR_0": np.array([p[5] for p in placed], dtype="<f4"),
     }
     report["stalked"] = {"kept": len(placed), "moved": moved, "dropped": dropped}
+    report["papers"] = {"rerouted": rerouted, "dropped": paper_dropped}
     return light, stalked, [(p[0], p[7]) for p in placed], report
 
 
@@ -1571,7 +1684,7 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import build_tanabata  # it imports this file as a module of its own, with its own generator
 
-    tanabata = build_tanabata.limb()[0]
+    tanabata, paper_at, _ = build_tanabata.limb()
     tanabata_blossoms = build_tanabata.blossoms(tanabata)[0]
     all_wood = Mesh()
     for m in (wood, twig.mesh, tanabata.mesh):
@@ -1634,7 +1747,7 @@ def main():
         ("Sakura_Hero_Blossoms", instances["Sakura_Hero_Blossoms"], own_flower, heart, facing, wood),
         ("Sakura_LowBranch_Blossoms", instances["Sakura_LowBranch_Blossoms"], own_flower, heart, facing, twig.mesh),
     ]
-    light, stalked, segments, near_report = stalked_flowers(groups_, near_flower, solid, others, ("Sakura_LowBranch_Blossoms", pointed_at, tip, toward))
+    light, stalked, segments, near_report = stalked_flowers(groups_, near_flower, solid, others, ("Sakura_LowBranch_Blossoms", pointed_at, tip, toward), paper_views(paper_at))
     for name in light:
         instances[name] = light[name]
         stats[name] = (stats[name][0], len(light[name]["TRANSLATION"]))
