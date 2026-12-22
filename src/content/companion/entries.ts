@@ -166,7 +166,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       state: "known",
       basis: "fact",
       answer:
-        "According to his résumé, Vitor worked as a software engineering intern (IoT and cloud) at Alfabra Elevadores from December 2025 to October 2026, and built Delphos there. The résumé lists earlier jobs: web content writer (freelance) at PMK Digital Marketing, August to December 2024; trilingual customer service consultant at Apex America Brasil, August 2023 to August 2024; bilingual customer relationship specialist at Atento Brasil, January to August 2023; and apprentice at Sabesp, March 2018 to September 2019.",
+        "According to his résumé, Vitor worked as a software engineering intern (IoT and cloud) at Alfabra Elevadores from December 2025 to October 2026, and built Delphos there. His earlier jobs are listed in the résumé, linked below.",
       sources: [RESUME],
       projects: ["delphos"],
     },

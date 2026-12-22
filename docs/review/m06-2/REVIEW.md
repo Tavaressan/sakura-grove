@@ -11,7 +11,7 @@
 Before: 44/58 (76%). After: 48/62 (77%); 4 experience cases added (all pass), 1 contact case added (passes). Remaining failures are the 14 that failed before. `npm run companion:check`: corpus ok, 52 entries, 8 documented gaps (was 9).
 
 ## Captures (headless Brave over CDP, static build, tab visible)
-`delphos-` and `up-barber-` and `vetor-` at `1440x900` and `390x844` (full page), and `columbina-answer.png` (scene ready, answer to "Where has Vitor worked?").
+`delphos-` and `up-barber-` and `vetor-` at `1440x900` and `390x844` (full page). The capture of Columbina's answer was removed: on 2026-12-22 the owner chose that she names only the internship and points to the résumé for the earlier jobs, and the capture showed the first wording, which listed them.
 
 ## Not done
 The résumé PDF still says UP Barber was "Mainly backend" and "client contact and project documentation"; it is the owner's document and was not edited, so it disagrees with the site until the owner corrects it.
