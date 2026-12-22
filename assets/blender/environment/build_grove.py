@@ -27,6 +27,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 ROOT = Path(__file__).resolve().parents[3]
 OUTPUT = ROOT / "assets" / "source-models" / "environment" / "grove-environment.glb"
@@ -472,6 +473,7 @@ HERO_YAW = math.radians(250)
 # A point of the trunk, which sets the foot of the hero: the Tanabata branch grew from it until #106.
 TRUNK_POINT = SAKURA + np.array([0.2, 1.72, -0.06])
 FLOWER_HEART, FLOWER_PETAL, FLOWER_EDGE = rgb("#e07f9e"), rgb("#fdeef1"), rgb("#f7cfda")  # as build_tanabata.py
+STALK, TWIG = rgb("#7d8a45"), rgb("#6b4a42")  # as build_tanabata.py
 BLENDER_TO_SCENE = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], dtype=float)
 SAPLING_FLOWER_VERTS = 46  # each of Sapling's flowers, in order
 
@@ -702,6 +704,300 @@ def clear_of_wood(arrays, flower, heart, facing, wood, ignore=None):
         own = ignore(at + turn @ (heart * scale), turn @ facing)[0] if ignore else ()
         after += cut(placed(at, scale, turn), own)
     return out, {"cut_before": before, "turned": turned, "pushed": pushed, "dropped": int((~keep).sum()), "cut_after": after}
+
+
+# --- Flores com pedúnculo onde a câmera chega perto (#143) -------------------------------------
+# Uma flor da árvore herói vira a flor do galho do Tanabata (pedúnculo, cálice, estames), num esporão do
+# próprio galho, se em algum ponto do caminho da câmera (journey.py) o raio dela na tela passa de NEAR_PX
+# pixels do aparelho numa das telas de SCREENS (largura, altura, densidade de pixels). 21 px: o pedúnculo
+# tem 0,095 do raio da flor de largura, então chega a 2 px; mais fino que isso ele não se lê como linha.
+NEAR_PX = 21
+SCREENS = ((1440, 900, 1), (390, 844, 2))
+# As proporções de build_tanabata.Branch.spur, em raios da flor (19 mm lá): o esporão e o pedúnculo.
+SPUR_LENGTH, SPUR_RADII = 0.42, (0.116, 0.079)
+STALK_LENGTH, STALK_RADII, STALK_DROOP = (0.95, 1.58), (0.047, 0.042), 0.12
+# Do galho ao coração, quando a flor fica onde está (em raios dela).
+STALK_REACH = (0.6, 2.0)
+# Até onde (m) uma flor já posta pode encostar no pedúnculo ou na concha da seguinte.
+NEIGHBORHOOD = 0.6
+UP = np.array([0, 1.0, 0])
+
+
+def cup(flower, heart, facing, faces=None):
+    """A flor como `clear_of_wood` a testa: os triângulos dela (ou só `faces`) e a concha fechada (`outline`)."""
+    rim, rim_faces = outline(flower, heart, facing)
+    faces = triangles(flower.f) if faces is None else faces
+    return np.vstack([np.array(flower.v), rim]), faces + [tuple(i + len(flower.v) for i in f) for f in rim_faces]
+
+
+def morton(cell):
+    """O índice de uma célula (três inteiros não negativos) na curva Z."""
+    out = 0
+    for bit in range(21):
+        for axis in range(3):
+            out |= ((int(cell[axis]) >> bit) & 1) << (3 * bit + axis)
+    return out
+
+
+def into_cone(f, axis, least=0.3):
+    """`f`, girada o mínimo para ficar a no máximo acos(least) de `axis`: a flor de frente para longe do
+    pedúnculo, como em build_tanabata.free_of_stalks."""
+    c = f @ axis
+    if c >= least:
+        return f
+    side = f - axis * c
+    side = frame(axis)[0] if np.linalg.norm(side) < 1e-6 else unit(side)
+    return unit(axis * least + side * math.sqrt(1 - least**2))
+
+
+def stalk_routes(h, f, size, bvh, tree, verts, normals, pick):
+    """Por onde o pedúnculo de uma flor de coração `h`, virada para `f`, pode ir, do mais natural ao menos:
+    (ponto do galho, direção do esporão, coração, raio do galho ali).
+    Primeiro com a flor onde está: de um ponto do galho a um a um e meio raio dela, por trás dela, de onde
+    se chega ao coração sem passar por madeira. Depois, se nenhum serve, ela sai do ponto do galho mais
+    perto, de um esporão para fora, num pedúnculo do galho do Tanabata, em várias direções."""
+
+    def thickness(p, n):
+        hit = bvh.ray_cast((p - n * 1e-4).tolist(), (-n).tolist())
+        return hit[3] / 2 if hit[0] is not None else 0.01
+
+    near = []
+    for x, k, dist in tree.find_range(h.tolist(), STALK_REACH[1] * size):
+        if dist < STALK_REACH[0] * size:
+            continue
+        p = np.array(x)
+        d = (h - p) / dist
+        if d @ normals[k] < 0.2:  # sai do galho, não por dentro dele
+            continue
+        hit = bvh.ray_cast((p + d * 1e-4).tolist(), d.tolist(), dist)
+        if hit[0] is not None:
+            continue
+        near.append((abs(dist / size - 1.15) - 0.5 * min(d @ f, 0.3), k, p, d))
+    for _, k, p, d in sorted(near, key=lambda c: (c[0], c[1]))[:16]:
+        yield p, d, h, thickness(p, normals[k])
+
+    loc, normal, _, dist = bvh.find_nearest(h.tolist())
+    w = np.array(loc)
+    out = unit(h - w) if dist > 0.1 * size else unit(np.array(normal))
+    twig = thickness(w, unit(np.array(normal)))
+    tip = w + out * SPUR_LENGTH * size
+    a, b = frame(out)
+    roll, reach = pick.uniform(0, math.tau), pick.uniform(*STALK_LENGTH) * size
+    for spread in (0.8, 0.45, 1.1):
+        for m in range(8):
+            t = roll + m * math.tau / 8
+            d = unit(out + (a * math.cos(t) + b * math.sin(t)) * spread)
+            for length in (reach, STALK_LENGTH[0] * size):
+                yield w, out, tip + d * length + UP * (-STALK_DROOP * length), twig
+
+
+def joined(parts):
+    """Um BVH de várias malhas (vértices, triângulos)."""
+    verts, faces, base = [], [], 0
+    for v, f in parts:
+        faces += [(a + base, b + base, c + base) for a, b, c in f]
+        verts.append(np.asarray(v))
+        base += len(v)
+    return BVHTree.FromPolygons(np.vstack(verts).tolist(), faces, all_triangles=True)
+
+
+def overlaps(verts, faces, bvh):
+    return BVHTree.FromPolygons(np.asarray(verts).tolist(), faces, all_triangles=True).overlap(bvh)
+
+
+def stalked_flowers(groups, flower, solid, others, pointed):
+    """Troca pela flor do Tanabata (`flower`, de frente para +Y, coração na origem) as flores dos `groups`
+    que a câmera vê de perto (NEAR_PX), cada uma na ponta de um pedúnculo que sai de um esporão do seu
+    galho (`stalk_routes`). `groups`: (nome, instâncias, protótipo, coração, frente, madeira do grupo).
+    `others`: formas já postas que nenhum pedúnculo pode atravessar (as flores e botões do Tanabata).
+    `pointed`: (grupo, translação, coração, frente) da flor para a qual ele aponta, que vai sempre e fica
+    onde está, de frente para onde está.
+    Cada flor tenta os caminhos de `stalk_routes` em ordem e fica com o primeiro em que a concha dela não
+    toca madeira, o próprio esporão nem o pedúnculo de outra, e o pedúnculo dela não atravessa flor alguma;
+    se nenhum serve, é tirada. Devolve as instâncias que ficam leves, as com pedúnculo, os
+    segmentos de cada uma (por dono) e o relatório."""
+    import journey
+
+    pick = np.random.default_rng(143)  # gerador próprio: nada do que já foi posto muda
+    petals = [f for f in triangles(flower.f) if min(flower.v[i][1] for i in f) > -0.2]  # sem o cálice
+    near_v, near_f = cup(flower, np.zeros(3), UP, petals)
+    near_radius = np.linalg.norm(np.array(flower.v)[:, [0, 2]], axis=1).max()
+
+    light, chosen, report = {}, [], {}
+    for g, (name, arrays, proto, heart, facing, wood) in enumerate(groups):
+        v = np.array(proto.v) - heart
+        radius = np.linalg.norm(v - np.outer(v @ facing, facing), axis=1).max()
+        turns = [np.array(Quaternion((w, x, y, z)).to_matrix()) for x, y, z, w in arrays["ROTATION"].tolist()]
+        scale = arrays["SCALE"][:, 0].astype(float)
+        hearts = np.array([at + t @ (heart * k) for at, t, k in zip(arrays["TRANSLATION"], turns, scale)])
+        near = np.zeros(len(hearts), dtype=bool)
+        stretches = [{} for _ in hearts]
+        for width, height_, ratio in SCREENS:
+            px, where = journey.largest_on_screen(hearts, radius * scale, width, height_, ratio)
+            near |= px >= NEAR_PX
+            for i in np.flatnonzero(px >= NEAR_PX):
+                stretches[i][where[i]] = max(stretches[i].get(where[i], 0), px[i])
+        if pointed and pointed[0] == name:
+            near[np.all(np.abs(arrays["TRANSLATION"] - pointed[1]) < 1e-5, axis=1)] = True
+        by_stretch = {}
+        for i in np.flatnonzero(near):
+            s = max(stretches[i], key=stretches[i].get) if stretches[i] else "pointed"
+            by_stretch[s] = by_stretch.get(s, 0) + 1
+        report[name] = {"flowers": len(hearts), "near": int(near.sum()), "by_stretch": by_stretch}
+        light[name] = {k: a[~near] for k, a in arrays.items()}
+        to_y = rotation_between(UP, facing)
+        for i in np.flatnonzero(near):
+            chosen.append((g, i, hearts[i], turns[i] @ facing, turns[i] @ to_y, radius * scale[i], arrays["_COLOR_0"][i]))
+
+    # O que nenhum pedúnculo pode atravessar e não se move: as flores leves e `others`.
+    still = []
+    for name, arrays, proto, heart, facing, _ in groups:
+        v, f = cup(proto, heart, facing)
+        for at, k, q in zip(light[name]["TRANSLATION"], light[name]["SCALE"], light[name]["ROTATION"]):
+            x, y, z, w = q.tolist()
+            still.append(((v * k) @ np.array(Quaternion((w, x, y, z)).to_matrix()).T + at, f))
+    still = joined(still + list(others))
+    woods = [BVHTree.FromPolygons(np.array(w.v).tolist(), triangles(w.f), all_triangles=True) for *_, w in groups]
+    # Pontos da casca, um por centímetro quadrado, com a normal: de onde um pedúnculo pode sair.
+    wood_v, wood_n, trees = [], [], []
+    for *_, w in groups:
+        v, n, t = np.array(w.v), np.array(w.n), np.array(triangles(w.f))
+        area = np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1) / 2
+        k = np.repeat(np.arange(len(t)), pick.poisson(area * 1e4))
+        a, b = pick.random(len(k)), pick.random(len(k))
+        flip = a + b > 1
+        a[flip], b[flip] = 1 - a[flip], 1 - b[flip]
+        weights = np.stack([1 - a - b, a, b], 1)
+        wood_v.append(np.einsum("kj,kjd->kd", weights, v[t[k]]))
+        wood_n.append(unit(np.einsum("kj,kjd->kd", weights, n[t[k]])))
+        trees.append(KDTree(len(k)))
+        for j, x in enumerate(wood_v[-1]):
+            trees[-1].insert(x.tolist(), j)
+        trees[-1].balance()
+
+    placed = []  # (grupo, coração, translação, rotação, escala, tinta, concha, segmentos, malha deles)
+    placed_hearts = np.zeros((len(chosen), 3))
+    dropped = moved = 0
+    # A flor para a qual ele aponta primeiro: as outras se desviam dela.
+    chosen.sort(key=lambda c: not (pointed and groups[c[0]][0] == pointed[0] and np.allclose(groups[c[0]][1]["TRANSLATION"][c[1]], pointed[1], atol=1e-5)))
+    for n, (g, i, h, f, to_f, size, tint) in enumerate(chosen):
+        s = size / near_radius
+        if n == 0 and pointed:
+            # O coração na ponta do galho, ou o mínimo à frente dela que deixe a flor inteira; o cálice
+            # fica na ponta, que é o pedúnculo dela.
+            _, _, tip, toward = pointed
+            spin = pick.uniform(0, math.tau)
+            r = axis_angle(toward, spin) @ rotation_between(UP, toward)
+            for ahead in np.arange(0, 0.0301, 0.002):
+                shell = (near_v * s) @ r.T + tip + toward * ahead
+                if not overlaps(shell, near_f, solid):
+                    break
+            else:
+                raise RuntimeError("The flower at the tip of the low limb is cut by the wood")
+            placed_hearts[len(placed)] = tip + toward * ahead
+            placed.append((g, tip + toward * ahead, tip + toward * ahead, r, s, tint, shell, [], None))
+            continue
+        found = None
+        for p_, d, end, twig in stalk_routes(h, f, size, woods[g], trees[g], wood_v[g], wood_n[g], pick):
+            spur_r = [min(a * size, 0.8 * twig) for a in SPUR_RADII]
+            tip = p_ + d * SPUR_LENGTH * size
+            g_ = into_cone(f, unit(end - tip))
+            r = rotation_between(f, g_) @ to_f
+            shell = (near_v * s) @ r.T + end
+            if overlaps(shell, near_f, solid):
+                continue
+            segs = [(np.array([p_ - d * spur_r[0], tip]), spur_r, TWIG), (np.array([tip, end]), [x * size for x in STALK_RADII], STALK)]
+            if overlaps(shell, near_f, joined([built_stalk(segs[:1])])):  # o próprio esporão
+                continue
+            sv, sf = built_stalk(segs)
+            if overlaps(sv, sf, still):
+                continue
+            close = [placed[j] for j in np.flatnonzero(np.linalg.norm(placed_hearts[: len(placed)] - end, axis=1) < NEIGHBORHOOD)]
+            if close and overlaps(sv, sf, joined([(p[6], near_f) for p in close])):
+                continue
+            stalks = [p[8] for p in close if p[8]]
+            if stalks and overlaps(shell, near_f, joined(stalks)):
+                continue
+            found = (g, end, end, r, s, tint, shell, segs, (sv, sf))
+            moved += bool(np.linalg.norm(end - h) > 1e-6)
+            break
+        if found is None:
+            dropped += 1
+            continue
+        placed_hearts[len(placed)] = found[1]
+        placed.append(found)
+
+    # Em ordem de lugar (curva Z numa grade de 2 cm), que comprime melhor que a do gerador; ninguém as afina.
+    cell = np.floor((np.array([p[1] for p in placed]) + 50) / 0.02).astype(np.int64)
+    placed = [placed[j] for j in np.argsort([morton(c) for c in cell], kind="stable")]
+    stalked = {
+        "TRANSLATION": np.array([p[2] for p in placed], dtype="<f4"),
+        "SCALE": np.array([[p[4]] * 3 for p in placed], dtype="<f4"),
+        "ROTATION": np.array([quat_of(p[3]) for p in placed], dtype="<f4"),
+        "_COLOR_0": np.array([p[5] for p in placed], dtype="<f4"),
+    }
+    report["stalked"] = {"kept": len(placed), "moved": moved, "dropped": dropped}
+    return light, stalked, [(p[0], p[7]) for p in placed], report
+
+
+def unit_stalk():
+    """O pedaço de pedúnculo instanciado: um tubo reto de 3 lados, de raio 1, de (0, 0, 0) a (0, 1, 0), branco,
+    fechado por uma tampa plana na ponta (a de `tube` é um bico, que a escala esticaria)."""
+    m = Mesh()
+    tube(m, [(0, 0, 0), (0, 1, 0)], [1, 1], np.ones(3), 3)
+    m.add([(0, 1, 0)], [], np.ones(3), (0, 1, 0))
+    m.f += [(3 + s, 3 + (s + 1) % 3, 6) for s in range(3)]
+    m.c = [np.ones(3)] * len(m.v)
+    return m
+
+
+def stalk_pieces(segments):
+    """Cada trecho reto dos segmentos (pontos, raios, cor) como (início, escala, rotação, cor): uma instância
+    de `unit_stalk`, com o raio médio do trecho."""
+    out = []
+    for points, radii, color in segments:
+        for k in range(len(points) - 1):
+            d = points[k + 1] - points[k]
+            r = (radii[k] + radii[k + 1]) / 2
+            out.append((points[k], np.array([r, np.linalg.norm(d), r]), rotation_between(UP, unit(d)), color))
+    return out
+
+
+def built_stalk(segments):
+    """Os triângulos dos esporões e pedúnculos de uma flor como vão no arquivo: um tubo reto por trecho."""
+    proto = unit_stalk()
+    v, f = np.array(proto.v), triangles(proto.f)
+    verts, faces = [], []
+    for at, scale, turn, _ in stalk_pieces(segments):
+        faces += [tuple(i + len(verts) * len(v) for i in t) for t in f]
+        verts.append((v * scale) @ turn.T + at)
+    return np.vstack(verts), faces
+
+
+def stalks_as_built(segments):
+    """Todos os esporões e pedúnculos, e o dono de cada triângulo: a ordem da flor, no pedúnculo que entra no
+    coração dela; -2 no esporão, que nem a própria flor pode tocar."""
+    verts, faces, owner, base = [], [], [], 0
+    for j, (_, segs) in enumerate(segments):
+        for k, seg in enumerate(segs):
+            v, f = built_stalk([seg])
+            faces += [tuple(i + base for i in t) for t in f]
+            owner += [j if k == len(segs) - 1 else -2] * len(f)
+            verts.append(v)
+            base += len(v)
+    return np.vstack(verts), faces, np.array(owner)
+
+
+def cut_by_wood_or_stalks(shapes, stalk_v, stalk_f, stalk_owner):
+    """Quantas flores, por grupo, a madeira ou o pedúnculo de outra flor corta. `shapes`: (grupo, vértices,
+    faces, dono, madeira), com dono -1 para as que não têm pedúnculo aqui."""
+    stalks = BVHTree.FromPolygons(stalk_v.tolist(), stalk_f, all_triangles=True)
+    out = {}
+    for group, v, f, own, wood in shapes:
+        b = BVHTree.FromPolygons(np.asarray(v).tolist(), f, all_triangles=True)
+        hit = bool(b.overlap(wood)) or any(stalk_owner[j] != own for _, j in b.overlap(stalks))
+        out[group] = out.get(group, 0) + hit
+    return out
 
 
 def overhang_tree():
@@ -1275,8 +1571,10 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import build_tanabata  # it imports this file as a module of its own, with its own generator
 
+    tanabata = build_tanabata.limb()[0]
+    tanabata_blossoms = build_tanabata.blossoms(tanabata)[0]
     all_wood = Mesh()
-    for m in (wood, twig.mesh, build_tanabata.limb()[0].mesh):
+    for m in (wood, twig.mesh, tanabata.mesh):
         all_wood.add(m.v, m.f, m.c, m.n)
     solid = BVHTree.FromPolygons(np.array(all_wood.v).tolist(), triangles(all_wood.f), all_triangles=True)
     heart = first[0]
@@ -1320,7 +1618,74 @@ def main():
         flower_report[name] = {"flowers": total, **counts, "kept": stats[name][1]}
     if not np.any(np.all(np.abs(instances["Sakura_LowBranch_Blossoms"]["TRANSLATION"] - pointed_at) < 1e-5, axis=1)):
         raise RuntimeError("The flower he points at was moved")
-    flower_report["pointed"] = {"heart": [round(float(a), 3) for a in pointed_heart], "facing": [round(float(a), 3) for a in toward]}
+
+    # As flores que a câmera vê de perto viram a do Tanabata, cada uma no seu pedúnculo (#143).
+    near_flower = build_tanabata.flower()
+    others = []
+    for name, (mesh, arrays) in tanabata_blossoms.items():
+        if name == "Tanabata_Blossoms":
+            v, f = cup(mesh, np.zeros(3), UP, [t for t in triangles(mesh.f) if min(mesh.v[i][1] for i in t) > -0.2])
+        else:
+            v, f = np.array(mesh.v), triangles(mesh.f)
+        for at, k, q in zip(arrays["TRANSLATION"], arrays["SCALE"], arrays["ROTATION"]):
+            x, y, z, w = q.tolist()
+            others.append(((v * k) @ np.array(Quaternion((w, x, y, z)).to_matrix()).T + at, f))
+    groups_ = [
+        ("Sakura_Hero_Blossoms", instances["Sakura_Hero_Blossoms"], own_flower, heart, facing, wood),
+        ("Sakura_LowBranch_Blossoms", instances["Sakura_LowBranch_Blossoms"], own_flower, heart, facing, twig.mesh),
+    ]
+    light, stalked, segments, near_report = stalked_flowers(groups_, near_flower, solid, others, ("Sakura_LowBranch_Blossoms", pointed_at, tip, toward))
+    for name in light:
+        instances[name] = light[name]
+        stats[name] = (stats[name][0], len(light[name]["TRANSLATION"]))
+    # O material das flores leves, não o do galho do Tanabata (que brilha e se vê dos dois lados): de longe,
+    # onde as duas se misturam, uma copa não fica mais clara nem mais cheia de um lado que do outro.
+    near = Scatter()
+    near.items = list(zip(stalked["TRANSLATION"], stalked["SCALE"], stalked["ROTATION"], stalked["_COLOR_0"]))
+    place("Sakura", "Sakura_Hero_Blossoms_Stalked", to_blender(near_flower, "Blossom_Stalked", mats["blossom"]), scatter=near)
+    instances["Sakura_Hero_Blossoms_Stalked"] = stalked
+    # Esporões e pedúnculos instanciados: custam o mesmo tempo de GPU que fundidos à madeira, e um terço
+    # dos bytes (docs/review/m06-6/REVIEW.md).
+    pieces = Scatter()
+    for _, segs in segments:
+        for at, scale, turn, color in stalk_pieces(segs):
+            pieces.put(at, scale, quat=quat_of(turn), tint=color)
+    place("Sakura", "Sakura_Hero_Stalks", to_blender(unit_stalk(), "Sakura_Hero_Stalks", mats["bark"]), scatter=pieces)
+    # Na ordem das flores, sem embaralhar: ninguém as afina.
+    instances["Sakura_Hero_Stalks"] = {
+        k: np.array([item[j] for item in pieces.items], dtype="<f4") for j, k in enumerate(("TRANSLATION", "SCALE", "ROTATION", "_COLOR_0"))
+    }
+    if not len(instances["Sakura_LowBranch_Blossoms"]["TRANSLATION"]):
+        bpy.data.objects.remove(bpy.data.objects["Sakura_LowBranch_Blossoms"])
+        del instances["Sakura_LowBranch_Blossoms"], stats["Sakura_LowBranch_Blossoms"]
+
+    # Nenhuma flor, de grupo algum, cortada pela madeira ou pelo pedúnculo de outra (#143).
+    stalk_v, stalk_f, stalk_owner = stalks_as_built(segments)
+    hero_wood = Mesh()
+    for m in (wood, twig.mesh):
+        hero_wood.add(m.v, m.f, m.c, m.n)
+    hero_solid = BVHTree.FromPolygons(np.array(hero_wood.v).tolist(), triangles(hero_wood.f), all_triangles=True)
+    near_v, near_f = cup(near_flower, np.zeros(3), UP, [t for t in triangles(near_flower.f) if min(near_flower.v[i][1] for i in t) > -0.2])
+    light_v, light_f = whole, whole_faces
+    shapes = []
+    for name in ("Sakura_Hero_Blossoms", "Sakura_LowBranch_Blossoms", "Sakura_Hero_Blossoms_Stalked"):
+        if name not in instances:
+            continue
+        v, f = (near_v, near_f) if name.endswith("Stalked") else (light_v, light_f)
+        for j, (at, k, q) in enumerate(zip(instances[name]["TRANSLATION"], instances[name]["SCALE"], instances[name]["ROTATION"])):
+            x, y, z, w = q.tolist()
+            shapes.append((name, (v * k) @ np.array(Quaternion((w, x, y, z)).to_matrix()).T + at, f, j if name.endswith("Stalked") else -1, solid))
+    shapes += [("Tanabata", v, f, -1, hero_solid) for v, f in others]
+    cut_report = cut_by_wood_or_stalks(shapes, stalk_v, stalk_f, stalk_owner)
+    if any(cut_report.values()):
+        raise RuntimeError(f"Flowers cut by wood or by another flower's stalk: {cut_report}")
+    pointed_index = int(np.argmin(np.linalg.norm(stalked["TRANSLATION"] - tip, axis=1)))
+    pointed_heart = stalked["TRANSLATION"][pointed_index]
+    pointed_facing = np.array(Quaternion(np.roll(stalked["ROTATION"][pointed_index], 1).tolist()).to_matrix()) @ UP
+    if np.linalg.norm(pointed_heart - tip) > 0.0301 or pointed_facing @ toward < 0.9999:
+        raise RuntimeError("The flower he points at was moved or turned")
+    flower_report["near"] = {**near_report, "cut": cut_report}
+    flower_report["pointed"] = {"heart": [round(float(a), 3) for a in pointed_heart], "facing": [round(float(a), 3) for a in pointed_facing]}
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
