@@ -183,11 +183,9 @@ html[data-scene="static"] .motion-toggle {
   justify-content: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  padding: 0 0.9rem;
-  border: 1px solid rgb(246 237 226 / 0.45);
+  /* Bare, like the name: only the icon shows; "Menu" is its accessible name. */
+  margin-right: -0.6rem;
   border-radius: 999px;
-  background: rgb(23 26 23 / 0.82);
-  font-size: 0.9rem;
   cursor: pointer;
   list-style: none;
 }
