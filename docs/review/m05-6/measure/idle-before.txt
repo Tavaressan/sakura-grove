@@ -1,0 +1,19 @@
+== Idle (241 frames)
+  Left  elbow_flex        min     11.2 @  0  max     16.1 @168
+  Left  forearm_twist     min     14.3 @119  max     14.8 @240
+  Left  wrist_axial       min     -0.3 @  0  max     -0.3 @240
+  Left  pronation         min     14.0 @115  max     14.4 @240
+  Left  wrist_flex        min      4.0 @  0  max      4.0 @240
+  Left  wrist_radial      min     -4.1 @  0  max     -4.1 @240
+  Left  humeral_internal  min      0.3 @  0  max      0.5 @205
+  Left  hand inside torso: none
+  Left  forearm inside torso: none
+  Right elbow_flex        min      8.2 @  0  max      8.2 @240
+  Right forearm_twist     min     18.9 @  0  max     18.9 @240
+  Right wrist_axial       min     -0.5 @  0  max     -0.5 @240
+  Right pronation         min     18.4 @  0  max     18.4 @240
+  Right wrist_flex        min      5.0 @  0  max      5.0 @240
+  Right wrist_radial      min     -3.1 @  0  max     -3.1 @240
+  Right humeral_internal  min      0.1 @  0  max      0.3 @204
+  Right hand inside torso: none
+  Right forearm inside torso: none
