@@ -20,6 +20,7 @@ import { CONSTELLATIONS_ID, toolStarId } from "../constellations/ids";
 import { jitter, targetSizes } from "../constellations/skyLayout";
 import {
   nameRegion,
+  showsToolNames,
   skyNames,
   type NamedDomain,
 } from "../constellations/skyNames";
@@ -74,6 +75,8 @@ function glow() {
 
 type Star = {
   sprite: Sprite;
+  /** Where its button lies: the middle of the target, which the star is drawn off. */
+  center: Vector3;
   slug: string;
   size: number;
   dim: Color;
@@ -122,7 +125,7 @@ function placeButton(
   camera: Camera,
   size: { width: number; height: number },
 ) {
-  point.copy(star.sprite.position).project(camera);
+  point.copy(star.center).project(camera);
   const x = Math.round(((1 + point.x) / 2) * size.width);
   const y = Math.round(((1 - point.y) / 2) * size.height);
   // Every frame: the style is written only when the place changes.
@@ -250,6 +253,7 @@ export function Stars({
               size.width,
               size.height,
             ),
+            showsToolNames(size.width),
           )
         : [],
     [constellations, sky, size.width, size.height, header],
@@ -263,7 +267,7 @@ export function Stars({
   );
   const lineGeometries = useMemo(() => {
     if (!sky) return [];
-    const at = new Map(sky.stars.map((s) => [s.slug, s.position]));
+    const at = new Map(sky.stars.map((s) => [s.slug, s.drawn]));
     return constellations.flatMap(({ domain, tools }) => {
       const pairs = sky.lines.filter(([a]) => tools.some((t) => t.slug === a));
       if (pairs.length === 0) return [];
@@ -280,7 +284,7 @@ export function Stars({
   useEffect(() => () => background.dispose(), [background]);
   const reflected = useMemo(
     () =>
-      (sky?.stars ?? []).map(({ slug, position }) => {
+      (sky?.stars ?? []).map(({ slug, drawn: position }) => {
         const role = roles.get(slug) ?? "supporting";
         return { slug, position, ...varied(slug, role) };
       }),
@@ -303,7 +307,7 @@ export function Stars({
   const starRefs = useMemo(
     () =>
       new Map(
-        (sky?.stars ?? []).map(({ slug }) => {
+        (sky?.stars ?? []).map(({ slug, position }) => {
           const role = roles.get(slug) ?? "supporting";
           const { size, tint } = varied(slug, role);
           return [
@@ -315,6 +319,7 @@ export function Stars({
               }
               stars.current.set(slug, {
                 sprite,
+                center: position,
                 slug,
                 size,
                 dim: tint,
@@ -454,7 +459,7 @@ export function Stars({
           />
         </lineSegments>
       ))}
-      {sky?.stars.map(({ slug, position }) => {
+      {sky?.stars.map(({ slug, drawn: position }) => {
         const role = roles.get(slug) ?? "supporting";
         return (
           <sprite

@@ -5,18 +5,16 @@
 import type { Rect, SkyLayout } from "./skyLayout";
 
 /** Type sizes, px; the same as `.sky-name` in globals.css. */
-export const NAME_FONT = { tool: 12, domain: 16 } as const;
+export const NAME_FONT = { tool: 12, domain: 16, phoneDomain: 14 } as const;
 /** Width of a letter in em, a little over the widest of Inter and Cormorant Garamond. */
 const EM = { tool: 0.6, domain: 0.56 } as const;
 const LINE = 1.25;
 /** Room round a name, px: the padding of its halo. */
 const PAD = 3;
-/** Step of the search for a place, px; and how far a name may lie from what it names. */
-const GRID = 4;
-const DOMAIN_REACH = 44;
-const TOOL_REACH = 14;
-/** A name under its group costs this much more than one over it, px: the sky reads downward. */
-const BELOW = 6;
+/** Room between a name and what it names, px. */
+const GAP = 5;
+/** Step of a domain's name along its group, px. */
+const SLIDE = 6;
 /** The star's own glow, px: a name never lies over it. */
 const STAR = 12;
 
@@ -40,6 +38,9 @@ export function nameRegion(sky: Rect, width: number, height: number): Rect {
     bottom: Math.min(sky.bottom + REACH_DOWN, height - CARD),
   };
 }
+
+/** A phone's sky is too small for the tools' names beside the domains': from this width on. */
+export const showsToolNames = (width: number) => width >= 640;
 
 export type SkyName = {
   /** `slug` of a tool, or `domain:<name>` of a constellation. */
@@ -77,21 +78,41 @@ const inside = (b: Box, region: Rect) =>
   b.cy + b.h / 2 <= region.bottom;
 
 /**
- * The names that fit. A constellation's domain is named first, then the main tools
- * (those that two or more projects back, D13), in drawing order; each name takes the
- * first of its places that lies inside `region`, clear of every star and of
- * the names already placed (the lines of a constellation are faint, and may run under one). A name with no such place is left out: on a small
- * screen, fewer show. `region` is the open sky above the card at the bottom.
+ * The names that fit. Each domain is named on one side of its group, touching it, the
+ * same side for every domain of a screen (under the groups or over them, whichever
+ * names more): centered on the group, or slid along its edge where something is in the
+ * way, and left out when there is no place on that side, so a name is never in doubt.
+ * Each main tool (two or more projects back it, D13) is named to the right of its
+ * star, or to the left, if `tools` is on (a phone's sky is too small for them). A name
+ * takes a place only inside `region`, clear of every star and of the names already
+ * placed (the lines of a constellation are faint, and may run under one). `region` is
+ * the open sky above the card at the bottom. The stars are taken where they are drawn.
  */
 export function skyNames(
   domains: readonly NamedDomain[],
   layout: SkyLayout,
   region: Rect,
+  tools = true,
+): SkyName[] {
+  const below = namesOn("below", domains, layout, region, tools);
+  const above = namesOn("above", domains, layout, region, tools);
+  // The same side for every domain of a screen: the one that names more of them.
+  const count = (names: SkyName[]) =>
+    names.filter((n) => n.kind === "domain").length;
+  return count(above) > count(below) ? above : below;
+}
+
+function namesOn(
+  side: "above" | "below",
+  domains: readonly NamedDomain[],
+  layout: SkyLayout,
+  region: Rect,
+  tools: boolean,
 ): SkyName[] {
   const at = new Map(layout.stars.map((s) => [s.slug, s]));
   const stars: Box[] = layout.stars.map((s) => ({
-    cx: s.x,
-    cy: s.y,
+    cx: s.sx,
+    cy: s.sy,
     w: STAR,
     h: STAR,
   }));
@@ -102,91 +123,72 @@ export function skyNames(
     inside(b, region) &&
     !stars.some((s) => overlaps(s, b)) &&
     !placed.some((p) => overlaps(p, b));
+  // On a phone the domains are written smaller (globals.css).
+  const font = (kind: SkyName["kind"]) =>
+    kind === "domain" && !tools ? NAME_FONT.phoneDomain : NAME_FONT[kind];
   const size = (text: string, kind: SkyName["kind"]) => ({
-    w: text.length * NAME_FONT[kind] * EM[kind] + 2 * PAD,
-    h: NAME_FONT[kind] * LINE + 2 * PAD,
+    w: text.length * font(kind) * EM[kind] + 2 * PAD,
+    h: font(kind) * LINE + 2 * PAD,
   });
-  /**
-   * The free box nearest to `target` (the group of stars the name belongs to), within
-   * `reach` px of it, searched on a grid.
-   */
   const place = (
     key: string,
     kind: SkyName["kind"],
     text: string,
     anchor: string,
-    target: Rect,
-    reach: number,
+    candidates: (w: number, h: number) => [number, number][],
   ) => {
     const star = at.get(anchor);
     if (!star) return;
     const { w, h } = size(text, kind);
-    const x0 = (target.left + target.right) / 2;
-    const y0 = (target.top + target.bottom) / 2;
-    const spanX = (target.right - target.left) / 2 + w / 2 + reach;
-    const spanY = (target.bottom - target.top) / 2 + h / 2 + reach;
-    let best: { b: Box; cost: number } | null = null;
-    for (let cx = x0 - spanX; cx <= x0 + spanX; cx += GRID)
-      for (let cy = y0 - spanY; cy <= y0 + spanY; cy += GRID) {
-        const b = { cx, cy, w, h };
-        // How far the box is from the group's own box, px; a name over its group's
-        // middle is farthest from none, so the search keeps to what is free.
-        const gx = Math.max(
-          0,
-          Math.abs(cx - x0) - w / 2 - (target.right - target.left) / 2,
-        );
-        const gy = Math.max(
-          0,
-          Math.abs(cy - y0) - h / 2 - (target.bottom - target.top) / 2,
-        );
-        const cost = Math.hypot(gx, gy) + (cy > y0 ? BELOW : 0);
-        if (gx > reach || gy > reach || (best && cost >= best.cost) || !free(b))
-          continue;
-        best = { b, cost };
-      }
-    if (!best) return;
-    placed.push(best.b);
-    names.push({
-      key,
-      kind,
-      text,
-      anchor,
-      dx: best.b.cx - star.x,
-      dy: best.b.cy - star.y,
-      width: w,
-      height: h,
+    for (const [cx, cy] of candidates(w, h)) {
+      const b = { cx, cy, w, h };
+      if (!free(b)) continue;
+      placed.push(b);
+      names.push({
+        key,
+        kind,
+        text,
+        anchor,
+        dx: cx - star.x,
+        dy: cy - star.y,
+        width: w,
+        height: h,
+      });
+      return;
+    }
+  };
+
+  for (const { domain, tools: own } of domains) {
+    const drawn = own.flatMap((t) => at.get(t.slug) ?? []);
+    if (drawn.length === 0) continue;
+    const left = Math.min(...drawn.map((s) => s.sx));
+    const right = Math.max(...drawn.map((s) => s.sx));
+    const edge =
+      side === "below"
+        ? Math.max(...drawn.map((s) => s.sy)) + STAR / 2
+        : Math.min(...drawn.map((s) => s.sy)) - STAR / 2;
+    place(`domain:${domain}`, "domain", domain, own[0].slug, (w, h) => {
+      const y = side === "below" ? edge + GAP + h / 2 : edge - GAP - h / 2;
+      const mid = (left + right) / 2;
+      // Over the group's width: the name may overhang it by half its own.
+      const reach = (right - left) / 2 + w / 2 + 6;
+      const spots: [number, number][] = [[mid, y]];
+      for (let d = SLIDE; d <= reach; d += SLIDE)
+        spots.push([mid - d, y], [mid + d, y]);
+      return spots;
     });
-  };
-
-  const around = (slugs: string[]): Rect | null => {
-    const own = slugs.flatMap((s) => at.get(s) ?? []);
-    if (own.length === 0) return null;
-    return {
-      left: Math.min(...own.map((s) => s.x)) - STAR / 2,
-      right: Math.max(...own.map((s) => s.x)) + STAR / 2,
-      top: Math.min(...own.map((s) => s.y)) - STAR / 2,
-      bottom: Math.max(...own.map((s) => s.y)) + STAR / 2,
-    };
-  };
-
-  // The domains, then the main tools, in drawing order.
-  for (const { domain, tools } of domains) {
-    const group = around(tools.map((t) => t.slug));
-    if (group)
-      place(
-        `domain:${domain}`,
-        "domain",
-        domain,
-        tools[0].slug,
-        group,
-        DOMAIN_REACH,
-      );
   }
-  for (const { tools } of domains)
-    for (const { slug, role, name } of tools) {
-      const star = around([slug]);
-      if (role === "main" && name && star)
-        place(slug, "tool", name, slug, star, TOOL_REACH);
+
+  if (!tools) return names;
+  const gap = STAR / 2 + GAP;
+  for (const { tools: own } of domains)
+    for (const { slug, role, name } of own) {
+      const star = at.get(slug);
+      if (role !== "main" || !name || !star) continue;
+      place(slug, "tool", name, slug, (w) => [
+        [star.sx + gap + w / 2, star.sy],
+        [star.sx - gap - w / 2, star.sy],
+      ]);
     }
   return names;
 }

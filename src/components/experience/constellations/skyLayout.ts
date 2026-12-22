@@ -12,7 +12,16 @@ export type Rect = { left: number; top: number; right: number; bottom: number };
 export type SkyLayout = {
   /** Side of every square target, px. */
   size: number;
-  stars: { slug: string; domain: string; x: number; y: number }[];
+  stars: {
+    slug: string;
+    domain: string;
+    /** Center of the star's target. */
+    x: number;
+    y: number;
+    /** Where the star is drawn: inside its target, off its center, so the figure is not a grid. */
+    sx: number;
+    sy: number;
+  }[];
   /** Pairs of slugs joined by a line: the links of each constellation's shape. */
   lines: [string, string][];
 };
@@ -39,6 +48,11 @@ const CLEARANCE = 4;
 const ASPECT = 1.5;
 /** How far a star may wander off its cell when its place is searched, as a share of a cell. */
 const WANDER = 0.45;
+/** How far a drawn star keeps from the edge of its target, px; and from the other stars. */
+const DRAWN_EDGE = 7;
+const DRAWN_APART = 14;
+/** The lines between drawn stars keep this far off the axes, degrees. */
+const DRAWN_OFF_AXIS = 14;
 /** Places tried for each star before the arrangement is given up. */
 const TRIES = 160;
 /** Sweeps over the stars: each later one lets a star move again, now that its neighbours have. */
@@ -197,10 +211,16 @@ function scatter(
     reachX: number;
     reachY: number;
     step: number;
+    /** Keep a constellation's cells in order (false: the stars are only drawn). */
+    ordered?: boolean;
+    /** Degrees the lines keep off the axes and right angles. */
+    off?: number;
+    passes?: number;
   },
 ): Placed[] | null {
   // Every star stands on its cell until it is moved, so a star moved never takes the
   // place another has to keep: each can always stay where it is.
+  const off = room.off ?? OFF_AXIS;
   const current = new Map(base.map((s) => [s.slug, s]));
   const done = new Set<string>();
   const clamp = (v: number, [lo, hi]: [number, number]) =>
@@ -211,14 +231,15 @@ function scatter(
       return other && done.has(other) ? [current.get(other)!] : [];
     });
 
-  /** How many lines of `at` are off the rules, or null where it cannot stand. */
+  /** How far the lines of `at` are off the rules (0: none), or null where it cannot stand. */
   const badness = (star: Placed, at: Placed): number | null => {
     for (const o of current.values()) {
       if (o.slug === star.slug) continue;
       if (
         (Math.abs(o.x - at.x) < room.step &&
           Math.abs(o.y - at.y) < room.step) ||
-        (o.domain === star.domain &&
+        (room.ordered !== false &&
+          o.domain === star.domain &&
           ((o.c < at.c && o.x >= at.x) ||
             (o.c > at.c && o.x <= at.x) ||
             (o.r < at.r && o.y >= at.y) ||
@@ -247,7 +268,7 @@ function scatter(
     if (bad !== null) {
       for (const q of mine) {
         const angle = toHorizontal(at, q);
-        if (angle < OFF_AXIS || angle > 90 - OFF_AXIS) bad++;
+        bad += Math.max(0, off - Math.min(angle, 90 - angle)) / off;
       }
       // Two lines of one star at a right angle, seen from either end of a line.
       for (const o of [at, ...mine]) {
@@ -260,7 +281,7 @@ function scatter(
                   Math.atan2(q.y - o.y, q.x - o.x)) *
                   DEGREES,
               ) % 180;
-            if (Math.abs(turn - 90) < OFF_AXIS) bad++;
+            bad += Math.max(0, off - Math.abs(turn - 90)) / off;
           }
       }
     }
@@ -269,7 +290,7 @@ function scatter(
     return bad;
   };
 
-  for (let pass = 0; pass < PASSES; pass++)
+  for (let pass = 0; pass < (room.passes ?? PASSES); pass++)
     for (const star of base) {
       const here = current.get(star.slug)!;
       const wasDone = done.has(star.slug);
@@ -370,7 +391,34 @@ function layoutAt(
       step,
     },
   );
-  return stars ? { size, stars, lines } : null;
+  if (!stars) return null;
+  // The stars are drawn off the middle of their targets, as far as the target keeps
+  // them inside (a touch lands on the star all the same): the targets can not be moved
+  // apart in a packed sky, but the figure can still be drawn freely.
+  const lim = Math.max(3, size / 2 - DRAWN_EDGE);
+  const drawn = scatter(stars, lines, {
+    x: [rect.left, rect.right],
+    y: [rect.top, rect.bottom],
+    reachX: lim,
+    reachY: lim,
+    step: DRAWN_APART,
+    ordered: false,
+    off: DRAWN_OFF_AXIS,
+    passes: 8,
+  });
+  if (!drawn) return null;
+  return {
+    size,
+    stars: stars.map(({ slug, domain, x, y }, i) => ({
+      slug,
+      domain,
+      x,
+      y,
+      sx: drawn[i].x,
+      sy: drawn[i].y,
+    })),
+    lines,
+  };
 }
 
 /**

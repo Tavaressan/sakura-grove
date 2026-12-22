@@ -906,8 +906,10 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     line-height: 1.25;
     white-space: nowrap;
     text-shadow:
-      0 0 3px rgb(6 9 22 / 0.95),
-      0 0 8px rgb(6 9 22 / 0.8);
+      0 0 2px rgb(6 9 22),
+      0 0 4px rgb(6 9 22 / 0.95),
+      0 0 9px rgb(6 9 22 / 0.9),
+      0 0 16px rgb(6 9 22 / 0.7);
     pointer-events: none;
     user-select: none;
   }
@@ -918,6 +920,13 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     font-style: italic;
     font-weight: 600;
     letter-spacing: 0.02em;
+  }
+
+  /* A phone writes only the domains, and smaller (constellations/skyNames.ts). */
+  @media (width < 40rem) {
+    .sky-name.sky-domain[data-shown="true"] {
+      font-size: 0.875rem;
+    }
   }
 
   .constellations:not([data-in-view="true"]) .sky-name,

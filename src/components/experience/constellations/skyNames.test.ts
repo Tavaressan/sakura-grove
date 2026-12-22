@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { TOOLS, visibleDomains } from "../../../content/tools";
 import { targetSizes } from "./skyLayout";
-import { nameRegion, skyNames, type NamedDomain } from "./skyNames";
+import {
+  nameRegion,
+  showsToolNames,
+  skyNames,
+  type NamedDomain,
+} from "./skyNames";
 import { skyRect, starPlaces } from "../scene/starPlaces";
 
 const DOMAINS: NamedDomain[] = visibleDomains(TOOLS).map((domain) => ({
@@ -35,7 +40,11 @@ function namesAt(
   )!;
   const sky = skyRect(width, height, header);
   const region = nameRegion(sky, width, height);
-  return { layout, region, names: skyNames(DOMAINS, layout, region) };
+  return {
+    layout,
+    region,
+    names: skyNames(DOMAINS, layout, region, showsToolNames(width)),
+  };
 }
 
 test("the main tools are the ones two or more projects back", () => {
@@ -61,41 +70,81 @@ for (const [label, width, height, header, mouse] of VIEWPORTS) {
 test("which names show at each size", () => {
   const shown = (v: (typeof VIEWPORTS)[number]) =>
     namesAt(v[1], v[2], v[3], v[4]).names.map((n) => n.key);
-  const domains = DOMAINS.map((d) => `domain:${d.domain}`);
-  const without = (...gone: string[]) =>
-    domains.filter((d) => !gone.includes(d.slice(7)));
-  // A wide sky: every domain, and eight of the ten main tools.
+  const domains = (...of: string[]) => of.map((d) => `domain:${d}`);
+  // A wide sky: seven domains, and the tools that have room beside them.
   assert.deepEqual(shown(VIEWPORTS[0]), [
-    ...domains,
+    ...domains(
+      "Languages",
+      "Front end",
+      "Back end",
+      "AI",
+      "Content",
+      "Testing",
+      "Agent tooling",
+    ),
     "typescript",
     "kotlin",
-    "java",
     "nextjs",
     "react",
     "spring-boot",
-    "postgresql",
     "docker",
   ]);
-  // A phone: Content gives way, and the tools that need most room.
-  assert.deepEqual(shown(VIEWPORTS[1]), [
-    ...without("Content"),
-    "kotlin",
-    "java",
-    "nextjs",
-    "react",
-    "postgresql",
-    "docker",
-    "github-actions",
-  ]);
-  // A small phone: the sky is short, so two domains give way.
-  assert.deepEqual(shown(VIEWPORTS[2]), [
-    ...without("Front end", "Cross-platform apps"),
-    "kotlin",
-    "java",
-    "nextjs",
-    "react",
-    "postgresql",
-    "docker",
-    "github-actions",
-  ]);
+  // A phone writes only the domains: ten of them.
+  assert.deepEqual(
+    shown(VIEWPORTS[1]),
+    domains(
+      "Languages",
+      "Front end",
+      "Back end",
+      "Data and messaging",
+      "AI",
+      "Cross-platform apps",
+      "Embedded and hardware",
+      "Cloud and delivery",
+      "Testing",
+      "Agent tooling",
+    ),
+  );
+  // A small phone: seven.
+  assert.deepEqual(
+    shown(VIEWPORTS[2]),
+    domains(
+      "Languages",
+      "Front end",
+      "Back end",
+      "AI",
+      "Cloud and delivery",
+      "Testing",
+      "Agent tooling",
+    ),
+  );
 });
+
+for (const [label, width, height, header, mouse] of VIEWPORTS) {
+  test(`each domain's name touches its group, on the same side for all (${label})`, () => {
+    const { layout, names } = namesAt(width, height, header, mouse);
+    const sides = new Set<string>();
+    for (const n of names.filter((m) => m.kind === "domain")) {
+      const domain = n.key.slice("domain:".length);
+      const slugs = DOMAINS.find((d) => d.domain === domain)!.tools.map(
+        (t) => t.slug,
+      );
+      const group = layout.stars.filter((s) => slugs.includes(s.slug));
+      const anchor = layout.stars.find((s) => s.slug === n.anchor)!;
+      const cy = anchor.y + n.dy;
+      const over = Math.min(...group.map((s) => s.sy)) - (cy + n.height / 2);
+      const under = cy - n.height / 2 - Math.max(...group.map((s) => s.sy));
+      // The gap to the nearer edge of the group, px.
+      assert.ok(Math.max(over, under) < 12, `${n.key} apart`);
+      sides.add(over > under ? "over" : "under");
+      // Within the group's width, give or take its name's overhang.
+      const cx = anchor.x + n.dx;
+      assert.ok(
+        cx > Math.min(...group.map((s) => s.sx)) - n.width &&
+          cx < Math.max(...group.map((s) => s.sx)) + n.width,
+        `${n.key} beside`,
+      );
+    }
+    assert.equal(sides.size, 1);
+  });
+}
