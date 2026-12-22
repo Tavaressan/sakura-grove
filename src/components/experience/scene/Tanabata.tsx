@@ -1,6 +1,9 @@
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import { MathUtils, Mesh, Vector3, type Camera, type Object3D } from "three";
+import { hasArrived } from "../camera/arrival";
+import { drawnJourney } from "../camera/drawnJourney";
+import { motionPaused } from "../runtime/motion";
 import type { QualityProfile } from "../runtime/quality";
 import { TANABATA_MODEL_URL } from "./layout";
 import { ModelLoader } from "./ModelLoader";
@@ -80,7 +83,11 @@ function placeLink(
   const left = ((1 + lower.x) / 2) * size.width;
   const height = bottom - top;
   const width = (height * SHEET_WIDTH) / SHEET_HEIGHT;
-  const place = [left, top, width, height].map(Math.round).join();
+  // How much of its face it shows as it turns: the name narrows with it.
+  const face = Math.abs(
+    Math.cos(MathUtils.smootherstep(paper.reveal, 0, 1) * Math.PI),
+  );
+  const place = [left, top, width, height, face * 100].map(Math.round).join();
   if (place !== paper.place) {
     paper.place = place;
     const style = document.getElementById(`paper-${userData.slug}`)
@@ -89,6 +96,7 @@ function placeLink(
     style?.setProperty("--y", `${top}px`);
     style?.setProperty("--w", `${width}px`);
     style?.setProperty("--h", `${height}px`);
+    style?.setProperty("--face", face.toFixed(2));
   }
   return left > 0 && left < size.width ? bottom : 0;
 }
@@ -108,7 +116,6 @@ export function Tanabata({
 }) {
   const { scene } = useLoader(ModelLoader, TANABATA_MODEL_URL);
   const hung = useRef<Paper[]>([]);
-  const still = useRef(false);
   const lowest = useRef(0);
 
   useLayoutEffect(
@@ -150,24 +157,16 @@ export function Tanabata({
     };
   }, [scene, papers]);
 
-  useLayoutEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => {
-      still.current = mq.matches;
-    };
-    onChange();
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
   useFrame(({ clock, camera, size }, delta) => {
     camera.updateMatrixWorld(); // it may have just moved
     let bottom = 0;
-    let inView = true;
+    // The card waits for the camera to reach the papers, not only to see them.
+    let inView = hasArrived("wishes", drawnJourney());
+    const still = motionPaused();
     hung.current.forEach((paper, i) => {
-      if (still.current) paper.node.rotation.set(0, paper.yaw, 0);
+      if (still) paper.node.rotation.set(0, paper.yaw, 0);
       else sway(paper, i, clock.elapsedTime);
-      turn(paper, still.current ? REVEAL_TIME : delta);
+      turn(paper, still ? REVEAL_TIME : delta);
       const edge = placeLink(paper, camera, size);
       inView &&= edge > 0;
       bottom = Math.max(bottom, edge);

@@ -11,6 +11,7 @@ import {
   type Object3D,
 } from "three";
 import { snapToWaypoint } from "../camera/interpolate";
+import { motionPaused } from "../runtime/motion";
 import {
   readJourneyProgress,
   subscribeJourneyProgress,
@@ -327,7 +328,7 @@ export function useDusk(scene: Object3D) {
 
   // Before the other frame callbacks (a negative priority does not take over the
   // render), so the lights and the haze read this frame's time.
-  useFrame(({ clock }) => {
+  useFrame((_, delta) => {
     // Reduced motion: no change of light on the way, as the camera does not travel.
     const p = reduced.current
       ? snapToWaypoint(progress.current)
@@ -352,7 +353,8 @@ export function useDusk(scene: Object3D) {
     WATER_SUN.sunWater.value = SUN.disc;
     // The light's own highlight on the water is a blot at this angle: the path replaces it.
     WATER_SUN.directSpecular.value = 1 - 0.9 * SUN.toSun;
-    // Still with reduced motion, so a held view draws the same frame.
-    WATER_SUN.sunTime.value = reduced.current ? 0 : clock.elapsedTime;
+    // Paused (MotionToggle, or reduced motion), the glitter holds where it is, so a held
+    // view draws the same frame.
+    if (!motionPaused()) WATER_SUN.sunTime.value += Math.min(delta, 0.1);
   }, -1);
 }

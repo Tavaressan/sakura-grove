@@ -1,0 +1,67 @@
+size	view	element	text	min	p5	median
+desktop	opening	.site-mark	Vitor Tavares	7.18	7.26	7.86
+desktop	opening	.hero-copy h1	Vitor Tavares	3.77	5.98	9.47
+desktop	opening	.lede	I build backend services	4.98	8.33	10.74
+desktop	opening	.hero-actions .button	See the work	12.87	12.87	12.87
+desktop	opening	.hero-actions a:not(.button)	Résumé (PDF)	9.00	9.96	10.33
+desktop	opening	.hero-actions .motion-toggle	Play motion	8.00	9.18	9.69
+desktop	grove	.journey-caption[data-caption="grove"]	Rust services, Java APIs	7.21	10.17	11.28
+desktop	profile	.journey-caption[data-caption="profile"]	From requirements to tes	7.62	10.21	11.33
+desktop	wishes	.wish-paper	Vetor	11.44	11.44	11.45
+desktop	wishes	.wish-paper	Caféy	11.12	11.23	11.45
+desktop	wishes	.wish-paper	Delphos	11.03	11.14	11.33
+desktop	wishes	.wish-paper	UP Barber	8.21	11.12	11.34
+desktop	wishes	.wish-paper	Gisele Tavares	8.64	11.15	11.34
+desktop	wishes	.wishes-intro h2	Five projects	12.87	12.87	12.87
+desktop	wishes	.wishes-intro p	Pick a paper to see how 	12.87	12.87	12.87
+desktop	horizon	#horizon-title	If something here caught	9.36	16.19	16.76
+desktop	horizon	.contact-links .button	Email	12.87	12.87	12.87
+desktop	horizon	.contact-links .button	Résumé (PDF)	12.87	12.87	12.87
+desktop	horizon	.contact-links a:not(.button)	GitHub	13.60	14.71	16.30
+desktop	horizon	.contact-links a:not(.button)	LinkedIn	12.69	15.13	15.83
+desktop	horizon	.horizon-credit	Bird: Bird Orange by Wen	9.65	11.07	14.93
+desktop	horizon	.horizon .motion-toggle	Play motion	6.16	7.23	12.82
+phone	opening	.site-mark	Vitor Tavares	6.37	7.49	8.12
+phone	opening	.hero-copy h1	Vitor Tavares	9.54	9.99	10.62
+phone	opening	.lede	I build backend services	10.47	10.66	10.93
+phone	opening	.hero-actions .button	See the work	12.87	12.87	12.87
+phone	opening	.hero-actions a:not(.button)	Résumé (PDF)	11.21	11.33	11.49
+phone	opening	.hero-actions .motion-toggle	Play motion	11.45	11.49	11.65
+phone	grove	.journey-caption[data-caption="grove"]	Rust services, Java APIs	8.18	9.19	10.93
+phone	profile	.journey-caption[data-caption="profile"]	From requirements to tes	8.57	9.21	10.86
+phone	wishes	.wish-paper	Vetor	11.44	11.44	11.45
+phone	wishes	.wish-paper	Caféy	11.12	11.23	11.45
+phone	wishes	.wish-paper	Delphos	11.03	11.14	11.33
+phone	wishes	.wish-paper	UP Barber	8.92	11.12	11.34
+phone	wishes	.wish-paper	Gisele Tavares	8.64	11.15	11.34
+phone	wishes	.wishes-intro h2	Five projects	12.87	12.87	12.87
+phone	wishes	.wishes-intro p	Pick a paper to see how 	12.87	12.87	12.87
+phone	horizon	#horizon-title	If something here caught	13.00	13.30	13.62
+phone	horizon	.contact-links .button	Email	12.87	12.87	12.87
+phone	horizon	.contact-links .button	Résumé (PDF)	12.87	12.87	12.87
+phone	horizon	.contact-links a:not(.button)	GitHub	13.78	13.82	14.10
+phone	horizon	.contact-links a:not(.button)	LinkedIn	13.74	13.78	13.91
+phone	horizon	.horizon-credit	Bird: Bird Orange by Wen	13.74	14.10	14.39
+phone	horizon	.horizon .motion-toggle	Play motion	13.87	13.87	14.03
+small	opening	.site-mark	Vitor Tavares	6.44	7.06	7.72
+small	opening	.hero-copy h1	Vitor Tavares	9.23	10.37	11.20
+small	opening	.lede	I build backend services	9.93	10.97	11.17
+small	opening	.hero-actions .button	See the work	12.87	12.87	12.87
+small	opening	.hero-actions a:not(.button)	Résumé (PDF)	11.36	11.41	11.53
+small	opening	.hero-actions .motion-toggle	Play motion	11.77	11.78	11.82
+small	grove	.journey-caption[data-caption="grove"]	Rust services, Java APIs	7.05	9.05	10.94
+small	profile	.journey-caption[data-caption="profile"]	From requirements to tes	7.98	9.32	11.10
+small	wishes	.wish-paper	Vetor	11.44	11.44	11.45
+small	wishes	.wish-paper	Caféy	11.12	11.23	11.45
+small	wishes	.wish-paper	Delphos	11.03	11.14	11.25
+small	wishes	.wish-paper	UP Barber	9.11	11.12	11.34
+small	wishes	.wish-paper	Gisele Tavares	8.64	11.14	11.34
+small	wishes	.wishes-intro h2	Five projects	12.87	12.87	12.87
+small	wishes	.wishes-intro p	Pick a paper to see how 	12.87	12.87	12.87
+small	horizon	#horizon-title	If something here caught	12.97	13.16	13.49
+small	horizon	.contact-links .button	Email	12.87	12.87	12.87
+small	horizon	.contact-links .button	Résumé (PDF)	12.87	12.87	12.87
+small	horizon	.contact-links a:not(.button)	GitHub	13.49	13.62	13.78
+small	horizon	.contact-links a:not(.button)	LinkedIn	13.43	13.46	13.61
+small	horizon	.horizon-credit	Bird: Bird Orange by Wen	13.33	13.75	14.10
+small	horizon	.horizon .motion-toggle	Play motion	13.74	13.87	14.03

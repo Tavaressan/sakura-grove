@@ -1,0 +1,26 @@
+CLS after load (desktop)                     0.0006962723176011659
+fonts loaded                                 ["Cormorant Garamond 500 U+0-FF, U+131,","Cormorant Garamond 600 U+0-FF, U+131,","Inter 100 900 U+0-FF, U+131,"]
+woff2 requests                               ["5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2"]
+h1 font                                      "Cormorant Garamond", "Cormorant Garamond Fallback", Georgia, "Times New Roman", serif
+opening actions at top (hit:visibility)      ["See the work:true:visible","Résumé (PDF):true:visible","Pause motion:true:visible"]
+opening actions at 60svh                     ["See the work:false:hidden","Résumé (PDF):false:hidden","Pause motion:false:hidden"]
+opening actions at 30svh                     ["See the work:true:visible","Résumé (PDF):true:visible","Pause motion:true:visible"]
+label at start (no preference)               Pause motion
+playing: two frames 1.2 s apart differ       true
+paused: two frames 1.2 s apart identical     true
+paused: label, data-motion, session          ["Play motion","paused","paused","Play motion"]
+track height unchanged                       [10980,10980]
+paused at the papers: identical              true
+after reload: label (remembered)             Play motion
+played again: label, session                 ["Pause motion","playing"]
+wishes card at progress 0.33                 [null,"0"]
+wishes card at progress 0.36                 [null,"0"]
+wishes card at progress 0.3925               ["true","1"]
+caption at 0.1                               [null,"0","0"]
+caption at 0.148                             ["grove","1","0"]
+caption at 0.2                               [null,"0","0"]
+caption at 0.283                             ["profile","0","1"]
+caption at 0.33                              [null,"0","0"]
+reduced motion: label at start               Play motion
+reduced motion: track height (900svh)        9
+reduced motion, played: track height         9

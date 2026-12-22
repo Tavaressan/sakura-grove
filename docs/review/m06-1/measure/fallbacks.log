@@ -1,0 +1,6 @@
+no script desktop {"h":8321,"toggles":["none","none"],"captions":["none","none"]}
+no webgl desktop {"h":8321,"toggles":["none","none"],"captions":["none","none"],"papers":["Vetor","Caféy","Delphos","UP Barber","Gisele Tavares"]}
+no script phone {"h":10086,"toggles":["none","none"],"captions":["none","none"]}
+no webgl phone {"h":10086,"toggles":["none","none"],"captions":["none","none"],"papers":["Vetor","Caféy","Delphos","UP Barber","Gisele Tavares"]}
+zoom 200% (scene): 60 stops, not shown: []
+zoom 400% (scene): 60 stops, not shown: [{"what":"wish-paper:Vetor","inView":true,"shown":false,"top":"wish-card"},{"what":"wish-paper:Caféy","inView":true,"shown":false,"top":"wish-paper"},{"what":"wish-paper:Delphos","inView":true,"shown":false,"top":"wish-paper"},{"what":"wish-paper:UP Barber","inView":true,"shown":false,"top":"wish-paper"}]

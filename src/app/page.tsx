@@ -5,25 +5,54 @@ import {
   DESTINATIONS,
   DESTINATION_LABELS,
 } from "@/components/experience/camera/waypoints";
+import { MotionToggle } from "@/components/MotionToggle";
 import { SiteMenu } from "@/components/SiteMenu";
 import { Constellations } from "@/components/experience/constellations/Constellations";
 import { LoadingScreen } from "@/components/experience/runtime/LoadingScreen";
 import { LOADING_SCRIPT } from "@/components/experience/runtime/loadingScript";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
+import { JourneyCaptions } from "@/components/experience/scroll/JourneyCaptions";
 import { Wishes } from "@/components/experience/wishes/Wishes";
-import { contactLinks } from "@/content/contact";
+import { CONTACT, contactLinks } from "@/content/contact";
 import { getProject, PROJECTS, projectPath } from "@/content/projects";
 import { TOOLS, visibleDomains } from "@/content/tools";
+
+const RESUME = withBasePath(CONTACT.resumePath);
 
 // One paper per project. Only this much reaches the client: the case studies stay out
 // of its bundle.
 const PAPERS = PROJECTS.map((p) => p.slug);
+// What a paper shows, where the project's name is too long for it.
+const PAPER_LABELS: Record<string, string> = {
+  "portfolio-gisele": "Gisele Tavares",
+};
 const WISHES = PROJECTS.map(({ slug, name, oneLiner }) => ({
   slug,
   name,
+  label: PAPER_LABELS[slug] ?? name,
   oneLiner,
   href: withBasePath(projectPath(slug)),
 }));
+
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+/** The number of projects in words: the list decides it, never a literal. */
+const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
+
+// Over the quiet views, a line each, like a title card. From the résumé
+// (public/resume-portfolio-en.pdf) and the case studies: Delphos' Rust services,
+// the Java APIs of Delphos and UP Barber, Caféy's ESP32 firmware; and the summary,
+// "requirements, REST APIs, automated tests and technical documentation".
+const CAPTIONS = [
+  // No-break spaces keep each phrase whole when the line wraps.
+  { id: "grove", text: "Rust services, Java\u00a0APIs, ESP32\u00a0firmware." },
+  { id: "profile", text: "From requirements to tests and documentation." },
+];
+
+// At the Horizon, these two are buttons; the others, plain links.
+const BUTTONS: readonly string[] = ["email", "resume"];
+const CONTACT_LINKS = contactLinks().sort(
+  (a, b) => Number(BUTTONS.includes(b.id)) - Number(BUTTONS.includes(a.id)),
+);
 
 // One constellation per domain, one star per tool. The list reads the same records,
 // with the links to the section of each case study the usage comes from.
@@ -122,13 +151,25 @@ export default function Home() {
             <SceneStage papers={PAPERS} constellations={STARS} />
           </div>
           <section className="hero-copy" aria-labelledby="hero-title">
-            <p className="eyebrow">Portfolio · Sakura Grove</p>
             <h1 id="hero-title">Vitor Tavares</h1>
             <p className="lede">
-              Software engineer. A continuous journey through a grove, built
-              around engineering work and verifiable evidence.
+              I build backend services, connected devices and applied{"\u00a0"}
+              AI. Software developer in São Paulo.
             </p>
+            <div className="hero-actions">
+              <a className="button" href="#wishes">
+                See the work
+              </a>
+              <a href={RESUME}>Résumé (PDF)</a>
+              <MotionToggle />
+            </div>
           </section>
+          {CAPTIONS.map((c) => (
+            <p key={c.id} className="journey-caption" data-caption={c.id}>
+              {c.text}
+            </p>
+          ))}
+          <JourneyCaptions />
           {ANCHORS.map((d) => (
             // A plain div (not a landmark) with an id: a focusable in-page
             // destination. The hidden heading names it for assistive tech and
@@ -147,7 +188,10 @@ export default function Home() {
           ))}
         </div>
         {/* These lie over the end of the track (globals.css, companion.module.css). */}
-        <Wishes title={DESTINATION_LABELS.wishes} wishes={WISHES} />
+        <Wishes
+          title={`${countWord(PROJECTS.length)} projects`}
+          wishes={WISHES}
+        />
         <Companion title={DESTINATION_LABELS.companion} projects={WISHES} />
         <Constellations
           title={DESTINATION_LABELS.constellations}
@@ -163,24 +207,30 @@ export default function Home() {
             <div className="horizon-content">
               {/* The old anchor, so that the links to #about still land here. */}
               <span id="about" />
-              <h2 id="horizon-title">{DESTINATION_LABELS.horizon}</h2>
+              <h2 id="horizon-title">
+                If something here caught your eye, write to me.
+              </h2>
               <ul className="contact-links" aria-label="Contact">
-                {contactLinks().map((l) => (
+                {CONTACT_LINKS.map((l) => (
                   <li key={l.id}>
-                    <a href={l.href}>{l.label}</a>
+                    <a
+                      className={BUTTONS.includes(l.id) ? "button" : undefined}
+                      href={l.href}
+                    >
+                      {l.label}
+                    </a>
                   </li>
                 ))}
               </ul>
-              <p>If something here caught your eye, write to me.</p>
-              <p className="horizon-note">
-                This is a prototype, still growing. The papers on the Tanabata
-                branch open the case studies of my projects. Columbina, the bird
-                on that branch, answers questions about my work.
-              </p>
-              <p className="horizon-note">
-                <BirdCredit />{" "}
-                <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
-              </p>
+              <div className="horizon-foot">
+                <p className="horizon-credit">
+                  <BirdCredit />{" "}
+                  <a href="https://github.com/Tavaressan/sakura-grove">
+                    Source
+                  </a>
+                </p>
+                <MotionToggle />
+              </div>
             </div>
           </div>
         </section>
