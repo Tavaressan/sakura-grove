@@ -135,14 +135,18 @@ export const WAYPOINTS: readonly Waypoint[] = [
     // or more past the companion, whose overlay and the wishes' are gone by then.
     at: M03_SHARE + scrolled(140),
     hold: scrolled(40),
-    // Low over the crown of the rise, from behind his right shoulder: he lies down and
-    // lays the hat beside him, with the lake behind (RISE_POSITION in scene/layout.ts).
-    position: [13.6, 3.6, -2.4],
+    // Low behind the rise, toward the sun setting over the gap in the far trees
+    // (scene/sunset.ts): he lies down against the light in the lower third, and the
+    // sun's path on the lake runs from it to him (RISE_POSITION in scene/layout.ts).
+    position: [11.7, 3.15, -2.7],
     // Back off the branch and around the small sakura beside the rise, not through it.
     via: [5, 5, 4],
-    target: [10.2, 2.3, -8],
-    fov: 40,
+    target: [10.9, 4.0, -14],
+    fov: 46,
     minHfov: 44,
+    // Upright: wider, and looking higher, so the sky, the sun, its path and he stack
+    // from the top of the screen down.
+    narrow: { position: [11.6, 3.1, -2.2], target: [9.6, 4.6, -14], fov: 62 },
   },
   {
     id: "constellations",
