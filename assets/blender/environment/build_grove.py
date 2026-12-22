@@ -437,6 +437,10 @@ def small_sakura():
 # Just above the raised finger of the LookAtSakura clip, for a character standing
 # at CHARACTER and turned by CHARACTER_FACING_Y (scene/layout.ts).
 BLOSSOM_FACE = (1.63, 1.64, -0.71)
+# A flor ali fica virada a meio caminho entre os olhos dele e a câmera do waypoint `profile`
+# (camera/waypoints.ts), que o vê apontar para ela (#132).
+EYES = CHARACTER + np.array([0, 1.6, 0])
+PROFILE_CAMERA = np.array([4.013, 1.47, 3.118])
 
 
 # The limb that ends at face height in front of the character: control points and side shoots.
@@ -605,47 +609,99 @@ def triangles(faces):
 
 # How far a flower may be pushed (m): its own radius. Past that it would float beside its branch.
 PUSH_REACH, PUSH_STEP = 0.06, 0.003
+# As direções para as quais uma flor pode girar em torno do coração, da mais próxima à mais longe.
+FACINGS = fibonacci(240)
 
 
-def clear_of_wood(arrays, flower, facing, wood):
-    """Pushes each flower that a branch cuts through out of the wood, by the shortest way in any
-    direction (the way it opens first), and drops the few that have none within PUSH_REACH. It works
-    on the instances already shuffled, so everything drawn from the generator stays the same.
-    Returns the new arrays, and how many flowers intersect the wood before and after."""
-    shape, faces = np.array(flower.v), triangles(flower.f)
+def outline(flower, heart, facing, inner=0.24, sides=24):
+    """A concha da flor como superfície fechada (#132): um anel de cerca de um quarto do raio até a
+    ponta das pétalas, sobre a concha, e uma tampa na altura da borda. Um galho que passa por eles
+    aparece atravessando a flor mesmo sem tocar pétala: entre duas delas, pelo coração ou pela frente
+    dele. Só fica livre o caminho de trás até o coração, por onde a flor se prende."""
+    v = np.array(flower.v) - heart
+    lift = v @ facing
+    across = np.linalg.norm(v - np.outer(lift, facing), axis=1)
+    radius = across.max()
+    rim = float(np.median(lift[across > 0.8 * radius]))
+    a, b = frame(facing)
+    # Por fora do contorno redondo, não por dentro.
+    ring = np.array([a * math.cos(t) + b * math.sin(t) for t in np.linspace(0, math.tau, sides, endpoint=False)]) / math.cos(math.pi / sides)
+    verts = np.vstack([
+        heart + ring * radius + facing * rim, heart + (ring * radius + facing * rim) * inner,
+        [heart + facing * rim],
+    ])
+    faces = [f for k in range(sides) for f in ((sides + k, k, (k + 1) % sides), (sides + k, (k + 1) % sides, sides + (k + 1) % sides))]
+    faces += [(2 * sides, k, (k + 1) % sides) for k in range(sides)]
+    return verts, faces
+
+
+def clear_of_wood(arrays, flower, heart, facing, wood, ignore=None):
+    """Solta cada flor que um galho atravessa, nas pétalas ou na face (`outline`): primeiro girando-a
+    em torno do coração, o mínimo que a solte, para ela ficar onde nasceu; depois, como no #106,
+    empurrando-a pelo caminho mais curto (primeiro para onde ela abre) até PUSH_REACH; e descarta as
+    poucas que nada solta. Trabalha sobre as instâncias já embaralhadas, então nada do que sai do
+    gerador muda. `ignore(heart, facing)`, se dado, diz que madeira pode tocar a flor naquele lugar
+    (o próprio pedúnculo) e para que direções ela pode girar.
+    Devolve os novos arrays e as contagens: cortadas antes e depois, giradas, empurradas, descartadas."""
+    rim, rim_faces = outline(flower, heart, facing)
+    shape = np.vstack([np.array(flower.v), rim])
+    faces = triangles(flower.f) + [tuple(i + len(flower.v) for i in f) for f in rim_faces]
     around = fibonacci(60)
 
-    def cut(verts):
-        return bool(BVHTree.FromPolygons(verts.tolist(), faces, all_triangles=True).overlap(wood))
+    def cut(verts, own=()):
+        pairs = BVHTree.FromPolygons(verts.tolist(), faces, all_triangles=True).overlap(wood)
+        return any(w not in own for _, w in pairs)
 
-    def placed(at, scale, quat):
+    def matrix(quat):
         x, y, z, w = quat.tolist()
-        turn = np.array(Quaternion((w, x, y, z)).to_matrix())
-        return (shape * scale) @ turn.T + at, turn
+        return np.array(Quaternion((w, x, y, z)).to_matrix())
 
-    def way_out(verts, ahead):
-        for step in np.arange(PUSH_STEP, PUSH_REACH + 1e-9, PUSH_STEP):
-            for d in (ahead, *around):
-                if not cut(verts + d * step):
-                    return d * step
-        return None
+    def placed(at, scale, turn):
+        return (shape * scale) @ turn.T + at
 
     out = {k: v.copy() for k, v in arrays.items()}
-    keep, before = np.ones(len(out["TRANSLATION"]), dtype=bool), 0
+    keep, before, turned, pushed = np.ones(len(out["TRANSLATION"]), dtype=bool), 0, 0, 0
     for i, (at, scale, quat) in enumerate(zip(out["TRANSLATION"], out["SCALE"], out["ROTATION"])):
-        verts, turn = placed(at, scale, quat)
-        if not cut(verts):
+        turn = matrix(quat)
+        held = at + turn @ (heart * scale)
+        own, allowed = ignore(held, turn @ facing) if ignore else ((), None)
+        if not cut(placed(at, scale, turn), own):
             continue
         before += 1
-        push = way_out(verts, turn @ facing)
-        if push is None:
-            keep[i] = False
+        ahead = turn @ facing
+        found = None
+        for g in sorted(FACINGS, key=lambda g: -g @ ahead):
+            if allowed is not None and not allowed(g):
+                continue
+            new = rotation_between(ahead, g) @ turn
+            if not cut(placed(held - new @ (heart * scale), scale, new), own):
+                found = new
+                break
+        if found is not None:
+            out["TRANSLATION"][i] = held - found @ (heart * scale)
+            out["ROTATION"][i] = quat_of(found)
+            turned += 1
+            continue
+        if ignore is None:  # flor com pedúnculo não é empurrada para fora dele
+            verts = placed(at, scale, turn)
+            for step in np.arange(PUSH_STEP, PUSH_REACH + 1e-9, PUSH_STEP):
+                d = next((d for d in (ahead, *around) if not cut(verts + d * step)), None)
+                if d is not None:
+                    out["TRANSLATION"][i] += d * step
+                    pushed += 1
+                    break
+            else:
+                keep[i] = False
         else:
-            out["TRANSLATION"][i] += push
+            keep[i] = False
     out = {k: v[keep] for k, v in out.items()}
-    # Counted again from what is exported.
-    after = sum(cut(placed(*row)[0]) for row in zip(out["TRANSLATION"], out["SCALE"], out["ROTATION"]))
-    return out, before, after
+    # Contadas de novo a partir do que é exportado.
+    after = 0
+    for at, scale, quat in zip(out["TRANSLATION"], out["SCALE"], out["ROTATION"]):
+        turn = matrix(quat)
+        own = ignore(at + turn @ (heart * scale), turn @ facing)[0] if ignore else ()
+        after += cut(placed(at, scale, turn), own)
+    return out, {"cut_before": before, "turned": turned, "pushed": pushed, "dropped": int((~keep).sum()), "cut_after": after}
 
 
 def overhang_tree():
@@ -1212,15 +1268,8 @@ def main():
     skeleton, radii = sapling["skeleton"]
     twig = hero_twig(skeleton @ turn.T + foot, radii)
     place("Sakura", "Sakura_LowBranch_Wood", to_blender(twig.mesh, "Sakura_LowBranch_Wood", mats["bark"]))
-    blossoms = Scatter()
-    for p, _ in twig.sites:
-        # Out and a little up, at random.
-        out = unit(rng.normal(0, 1, 3) + (0, 0.6, 0))
-        r = axis_angle(out, rng.uniform(0, math.tau)) @ rotation_between(facing, out)
-        blossoms.put(p, float(np.median(size)), tint=0.93 + 0.14 * rng.random(), quat=quat_of(r))
-    place("Sakura", "Sakura_LowBranch_Blossoms", flower, scatter=blossoms)
 
-    # No flower is cut by a branch, the Tanabata branch included (#106). The flowers between the
+    # No flower is cut by a branch, the Tanabata branch included (#106, #132). The flowers between the
     # camera and the papers at `wishes` stay: the owner prefers them (#115).
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1230,16 +1279,48 @@ def main():
     for m in (wood, twig.mesh, build_tanabata.limb()[0].mesh):
         all_wood.add(m.v, m.f, m.c, m.n)
     solid = BVHTree.FromPolygons(np.array(all_wood.v).tolist(), triangles(all_wood.f), all_triangles=True)
+    heart = first[0]
+    rim, rim_faces = outline(own_flower, heart, facing)
+    whole = np.vstack([np.array(own_flower.v), rim])
+    whole_faces = triangles(own_flower.f) + [tuple(i + len(own_flower.v) for i in f) for f in rim_faces]
+
+    blossoms = Scatter()
+    tip = np.array(BLOSSOM_FACE)
+    pointed = int(np.argmin([np.linalg.norm(p - tip) for p, _ in twig.sites]))
+    for i, (p, _) in enumerate(twig.sites):
+        # Out and a little up, at random.
+        out = unit(rng.normal(0, 1, 3) + (0, 0.6, 0))
+        spin = rng.uniform(0, math.tau)
+        r = axis_angle(out, spin) @ rotation_between(facing, out)
+        k = float(np.median(size))
+        if i == pointed:
+            # A flor para a qual ele aponta: o coração na ponta do galho, ou o mínimo à frente dela
+            # que a deixe inteira.
+            toward = unit(unit(EYES - tip) + unit(PROFILE_CAMERA - tip))
+            r = axis_angle(toward, spin) @ rotation_between(facing, toward)
+            for ahead in np.arange(0, 0.0301, 0.002):
+                p = tip + toward * ahead - r @ (heart * k)
+                verts = (whole * k) @ r.T + p
+                if not BVHTree.FromPolygons(verts.tolist(), whole_faces, all_triangles=True).overlap(solid):
+                    break
+            else:
+                raise RuntimeError("The flower at the tip of the low limb is cut by the wood")
+            pointed_at, pointed_heart = p.copy(), tip + toward * ahead
+        blossoms.put(p, k, tint=0.93 + 0.14 * rng.random(), quat=quat_of(r))
+    place("Sakura", "Sakura_LowBranch_Blossoms", flower, scatter=blossoms)
+
     flower_report = {}
     for name in ("Sakura_Hero_Blossoms", "Sakura_LowBranch_Blossoms"):
         total = len(instances[name]["TRANSLATION"])
-        clear, before, after = clear_of_wood(instances[name], own_flower, facing, solid)
+        clear, counts = clear_of_wood(instances[name], own_flower, heart, facing, solid)
+        if counts["cut_after"]:
+            raise RuntimeError(f"{name}: {counts['cut_after']} flowers still cut by the wood")
         instances[name] = clear
         stats[name] = (stats[name][0], len(clear["TRANSLATION"]))
-        flower_report[name] = {
-            "flowers": total, "cut_before": before, "cut_after": after,
-            "dropped": total - len(clear["TRANSLATION"]), "kept": stats[name][1],
-        }
+        flower_report[name] = {"flowers": total, **counts, "kept": stats[name][1]}
+    if not np.any(np.all(np.abs(instances["Sakura_LowBranch_Blossoms"]["TRANSLATION"] - pointed_at) < 1e-5, axis=1)):
+        raise RuntimeError("The flower he points at was moved")
+    flower_report["pointed"] = {"heart": [round(float(a), 3) for a in pointed_heart], "facing": [round(float(a), 3) for a in toward]}
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
