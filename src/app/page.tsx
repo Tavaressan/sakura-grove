@@ -6,6 +6,7 @@ import {
   DESTINATION_LABELS,
 } from "@/components/experience/camera/waypoints";
 import { MotionToggle } from "@/components/MotionToggle";
+import { HeaderVisibility } from "@/components/HeaderVisibility";
 import { SiteMenu } from "@/components/SiteMenu";
 import { Constellations } from "@/components/experience/constellations/Constellations";
 import { LoadingScreen } from "@/components/experience/runtime/LoadingScreen";
@@ -113,6 +114,7 @@ export default function Home() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      <HeaderVisibility />
       <header className="site-header">
         <a className="site-mark" href="#arrival">
           Vitor Tavares
