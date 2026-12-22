@@ -51,6 +51,9 @@ export const EVAL_CASES: readonly EvalCase[] = [
   c("experience", "Which companies has he worked for?", "experience-employment"),
   c("experience", "How long has he been a professional developer?", "experience-employment"),
   c("experience", "Is he currently open to job offers?", "contact"),
+  c("experience", "What jobs did Vitor have before this?", "experience-employment"),
+  c("experience", "Has he done an internship?", "experience-employment"),
+  c("experience", "What is his work history?", "experience-employment"),
   c("experience", "Which of these projects were done in a team?", "team-or-solo", "up-barber-role"),
   c("experience", "Did he build UP Barber by himself?", "up-barber-role", "team-or-solo"),
 
@@ -60,6 +63,7 @@ export const EVAL_CASES: readonly EvalCase[] = [
   c("contact", "Where can I find his LinkedIn profile?", "contact"),
   c("contact", "Can I download his resume?", "contact"),
   c("contact", "Is he on GitHub?", "contact"),
+  c("contact", "Is Vitor available for work?", "contact"),
 
   // projects
   c("projects", "Tell me about Vetor", "vetor-overview"),

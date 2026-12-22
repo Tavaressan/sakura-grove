@@ -1,4 +1,5 @@
-import { contactLinks } from "../contact";
+import { withBasePath } from "../../basePath";
+import { CONTACT, contactLinks } from "../contact";
 import type { Project } from "../projects/schema";
 import { REVIEWED_ON, toSource } from "./projects";
 import type { Entry, Source } from "./schema";
@@ -20,6 +21,12 @@ const README = repoFile("README.md", "Sakura Grove README");
 const CONTENT_RULES = repoFile("docs/design/PROJECT_CONTENT.md", "Project content and editorial rule");
 const POLICY = repoFile("docs/design/COMPANION_ANSWER_POLICY.md", "Companion answer policy");
 const ADR = repoFile("docs/implementation/ADR-0001-companion-runtime.md", "ADR: companion runtime");
+const RESUME: Source = {
+  label: "Résumé (PDF)",
+  access: "public",
+  url: withBasePath(CONTACT.resumePath),
+  repoPath: `public${CONTACT.resumePath}`,
+};
 const BIRD_REVIEW = repoFile("docs/review/m03/companion/REVIEW.md", "Columbina asset review");
 
 const base = { reviewedOn: REVIEWED_ON } as const;
@@ -89,7 +96,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       state: "known",
       basis: "fact",
       answer:
-        "The case studies keep the two apart. UP Barber was a team project: Vitor built the manager dashboard and wrote tests for the API, and the rest is the team's work. Caféy was an individual capstone project, and Delphos and the Gisele Tavares Portfolio are described as built on his own. For Vetor he is the main author. How the rest of the UP Barber team divided the work is not documented.",
+        "The case studies keep the two apart. UP Barber was a team project: Vitor built the manager dashboard and wrote the tests and the documentation, and the API and the mobile app are the team's work. Caféy was an individual capstone project, and Delphos and the Gisele Tavares Portfolio are described as built on his own. For Vetor he is the main author. How the rest of the UP Barber team divided the work is not documented.",
       sources: [
         ...evidenceOf("up-barber", "dash-contributors", "back-commits"),
         ...evidenceOf("vetor", "contributors"),
@@ -154,14 +161,14 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ...base,
       id: "experience-employment",
       topic: "experience",
-      questions: ["Where has Vitor worked?", "Where has he worked?", "What is his professional experience?", "How many years has he worked as an engineer?"],
-      terms: ["employer", "employment", "job", "jobs", "career", "company", "companies", "resume", "cv", "history", "years", "internship", "freelance", "professional"],
-      state: "unknown",
+      questions: ["Where has Vitor worked?", "Where has he worked?", "What is his professional experience?", "How many years has he worked as an engineer?", "What jobs has he had?", "Has he had an internship?"],
+      terms: ["employer", "employment", "job", "jobs", "career", "company", "companies", "resume", "cv", "history", "years", "internship", "intern", "freelance", "professional", "work", "worked", "previous", "earlier", "before", "experience"],
+      state: "known",
       basis: "fact",
       answer:
-        nothing("his employers, job titles or years of professional experience") +
-        "What is documented is project work, with a role and evidence for each. You can ask about any project.",
-      sources: [],
+        "According to his résumé, Vitor worked as a software engineering intern (IoT and cloud) at Alfabra Elevadores from December 2025 to October 2026, and built Delphos there. The résumé lists earlier jobs: web content writer (freelance) at PMK Digital Marketing, August to December 2024; trilingual customer service consultant at Apex America Brasil, August 2023 to August 2024; bilingual customer relationship specialist at Atento Brasil, January to August 2023; and apprentice at Sabesp, March 2018 to September 2019.",
+      sources: [RESUME],
+      projects: ["delphos"],
     },
     {
       ...base,

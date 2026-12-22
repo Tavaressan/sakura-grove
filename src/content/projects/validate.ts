@@ -41,6 +41,10 @@ export function validateProjects(projects: readonly Project[]): void {
       fail(`${p.id}: oneLiner longer than ${MAX_ONE_LINER_LENGTH}`);
     }
 
+    for (const part of Object.values(p.summary)) {
+      if (part.trim() === "") fail(`${p.id}: empty summary part`);
+    }
+
     const ids = new Set<string>();
     for (const e of p.evidence) {
       if (ids.has(e.id)) fail(`${p.id}: duplicate evidence id ${e.id}`);
