@@ -106,6 +106,13 @@ export const CASE_STUDY_SECTIONS = [
 
 export type CaseStudySectionKey = (typeof CASE_STUDY_SECTIONS)[number]["key"];
 
+/** The line under the title: what he did, with what, and where it stands. */
+export interface Summary {
+  readonly role: string;
+  readonly technologies: string;
+  readonly status: string;
+}
+
 export interface Project {
   /** Stable id. Equal to the slug and never reused for another project. */
   readonly id: string;
@@ -117,6 +124,8 @@ export interface Project {
    * It may only restate facts that are present in `context`.
    */
   readonly oneLiner: string;
+  /** Shown as "role · technologies · status". Must agree with `role` and `stack`. */
+  readonly summary: Summary;
   /** Evidence entry for the project's home (usually the repository). */
   readonly primaryEvidence: EvidenceId;
   readonly context: Section<Claim>;
