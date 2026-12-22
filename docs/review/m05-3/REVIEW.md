@@ -123,3 +123,9 @@ Each candidate was built as its own copy of the site, outside the repository, an
 
 - No real phone, and no other browser.
 - The camera was watched in still frames, not as a video at reading speed.
+
+## Note, 2026-12-22: the flowers before the papers are back (#115)
+
+After the phone pass the owner preferred place A as first shown, with the large flowers between the camera and the papers at `#wishes`. The section "Flowers before the papers" above no longer holds: `before_the_papers` and the `WISHES_*` view constants are gone from `build_grove.py`, and the 19 crown flowers it dropped are in the model again. Everything else in this review stands: the flowers pushed out of the wood, the 43 with no way out still dropped, and the papers and Columbina on the limb toward the lake. The `via` of `wishes` in `waypoints.ts` stays; it shapes the travel, not the view.
+
+Captures of the production build, in [`flowers-back/`](flowers-back/): `desktop-wishes.jpg` (1440×900), `phone-wishes.jpg` (390×844), `small-wishes.jpg` (360×640), to set beside [candidate A](candidates/A.jpg). The five paper links are the topmost element at their center at all three sizes. Frame sheets of the way in and out (`sheet-*.jpg`, 24 frames each): on the way in, one frame is mostly blossoms of the crown (the camera passes through them before the papers); on the way out, past Columbina, one large flower fills a third or more of the view for a moment, as it did before #106. Reported, not changed. `grove-environment.glb`: 989,164 B raw and 716,624 B gzip -9 before; 989,808 B and 717,233 B after.
