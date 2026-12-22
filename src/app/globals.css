@@ -122,30 +122,15 @@ html[data-header="hidden"]
   }
 }
 
-/* The sky behind the name and the icon is bright: a soft dark patch behind each, only
-   as big as it, and no band across the width. It goes and comes with the header. */
-.site-mark::before,
-.site-menu summary::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  background: rgb(23 26 23 / 0.76);
-  border-radius: 999px;
-  filter: blur(0.45rem);
-  pointer-events: none;
-}
-
-.site-mark::before {
-  inset: -0.2rem -0.7rem;
-}
-
-.site-menu summary::before {
-  inset: 0.25rem;
+/* In daylight the name and the icon go dark, over nothing; at night they are light. The
+   script follows the scene's time of day (HeaderVisibility.tsx). Without the scene or
+   the script, they stay light over the night background. */
+html[data-header-ink="dark"]:not([data-scene="static"])
+  :is(.site-mark, .site-menu summary) {
+  color: var(--night);
 }
 
 .site-mark {
-  position: relative;
-  isolation: isolate;
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: 600;
@@ -212,8 +197,6 @@ html[data-scene="static"] .motion-toggle {
 }
 
 .site-menu summary {
-  position: relative;
-  isolation: isolate;
   display: flex;
   gap: 0.5rem;
   align-items: center;
