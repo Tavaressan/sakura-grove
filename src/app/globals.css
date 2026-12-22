@@ -68,7 +68,6 @@ a:focus-visible {
   inset: 0 0 auto 0;
   z-index: 10;
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem 2rem;
   align-items: center;
   justify-content: space-between;
@@ -94,17 +93,17 @@ html[data-scene="static"] .site-header {
   }
 }
 
-/* The sky behind the navigation is bright: a scrim that stays dark over the text
-   and fades out below it. */
+/* The sky behind the name and the button is bright: a scrim that stays dark over them
+   and fades out below. It takes only what the closed menu needs. */
 .site-header::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 0 -4rem;
+  inset: 0 0 -1.5rem;
   background: linear-gradient(
     to bottom,
     rgb(23 26 23 / 0.82),
-    rgb(23 26 23 / 0.66) calc(100% - 4.5rem),
+    rgb(23 26 23 / 0.66) calc(100% - 2rem),
     transparent
   );
   pointer-events: none;
@@ -116,14 +115,70 @@ html[data-scene="static"] .site-header {
   text-decoration: none;
 }
 
-.site-header ul {
+/* The index, folded: a button at the top right opens the list under it. A <details>,
+   so the links are reachable with no script. No animation: it opens at once. */
+.site-menu {
+  position: relative;
+}
+
+.site-menu summary {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid rgb(246 237 226 / 0.45);
+  border-radius: 999px;
+  background: rgb(23 26 23 / 0.82);
+  font-size: 0.9rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.site-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.site-menu summary:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 3px;
+}
+
+.site-menu summary svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.site-menu nav {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 13rem;
+  /* A short window (zoom): the list scrolls inside, so the focus never lands out of sight. */
+  max-height: calc(100svh - 5.5rem);
+  overflow-y: auto;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid rgb(246 237 226 / 0.25);
+  border-radius: 1rem;
+  background: rgb(23 26 23 / 0.94);
+}
+
+.site-menu ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+}
+
+.site-menu nav a {
+  display: block;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
 }
 
 :root {
@@ -1013,20 +1068,8 @@ html[data-scene="static"] .horizon-content {
   }
 }
 
-/* Narrow screens: the navigation goes below the name, in as many rows as it needs. */
+/* Narrow screens. */
 @media (max-width: 40rem) {
-  .site-header {
-    gap: 0.25rem;
-  }
-
-  .site-header nav {
-    flex: 1 0 100%;
-  }
-
-  .site-header ul {
-    gap: 0 1.25rem;
-  }
-
   /* The text goes under him and the lake (`narrow` in camera/waypoints.ts), so it takes
      as little of the height as it can. */
   .horizon-screen {
@@ -1067,12 +1110,6 @@ html[data-scene="static"] .horizon-content {
       padding-top: 9rem;
     }
   }
-
-  /* A finger needs a taller target than a line of text. */
-  .site-header nav a {
-    display: inline-block;
-    padding-block: 0.4rem;
-  }
 }
 
 /* A short window, where the menu goes with the page (.site-header): no need to clear it. */
@@ -1103,13 +1140,6 @@ html[data-scene="static"] .horizon-content {
 @keyframes hero-copy-fade {
   to {
     opacity: 0;
-  }
-}
-
-/* Three rows of navigation: at 400% zoom the hero copy starts right under them. */
-@media (max-width: 22rem) {
-  .hero-copy {
-    padding-top: 12rem;
   }
 }
 
