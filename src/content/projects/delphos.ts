@@ -8,11 +8,20 @@ export const delphos: Project = {
   name: "Delphos",
   oneLiner:
     "A platform that orchestrates AI agents over private documents with retrieval-augmented generation.",
+  summary: {
+    role: "Solo work during an internship",
+    technologies: "Rust, Java, Python",
+    status: "Deployed as a pilot",
+  },
   primaryEvidence: "repo",
   context: known(
     fact(
       "Delphos is a platform for semantic search over private documents (retrieval-augmented generation, RAG), combined with orchestration of AI agents.",
       "readme",
+    ),
+    fact(
+      "I built it during my software engineering internship at Alfabra Elevadores, where it was deployed as a pilot.",
+      "resume",
     ),
     fact(
       "A user uploads documents, configures an agent with behaviour instructions and chats with it. Answers are meant to be grounded in the indexed documents, with traceability and an audit trail.",
@@ -27,7 +36,11 @@ export const delphos: Project = {
     ),
   ),
   role: known(
-    fact("I developed the system on my own.", "repo"),
+    fact(
+      "I developed the system on my own, under supervision.",
+      "repo",
+      "resume",
+    ),
   ),
   architecture: known(
     fact(
@@ -105,6 +118,13 @@ export const delphos: Project = {
     },
   ],
   evidence: [
+    {
+      id: "resume",
+      kind: "documentation",
+      label: "Résumé (PDF)",
+      url: "https://tavaressan.github.io/sakura-grove/resume-portfolio-en.pdf",
+      checkedOn: "2026-12-22",
+    },
     {
       id: "repo",
       kind: "private-repository",

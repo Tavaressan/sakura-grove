@@ -9,6 +9,11 @@ export const vetor: Project = {
   name: "Vetor",
   oneLiner:
     "A plugin that coordinates AI coding agents through isolated git worktrees.",
+  summary: {
+    role: "Main author",
+    technologies: "TypeScript, Deno, GitHub CLI",
+    status: "Open source, on npm",
+  },
   primaryEvidence: "repo",
   context: known(
     fact(
@@ -92,19 +97,19 @@ export const vetor: Project = {
   ),
   figures: [
     {
-      src: "/projects/vetor/logo.avif",
-      width: 922,
-      height: 374,
-      alt: "The Vetor logo: two parallel checkmark-shaped arrows in a blue to cyan gradient beside the word Vetor, on dark blue.",
-      caption: "The Vetor logo.",
-      evidence: ["repo"],
-    },
-    {
       src: "/projects/vetor/cli.avif",
       width: 838,
       height: 454,
       alt: "A terminal running the vetor command with the help option: the word VETOR in block letters and the install, update, status and uninstall commands.",
       caption: "The installer's command line.",
+      evidence: ["repo"],
+    },
+    {
+      src: "/projects/vetor/logo.avif",
+      width: 922,
+      height: 374,
+      alt: "The Vetor logo: two parallel checkmark-shaped arrows in a blue to cyan gradient beside the word Vetor, on dark blue.",
+      caption: "The Vetor logo.",
       evidence: ["repo"],
     },
   ],

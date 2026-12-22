@@ -8,6 +8,11 @@ export const portfolioGisele: Project = {
   name: "Gisele Tavares Portfolio",
   oneLiner:
     "A photography portfolio site whose gallery is managed in a CMS, built with Next.js and Sanity.",
+  summary: {
+    role: "Solo work",
+    technologies: "Next.js, TypeScript, Sanity",
+    status: "Deployed and public",
+  },
   primaryEvidence: "site",
   context: known(
     fact(

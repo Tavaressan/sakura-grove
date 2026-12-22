@@ -9,6 +9,11 @@ export const upBarber: Project = {
   name: "UP Barber",
   oneLiner:
     "A team project for a self-service barbershop: a payment API and a revenue dashboard.",
+  summary: {
+    role: "Team project: manager dashboard, tests and documentation",
+    technologies: "Kotlin Multiplatform, Java, JUnit",
+    status: "Course project, dashboard on sample data",
+  },
   primaryEvidence: "dash-repo",
   context: known(
     fact(
@@ -16,10 +21,11 @@ export const upBarber: Project = {
       "back-readme",
     ),
     fact(
-      "It was a team project, the fifth-semester integrative project of my software development degree. I built the manager dashboard and wrote tests for the backend; the rest is the team's work.",
+      "It was a team project, the fifth-semester integrative project of my software development degree. I built the manager dashboard and wrote the tests and the documentation; the API and the mobile app are the team's work.",
       "back-readme",
       "dash-contributors",
       "back-commits",
+      "owner-statement",
     ),
   ),
   objective: known(
@@ -35,9 +41,15 @@ export const upBarber: Project = {
       "dash-contributors",
     ),
     fact(
-      "In the API I added unit tests for the service layer and a JaCoCo coverage setup. The API itself and the mobile app are the team's work.",
+      "In the API I added unit tests for the service layer and a JaCoCo coverage setup, and I wrote the project documentation.",
       "back-commits",
       "back-test",
+      "owner-statement",
+    ),
+    fact(
+      "The API itself and the mobile app are the team's work.",
+      "back-readme",
+      "back-commits",
     ),
   ),
   architecture: known(
@@ -106,6 +118,12 @@ export const upBarber: Project = {
     },
   ],
   evidence: [
+    {
+      id: "owner-statement",
+      kind: "private-document",
+      label: "The author's own statement of his part, given on 2026-12-22",
+      checkedOn: "2026-12-22",
+    },
     {
       id: "back-repo",
       kind: "private-repository",

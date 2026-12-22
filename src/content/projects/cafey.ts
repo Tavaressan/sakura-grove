@@ -8,6 +8,11 @@ export const cafey: Project = {
   name: "Caféy",
   oneLiner:
     "A connected base that adds scheduling and remote control to an ordinary coffee maker.",
+  summary: {
+    role: "Solo capstone project",
+    technologies: "Kotlin, ESP32 and C++, PostgreSQL",
+    status: "Study prototype",
+  },
   primaryEvidence: "repo",
   context: known(
     fact(
