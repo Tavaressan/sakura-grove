@@ -122,7 +122,6 @@ export function Wishes({
             <li
               key={slug}
               className="wish"
-              style={{ "--chars": label.length } as CSSProperties}
               data-revealed={revealed === slug}
               onFocus={(e) => {
                 setRevealed(slug);

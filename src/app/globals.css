@@ -460,23 +460,10 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     width: max(var(--w, 0px), 2.75rem);
     height: var(--h, 0);
     translate: -50% 0;
-    /* The name, along the paper, as large as its width and its length allow; it
-       narrows as the paper turns (--face, from Tanabata.tsx). */
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    /* No name on the paper: the link's text is for screen readers. */
     overflow: hidden;
-    writing-mode: vertical-rl;
+    text-indent: 100vw;
     white-space: nowrap;
-    color: var(--bark);
-    font-size: min(
-      var(--w, 0px) * 0.6,
-      var(--h, 0px) * 1.9 / var(--chars, 10)
-    );
-    line-height: 1;
-    text-decoration: none;
-    scale: var(--face, 1) 1;
-    transition: color 280ms ease;
   }
 
   .wish-paper::after {
@@ -514,27 +501,11 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     text-wrap: balance;
   }
 
+  /* The card is the introduction's: pointing at a paper swaps "Five projects" for
+     its name and its line, in the same place. The revealed paper turns in the scene. */
   .wish-card {
+    left: clamp(1rem + var(--width) / 2, 50%, 100% - 1rem - var(--width) / 2);
     pointer-events: auto;
-  }
-
-  /* The cord goes on from the paper to its card. */
-  .wish::before {
-    content: "";
-    position: absolute;
-    top: calc(var(--y, 0px) + var(--h, 0px));
-    left: var(--x, -50vw);
-    width: 2px;
-    height: calc(
-      var(--papers-bottom, 0px) + 2rem - var(--y, 0px) - var(--h, 0px)
-    );
-    translate: -50% 0;
-    background: #a4505c;
-    transition: opacity 280ms ease;
-  }
-
-  .wish:not([data-revealed="true"])::before {
-    opacity: 0;
   }
 
   .wish-name {
@@ -566,8 +537,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     color: transparent;
   }
 
-  .wishes:not([data-in-view="true"]) :is(.wishes-intro, .wish-card),
-  .wishes:not([data-in-view="true"]) .wish::before {
+  .wishes:not([data-in-view="true"]) :is(.wishes-intro, .wish-card) {
     opacity: 0;
     pointer-events: none;
   }
@@ -579,10 +549,6 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
       --lift: 0px;
       top: auto;
       bottom: 0.75rem;
-    }
-
-    .wish::before {
-      content: none;
     }
 
     @media (min-aspect-ratio: 7/5) {

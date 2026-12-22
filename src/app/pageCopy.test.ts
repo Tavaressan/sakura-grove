@@ -49,16 +49,15 @@ test("the faces are served by the site itself, Latin only", () => {
   assert.match(css, /--font-body: var\(--font-inter\)/);
 });
 
-test("each paper shows its project's name, along the paper", () => {
+test("each paper's name is for screen readers; the card shows it when a paper is pointed at", () => {
   assert.match(page, /"portfolio-gisele": "Gisele Tavares"/);
   const hung = css.match(
     /html\[data-papers="hung"\]:has\(\.scene-stage\[data-ready="true"\]\) \{[\s\S]*?\n  \.wish-paper \{([^}]*)\}/,
   );
   assert.ok(hung);
-  assert.match(hung[1], /writing-mode:\s*vertical-rl/);
-  assert.doesNotMatch(hung[1], /text-indent:\s*100vw/);
-  // It turns with its paper.
-  assert.match(tanabata, /--face/);
+  assert.match(hung[1], /text-indent:\s*100vw/);
+  assert.doesNotMatch(hung[1], /writing-mode/);
+  assert.doesNotMatch(css, /\.wish::before/);
 });
 
 test("the card names the projects and says what to do", () => {

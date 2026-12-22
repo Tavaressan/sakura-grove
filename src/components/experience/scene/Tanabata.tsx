@@ -83,11 +83,7 @@ function placeLink(
   const left = ((1 + lower.x) / 2) * size.width;
   const height = bottom - top;
   const width = (height * SHEET_WIDTH) / SHEET_HEIGHT;
-  // How much of its face it shows as it turns: the name narrows with it.
-  const face = Math.abs(
-    Math.cos(MathUtils.smootherstep(paper.reveal, 0, 1) * Math.PI),
-  );
-  const place = [left, top, width, height, face * 100].map(Math.round).join();
+  const place = [left, top, width, height].map(Math.round).join();
   if (place !== paper.place) {
     paper.place = place;
     const style = document.getElementById(`paper-${userData.slug}`)
@@ -96,7 +92,6 @@ function placeLink(
     style?.setProperty("--y", `${top}px`);
     style?.setProperty("--w", `${width}px`);
     style?.setProperty("--h", `${height}px`);
-    style?.setProperty("--face", face.toFixed(2));
   }
   return left > 0 && left < size.width ? bottom : 0;
 }
