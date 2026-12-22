@@ -6,8 +6,12 @@ Para cada flor (instância), em espaço da cena:
 - "petals": algum triângulo da flor (sem o cálice) cruza algum triângulo de madeira;
 - "disc": a madeira passa pelo contorno da flor (um leque do coração à borda das pétalas), mesmo
   sem tocar uma pétala: entre duas pétalas ou pelo coração. É o que se vê como "atravessada".
-Para as flores do Tanabata, o próprio pedúnculo (o componente de madeira que chega ao coração) não conta.
-Também diz se a flor aparece no quadro do #wishes em cada tela.
+Para as flores com pedúnculo (as do Tanabata e, desde o #143, as da árvore herói em
+`Sakura_Hero_Blossoms_Stalked`), o próprio pedúnculo não conta: a peça de madeira pequena (até 16 vértices) com
+um vértice perto do coração. Os pedúnculos e esporões da árvore herói são madeira aqui, fundidos em
+`Sakura_Hero_Wood` e `Sakura_LowBranch_Wood` ou instanciados em `Sakura_Hero_Stalks`: uma flor atravessada pelo
+pedúnculo de outra conta como cortada, e "by_stalk" diz quantas o foram por um pedúnculo.
+Também diz se a flor aparece no quadro do #wishes em cada tela. Sai com 1 se alguma flor está cortada.
 """
 
 import json
@@ -135,10 +139,15 @@ def components(tris, nverts):
 env, tan = read_glb(ENV), read_glb(TAN)
 nodes = {**env, **{k: v for k, v in tan.items()}}
 
-WOOD = ["Sakura_Hero_Wood", "Sakura_LowBranch_Wood", "Tanabata_Wood", "Sakura_Grove_Wood", "Trees_Overhang_Wood", "Trees_Open_Wood"]
-FLOWERS = ["Sakura_Hero_Blossoms", "Sakura_LowBranch_Blossoms", "Tanabata_Blossoms", "Tanabata_Buds"]
+WOOD = ["Sakura_Hero_Wood", "Sakura_LowBranch_Wood", "Sakura_Hero_Stalks", "Tanabata_Wood", "Sakura_Grove_Wood", "Trees_Overhang_Wood", "Trees_Open_Wood"]
+FLOWERS = ["Sakura_Hero_Blossoms", "Sakura_LowBranch_Blossoms", "Sakura_Hero_Blossoms_Stalked", "Tanabata_Blossoms", "Tanabata_Buds"]
+WOOD = [n for n in WOOD if n in nodes]
+FLOWERS = [n for n in FLOWERS if n in nodes]
+STALKED = ("Tanabata_", "Sakura_Hero_Blossoms_Stalked")
+STALK_VERTS = 16  # um pedúnculo ou esporão: um tubo curto, sem ramos
 
-# Madeira: um BVH por nó (as instâncias da árvore pequena juntas), e os componentes do Tanabata.
+# Madeira: um BVH por nó (as instâncias da árvore pequena juntas), e as peças (componentes) de cada uma
+# que pode ter pedúnculos.
 wood = {}
 for name in WOOD:
     nd = nodes[name]
@@ -149,16 +158,17 @@ for name in WOOD:
         base += len(nd["v"])
     v, t = np.vstack(vs), np.vstack(ts)
     wood[name] = {"v": v, "t": t, "bvh": BVHTree.FromPolygons(v.tolist(), t.tolist(), all_triangles=True)}
-tw = wood["Tanabata_Wood"]
-tw["comp"] = components(tw["t"], len(tw["v"]))
-tri_comp = tw["comp"][tw["t"][:, 0]]
+    if name in ("Sakura_Hero_Wood", "Sakura_LowBranch_Wood", "Sakura_Hero_Stalks", "Tanabata_Wood"):
+        comp = components(t, len(v))
+        size = np.bincount(comp, minlength=len(v))
+        wood[name].update(comp=comp, tri_comp=comp[t[:, 0]], small=size[comp] <= STALK_VERTS)
 
 
 def shape_parts(name):
     """Triângulos das pétalas (sem cálice) e o leque do contorno, no espaço do protótipo."""
     nd = nodes[name]
     v, t, c = nd["v"], nd["t"], nd["c"]
-    if name.startswith("Tanabata_Blossoms"):
+    if name.startswith(("Tanabata_Blossoms", "Sakura_Hero_Blossoms_Stalked")):
         # O cálice é o leque de cor CALYX atrás do coração (y < 0); fica de fora.
         petals = [f for f in t if v[f, 1].min() > -0.2]
         up = np.array([0, 1.0, 0])
@@ -232,13 +242,14 @@ for name in FLOWERS:
     nd = nodes[name]
     v, petals, fan_v, fan_t, radius, cap_v, cap_t = shape_parts(name)
     mats = transforms(nd)
-    counts = {"total": len(mats), "petals": 0, "disc": 0, "either": 0, "front": 0, "by_wood": {}}
+    counts = {"total": len(mats), "petals": 0, "disc": 0, "either": 0, "front": 0, "by_stalk": 0, "by_wood": {}}
     frames = {s: {"in": 0, "cut": 0} for s in SCREENS}
     for i, m in enumerate(mats):
         pv = apply(m, v)
         fv = apply(m, fan_v)
         center = apply(m, fan_v[:1])[0]
-        hits_p, hits_d, hits_f = [], [], []
+        hits_p, hits_d, hits_f, by_stalk = [], [], [], False
+        own_r = max(0.0015, 0.1 * radius * np.cbrt(abs(np.linalg.det(m[:3, :3]))))
         bp = BVHTree.FromPolygons(pv.tolist(), petals.tolist(), all_triangles=True)
         bd = BVHTree.FromPolygons(fv.tolist(), fan_t.tolist(), all_triangles=True)
         bc = BVHTree.FromPolygons(apply(m, cap_v).tolist(), cap_t.tolist(), all_triangles=True)
@@ -247,18 +258,23 @@ for name in FLOWERS:
                 pairs = bvh.overlap(w["bvh"])
                 if not pairs:
                     continue
-                if wname == "Tanabata_Wood" and name.startswith("Tanabata_"):
-                    # Sem o próprio pedúnculo: o componente com um vértice a menos de 1,5 mm do coração.
-                    own = set(tw["comp"][np.linalg.norm(tw["v"] - center, axis=1) < 0.0015].tolist())
-                    pairs = [p for p in pairs if tri_comp[p[1]] not in own]
+                if "comp" in w and name.startswith(STALKED):
+                    # Sem o próprio pedúnculo: a peça pequena com um vértice a menos de 1,5 mm do coração (ou de
+                    # um décimo do raio da flor, nas da árvore herói, que são maiores).
+                    near = (np.linalg.norm(w["v"] - center, axis=1) < own_r) & w["small"]
+                    own = set(w["comp"][near].tolist())
+                    pairs = [p for p in pairs if w["tri_comp"][p[1]] not in own]
                 if pairs:
                     hits.append(wname)
+                    if "comp" in w and any(w["small"][w["t"][p[1], 0]] for p in pairs):
+                        by_stalk = True
         front = bool(hits_f)
         counts["front"] += front
         cut = bool(hits_p or hits_d or front)
         counts["petals"] += bool(hits_p)
         counts["disc"] += bool(hits_d)
         counts["either"] += cut
+        counts["by_stalk"] += by_stalk
         for wname in set(hits_p + hits_d + hits_f):
             counts["by_wood"][wname] = counts["by_wood"].get(wname, 0) + 1
         seen = {s: in_frame(pv, WISHES, a) for s, a in SCREENS.items()}
@@ -276,3 +292,5 @@ for name in FLOWERS:
 
 json.dump(report, open(OUT, "w"), indent=1)
 print("MESHCHECK_DONE", OUT)
+if any(c["either"] for c in report["flowers"].values()):
+    sys.exit(1)
