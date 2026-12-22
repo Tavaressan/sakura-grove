@@ -1082,6 +1082,30 @@ html[data-scene="static"] .horizon-content {
   }
 }
 
+/* The copy stays where it is and fades over the first screen of scroll, instead of
+   going up with the track. It takes no pointer events (it has no controls) and stays in
+   the document for assistive tech. Without scroll-driven animations, without the
+   scene (no WebGL, no script) or on a short window (a phone on its side, zoom of 200%
+   or more: fixed, taller copy would be cut off) it keeps the old place and scrolls
+   with the page. */
+@supports (animation-timeline: scroll()) {
+  @media (scripting: enabled) and (min-height: 36rem) {
+    html:not([data-scene="static"]) .hero-copy {
+      position: fixed;
+      pointer-events: none;
+      animation: hero-copy-fade linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100svh;
+    }
+  }
+}
+
+@keyframes hero-copy-fade {
+  to {
+    opacity: 0;
+  }
+}
+
 /* Three rows of navigation: at 400% zoom the hero copy starts right under them. */
 @media (max-width: 22rem) {
   .hero-copy {
