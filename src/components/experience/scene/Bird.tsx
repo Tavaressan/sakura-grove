@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from "react";
 import { AnimationMixer, LoopOnce, MathUtils, Quaternion, Vector3 } from "three";
 import { snapToWaypoint } from "../camera/interpolate";
 import { WAYPOINTS } from "../camera/waypoints";
+import { motionPaused } from "../runtime/motion";
 import {
   readJourneyProgress,
   subscribeJourneyProgress,
@@ -50,31 +51,27 @@ export function Bird() {
     }
     let gaze = 0;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let here = false;
     const onProgress = (progress: number) => {
       const was = here;
       here = snapToWaypoint(progress) === COMPANION_AT;
-      if (here && !was && !reduced.matches) action?.reset().play();
-    };
-    const onPreference = () => {
-      if (reduced.matches) action?.stop();
+      if (here && !was && !motionPaused()) action?.reset().play();
     };
     onProgress(readJourneyProgress());
     const unsubscribe = subscribeJourneyProgress(onProgress);
-    reduced.addEventListener("change", onPreference);
 
     update.current = (seconds) => {
+      // Paused (MotionToggle, or reduced motion): no glance, and she is already looking.
+      const still = motionPaused();
+      if (still && action?.isRunning()) action.stop();
       mixer.update(seconds);
-      // With reduced motion she is already looking.
-      gaze = reduced.matches
+      gaze = still
         ? GAZE
         : MathUtils.damp(gaze, here ? GAZE : 0, GAZE_RATE, seconds);
       if (neck && rest) neck.quaternion.setFromAxisAngle(axis, gaze).multiply(rest);
     };
     return () => {
       unsubscribe();
-      reduced.removeEventListener("change", onPreference);
       update.current = null;
       // The loaded model is cached and may be reused: leave it in its rest pose.
       mixer.stopAllAction();

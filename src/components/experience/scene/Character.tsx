@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Group, Mesh, SkinnedMesh } from "three";
 import { drawnJourney } from "../camera/drawnJourney";
 import { reportBytes } from "../runtime/loading";
+import { motionPaused } from "../runtime/motion";
 import { CharacterAnimator } from "./characterAnimator";
 import {
   characterPlace,
@@ -44,12 +45,7 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
   useLayoutEffect(() => {
     const current = new CharacterAnimator(scene, animations);
     animator.current = current;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => current.setStill(mq.matches);
-    onChange();
-    mq.addEventListener("change", onChange);
     return () => {
-      mq.removeEventListener("change", onChange);
       animator.current = null;
       current.dispose();
     };
@@ -68,6 +64,8 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
       root.current.position.set(...position);
       root.current.rotation.set(0, facingY, 0);
     }
+    // Paused (MotionToggle, or reduced motion), he holds one pose per place.
+    animator.current?.setStill(motionPaused());
     animator.current?.play(state);
     animator.current?.update(delta);
   });

@@ -15,6 +15,8 @@ import { setRevealedPaper } from "../scene/revealedPaper";
 export type Wish = {
   slug: string;
   name: string;
+  /** What its paper shows: the name, or a shorter one. */
+  label: string;
   oneLiner: string;
   href: string;
 };
@@ -113,13 +115,14 @@ export function Wishes({
       <div className="wishes-stage">
         <div className="wishes-intro">
           <h2 id="wishes-title">{title}</h2>
-          <p>Each paper is one of my projects.</p>
+          <p>Pick a paper to see how it was built.</p>
         </div>
         <ul>
-          {wishes.map(({ slug, name, oneLiner, href }) => (
+          {wishes.map(({ slug, name, label, oneLiner, href }) => (
             <li
               key={slug}
               className="wish"
+              style={{ "--chars": label.length } as CSSProperties}
               data-revealed={revealed === slug}
               onFocus={(e) => {
                 setRevealed(slug);
@@ -140,7 +143,7 @@ export function Wishes({
                 onPointerDown={(e) => onPointerDown(e, slug)}
                 onClick={(e) => onClick(e, slug)}
               >
-                {name}
+                {label}
               </a>
               <div className="wish-card">
                 <p className="wish-name" aria-hidden="true">
