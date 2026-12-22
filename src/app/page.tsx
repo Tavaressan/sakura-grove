@@ -45,7 +45,7 @@ const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
 const CAPTIONS = [
   // No-break spaces keep each phrase whole when the line wraps.
   { id: "grove", text: "Rust services, Java\u00a0APIs, ESP32\u00a0firmware." },
-  { id: "profile", text: "From requirements to tests and documentation." },
+  { id: "profile", text: "Every project starts with something worth noticing." },
 ];
 
 // At the Horizon, these two are buttons; the others, plain links.
