@@ -41,10 +41,6 @@ RISE_CENTER = np.array([11.5, -6.8])  # x, z
 RISE_RADII = np.array([7.6, 6.2])
 RISE_HEIGHT = 2.3
 LYING = np.array([10.6, 2.2, -6.6])  # middle of the level spot on the crown where the character lies
-# The view of the papers: the `wishes` waypoint (camera/waypoints.ts), and the half width and
-# half height it shows a meter ahead, at 1440x900 and at 390x844.
-WISHES_CAMERA, WISHES_TARGET = np.array([4.715, 2.25, -3.13]), np.array([4.941, 2.21, -4.41])
-WISHES_SCREENS = ((0.429, 0.268), (0.264, 0.57))
 
 
 def path_x(z):
@@ -652,23 +648,6 @@ def clear_of_wood(arrays, flower, facing, wood):
     return out, before, after
 
 
-def before_the_papers(arrays, flower):
-    """Which flowers the `wishes` view shows between the camera and the papers: any vertex inside
-    one of WISHES_SCREENS and nearer than the plane of the papers."""
-    ahead = WISHES_TARGET - WISHES_CAMERA
-    reach = np.linalg.norm(ahead)
-    ahead = ahead / reach
-    right = unit(np.cross(ahead, (0, 1, 0)))
-    up = np.cross(right, ahead)
-    shape, out = np.array(flower.v), []
-    for at, scale, (x, y, z, w) in zip(arrays["TRANSLATION"], arrays["SCALE"], arrays["ROTATION"].tolist()):
-        p = (shape * scale) @ np.array(Quaternion((w, x, y, z)).to_matrix()).T + at - WISHES_CAMERA
-        depth, across, rise = p @ ahead, np.abs(p @ right), np.abs(p @ up)
-        near = (depth > 0) & (depth < reach)
-        out.append(any((near & (across < depth * half_w) & (rise < depth * half_h)).any() for half_w, half_h in WISHES_SCREENS))
-    return np.array(out)
-
-
 def overhang_tree():
     """Dark foreground tree whose limbs lean over the upper left (ENV-001)."""
     t = Tree()
@@ -1241,8 +1220,8 @@ def main():
         blossoms.put(p, float(np.median(size)), tint=0.93 + 0.14 * rng.random(), quat=quat_of(r))
     place("Sakura", "Sakura_LowBranch_Blossoms", flower, scatter=blossoms)
 
-    # No flower is cut by a branch, the Tanabata branch included, and none hangs before the
-    # papers in the `wishes` view (#106).
+    # No flower is cut by a branch, the Tanabata branch included (#106). The flowers between the
+    # camera and the papers at `wishes` stay: the owner prefers them (#115).
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import build_tanabata  # it imports this file as a module of its own, with its own generator
@@ -1255,12 +1234,11 @@ def main():
     for name in ("Sakura_Hero_Blossoms", "Sakura_LowBranch_Blossoms"):
         total = len(instances[name]["TRANSLATION"])
         clear, before, after = clear_of_wood(instances[name], own_flower, facing, solid)
-        front = before_the_papers(clear, own_flower)
-        instances[name] = {k: v[~front] for k, v in clear.items()}
-        stats[name] = (stats[name][0], len(front) - int(front.sum()))
+        instances[name] = clear
+        stats[name] = (stats[name][0], len(clear["TRANSLATION"]))
         flower_report[name] = {
             "flowers": total, "cut_before": before, "cut_after": after,
-            "dropped": total - len(front), "before_the_papers": int(front.sum()), "kept": stats[name][1],
+            "dropped": total - len(clear["TRANSLATION"]), "kept": stats[name][1],
         }
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

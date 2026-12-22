@@ -106,8 +106,8 @@ export const WAYPOINTS: readonly Waypoint[] = [
     at: 0.75 * M03_SHARE,
     hold: 0.07 * M03_SHARE,
     // Past him and under the sakura, out to the Tanabata branch, square to it, with the
-    // lake behind the papers (assets/blender/environment/build_tanabata.py). The generator
-    // clears the blossoms before this view: a new camera means a new WISHES_CAMERA there.
+    // lake behind the papers (assets/blender/environment/build_tanabata.py). The blossoms
+    // between this camera and the papers stay on purpose (#115).
     position: [4.715, 2.25, -3.13],
     // Over the low blossoms of the crown, not through them.
     via: [2, 4.5, 8],
