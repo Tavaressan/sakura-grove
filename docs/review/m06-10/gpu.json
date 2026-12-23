@@ -1,0 +1,722 @@
+{
+ "today-k-d": {
+  "url": "http://127.0.0.1:3166/proto/#katawaredoki",
+  "gpu_ms_median": 2.65,
+  "range": [
+   2.53,
+   3.09
+  ],
+  "windows": [
+   2.954,
+   2.642,
+   2.716,
+   2.534,
+   3.087,
+   2.631,
+   2.593,
+   2.654
+  ],
+  "calls": [
+   33
+  ],
+  "triangles": [
+   876915
+  ]
+ },
+ "today-k-p": {
+  "url": "http://127.0.0.1:3166/proto/#katawaredoki",
+  "gpu_ms_median": 1.52,
+  "range": [
+   1.39,
+   1.67
+  ],
+  "windows": [
+   1.617,
+   1.671,
+   1.515,
+   1.518,
+   1.628,
+   1.451,
+   1.526,
+   1.394
+  ],
+  "calls": [
+   21
+  ],
+  "triangles": [
+   120255
+  ]
+ },
+ "today-c-d": {
+  "url": "http://127.0.0.1:3166/proto/#constellations",
+  "gpu_ms_median": 3.74,
+  "range": [
+   3.22,
+   4.6
+  ],
+  "windows": [
+   4.602,
+   4.219,
+   3.719,
+   3.762,
+   3.28,
+   4.089,
+   3.339,
+   3.221
+  ],
+  "calls": [
+   78
+  ],
+  "triangles": [
+   1301679
+  ]
+ },
+ "today-c-p": {
+  "url": "http://127.0.0.1:3166/proto/#constellations",
+  "gpu_ms_median": 1.66,
+  "range": [
+   1.4,
+   1.77
+  ],
+  "windows": [
+   1.563,
+   1.774,
+   1.711,
+   1.591,
+   1.681,
+   1.644,
+   1.67,
+   1.401
+  ],
+  "calls": [
+   64
+  ],
+  "triangles": [
+   120321
+  ]
+ },
+ "today-d-d": {
+  "url": "http://127.0.0.1:3166/proto/?dawn=b#horizon",
+  "gpu_ms_median": 2.47,
+  "range": [
+   2.29,
+   3.25
+  ],
+  "windows": [
+   2.294,
+   2.31,
+   2.55,
+   2.882,
+   2.441,
+   2.351,
+   2.502,
+   3.25
+  ],
+  "calls": [
+   33
+  ],
+  "triangles": [
+   876915
+  ]
+ },
+ "today-d-p": {
+  "url": "http://127.0.0.1:3166/proto/?dawn=b#horizon",
+  "gpu_ms_median": 1.74,
+  "range": [
+   1.69,
+   1.86
+  ],
+  "windows": [
+   1.694,
+   1.73,
+   1.695,
+   1.703,
+   1.752,
+   1.862,
+   1.834,
+   1.77
+  ],
+  "calls": [
+   20
+  ],
+  "triangles": [
+   116887
+  ]
+ },
+ "over-k-d": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.1,-6.7,0.62,255&umelite#katawaredoki",
+  "gpu_ms_median": 3.05,
+  "range": [
+   2.91,
+   3.21
+  ],
+  "windows": [
+   3.213,
+   3.099,
+   2.949,
+   2.912,
+   3.167,
+   3.027,
+   3.067,
+   3.031
+  ],
+  "calls": [
+   35
+  ],
+  "triangles": [
+   896256
+  ]
+ },
+ "over-k-p": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.1,-6.7,0.62,255&umelite#katawaredoki",
+  "gpu_ms_median": 1.7,
+  "range": [
+   1.62,
+   1.87
+  ],
+  "windows": [
+   1.868,
+   1.707,
+   1.691,
+   1.7,
+   1.739,
+   1.653,
+   1.621,
+   1.716
+  ],
+  "calls": [
+   23
+  ],
+  "triangles": [
+   139596
+  ]
+ },
+ "over-c-d": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.1,-6.7,0.62,255&umelite#constellations",
+  "gpu_ms_median": 3.65,
+  "range": [
+   3.55,
+   4.78
+  ],
+  "windows": [
+   3.602,
+   4.678,
+   3.632,
+   3.587,
+   4.783,
+   4.126,
+   3.663,
+   3.546
+  ],
+  "calls": [
+   80
+  ],
+  "triangles": [
+   1321020
+  ]
+ },
+ "over-c-p": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.1,-6.7,0.62,255&umelite#constellations",
+  "gpu_ms_median": 1.74,
+  "range": [
+   1.54,
+   1.98
+  ],
+  "windows": [
+   1.737,
+   1.736,
+   1.965,
+   1.537,
+   1.746,
+   1.979,
+   1.59,
+   1.589
+  ],
+  "calls": [
+   66
+  ],
+  "triangles": [
+   139662
+  ]
+ },
+ "over-d-d": {
+  "url": "http://127.0.0.1:3166/proto/?dawn=b&ume=9.1,-6.7,0.62,255&umelite#horizon",
+  "gpu_ms_median": 2.5,
+  "range": [
+   2.44,
+   3.13
+  ],
+  "windows": [
+   2.462,
+   2.44,
+   2.51,
+   3.128,
+   2.498,
+   2.435,
+   3.005,
+   3.066
+  ],
+  "calls": [
+   35
+  ],
+  "triangles": [
+   896256
+  ]
+ },
+ "over-d-p": {
+  "url": "http://127.0.0.1:3166/proto/?dawn=b&ume=9.1,-6.7,0.62,255&umelite#horizon",
+  "gpu_ms_median": 1.92,
+  "range": [
+   1.84,
+   2.19
+  ],
+  "windows": [
+   2.061,
+   1.895,
+   1.84,
+   1.917,
+   1.918,
+   1.986,
+   1.853,
+   2.193
+  ],
+  "calls": [
+   22
+  ],
+  "triangles": [
+   136228
+  ]
+ },
+ "head-k-d": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.9,-4.8,0.55,135&umelite#katawaredoki",
+  "gpu_ms_median": 2.98,
+  "range": [
+   2.81,
+   3.15
+  ],
+  "windows": [
+   3.01,
+   2.845,
+   2.831,
+   2.815,
+   3.153,
+   2.983,
+   2.984,
+   3.037
+  ],
+  "calls": [
+   35
+  ],
+  "triangles": [
+   896256
+  ]
+ },
+ "head-k-p": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.9,-4.8,0.55,135&umelite#katawaredoki",
+  "gpu_ms_median": 1.68,
+  "range": [
+   1.58,
+   1.79
+  ],
+  "windows": [
+   1.684,
+   1.671,
+   1.611,
+   1.58,
+   1.789,
+   1.689,
+   1.65,
+   1.722
+  ],
+  "calls": [
+   23
+  ],
+  "triangles": [
+   139596
+  ]
+ },
+ "head-c-d": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.9,-4.8,0.55,135&umelite#constellations",
+  "gpu_ms_median": 3.84,
+  "range": [
+   3.42,
+   4.59
+  ],
+  "windows": [
+   3.997,
+   3.424,
+   3.428,
+   3.476,
+   4.588,
+   4.065,
+   3.944,
+   3.742
+  ],
+  "calls": [
+   80
+  ],
+  "triangles": [
+   1321020
+  ]
+ },
+ "head-c-p": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.9,-4.8,0.55,135&umelite#constellations",
+  "gpu_ms_median": 1.76,
+  "range": [
+   1.59,
+   2.07
+  ],
+  "windows": [
+   1.589,
+   1.691,
+   1.785,
+   1.588,
+   1.781,
+   2.068,
+   1.874,
+   1.738
+  ],
+  "calls": [
+   66
+  ],
+  "triangles": [
+   139662
+  ]
+ },
+ "head-d-d": {
+  "url": "http://127.0.0.1:3166/proto/?dawn=b&ume=9.9,-4.8,0.55,135&umelite#horizon",
+  "gpu_ms_median": 2.58,
+  "range": [
+   2.41,
+   3.19
+  ],
+  "windows": [
+   2.406,
+   2.426,
+   2.677,
+   2.619,
+   2.511,
+   2.545,
+   3.187,
+   2.892
+  ],
+  "calls": [
+   35
+  ],
+  "triangles": [
+   896256
+  ]
+ },
+ "head-d-p": {
+  "url": "http://127.0.0.1:3166/proto/?dawn=b&ume=9.9,-4.8,0.55,135&umelite#horizon",
+  "gpu_ms_median": 2.13,
+  "range": [
+   2.04,
+   2.21
+  ],
+  "windows": [
+   2.043,
+   2.051,
+   2.051,
+   2.209,
+   2.181,
+   2.109,
+   2.152,
+   2.176
+  ],
+  "calls": [
+   22
+  ],
+  "triangles": [
+   136228
+  ]
+ },
+ "side-k-d": {
+  "url": "http://127.0.0.1:3166/proto/?ume=13.4,-8.2,0.62,15&umelite#katawaredoki",
+  "gpu_ms_median": 3.24,
+  "range": [
+   2.98,
+   3.57
+  ],
+  "windows": [
+   3.488,
+   3.487,
+   3.566,
+   3.39,
+   3.057,
+   2.998,
+   3.088,
+   2.981
+  ],
+  "calls": [
+   35
+  ],
+  "triangles": [
+   896256
+  ]
+ },
+ "side-k-p": {
+  "url": "http://127.0.0.1:3166/proto/?ume=13.4,-8.2,0.62,15&umelite#katawaredoki",
+  "gpu_ms_median": 1.61,
+  "range": [
+   1.56,
+   1.81
+  ],
+  "windows": [
+   1.624,
+   1.603,
+   1.58,
+   1.561,
+   1.66,
+   1.809,
+   1.63,
+   1.58
+  ],
+  "calls": [
+   23
+  ],
+  "triangles": [
+   139596
+  ]
+ },
+ "side-c-d": {
+  "url": "http://127.0.0.1:3166/proto/?ume=13.4,-8.2,0.62,15&umelite#constellations",
+  "gpu_ms_median": 4.17,
+  "range": [
+   3.39,
+   4.65
+  ],
+  "windows": [
+   4.35,
+   4.646,
+   4.226,
+   4.112,
+   4.346,
+   3.737,
+   3.45,
+   3.386
+  ],
+  "calls": [
+   80
+  ],
+  "triangles": [
+   1321020
+  ]
+ },
+ "side-c-p": {
+  "url": "http://127.0.0.1:3166/proto/?ume=13.4,-8.2,0.62,15&umelite#constellations",
+  "gpu_ms_median": 1.8,
+  "range": [
+   1.65,
+   1.97
+  ],
+  "windows": [
+   1.646,
+   1.849,
+   1.872,
+   1.743,
+   1.967,
+   1.892,
+   1.676,
+   1.75
+  ],
+  "calls": [
+   66
+  ],
+  "triangles": [
+   139662
+  ]
+ },
+ "side-d-d": {
+  "url": "http://127.0.0.1:3166/proto/?dawn=b&ume=13.4,-8.2,0.62,15&umelite#horizon",
+  "gpu_ms_median": 2.65,
+  "range": [
+   2.26,
+   3.14
+  ],
+  "windows": [
+   2.265,
+   2.262,
+   2.486,
+   3.085,
+   2.342,
+   3.04,
+   3.137,
+   2.814
+  ],
+  "calls": [
+   35
+  ],
+  "triangles": [
+   896256
+  ]
+ },
+ "side-d-p": {
+  "url": "http://127.0.0.1:3166/proto/?dawn=b&ume=13.4,-8.2,0.62,15&umelite#horizon",
+  "gpu_ms_median": 1.75,
+  "range": [
+   1.64,
+   1.84
+  ],
+  "windows": [
+   1.768,
+   1.791,
+   1.718,
+   1.766,
+   1.641,
+   1.643,
+   1.843,
+   1.731
+  ],
+  "calls": [
+   20
+  ],
+  "triangles": [
+   116887
+  ]
+ },
+ "over-single-k-d": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.1,-6.7,0.62,255#katawaredoki",
+  "gpu_ms_median": 2.75,
+  "range": [
+   2.56,
+   3.12
+  ],
+  "windows": [
+   3.118,
+   3.074,
+   2.915,
+   2.807,
+   2.684,
+   2.684,
+   2.565,
+   2.647
+  ],
+  "calls": [
+   35
+  ],
+  "triangles": [
+   985152
+  ]
+ },
+ "over-single-k-p": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.1,-6.7,0.62,255#katawaredoki",
+  "gpu_ms_median": 1.63,
+  "range": [
+   1.6,
+   1.94
+  ],
+  "windows": [
+   1.941,
+   1.693,
+   1.636,
+   1.595,
+   1.628,
+   1.603,
+   1.627,
+   1.622
+  ],
+  "calls": [
+   23
+  ],
+  "triangles": [
+   228492
+  ]
+ },
+ "over-single-c-d": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.1,-6.7,0.62,255#constellations",
+  "gpu_ms_median": 3.53,
+  "range": [
+   3.07,
+   4.63
+  ],
+  "windows": [
+   3.223,
+   4.627,
+   3.868,
+   3.827,
+   4.051,
+   3.238,
+   3.086,
+   3.073
+  ],
+  "calls": [
+   80
+  ],
+  "triangles": [
+   1409916
+  ]
+ },
+ "over-single-c-p": {
+  "url": "http://127.0.0.1:3166/proto/?ume=9.1,-6.7,0.62,255#constellations",
+  "gpu_ms_median": 1.69,
+  "range": [
+   1.6,
+   1.93
+  ],
+  "windows": [
+   1.654,
+   1.662,
+   1.776,
+   1.87,
+   1.676,
+   1.931,
+   1.699,
+   1.597
+  ],
+  "calls": [
+   66
+  ],
+  "triangles": [
+   228558
+  ]
+ },
+ "over-single-d-d": {
+  "url": "http://127.0.0.1:3166/proto/?dawn=b&ume=9.1,-6.7,0.62,255#horizon",
+  "gpu_ms_median": 2.46,
+  "range": [
+   2.36,
+   3.1
+  ],
+  "windows": [
+   2.436,
+   2.357,
+   2.388,
+   2.498,
+   2.445,
+   2.467,
+   3.104,
+   2.566
+  ],
+  "calls": [
+   35
+  ],
+  "triangles": [
+   985152
+  ]
+ },
+ "over-single-d-p": {
+  "url": "http://127.0.0.1:3166/proto/?dawn=b&ume=9.1,-6.7,0.62,255#horizon",
+  "gpu_ms_median": 1.87,
+  "range": [
+   1.76,
+   2.08
+  ],
+  "windows": [
+   1.988,
+   2.013,
+   1.837,
+   1.843,
+   1.758,
+   1.854,
+   1.879,
+   2.078
+  ],
+  "calls": [
+   22
+  ],
+  "triangles": [
+   225124
+  ]
+ }
+}

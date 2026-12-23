@@ -1,0 +1,176 @@
+{
+ "over": {
+  "crownTop": 4.49,
+  "ground": [
+   2.22
+  ],
+  "desktop nearest camera": {
+   "metres": 3.63,
+   "progress": 0.625
+  },
+  "desktop katawaredoki box": [
+   -354,
+   191,
+   497,
+   824
+  ],
+  "desktop constellations box": [
+   221,
+   283,
+   610,
+   620
+  ],
+  "desktop-dawnB nearest camera": {
+   "metres": 0.44,
+   "progress": 0.9425
+  },
+  "desktop dawnB box": [
+   1183,
+   -42,
+   3235,
+   1505
+  ],
+  "phone nearest camera": {
+   "metres": 4,
+   "progress": 0.625
+  },
+  "phone katawaredoki box": [
+   -128,
+   346,
+   167,
+   594
+  ],
+  "phone constellations box": [
+   -45,
+   420,
+   142,
+   585
+  ],
+  "phone-dawnB nearest camera": {
+   "metres": 0.61,
+   "progress": 0.942
+  },
+  "phone dawnB box": [
+   224,
+   -72,
+   999,
+   606
+  ]
+ },
+ "head": {
+  "crownTop": 4.15,
+  "ground": [
+   2.14
+  ],
+  "desktop nearest camera": {
+   "metres": 2,
+   "progress": 0.6108
+  },
+  "desktop katawaredoki box": [
+   -1493,
+   68,
+   357,
+   1118
+  ],
+  "desktop constellations box": [
+   -20,
+   316,
+   529,
+   747
+  ],
+  "desktop-dawnB nearest camera": {
+   "metres": 0.87,
+   "progress": 0.9355
+  },
+  "desktop dawnB box": [
+   1267,
+   315,
+   2068,
+   1076
+  ],
+  "phone nearest camera": {
+   "metres": 2.32,
+   "progress": 0.625
+  },
+  "phone katawaredoki box": [
+   -366,
+   318,
+   123,
+   684
+  ],
+  "phone constellations box": [
+   -165,
+   435,
+   103,
+   655
+  ],
+  "phone-dawnB nearest camera": {
+   "metres": 0.99,
+   "progress": 0.9353
+  },
+  "phone dawnB box": [
+   248,
+   108,
+   598,
+   490
+  ]
+ },
+ "side": {
+  "crownTop": 4.16,
+  "ground": [
+   1.89
+  ],
+  "desktop nearest camera": {
+   "metres": 4.92,
+   "progress": 0.625
+  },
+  "desktop katawaredoki box": [
+   945,
+   321,
+   1425,
+   824
+  ],
+  "desktop constellations box": [
+   903,
+   332,
+   1208,
+   642
+  ],
+  "desktop-dawnB nearest camera": {
+   "metres": 1.87,
+   "progress": 0.95
+  },
+  "desktop dawnB box": [
+   -1808,
+   235,
+   6,
+   1510
+  ],
+  "phone nearest camera": {
+   "metres": 5.42,
+   "progress": 0.625
+  },
+  "phone katawaredoki box": [
+   351,
+   387,
+   566,
+   609
+  ],
+  "phone constellations box": [
+   283,
+   442,
+   431,
+   597
+  ],
+  "phone-dawnB nearest camera": {
+   "metres": 1.64,
+   "progress": 0.9497
+  },
+  "phone dawnB box": [
+   -2571,
+   -49,
+   -548,
+   861
+  ]
+ }
+}
