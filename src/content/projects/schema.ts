@@ -59,6 +59,23 @@ export interface Figure {
 }
 
 /**
+ * An optional video file served with the site, under public/projects/<slug>/.
+ * It loads only when the visitor plays it; the poster is an image of it.
+ */
+export interface Video {
+  /** Site-relative path to an H.264 MP4, e.g. "/projects/cafey/brew-from-app.mp4". */
+  readonly src: string;
+  /** Site-relative AVIF or WebP frame of the video, without faces. */
+  readonly poster: string;
+  readonly width: number;
+  readonly height: number;
+  /** English description of what the video shows, for those who cannot watch it. */
+  readonly description: string;
+  readonly caption: string;
+  readonly evidence: readonly [EvidenceId, ...EvidenceId[]];
+}
+
+/**
  * A verified fact must name at least one evidence entry; an interpretation is
  * the author's reading and is shown as such. The types make an unsourced fact
  * unrepresentable.
@@ -140,6 +157,8 @@ export interface Project {
   readonly evidence: readonly Evidence[];
   /** Optional images for the case study. At most MAX_FIGURES. */
   readonly figures?: readonly Figure[];
+  /** Optional video for the case study, shown after the figures. */
+  readonly video?: Video;
 }
 
 // Authoring helpers keep the data files short and uniform.

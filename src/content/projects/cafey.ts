@@ -1,6 +1,8 @@
 import { fact, known, type Project } from "./schema";
 
 const CHECKED = "2026-12-10";
+// Re-read on the repository's main branch for the review of #178.
+const RECHECKED = "2026-12-23";
 
 export const cafey: Project = {
   id: "cafey",
@@ -9,9 +11,9 @@ export const cafey: Project = {
   oneLiner:
     "A connected base that adds scheduling and remote control to an ordinary coffee maker.",
   summary: {
-    role: "Solo capstone project",
+    role: "Capstone: software solo, hardware with Alfabra Elevadores",
     technologies: "Kotlin, ESP32 and C++, PostgreSQL",
-    status: "Study prototype",
+    status: "Research prototype, assembled and demonstrated",
   },
   primaryEvidence: "repo",
   context: known(
@@ -20,8 +22,9 @@ export const cafey: Project = {
       "readme",
     ),
     fact(
-      "It has four parts: the base hardware, ESP32 firmware, a cloud backend, and apps for Android, web and desktop. It was my individual capstone project for the sixth semester of a software development degree.",
+      "It was my capstone for the sixth semester of a software development degree, and I presented it as a paper at EnGeTec 2026.",
       "readme",
+      "resume",
     ),
   ),
   objective: known(
@@ -30,23 +33,29 @@ export const cafey: Project = {
       "readme",
     ),
     fact(
-      "Schedules run on the device itself, so a brew still starts when Wi-Fi or the internet is down.",
+      "Schedules run on the device itself, so once its clock has synced a brew still starts when Wi-Fi or the internet is down.",
       "readme",
       "firmware",
+      "talk-notes",
     ),
   ),
   role: known(
     fact(
-      "I did it on my own: the backend, the shared app code, the firmware, the electronic schematic and the assembly.",
+      "I built the software on my own: the firmware, the backend, the apps and the cloud setup.",
       "readme",
-      "firmware",
+      "owner-credit",
+    ),
+    fact(
+      "The hardware was built with major support from Alfabra Elevadores: my mentor, Alexandre Carobelli, Alfabra's CEO, and its engineers Ismael Lucena and Adalton Teixeira.",
+      "owner-credit",
     ),
   ),
   architecture: known(
     fact(
-      "The device is an ESP32 running C++ firmware on ESP-IDF and FreeRTOS. It drives a solid-state relay, reads a button with an RGB light ring and a temperature and humidity sensor, and plays sounds on a buzzer.",
+      "An ESP32 with C++ firmware on ESP-IDF and FreeRTOS switches the coffee maker through a 15 A relay and measures its power with an HLW8032 meter. A button with an RGB ring, a temperature and humidity sensor and a buzzer are the local interface.",
       "firmware",
       "hardware",
+      "talk-notes",
     ),
     fact(
       "It talks to AWS IoT Core over MQTT with mutual TLS, publishing state, health and brew events and receiving commands and schedules. A Kotlin Spring Boot backend with PostgreSQL ingests those messages and serves the REST API.",
@@ -71,15 +80,15 @@ export const cafey: Project = {
   ),
   decisions: known(
     fact(
-      "Schedules are stored in the device's non-volatile memory and run locally, so the cloud is not on the critical path of a brew. At boot the firmware forces the relay output low, and a pull-down resistor keeps the load off while the pin is undefined.",
+      "Schedules are stored in the device's non-volatile memory and run locally, so the cloud is not on the critical path of a brew. At boot the firmware holds the relay output low, so the load stays off.",
       "readme",
       "firmware",
-      "status",
     ),
     fact(
-      "Hardware revision B swapped the relay module, on-board mains supply and fuse for a solid-state relay, a commercial USB charger and a 10 A breaker.",
+      "The hardware went through three versions: a relay module on a breadboard, a solid-state relay, and the assembled R3 board with a 15 A relay, two fuses, a varistor and an energy meter.",
       "status",
       "hardware",
+      "talk-notes",
     ),
     fact(
       "I moved the enclosure from bent sheet metal to a single 3D-printed body, for reasons the notes give as bending, fastening, wall thickness, ventilation and strength under load.",
@@ -97,14 +106,21 @@ export const cafey: Project = {
       "status",
     ),
     fact(
-      "I checked the schematic with KiCad's command-line tools, and the notes record zero electrical-rule errors for revision B.",
-      "status",
+      "The power reading also checks each command: the app warns when a brew was started but no power is drawn.",
+      "talk-notes",
+      "repo",
     ),
   ),
   results: known(
     fact(
-      "I validated an end-to-end command on a bench ESP32 with a relay module from the first hardware revision: a secure connection to AWS IoT Core, published health and state, and received retained schedules. That was not the assembled revision-B module.",
-      "status",
+      "The assembled module brewed coffee in a real coffee maker from the app, from its button and from a schedule.",
+      "talk-notes",
+      "lab-videos",
+    ),
+    fact(
+      "I presented it at EnGeTec 2026, where the paper was accepted, and to the examining board at my college.",
+      "resume",
+      "talk-videos",
     ),
     fact(
       "A backend and a web app were deployed for the course delivery.",
@@ -113,13 +129,13 @@ export const cafey: Project = {
   ),
   limitations: known(
     fact(
-      "It is a study prototype; mains-side safety validation is still pending.",
-      "hardware",
+      "Its electrical safety was reviewed by Alfabra's engineers; it is still a research prototype, not a certified product.",
+      "talk-notes",
+      "owner-credit",
     ),
     fact(
-      "The enclosure is a design that has not been tested, and the material choice still needs thermal and load tests.",
-      "physical",
-      "mechanical",
+      "The automated tests run on a PC with mocks, not on the ESP32. The brew time is fixed, because the coffee maker's extraction time was not measured.",
+      "talk-notes",
     ),
     fact(
       "Over-the-air firmware updates are not implemented; I flash the firmware manually over USB.",
@@ -128,31 +144,28 @@ export const cafey: Project = {
   ),
   figures: [
     {
-      src: "/projects/cafey/bench-prototype.avif",
-      width: 1000,
-      height: 481,
-      alt: "A breadboard holding an ESP32 board, a push button and LEDs, wired with jumper wires to a two-channel relay module.",
-      caption:
-        "Bench prototype with a relay module from the first hardware revision. It is a prototype, not the assembled product.",
-      evidence: ["article-figures"],
+      src: "/projects/cafey/base-with-coffee-maker.avif",
+      width: 478,
+      height: 850,
+      alt: "A black and steel coffee maker standing on the red 3D-printed Caféy base, on a lab bench. The base has a metal plate with the project's name and a round push button.",
+      caption: "The assembled base with the coffee maker on it.",
+      evidence: ["lab-videos"],
     },
     {
-      src: "/projects/cafey/app-home-prototype.avif",
-      width: 500,
-      height: 915,
-      alt: "Prototype of the Caféy phone app home screen: the base shown online and ready, a brew-now button, the next scheduled brew and two care counters.",
-      caption:
-        "Prototype screen of the app home, from the project article. It is a design prototype with illustrative data.",
-      evidence: ["article-figures"],
+      src: "/projects/cafey/app-brewing.avif",
+      width: 478,
+      height: 850,
+      alt: "A hand holding a phone with the Caféy app counting down a brew, 4:55 left, with a cancel button. The coffee maker on the base is behind it.",
+      caption: "The app during a brew, with the coffee maker behind.",
+      evidence: ["lab-videos"],
     },
     {
-      src: "/projects/cafey/app-schedule-prototype.avif",
-      width: 481,
-      height: 911,
-      alt: "Prototype of the Caféy schedules screen: three scheduled brews with weekday chips and toggles, and a new-schedule sheet opening below.",
-      caption:
-        "Prototype screen of the schedules list, from the project article. It is a design prototype with illustrative data.",
-      evidence: ["article-figures"],
+      src: "/projects/cafey/base-button.avif",
+      width: 478,
+      height: 850,
+      alt: "A finger pressing the lit push button on the front of the red base, under the coffee maker.",
+      caption: "The button on the base starts a brew without a phone.",
+      evidence: ["lab-videos"],
     },
     {
       src: "/projects/cafey/symbol.avif",
@@ -163,36 +176,77 @@ export const cafey: Project = {
       evidence: ["brand-assets"],
     },
   ],
+  video: {
+    src: "/projects/cafey/brew-from-app.mp4",
+    poster: "/projects/cafey/brew-from-app-poster.avif",
+    width: 478,
+    height: 850,
+    description:
+      "A silent 33-second phone video. A hand presses the brew button in the Caféy app, the coffee maker on the red base switches on and the app starts counting down the brew.",
+    caption: "A brew started from the app, without sound.",
+    evidence: ["lab-videos"],
+  },
   evidence: [
     {
       id: "repo",
       kind: "private-repository",
       label: "Private repository",
-      checkedOn: CHECKED,
+      checkedOn: RECHECKED,
     },
     {
       id: "readme",
       kind: "private-document",
       label: "README of the course delivery",
-      checkedOn: CHECKED,
+      checkedOn: RECHECKED,
+    },
+    {
+      id: "resume",
+      kind: "documentation",
+      label: "Résumé (PDF)",
+      url: "https://tavaressan.github.io/sakura-grove/resume-portfolio-en.pdf",
+      checkedOn: RECHECKED,
+    },
+    {
+      id: "owner-credit",
+      kind: "private-document",
+      label: "The author's own statement of the credit, given on 2026-12-23",
+      checkedOn: RECHECKED,
     },
     {
       id: "status",
       kind: "private-document",
       label: "Project status notes (STATUS.md)",
-      checkedOn: CHECKED,
+      checkedOn: RECHECKED,
+    },
+    {
+      id: "talk-notes",
+      kind: "private-document",
+      label: "Presentation script and notes",
+      checkedOn: RECHECKED,
+    },
+    {
+      id: "talk-videos",
+      kind: "private-document",
+      label: "Recordings of the presentations",
+      checkedOn: RECHECKED,
+    },
+    {
+      id: "lab-videos",
+      kind: "private-document",
+      label: "Videos of the assembled module",
+      checkedOn: RECHECKED,
     },
     {
       id: "physical",
       kind: "private-document",
       label: "Physical module notes",
-      checkedOn: CHECKED,
+      checkedOn: RECHECKED,
     },
     {
       id: "hardware",
       kind: "private-document",
       label: "Hardware README: schematic, pinout and safety checklist",
-      checkedOn: CHECKED,
+      checkedOn: RECHECKED,
     },
     {
       id: "mechanical",
@@ -204,24 +258,18 @@ export const cafey: Project = {
       id: "firmware",
       kind: "private-document",
       label: "Firmware README and sources",
-      checkedOn: CHECKED,
+      checkedOn: RECHECKED,
     },
     {
       id: "spike-ota",
       kind: "private-document",
       label: "Over-the-air update assessment",
-      checkedOn: CHECKED,
+      checkedOn: RECHECKED,
     },
     {
       id: "ci",
       kind: "private-repository",
       label: "CI and deploy workflow definitions",
-      checkedOn: CHECKED,
-    },
-    {
-      id: "article-figures",
-      kind: "private-document",
-      label: "Figures from the project article",
       checkedOn: CHECKED,
     },
     {

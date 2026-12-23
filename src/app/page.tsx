@@ -171,7 +171,7 @@ export default function Home() {
             <h1 id="hero-title">Vitor Tavares</h1>
             <p className="lede">
               I build backend services, connected devices and applied{"\u00a0"}
-              AI. Software developer in São Paulo.
+              AI. Software engineer in São Paulo.
             </p>
             <div className="hero-actions">
               <a className="button" href="#wishes">
