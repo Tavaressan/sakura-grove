@@ -19,6 +19,11 @@ export type Waypoint = {
    */
   via?: Vector3Tuple;
   target: Vector3Tuple;
+  /**
+   * Optional point the aim bends toward on the way here, as `via` bends the path: a
+   * turn spread over the travel instead of a swing at its end.
+   */
+  targetVia?: Vector3Tuple;
   fov: number;
   /**
    * Optional floor for the horizontal field of view, in degrees. On narrow
@@ -166,19 +171,26 @@ export const WAYPOINTS: readonly Waypoint[] = [
     id: "horizon",
     at: 1,
     hold: 0,
-    // Up from the rise and out over the lake, to the low bank at its far end, where the
-    // trees and the hills leave the sky open. He and the hat stay small in the foreground,
-    // right of the text (.horizon in globals.css); the big tree closes the right side.
-    position: [9.2, 8, 3],
-    target: [4, -4.8, -60],
-    fov: 50,
-    minHfov: 40,
-    // Upright, lower and square to the lake: he lies in the middle of the screen, under
-    // the menu and the far trees and over the text, which has the slope of the rise.
+    // The dawn (#165, dawn B of the spike of #156): in front of him, a little under his
+    // eyes, looking east. He stands facing the camera in the right third, the sun
+    // rising just beside his head; the text keeps the bottom left corner (.horizon in
+    // globals.css). Turned 15° around him from the spike's, with the sun (sunset.ts),
+    // so the header's name has the sky behind it and not the open tree's leaves. From
+    // the night the camera goes around his left side, clear of him and of the small
+    // sakura beside the rise, and turns all the way to him and the sun.
+    position: [10.72, 3.6, -10.06],
+    via: [4.75, 4, -10.5],
+    target: [11.23, 3.7, -7.33],
+    targetVia: [22, 2.4, -10],
+    fov: 32,
+    minHfov: 30,
+    // Upright, all of him from head to feet in the upper part of the screen, over the
+    // text, with the sun behind his shoulder.
     narrow: {
-      position: [11.8, 5.6, 4],
-      target: [5, -10.7, -59],
-      minHfov: 48,
+      position: [10.9, 3.45, -10.2],
+      target: [10.62, 2.9, -7.5],
+      fov: 50,
+      minHfov: 24,
     },
   },
 ];

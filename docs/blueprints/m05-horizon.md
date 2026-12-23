@@ -90,7 +90,7 @@ Steps 2 and 3 run in parallel; both touch `waypoints.ts`, so the second to merge
 
 ## Decisions and discarded alternatives
 
-- **D1 — Night horizon (alternative A).** A camera-only `horizon` view under the existing night; the "release" comes from the view opening, not the light. Wrong if the ending must leave the night. *Discarded:* B, dawn (strongest close, but a new lighting key, phone recheck and longer review; stays possible later); C, HTML over the last still (closest to the "unrelated footer" the Direction rules out).
+- **D1 — Night horizon (alternative A).** *Reversed by the owner on 2026-12-22 (#165): the journey ends at dawn, see the note below.* A camera-only `horizon` view under the existing night; the "release" comes from the view opening, not the light. Wrong if the ending must leave the night. *Discarded:* B, dawn (strongest close, but a new lighting key, phone recheck and longer review; stays possible later); C, HTML over the last still (closest to the "unrelated footer" the Direction rules out).
 - **D2 — Owner supplies the facts.** GitHub, LinkedIn, email and résumé come from the owner in step 1; scene work does not wait; no placeholder link merges. A fact the owner does not supply is left out, not stubbed, so step 1 never blocks on all four.
 - **D3 — Plain `mailto:`.** Ordinary accessible link; JavaScript obfuscation would break S3. More spam accepted.
 - **D4 — Résumé as a PDF in `public/`.** The owner prepares and reviews a publication copy (no phone number or home address); its document metadata is stripped before commit. Accepted: in a public repository it stays in git history after replacement.
@@ -103,9 +103,11 @@ Steps 2 and 3 run in parallel; both touch `waypoints.ts`, so the second to merge
 - **D11 — Their new place.** Step 2 renders 2–3 candidate branches of tree D; the owner picks. If the pick fails the recapture of `#wishes` and `#companion` (papers or bird hidden, overlay off its target, touch targets lost), the step returns to the candidates.
 - **D12 — The star buttons leave before the Horizon.** As the papers' overlay leaves before the dusk; panels and the list stay as M04 left them.
 - **D13 — Steps 2 and 3 in parallel.** One environment change and one stills redo, in step 2.
-- **D14 — No new clip.** The character keeps lying on the rise through the Horizon.
+- **D14 — No new clip.** The character keeps lying on the rise through the Horizon. *Reversed by the owner on 2026-12-22 (#165): he stands up at the Horizon, with no new clip (`LyingDown` rewound).*
 - **D15 — Character restyle is a parallel spike, outside M05.** Cel shading and outline, an anime-style face and eyes, a livelier idle, on the current procedural model; judged against the grove at a pinned commit of `main`, on desktop and the owner's phone, with bytes, and kept apart from the M05 sign-off; report and patch, no merge until the owner picks. Original style in the genre: no copied character and no third-party game assets or shaders. Not a child of the M05 epic.
-- **D16 — The character stays in frame.** At `horizon` he and the hat stay small in the foreground on the rise; the view opens past him to the lake, tree line and sky (owner, 2026-12-19).
+- **D16 — The character stays in frame.** At `horizon` he and the hat stay small in the foreground on the rise; the view opens past him to the lake, tree line and sky (owner, 2026-12-19). *Reversed by the owner on 2026-12-22 (#165): he is large in the frame, facing the camera.*
+
+**Note, 2026-12-22 (#165).** After the dawn spike ([#156](../investigations/dawn-spike.md)), the owner chose dawn B inside `#horizon`, with the same scroll length, which reverses D1, D14 and D16. After the night at the constellations the light turns back toward the golden hour, the stars go out and a sun rises in the east. At the end he stands facing the camera, with the sun rising just beside his head and a warm rim light on his outline. The star buttons still leave halfway (D12). Review: [m06-12](../review/m06-12/REVIEW.md).
 
 ## Risks
 

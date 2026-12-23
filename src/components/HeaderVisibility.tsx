@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 import { snapToWaypoint } from "./experience/camera/interpolate";
 import { readJourneyProgress } from "./experience/scroll/journeyProgress";
-import { timeOfDay } from "./experience/scene/timeOfDay";
+import { skyTimeOfDay } from "./experience/scene/timeOfDay";
 import {
   HEADER_THRESHOLD,
   headerInkIsDark,
@@ -25,7 +25,7 @@ export function HeaderVisibility() {
     const updateInk = () => {
       const p = readJourneyProgress();
       const next = headerInkIsDark(
-        timeOfDay(reduced.matches ? snapToWaypoint(p) : p),
+        skyTimeOfDay(reduced.matches ? snapToWaypoint(p) : p),
       );
       if (next === dark) return;
       dark = next;

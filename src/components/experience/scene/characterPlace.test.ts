@@ -112,7 +112,7 @@ test("the clip of each view", () => {
     companion: "Idle",
     katawaredoki: "LyingDown",
     constellations: "LyingDown",
-    horizon: "LyingDown",
+    horizon: "Idle",
   };
   for (const w of WAYPOINTS)
     assert.equal(characterState(w.at), want[w.id], w.id);
@@ -186,37 +186,49 @@ for (const [name, width, height] of VIEWPORTS) {
     assert.ok(onScreen(HAT, camera).y < 0.72, "hat above the introduction");
   });
 
-  // D16: small in the foreground, with the lake and the far tree line past him.
-  test(`he and the hat stay small in the frame at the horizon (${name})`, () => {
+  // The dawn (#165, which reverses D16): he stands facing the camera, close.
+  test(`he stands facing the camera at the horizon, large in the frame (${name})`, () => {
     const camera = cameraAt(HORIZON.at, width, height);
-    // His head, his feet and his middle: LyingDown lays him back from the root.
-    const parts = [
-      ["head", inPlace("rise", 0, 0.2, -1.8)],
-      ["middle", inPlace("rise", 0, 0.3, -0.9)],
-      ["feet", inPlace("rise", 0, 0.1, 0.1)],
-      ["hat", HAT],
-    ] as const;
-    const at = parts.map(([part, point]) => {
-      assert.ok(inFrame(point, camera), part);
-      return onScreen(point, camera);
-    });
-    const tall =
-      Math.max(...at.map((s) => s.y)) - Math.min(...at.map((s) => s.y));
-    assert.ok(tall < 0.15, `${tall} of the height`);
-    // The far bank, down the lake (build_grove.py), over him and in the frame.
-    const bank = onScreen(FAR_BANK, camera);
-    assert.ok(bank.ahead && bank.x > 0 && bank.x < 1, "far bank");
-    assert.ok(bank.y > 0.1 && bank.y < Math.min(...at.map((s) => s.y)));
-    // Clear of the text (globals.css): beside it on a desktop, over it on a phone.
-    if (width > height)
-      assert.ok(at.every((s) => s.x * width > 48 + 30 * 16 + 64));
-    else assert.ok(at.every((s) => s.y < 0.57));
+    // His eyes, his waist and his feet, standing (Idle).
+    const head = onScreen(inPlace("rise", 0, 1.65, 0), camera);
+    const waist = onScreen(inPlace("rise", 0, 1, 0), camera);
+    const feet = onScreen(inPlace("rise", 0, 0, 0), camera);
+    for (const [part, s] of [
+      ["head", head],
+      ["waist", waist],
+    ] as const)
+      assert.ok(s.ahead && s.x > 0 && s.x < 1 && s.y > 0 && s.y < 1, part);
+    // In front of him: he faces the camera.
+    const ahead = inPlace("rise", 0, 0, 1).sub(inPlace("rise", 0, 0, 0));
+    const toCamera = camera.position.clone().sub(inPlace("rise", 0, 0, 0));
+    toCamera.y = 0;
+    assert.ok(ahead.dot(toCamera.normalize()) > 0.85, "facing the camera");
+    // The camera looks east, away from the lake: the far bank is behind it.
+    assert.ok(!inFrame(FAR_BANK, camera), "far bank");
+    if (width > height) {
+      // From the thighs up, in the right third, clear of the text (globals.css).
+      assert.ok(waist.y - head.y > 0.3, `${waist.y - head.y} of the height`);
+      assert.ok(head.x > 0.6 && waist.x > 0.6, `x ${head.x}`);
+      assert.ok(head.x * width > 48 + 30 * 16 + 64);
+    } else {
+      // All of him, under the menu and over the text at the foot of the screen.
+      assert.ok(feet.ahead && feet.y < 0.8, `feet at ${feet.y}`);
+      assert.ok(head.y > 0.08, `head at ${head.y}`);
+      assert.ok(feet.y - head.y > 0.5, `${feet.y - head.y} of the height`);
+      assert.ok(head.x > 0.3 && head.x < 0.7, `x ${head.x}`);
+    }
   });
 }
 
-test("the camera rises to the horizon", () => {
+test("the camera comes down in front of him at the horizon, a little under his eyes", () => {
   for (const [, width, height] of VIEWPORTS) {
-    const from = cameraAt(NIGHT.at, width, height).position.y;
-    assert.ok(cameraAt(HORIZON.at, width, height).position.y > from + 1.5);
+    const night = cameraAt(NIGHT.at, width, height).position;
+    const camera = cameraAt(HORIZON.at, width, height).position;
+    assert.ok(camera.y < night.y, "lower than at night");
+    const eyes = PLACES.rise.position[1] + 1.65;
+    assert.ok(camera.y < eyes && camera.y > eyes - 0.6, `${camera.y} m high`);
+    const [x, , z] = PLACES.rise.position;
+    const d = Math.hypot(camera.x - x, camera.z - z);
+    assert.ok(d > 2.2 && d < 3.2, `${d} m from him`);
   }
 });

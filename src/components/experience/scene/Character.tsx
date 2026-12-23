@@ -1,6 +1,6 @@
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
-import { Group, Mesh, SkinnedMesh } from "three";
+import { Group, Mesh, MeshStandardMaterial, SkinnedMesh } from "three";
 import { drawnJourney } from "../camera/drawnJourney";
 import { reportBytes } from "../runtime/loading";
 import { motionPaused } from "../runtime/motion";
@@ -11,8 +11,13 @@ import {
   PLACES,
   type CharacterPlace,
 } from "./characterPlace";
+import { drawnDawn, drawnSun } from "./dusk";
 import { CHARACTER_MODEL_URL } from "./layout";
 import { ModelLoader } from "./ModelLoader";
+import { RIM, withRim } from "./rimLight";
+
+// The loaded model is cached: its materials get the rim light once.
+const rimmed = new WeakSet<MeshStandardMaterial>();
 
 // The model is 1 unit = 1 m with its origin between the feet, so it needs no
 // scaling. Bones, axes, clips and the hat: assets/blender/character/README.md.
@@ -38,6 +43,15 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
       // Three measures a skinned mesh once, in the pose it first sees, so a later
       // pose could be culled while still on screen.
       if (node instanceof SkinnedMesh) node.frustumCulled = false;
+      // The warm outline against the rising sun (rimLight.ts).
+      const materials = Array.isArray(node.material)
+        ? node.material
+        : [node.material];
+      for (const m of materials)
+        if (m instanceof MeshStandardMaterial && !rimmed.has(m)) {
+          rimmed.add(m);
+          withRim(m);
+        }
     });
     onLoaded();
   }, [scene, onLoaded]);
@@ -53,6 +67,9 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
 
   // After JourneyCamera's (mounted first, same priority): this frame's progress.
   useFrame((_, delta) => {
+    const sun = drawnSun();
+    RIM.rimDir.value.set(sun.x, sun.y, sun.z);
+    RIM.rimStrength.value = drawnDawn();
     const progress = drawnJourney();
     const where = characterPlace(progress);
     const state = characterState(progress);

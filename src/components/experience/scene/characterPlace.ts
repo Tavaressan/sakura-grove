@@ -43,12 +43,14 @@ const STATES: Record<string, CharacterState> = {
   profile: "LookAtSakura",
   katawaredoki: "LyingDown",
   constellations: "LyingDown",
-  horizon: "LyingDown",
+  // Up again at the dawn (#165): LyingDown rewinds, so he stands up in the clip.
+  horizon: "Idle",
 };
 
 /**
  * The clip of the view nearest to a journey progress: he reaches for the blossom at the
- * profile, and lies down with the hat beside him from #katawaredoki on.
+ * profile, lies down with the hat beside him from #katawaredoki to the constellations,
+ * and stands facing the camera, the sun behind him, at the horizon.
  */
 export function characterState(
   progress: number,

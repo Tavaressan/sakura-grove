@@ -16,8 +16,8 @@ import {
   readJourneyProgress,
   subscribeJourneyProgress,
 } from "../scroll/journeyProgress";
-import { duskShaders, sunAt, type Sun } from "./sunset";
-import { GOLDEN_HOUR, starlight, timeOfDay } from "./timeOfDay";
+import { dawnSunAt, duskShaders, sunAt, type Sun } from "./sunset";
+import { dawnAt, GOLDEN_HOUR, skyStarlight, skyTimeOfDay } from "./timeOfDay";
 
 /** A color at the afternoon, at the golden hour and at night. */
 export type DayColors = readonly [Color, Color, Color];
@@ -159,6 +159,7 @@ export const LIGHT = {
 } as const;
 
 let drawnStarlight = 0;
+let drawnDawnLight = 0;
 
 const SUN: Sun = {
   x: 0,
@@ -248,6 +249,9 @@ export const drawnTimeOfDay = (): number => SKY.uniforms.time.value;
 /** How far the stars had come out when the sky was last drawn (0..1). */
 export const drawnStars = (): number => drawnStarlight;
 
+/** How far the dawn had come when the sky was last drawn (0..1, timeOfDay.ts). */
+export const drawnDawn = (): number => drawnDawnLight;
+
 /** The material of a named mesh of the model, if it is of the given kind. */
 function materialOf<T>(
   scene: Object3D,
@@ -333,16 +337,18 @@ export function useDusk(scene: Object3D) {
     const p = reduced.current
       ? snapToWaypoint(progress.current)
       : progress.current;
-    const time = timeOfDay(p);
+    const time = skyTimeOfDay(p);
     SKY.uniforms.time.value = time;
-    drawnStarlight = starlight(p);
+    drawnStarlight = skyStarlight(p);
+    drawnDawnLight = dawnAt(p);
     const { hills, water, sunWater } = tinted.current;
     if (hills) mixDay(hills, HILLS, time);
     if (water) mixDay(water, WATER, time);
     if (sunWater) mixDay(sunWater, WATER, time);
 
-    sunAt(p, SUN);
-    // Only the dusk draws the sun: every other view keeps today's shaders and cost.
+    dawnSunAt(p, sunAt(p, SUN));
+    // Only the dusk and the dawn draw the sun: every other view keeps today's shaders
+    // and cost.
     const dusk = duskShaders(SUN);
     swap(swapped.current, dusk);
     if (!dusk) return;
