@@ -25,7 +25,7 @@ const python = spawnSync("python3", ["-c", "import numpy"], { encoding: "utf8" }
 const skip = python.status === 0 ? false : "python3 with numpy is not available";
 
 test("journey.py samples the same camera path as the page", { skip }, () => {
-  const run = spawnSync("python3", ["-c", SCRIPT], { encoding: "utf8" });
+  const run = spawnSync("python3", ["-B", "-c", SCRIPT], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   const copy: Record<string, number[][]> = JSON.parse(run.stdout);
   for (const [name, aspect] of [
