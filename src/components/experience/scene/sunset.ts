@@ -1,9 +1,9 @@
 // The sun setting in view at #katawaredoki (#130, from the spike of #124): low over the
 // gap in the far trees as the camera arrives, sinking while the view holds, and behind
-// the far hills before the night.
+// the far hills before the night. And the sun rising behind him at the end (#165).
 import { easeInOutCubic } from "../camera/interpolate";
 import { scrolled, WAYPOINTS, type Waypoint } from "../camera/waypoints";
-import { QUIET_PAUSE, STARRISE } from "./timeOfDay";
+import { dawnAt, QUIET_PAUSE, STARRISE } from "./timeOfDay";
 
 /** Down the lake from the rise, toward the gap in the far trees (build_grove.py). */
 const AZIMUTH = Math.atan2(-0.16, -0.99);
@@ -94,8 +94,53 @@ export function sunAt(
 }
 
 /**
- * Whether the sky and the lake need the sunset's shaders (dusk.ts). Outside the dusk
- * they draw today's, so the other views cost and look as before.
+ * Whether the sky and the lake need the sunset's shaders (dusk.ts): at the dusk, and
+ * again at the dawn. Elsewhere they draw today's, so the other views cost and look as
+ * before.
  */
 export const duskShaders = (sun: Sun) =>
   sun.disc > 0 || sun.glow > 0 || sun.toSun > 0;
+
+/**
+ * The sunrise at the end of the journey (#165): over the far hills behind the field, a
+ * little off the opposite of the sunset, from below them to just clear of them by the
+ * horizon.
+ */
+const DAWN = {
+  /**
+   * Degrees from +Z toward +X: the spike's 8, turned with the camera at the horizon
+   * (camera/waypoints.ts), so the open tree leaves the header's corner.
+   */
+  azimuth: -7,
+  /** Elevation (degrees) as the dawn starts and once it is whole. */
+  from: -3,
+  to: 4.5,
+};
+
+/**
+ * Where the rising sun is at a journey progress, written into `out` from the start of
+ * the dawn on (dawnAt in timeOfDay.ts); elsewhere `out` is left as `sunAt` wrote it.
+ * Its disc and glow come up with the dawn, and the light turns toward it. Pure, as
+ * `sunAt`.
+ */
+export function dawnSunAt(
+  progress: number,
+  out: Sun,
+  waypoints: readonly Waypoint[] = WAYPOINTS,
+): Sun {
+  const dawn = dawnAt(progress, waypoints);
+  if (dawn === 0) return out;
+  const elevation = DAWN.from + (DAWN.to - DAWN.from) * dawn;
+  const el = (elevation * Math.PI) / 180;
+  const az = (DAWN.azimuth * Math.PI) / 180;
+  out.x = Math.cos(el) * Math.sin(az);
+  out.y = Math.sin(el);
+  out.z = Math.cos(el) * Math.cos(az);
+  out.elevation = elevation;
+  out.toSun = dawn;
+  // The night's light (the moon's) turns into the sun's, with no dark spell between.
+  out.light = 1;
+  out.disc = dawn;
+  out.glow = dawn;
+  return out;
+}

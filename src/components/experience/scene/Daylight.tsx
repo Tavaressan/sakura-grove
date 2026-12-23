@@ -1,7 +1,14 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import { Vector3, type DirectionalLight, type HemisphereLight } from "three";
-import { atTimeOfDay, drawnSun, drawnTimeOfDay, LIGHT, mixDay } from "./dusk";
+import {
+  atTimeOfDay,
+  drawnDawn,
+  drawnSun,
+  drawnTimeOfDay,
+  LIGHT,
+  mixDay,
+} from "./dusk";
 import { RISE_POSITION } from "./layout";
 
 /** Over the opening camera's shoulder, toward the origin. */
@@ -18,6 +25,8 @@ const aim = new Vector3();
 
 /** How much less the sky lights him at the sunset, so he is against the light. */
 const BACKLIT = 0.3;
+/** And how much less again at the dawn, where the camera sees his face against the sun. */
+const DAWN_BACKLIT = 0.25;
 
 /** The light of the grove, at the time of day of the journey (dusk.ts). */
 export function Daylight({ shadows }: { shadows: boolean }) {
@@ -32,7 +41,8 @@ export function Daylight({ shadows }: { shadows: boolean }) {
     sky.current.intensity = atTimeOfDay(time, ...LIGHT.skyIntensity);
     sun.current.intensity = atTimeOfDay(time, ...LIGHT.sunIntensity);
     // From today's light to the sun's, aimed at him on the rise, so the shadow box
-    // follows him; back to today's (the moon) once the sun has set and its light faded.
+    // follows him; back to today's (the moon) once the sun has set and its light faded,
+    // and to the rising sun at the dawn.
     const s = drawnSun();
     if (s.toSun > 0) {
       toSun.set(s.x, s.y, s.z);
@@ -46,7 +56,8 @@ export function Daylight({ shadows }: { shadows: boolean }) {
     sun.current.target.position.copy(aim);
     sun.current.target.updateMatrixWorld();
     sun.current.intensity *= s.light;
-    sky.current.intensity *= 1 - BACKLIT * s.glow;
+    sky.current.intensity *=
+      1 - (BACKLIT + DAWN_BACKLIT * drawnDawn()) * s.glow;
   });
   return (
     <>

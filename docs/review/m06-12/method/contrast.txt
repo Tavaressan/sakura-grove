@@ -1,0 +1,6 @@
+end-after-desktop-text       ink=dark  'If something here caug' 36px 7.58; 'Vitor Tavares' 22px 8.93; 'CC BY-NC-SA 4.0' 12px 9.47; 'Menu' 16px 10.66
+end-after-phone-text         ink=dark  'Vitor Tavares' 22px 11.08; 'Menu' 16px 11.26; 'If something here caug' 28px 13.16; 'GitHub' 16px 13.44
+end-after-small-text         ink=dark  'Vitor Tavares' 22px 10.98; 'Menu' 16px 10.99; 'If something here caug' 28px 12.46; 'GitHub' 16px 13.32
+end-before-desktop-text      ink=None  'Play motion' 13px 7.37; 'CC BY-NC-SA 4.0' 12px 10.44; 'Bird: Bird Orange by W' 12px 11.10; 'Bird Orange' 12px 11.46
+end-before-phone-text        ink=None  'If something here caug' 28px 13.33; 'LinkedIn' 16px 13.74; 'GitHub' 16px 13.82; 'Play motion' 13px 13.87
+end-before-small-text        ink=None  'If something here caug' 28px 13.16; 'LinkedIn' 16px 13.46; 'GitHub' 16px 13.49; 'Play motion' 13px 13.74
