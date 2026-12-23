@@ -1,0 +1,217 @@
+[
+{
+"name": "new-k-d",
+"site": "new",
+"query": "",
+"vp": "desktop",
+"hash": "katawaredoki"
+},
+{
+"name": "new-k-d-ui",
+"site": "new",
+"query": "",
+"vp": "desktop",
+"hash": "katawaredoki",
+"ui": true
+},
+{
+"name": "newhid-k-d",
+"site": "new",
+"query": "tree=19.2,-11.6,hide",
+"vp": "desktop",
+"hash": "katawaredoki"
+},
+{
+"name": "new-k-p",
+"site": "new",
+"query": "",
+"vp": "phone",
+"hash": "katawaredoki"
+},
+{
+"name": "new-k-p-ui",
+"site": "new",
+"query": "",
+"vp": "phone",
+"hash": "katawaredoki",
+"ui": true
+},
+{
+"name": "newhid-k-p",
+"site": "new",
+"query": "tree=19.2,-11.6,hide",
+"vp": "phone",
+"hash": "katawaredoki"
+},
+{
+"name": "new-k-s",
+"site": "new",
+"query": "",
+"vp": "small",
+"hash": "katawaredoki"
+},
+{
+"name": "new-k-s-ui",
+"site": "new",
+"query": "",
+"vp": "small",
+"hash": "katawaredoki",
+"ui": true
+},
+{
+"name": "newhid-k-s",
+"site": "new",
+"query": "tree=19.2,-11.6,hide",
+"vp": "small",
+"hash": "katawaredoki"
+},
+{
+"name": "new-c-d",
+"site": "new",
+"query": "",
+"vp": "desktop",
+"hash": "constellations"
+},
+{
+"name": "new-c-d-ui",
+"site": "new",
+"query": "",
+"vp": "desktop",
+"hash": "constellations",
+"ui": true
+},
+{
+"name": "newhid-c-d",
+"site": "new",
+"query": "tree=19.2,-11.6,hide",
+"vp": "desktop",
+"hash": "constellations"
+},
+{
+"name": "new-c-p",
+"site": "new",
+"query": "",
+"vp": "phone",
+"hash": "constellations"
+},
+{
+"name": "new-c-p-ui",
+"site": "new",
+"query": "",
+"vp": "phone",
+"hash": "constellations",
+"ui": true
+},
+{
+"name": "newhid-c-p",
+"site": "new",
+"query": "tree=19.2,-11.6,hide",
+"vp": "phone",
+"hash": "constellations"
+},
+{
+"name": "new-c-s",
+"site": "new",
+"query": "",
+"vp": "small",
+"hash": "constellations"
+},
+{
+"name": "new-c-s-ui",
+"site": "new",
+"query": "",
+"vp": "small",
+"hash": "constellations",
+"ui": true
+},
+{
+"name": "newhid-c-s",
+"site": "new",
+"query": "tree=19.2,-11.6,hide",
+"vp": "small",
+"hash": "constellations"
+},
+{
+"name": "new-h-d",
+"site": "new",
+"query": "",
+"vp": "desktop",
+"hash": "horizon"
+},
+{
+"name": "new-h-d-ui",
+"site": "new",
+"query": "",
+"vp": "desktop",
+"hash": "horizon",
+"ui": true
+},
+{
+"name": "new-h-p",
+"site": "new",
+"query": "",
+"vp": "phone",
+"hash": "horizon"
+},
+{
+"name": "new-h-p-ui",
+"site": "new",
+"query": "",
+"vp": "phone",
+"hash": "horizon",
+"ui": true
+},
+{
+"name": "new-h-s",
+"site": "new",
+"query": "",
+"vp": "small",
+"hash": "horizon"
+},
+{
+"name": "new-h-s-ui",
+"site": "new",
+"query": "",
+"vp": "small",
+"hash": "horizon",
+"ui": true
+},
+{
+"name": "new-t-d",
+"site": "new",
+"query": "",
+"vp": "desktop",
+"svh": 1050,
+"motion": true,
+"wait": 5000
+},
+{
+"name": "new-t-d-ui",
+"site": "new",
+"query": "",
+"vp": "desktop",
+"svh": 1050,
+"motion": true,
+"wait": 5000,
+"ui": true
+},
+{
+"name": "new-t-p",
+"site": "new",
+"query": "",
+"vp": "phone",
+"svh": 1050,
+"motion": true,
+"wait": 5000
+},
+{
+"name": "new-t-p-ui",
+"site": "new",
+"query": "",
+"vp": "phone",
+"svh": 1050,
+"motion": true,
+"wait": 5000,
+"ui": true
+}
+]

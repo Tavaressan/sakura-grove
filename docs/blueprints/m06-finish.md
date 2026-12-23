@@ -23,7 +23,7 @@ Seed: the owner's notes of 2026-12-23. Baseline: Prototype Specification v0.3 ("
 ## End point (scenarios)
 
 - **S1 — Phone bugs:** on a phone, the visitor can type to Columbina and send; tapping a star puts its ring on the drawn star, on every star, at 390×844, 360×640 and on the desktop.
-- **S2 — The hill:** the owner has picked the ume's place and size and where the tree on the right of `#constellations` stands, from samples that check stars, names, the header, the sun at Katawaredoki and at dawn, and the camera path; the pick is built and `journey.py` has #165's `horizon`.
+- **S2 — The hill:** the owner has picked the ume's place and size and where the tree on the right of `#constellations` stands, from samples that check stars, names, the header, the sun at Katawaredoki and at dawn, and the camera path; the pick is built and `journey.py` has #165's `horizon`. The right-hand tree's move (+4 m in x, [#191](https://github.com/Tavaressan/sakura-grove/issues/191), [m06-20](../review/m06-20/REVIEW.md)) is the owner's pick of 2026-12-23 and is built.
 - **S3 — Sound:** ambience for the afternoon, the golden hour, the night and the dawn, and cues for stars and panels. Off by default, no autoplay, a mute and volume control that persists, effects and ambience apart where practical. The journey works the same without sound.
 - **S4 — Music:** a written answer on "Merry Christmas, Mr. Lawrence" (Ryuichi Sakamoto): which version, what a public site needs to play it, and the alternatives; then the owner's choice, built only if it is lawful.
 - **S5 — Content:** what Columbina knows and the five case studies are checked against the résumé and the owner's facts; Caféy is reorganised with newer media the owner picked; a written answer on embedding LinkedIn post videos.
@@ -98,4 +98,4 @@ M06.0 goes first. M06.1, M06.2 and M06.3 run in parallel; M06.4 and M06.5 come l
 - M06.3: #178 (content review), spike #179 (LinkedIn videos).
 - M06.4: #180.
 - M06.5: #181.
-- After M06, not planned: TTS for Columbina; the RAG study.
+- After M06, not planned: TTS for Columbina; the RAG study; a graphics study (owner, 2026-12-23): post-processing in three.js (Unity only as the reference of quality, not a port), bark textures for the sakura and the ume, better clouds and shooting stars, and finer motion, light and materials for the character, the sakura and the ume, with Genshin Impact as the visual inspiration. An original style in the genre, as D15 of M05 says: no copied character, textures or shaders. The character spike #109 is its starting point.
