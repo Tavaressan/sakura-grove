@@ -1,0 +1,128 @@
+{
+ "v1": {
+  "constellations": {
+   "position": [
+    12.6,
+    3.4,
+    -3.2
+   ],
+   "target": [
+    10.4,
+    1.62,
+    -15.68
+   ],
+   "narrow": {
+    "position": [
+     12.6,
+     4.6,
+     3.5
+    ],
+    "target": [
+     7.24,
+     6.38,
+     -7.99
+    ],
+    "minHfov": 52
+   }
+  },
+  "horizon": {
+   "via": [
+    15,
+    3.8,
+    -11
+   ],
+   "targetVia": [
+    2,
+    2.4,
+    -10
+   ]
+  },
+  "sky": {
+   "floorNarrow": 18
+  }
+ },
+ "night-a": {
+  "constellations": {
+   "position": [
+    12.6,
+    3.5,
+    -4
+   ],
+   "target": [
+    9.52,
+    2.24,
+    -16.36
+   ],
+   "narrow": {
+    "position": [
+     13.4,
+     6,
+     0.6
+    ],
+    "target": [
+     8.33,
+     8.88,
+     -10.79
+    ],
+    "minHfov": 52
+   }
+  },
+  "horizon": {
+   "via": [
+    14,
+    3.8,
+    -12
+   ],
+   "targetVia": [
+    2,
+    2.4,
+    -10
+   ]
+  },
+  "sky": {
+   "floorNarrow": 12
+  }
+ },
+ "night-b": {
+  "constellations": {
+   "position": [
+    12.6,
+    3.5,
+    -4
+   ],
+   "target": [
+    9.52,
+    2.24,
+    -16.36
+   ],
+   "narrow": {
+    "position": [
+     12.6,
+     4.6,
+     3.5
+    ],
+    "target": [
+     7.24,
+     6.38,
+     -7.99
+    ],
+    "minHfov": 52
+   }
+  },
+  "horizon": {
+   "via": [
+    14,
+    3.8,
+    -12
+   ],
+   "targetVia": [
+    2,
+    2.4,
+    -10
+   ]
+  },
+  "sky": {
+   "floorNarrow": 18
+  }
+ }
+}
