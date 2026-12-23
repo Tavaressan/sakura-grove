@@ -1,0 +1,79 @@
+diff --git i/src/components/case-study/CaseStudy.tsx w/src/components/case-study/CaseStudy.tsx
+index cc2175b..47b6ccc 100644
+--- i/src/components/case-study/CaseStudy.tsx
++++ w/src/components/case-study/CaseStudy.tsx
+@@ -1,5 +1,6 @@
+ import "./case-study.css";
+ import { withBasePath } from "@/basePath";
++import { PostEmbed } from "./PostEmbed";
+ import { prose } from "@/components/prose";
+ import {
+   CASE_STUDY_SECTIONS,
+@@ -102,6 +103,13 @@ export function CaseStudy({ project }: { project: Project }) {
+           ))}
+         </div>
+       ) : null}
++      {project.slug === "cafey" ? (
++        <PostEmbed
++          postUrl={process.env.NEXT_PUBLIC_EMBED_POST ?? "https://www.linkedin.com/feed/update/urn:li:activity:7062468048728842240"}
++          embedUrl={process.env.NEXT_PUBLIC_EMBED_URL ?? "https://www.linkedin.com/embed/feed/update/urn:li:share:7062468045780230144"}
++          title="Example LinkedIn post"
++        />
++      ) : null}
+       {CASE_STUDY_SECTIONS.map(({ key, heading }) => {
+         const headingId = `${project.id}-${key}`;
+         const section = project[key];
+diff --git i/src/components/case-study/PostEmbed.tsx w/src/components/case-study/PostEmbed.tsx
+new file mode 100644
+index 0000000..44f8ae9
+--- /dev/null
++++ w/src/components/case-study/PostEmbed.tsx
+@@ -0,0 +1,37 @@
++"use client";
++
++import { useState, useSyncExternalStore } from "react";
++
++const subscribe = () => () => {};
++
++/**
++ * Prototype (spike #179): a LinkedIn post that loads only when the visitor asks.
++ * Without scripts, or before the click, the only thing on the page is a link.
++ */
++export function PostEmbed({ postUrl, embedUrl, title }: { postUrl: string; embedUrl: string; title: string }) {
++  const [loaded, setLoaded] = useState(false);
++  // false no servidor e antes da hidratação: sem JS o botão nem aparece
++  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
++  return (
++    <figure className="post-embed">
++      {loaded ? (
++        <iframe src={embedUrl} title={title} width="504" height="600" loading="lazy" referrerPolicy="no-referrer" />
++      ) : (
++        <p>
++          <a href={postUrl}>{title} (opens LinkedIn)</a>
++          {hydrated ? (
++            <>
++              {" "}
++              <button type="button" onClick={() => setLoaded(true)}>
++                Show the post here
++              </button>
++            </>
++          ) : null}
++        </p>
++      )}
++      <figcaption>
++        Showing it here loads LinkedIn, which may set its own cookies. Nothing is loaded until you ask.
++      </figcaption>
++    </figure>
++  );
++}
+diff --git i/src/components/case-study/case-study.css w/src/components/case-study/case-study.css
+index 19837bd..753834c 100644
+--- i/src/components/case-study/case-study.css
++++ w/src/components/case-study/case-study.css
+@@ -167,3 +167,6 @@ footer.editorial-bar {
+   padding-block: 0.4rem;
+   color: var(--forest);
+ }
++
++.case-study .post-embed { flex: none; max-width: 100%; padding-block: 0.5rem 2rem; }
++.case-study .post-embed iframe { max-width: 100%; border: 0; }

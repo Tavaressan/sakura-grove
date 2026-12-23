@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Vector3 } from "three";
+import { PerspectiveCamera, Vector3, type Camera } from "three";
 import {
   cameraFov,
   sampleJourney,
@@ -143,4 +143,41 @@ export function starPlaces(
       };
     }),
   };
+}
+
+/** Where a star's button goes on screen, px, and how far off it its ring is drawn. */
+export type OnScreen = {
+  /** The button, over the star's target. */
+  x: number;
+  y: number;
+  /** The ring, around the drawn star: off the middle of the button by this much. */
+  ringX: number;
+  ringY: number;
+  /** In front of the camera. */
+  front: boolean;
+};
+
+const drawnPoint = new Vector3();
+
+/**
+ * Places a star's button and its ring as `camera` sees the star (rounded px): the
+ * button over its target, the ring around the drawn star, which the layout puts off
+ * the middle of the target (constellations/skyLayout.ts).
+ */
+export function placeOnScreen(
+  position: Vector3,
+  drawn: Vector3,
+  camera: Camera,
+  width: number,
+  height: number,
+  out: OnScreen,
+) {
+  point.copy(position).project(camera);
+  drawnPoint.copy(drawn).project(camera);
+  out.x = Math.round(((1 + point.x) / 2) * width);
+  out.y = Math.round(((1 - point.y) / 2) * height);
+  out.ringX = Math.round(((1 + drawnPoint.x) / 2) * width) - out.x;
+  out.ringY = Math.round(((1 - drawnPoint.y) / 2) * height) - out.y;
+  out.front = point.z < 1;
+  return out;
 }

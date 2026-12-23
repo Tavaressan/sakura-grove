@@ -1,0 +1,44 @@
+{
+ "noScript": {
+  "all": 11,
+  "allBytes": 229114,
+  "li": 0,
+  "liBytes": 0,
+  "liHosts": [],
+  "text": "Example LinkedIn post (opens LinkedIn)\n\nShowing it here loads LinkedIn, which may set its own cookies. Nothing is loaded until you ask.",
+  "buttons": 0
+ },
+ "visible": "visible",
+ "placeholder": {
+  "all": 15,
+  "allBytes": 462198,
+  "li": 0,
+  "liBytes": 0,
+  "liHosts": [],
+  "buttons": 1,
+  "cookies": 1
+ },
+ "focusOk": "BUTTON",
+ "loaded": {
+  "all": 16,
+  "allBytes": 462198,
+  "li": 1,
+  "liBytes": 0,
+  "liHosts": [
+   "www.linkedin.com"
+  ],
+  "cookies": [
+   ".claude.ai __cf_bm"
+  ]
+ },
+ "before": {
+  "all": 15,
+  "allBytes": 462198,
+  "li": 0,
+  "liBytes": 0,
+  "liHosts": []
+ },
+ "requests": [
+  "https://www.linkedin.com/embed/feed/update/urn:li:share:7062468045780230144 0"
+ ]
+}
