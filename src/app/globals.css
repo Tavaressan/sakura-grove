@@ -105,7 +105,9 @@ html[data-scene="static"] .site-header {
 }
 
 html[data-header="hidden"]
-  .site-header:not(:focus-within):not(:has(.site-menu[open])) {
+  .site-header:not(:focus-within):not(
+    :has(.site-menu[open], .sound-panel:not([hidden]))
+  ) {
   opacity: 0;
   transform: translateY(-100%);
   pointer-events: none;
@@ -117,7 +119,9 @@ html[data-header="hidden"]
   }
 
   html[data-header="hidden"]
-    .site-header:not(:focus-within):not(:has(.site-menu[open])) {
+    .site-header:not(:focus-within):not(
+      :has(.site-menu[open], .sound-panel:not([hidden]))
+    ) {
     transform: none;
   }
 }
@@ -252,6 +256,136 @@ html[data-scene="static"] .motion-toggle {
   min-height: 2.75rem;
   padding: 0.6rem 1rem;
   border-radius: 0.5rem;
+}
+
+/* The sound and the menu, side by side at the right of the header. The panels open
+   under them, against the right edge. */
+.header-tools {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+/* The sound (sound/SoundControl.tsx): a bare icon like the menu's, and a panel like the
+   menu's list. Without script it cannot play: no button. */
+.sound-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+html[data-header-ink="dark"]:not([data-scene="static"]) .sound-button {
+  color: var(--night);
+}
+
+.sound-button:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 3px;
+}
+
+.sound-button svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (scripting: none) {
+  .sound-control {
+    display: none;
+  }
+}
+
+.sound-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: min(17.5rem, 100vw - 2rem);
+  padding: 0.5rem 1rem 0.75rem;
+  border: 1px solid rgb(246 237 226 / 0.25);
+  border-radius: 1rem;
+  background: rgb(23 26 23 / 0.94);
+  color: var(--paper);
+  font-size: 0.9rem;
+}
+
+.sound-panel[hidden] {
+  display: none;
+}
+
+.sound-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sound-switch span {
+  min-width: 3.25rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgb(246 237 226 / 0.5);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.sound-switch[aria-pressed="true"] span {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--bark);
+}
+
+.sound-switch:focus-visible,
+.sound-volume input:focus-visible,
+.sound-link a:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 2px;
+}
+
+/* Rows 36px tall: with the switch and the link, the panel ends above the name of the
+   opening on a 360x640 screen. */
+.sound-volume {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.25rem;
+}
+
+.sound-volume span {
+  flex: 0 0 4.75rem;
+}
+
+.sound-volume input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #dba3ae;
+}
+
+.sound-link {
+  margin: 0.4rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgb(246 237 226 / 0.2);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  opacity: 0.85;
 }
 
 /* Without the scene the track is one screen tall, so the views that exist only in it

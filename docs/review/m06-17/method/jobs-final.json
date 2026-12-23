@@ -1,0 +1,412 @@
+[
+ {
+  "name": "amb-afternoon",
+  "hash": "arrival",
+  "reduced": true,
+  "storage": {
+   "music": 0,
+   "effects": 0
+  },
+  "steps": [
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "rec"
+   ],
+   [
+    "wait",
+    20000
+   ],
+   [
+    "stop",
+    "ambience-afternoon"
+   ]
+  ]
+ },
+ {
+  "name": "amb-golden-hour",
+  "hash": "katawaredoki",
+  "reduced": true,
+  "storage": {
+   "music": 0,
+   "effects": 0
+  },
+  "steps": [
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "rec"
+   ],
+   [
+    "wait",
+    20000
+   ],
+   [
+    "stop",
+    "ambience-golden-hour"
+   ]
+  ]
+ },
+ {
+  "name": "amb-night",
+  "hash": "constellations",
+  "reduced": true,
+  "storage": {
+   "music": 0,
+   "effects": 0
+  },
+  "steps": [
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "rec"
+   ],
+   [
+    "wait",
+    20000
+   ],
+   [
+    "stop",
+    "ambience-night"
+   ]
+  ]
+ },
+ {
+  "name": "amb-dawn",
+  "hash": "horizon",
+  "reduced": true,
+  "storage": {
+   "music": 0,
+   "effects": 0
+  },
+  "steps": [
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "rec"
+   ],
+   [
+    "wait",
+    20000
+   ],
+   [
+    "stop",
+    "ambience-dawn"
+   ]
+  ]
+ },
+ {
+  "name": "music",
+  "hash": "arrival",
+  "reduced": true,
+  "steps": [
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "rec"
+   ],
+   [
+    "wait",
+    30000
+   ],
+   [
+    "stop",
+    "music-with-ambience"
+   ]
+  ]
+ },
+ {
+  "name": "crossfade",
+  "hash": "katawaredoki",
+  "reduced": false,
+  "storage": {
+   "music": 0,
+   "effects": 0
+  },
+  "steps": [
+   [
+    "eval",
+    "document.querySelector('.sound-button').focus()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "rec"
+   ],
+   [
+    "wait",
+    2000
+   ],
+   [
+    "eval",
+    "new Promise((done)=>{const from=scrollY; location.hash='#constellations'; const to=scrollY; scrollTo(0,from); const t0=performance.now(); const D=24000; const step=(t)=>{const k=Math.min(1,(t-t0)/D); scrollTo(0, from+(to-from)*k); if(k<1) requestAnimationFrame(step); else done();}; requestAnimationFrame(step);})"
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "stop",
+    "crossfade-golden-to-night"
+   ]
+  ]
+ },
+ {
+  "name": "cues",
+  "hash": "katawaredoki",
+  "reduced": true,
+  "storage": {
+   "music": 0,
+   "ambience": 0
+  },
+  "steps": [
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "rec"
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "go",
+    "constellations"
+   ],
+   [
+    "wait",
+    4000
+   ],
+   [
+    "click",
+    ".tool-star"
+   ],
+   [
+    "wait",
+    1800
+   ],
+   [
+    "click",
+    ".tool[data-selected=\"true\"] .tool-close"
+   ],
+   [
+    "wait",
+    1800
+   ],
+   [
+    "key",
+    "Tab"
+   ],
+   [
+    "wait",
+    1800
+   ],
+   [
+    "go",
+    "companion"
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "click",
+    "button[popovertarget]:not([popovertargetaction])"
+   ],
+   [
+    "wait",
+    2000
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    2000
+   ],
+   [
+    "stop",
+    "cues"
+   ]
+  ]
+ },
+ {
+  "name": "music-only",
+  "hash": "arrival",
+  "reduced": true,
+  "storage": {
+   "ambience": 0,
+   "effects": 0
+  },
+  "steps": [
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "rec"
+   ],
+   [
+    "wait",
+    15000
+   ],
+   [
+    "stop",
+    "music-only"
+   ]
+  ]
+ },
+ {
+  "name": "ambience-only",
+  "hash": "arrival",
+  "reduced": true,
+  "storage": {
+   "music": 0,
+   "effects": 0
+  },
+  "steps": [
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "rec"
+   ],
+   [
+    "wait",
+    15000
+   ],
+   [
+    "stop",
+    "ambience-only"
+   ]
+  ]
+ }
+]

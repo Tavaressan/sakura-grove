@@ -8,6 +8,8 @@ import {
 import { MotionToggle } from "@/components/MotionToggle";
 import { HeaderVisibility } from "@/components/HeaderVisibility";
 import { SiteMenu } from "@/components/SiteMenu";
+import { SoundControl } from "@/components/sound/SoundControl";
+import { SoundCredit } from "@/components/sound/SoundCredit";
 import { Constellations } from "@/components/experience/constellations/Constellations";
 import { LoadingScreen } from "@/components/experience/runtime/LoadingScreen";
 import { LOADING_SCRIPT } from "@/components/experience/runtime/loadingScript";
@@ -119,39 +121,42 @@ export default function Home() {
         <a className="site-mark" href="#arrival">
           Vitor Tavares
         </a>
-        <SiteMenu>
-          <nav aria-label="Primary">
-            <ul>
-              <li>
-                <a href="#arrival">Arrival</a>
-              </li>
-              <li className="scene-only">
-                <a href="#grove">The grove</a>
-              </li>
-              <li className="scene-only">
-                <a href="#profile">Profile view</a>
-              </li>
-              <li>
-                <a href="#wishes">The wishes</a>
-              </li>
-              <li>
-                <a href="#companion">Companion</a>
-              </li>
-              <li className="scene-only">
-                <a href="#katawaredoki">Katawaredoki</a>
-              </li>
-              <li>
-                <a href="#constellations">Constellations</a>
-              </li>
-              <li>
-                <a href="#horizon">Contact</a>
-              </li>
-              <li>
-                <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
-              </li>
-            </ul>
-          </nav>
-        </SiteMenu>
+        <div className="header-tools">
+          <SoundControl />
+          <SiteMenu>
+            <nav aria-label="Primary">
+              <ul>
+                <li>
+                  <a href="#arrival">Arrival</a>
+                </li>
+                <li className="scene-only">
+                  <a href="#grove">The grove</a>
+                </li>
+                <li className="scene-only">
+                  <a href="#profile">Profile view</a>
+                </li>
+                <li>
+                  <a href="#wishes">The wishes</a>
+                </li>
+                <li>
+                  <a href="#companion">Companion</a>
+                </li>
+                <li className="scene-only">
+                  <a href="#katawaredoki">Katawaredoki</a>
+                </li>
+                <li>
+                  <a href="#constellations">Constellations</a>
+                </li>
+                <li>
+                  <a href="#horizon">Contact</a>
+                </li>
+                <li>
+                  <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
+                </li>
+              </ul>
+            </nav>
+          </SiteMenu>
+        </div>
       </header>
       <main id="main">
         {/* One tall native-scroll track: the stage is sticky inside it and the
@@ -236,7 +241,7 @@ export default function Home() {
               </ul>
               <div className="horizon-foot">
                 <p className="horizon-credit">
-                  <BirdCredit />{" "}
+                  <BirdCredit /> <SoundCredit />{" "}
                   <a href="https://github.com/Tavaressan/sakura-grove">
                     Source
                   </a>

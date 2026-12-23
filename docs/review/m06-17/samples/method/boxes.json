@@ -1,0 +1,7243 @@
+{
+ "desktop-closed-header-arrival": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 1293,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 576,
+    "h": 900
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 7845,
+    "w": 480,
+    "h": 207
+   }
+  ]
+ },
+ "desktop-closed-header-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 1293,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 516,
+    "y": 266,
+    "w": 68,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 472,
+    "y": 146,
+    "w": 62,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 498,
+    "y": 177,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 547,
+    "y": 186,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 572,
+    "y": 211,
+    "w": 27,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 599,
+    "y": 178,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 222,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 582,
+    "y": 230,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 485,
+    "y": 167,
+    "w": 65,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 472,
+    "y": 97,
+    "w": 40,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 504,
+    "y": 101,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 551,
+    "y": 120,
+    "w": 33,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 562,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 611,
+    "y": 118,
+    "w": 60,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 582,
+    "y": 167,
+    "w": 130,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 562,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 672,
+    "y": 129,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 930,
+    "y": 265,
+    "w": 17,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 757,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 728,
+    "y": 265,
+    "w": 163,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 740,
+    "y": 191,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 804,
+    "y": 177,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 842,
+    "y": 223,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 811,
+    "y": 163,
+    "w": 125,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 757,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 818,
+    "y": 115,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 782,
+    "y": 128,
+    "w": 41,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 871,
+    "y": 129,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 879,
+    "y": 118,
+    "w": 55,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 941,
+    "y": 215,
+    "w": 48,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 939,
+    "y": 181,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 397,
+    "y": 265,
+    "w": 92,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 498,
+    "y": 221,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 453,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 1545,
+    "w": 480,
+    "h": 207
+   }
+  ]
+ },
+ "desktop-closed-float-arrival": {
+  "mock": {
+   "control": "float",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 576,
+    "h": 900
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 7845,
+    "w": 480,
+    "h": 207
+   },
+   {
+    "sel": "mock-control float",
+    "seen": true,
+    "x": 1365,
+    "y": 840,
+    "w": 44,
+    "h": 44
+   }
+  ]
+ },
+ "desktop-closed-float-constellations": {
+  "mock": {
+   "control": "float",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 516,
+    "y": 266,
+    "w": 68,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 472,
+    "y": 146,
+    "w": 62,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 498,
+    "y": 177,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 547,
+    "y": 186,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 572,
+    "y": 211,
+    "w": 27,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 599,
+    "y": 178,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 222,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 582,
+    "y": 230,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 485,
+    "y": 167,
+    "w": 65,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 472,
+    "y": 97,
+    "w": 40,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 504,
+    "y": 101,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 551,
+    "y": 120,
+    "w": 33,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 562,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 611,
+    "y": 118,
+    "w": 60,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 582,
+    "y": 167,
+    "w": 130,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 562,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 672,
+    "y": 129,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 930,
+    "y": 265,
+    "w": 17,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 757,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 728,
+    "y": 265,
+    "w": 163,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 740,
+    "y": 191,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 804,
+    "y": 177,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 842,
+    "y": 223,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 811,
+    "y": 163,
+    "w": 125,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 757,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 818,
+    "y": 115,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 782,
+    "y": 128,
+    "w": 41,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 871,
+    "y": 129,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 879,
+    "y": 118,
+    "w": 55,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 941,
+    "y": 215,
+    "w": 48,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 939,
+    "y": 181,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 397,
+    "y": 265,
+    "w": 92,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 498,
+    "y": 221,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 453,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 1545,
+    "w": 480,
+    "h": 207
+   },
+   {
+    "sel": "mock-control float",
+    "seen": true,
+    "x": 1365,
+    "y": 840,
+    "w": 44,
+    "h": 44
+   }
+  ]
+ },
+ "desktop-open-header-arrival": {
+  "mock": {
+   "control": "header",
+   "open": true,
+   "on": true
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 1293,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "mock-pop ",
+    "seen": true,
+    "x": 1097,
+    "y": 68,
+    "w": 280,
+    "h": 294
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 576,
+    "h": 900
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 7845,
+    "w": 480,
+    "h": 207
+   }
+  ]
+ },
+ "desktop-open-menu-arrival": {
+  "mock": {
+   "control": "menu",
+   "open": true,
+   "on": true
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "mock-pop ",
+    "seen": true,
+    "x": 1112,
+    "y": 477,
+    "w": 260,
+    "h": 274
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 576,
+    "h": 900
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 7845,
+    "w": 480,
+    "h": 207
+   }
+  ]
+ },
+ "desktop-open-float-arrival": {
+  "mock": {
+   "control": "float",
+   "open": true,
+   "on": true
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 576,
+    "h": 900
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 7845,
+    "w": 480,
+    "h": 207
+   },
+   {
+    "sel": "mock-control float",
+    "seen": true,
+    "x": 1365,
+    "y": 840,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "mock-pop float",
+    "seen": true,
+    "x": 1129,
+    "y": 538,
+    "w": 280,
+    "h": 294
+   }
+  ]
+ },
+ "desktop-player-bottom-right-companion": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 1293,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "J162HG_card",
+    "seen": true,
+    "x": 792,
+    "y": 354,
+    "w": 304,
+    "h": 191
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 4245,
+    "w": 480,
+    "h": 207
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 1051,
+    "y": 638,
+    "w": 358,
+    "h": 246
+   }
+  ]
+ },
+ "desktop-player-bottom-right-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 1293,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 516,
+    "y": 266,
+    "w": 68,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 472,
+    "y": 146,
+    "w": 62,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 498,
+    "y": 177,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 547,
+    "y": 186,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 572,
+    "y": 211,
+    "w": 27,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 599,
+    "y": 178,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 222,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 582,
+    "y": 230,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 485,
+    "y": 167,
+    "w": 65,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 472,
+    "y": 97,
+    "w": 40,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 504,
+    "y": 101,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 551,
+    "y": 120,
+    "w": 33,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 562,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 611,
+    "y": 118,
+    "w": 60,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 582,
+    "y": 167,
+    "w": 130,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 562,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 672,
+    "y": 129,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 930,
+    "y": 265,
+    "w": 17,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 757,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 728,
+    "y": 265,
+    "w": 163,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 740,
+    "y": 191,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 804,
+    "y": 177,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 842,
+    "y": 223,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 811,
+    "y": 163,
+    "w": 125,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 757,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 818,
+    "y": 115,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 782,
+    "y": 128,
+    "w": 41,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 871,
+    "y": 129,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 879,
+    "y": 118,
+    "w": 55,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 941,
+    "y": 215,
+    "w": 48,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 939,
+    "y": 181,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 397,
+    "y": 265,
+    "w": 92,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 498,
+    "y": 221,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 453,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 1545,
+    "w": 480,
+    "h": 207
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 1051,
+    "y": 638,
+    "w": 358,
+    "h": 246
+   }
+  ]
+ },
+ "desktop-player-top-right-companion": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "top-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 1293,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "J162HG_card",
+    "seen": true,
+    "x": 792,
+    "y": 354,
+    "w": 304,
+    "h": 191
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 4245,
+    "w": 480,
+    "h": 207
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 1051,
+    "y": 72,
+    "w": 358,
+    "h": 246
+   }
+  ]
+ },
+ "desktop-player-top-right-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "top-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 1293,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 516,
+    "y": 266,
+    "w": 68,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 472,
+    "y": 146,
+    "w": 62,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 498,
+    "y": 177,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 547,
+    "y": 186,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 572,
+    "y": 211,
+    "w": 27,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 599,
+    "y": 178,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 222,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 582,
+    "y": 230,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 485,
+    "y": 167,
+    "w": 65,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 472,
+    "y": 97,
+    "w": 40,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 504,
+    "y": 101,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 551,
+    "y": 120,
+    "w": 33,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 562,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 611,
+    "y": 118,
+    "w": 60,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 582,
+    "y": 167,
+    "w": 130,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 562,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 672,
+    "y": 129,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 930,
+    "y": 265,
+    "w": 17,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 757,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 728,
+    "y": 265,
+    "w": 163,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 740,
+    "y": 191,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 804,
+    "y": 177,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 842,
+    "y": 223,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 811,
+    "y": 163,
+    "w": 125,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 757,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 818,
+    "y": 115,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 782,
+    "y": 128,
+    "w": 41,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 871,
+    "y": 129,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 879,
+    "y": 118,
+    "w": 55,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 941,
+    "y": 215,
+    "w": 48,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 939,
+    "y": 181,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 397,
+    "y": 265,
+    "w": 92,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 498,
+    "y": 221,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 453,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 1545,
+    "w": 480,
+    "h": 207
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 1051,
+    "y": 72,
+    "w": 358,
+    "h": 246
+   }
+  ]
+ },
+ "desktop-player-bottom-left-companion": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-left"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 1293,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "J162HG_card",
+    "seen": true,
+    "x": 792,
+    "y": 354,
+    "w": 304,
+    "h": 191
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 4245,
+    "w": 480,
+    "h": 207
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 16,
+    "y": 638,
+    "w": 358,
+    "h": 246
+   }
+  ]
+ },
+ "desktop-player-bottom-left-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-left"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 48,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 1293,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 1343,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 516,
+    "y": 266,
+    "w": 68,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 472,
+    "y": 146,
+    "w": 62,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 498,
+    "y": 177,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 547,
+    "y": 186,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 572,
+    "y": 211,
+    "w": 27,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 599,
+    "y": 178,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 222,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 582,
+    "y": 230,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 485,
+    "y": 167,
+    "w": 65,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 472,
+    "y": 97,
+    "w": 40,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 504,
+    "y": 101,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 551,
+    "y": 120,
+    "w": 33,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 562,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 611,
+    "y": 118,
+    "w": 60,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 582,
+    "y": 167,
+    "w": 130,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 627,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 562,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 672,
+    "y": 129,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 930,
+    "y": 265,
+    "w": 17,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 757,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 728,
+    "y": 265,
+    "w": 163,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 692,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 740,
+    "y": 191,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 804,
+    "y": 177,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 842,
+    "y": 223,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 811,
+    "y": 163,
+    "w": 125,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 757,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 818,
+    "y": 115,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-tool",
+    "seen": true,
+    "x": 782,
+    "y": 128,
+    "w": 41,
+    "h": 15
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 871,
+    "y": 129,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 879,
+    "y": 118,
+    "w": 55,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 887,
+    "y": 84,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 941,
+    "y": 215,
+    "w": 48,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 952,
+    "y": 133,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 939,
+    "y": 181,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 397,
+    "y": 265,
+    "w": 92,
+    "h": 20
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 433,
+    "y": 182,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 498,
+    "y": 221,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 453,
+    "y": 231,
+    "w": 40,
+    "h": 40
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 48,
+    "y": 1545,
+    "w": 480,
+    "h": 207
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 16,
+    "y": 638,
+    "w": 358,
+    "h": 246
+   }
+  ]
+ },
+ "phone-closed-header-arrival": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 290,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 844
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 7347,
+    "w": 358,
+    "h": 233
+   }
+  ]
+ },
+ "phone-closed-header-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 290,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 101,
+    "y": 230,
+    "w": 59,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 83,
+    "y": 137,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 140,
+    "y": 118,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 180,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 171,
+    "y": 184,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 130,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 254,
+    "y": 174,
+    "w": 57,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 281,
+    "y": 97,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 82,
+    "y": 116,
+    "w": 53,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 225,
+    "y": 292,
+    "w": 114,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 245,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 253,
+    "y": 233,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 27,
+    "y": 292,
+    "w": 117,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 102,
+    "y": 351,
+    "w": 143,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 133,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 180,
+    "y": 248,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 177,
+    "y": 299,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 161,
+    "y": 409,
+    "w": 110,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 133,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 177,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 369,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 302,
+    "y": 409,
+    "w": 42,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 289,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 48,
+    "y": 409,
+    "w": 80,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 50,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 359,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 1439,
+    "w": 358,
+    "h": 233
+   }
+  ]
+ },
+ "phone-closed-float-arrival": {
+  "mock": {
+   "control": "float",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 844
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 7347,
+    "w": 358,
+    "h": 233
+   },
+   {
+    "sel": "mock-control float",
+    "seen": true,
+    "x": 330,
+    "y": 784,
+    "w": 44,
+    "h": 44
+   }
+  ]
+ },
+ "phone-closed-float-constellations": {
+  "mock": {
+   "control": "float",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 101,
+    "y": 230,
+    "w": 59,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 83,
+    "y": 137,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 140,
+    "y": 118,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 180,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 171,
+    "y": 184,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 130,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 254,
+    "y": 174,
+    "w": 57,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 281,
+    "y": 97,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 82,
+    "y": 116,
+    "w": 53,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 225,
+    "y": 292,
+    "w": 114,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 245,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 253,
+    "y": 233,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 27,
+    "y": 292,
+    "w": 117,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 102,
+    "y": 351,
+    "w": 143,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 133,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 180,
+    "y": 248,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 177,
+    "y": 299,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 161,
+    "y": 409,
+    "w": 110,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 133,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 177,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 369,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 302,
+    "y": 409,
+    "w": 42,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 289,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 48,
+    "y": 409,
+    "w": 80,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 50,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 359,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 1439,
+    "w": 358,
+    "h": 233
+   },
+   {
+    "sel": "mock-control float",
+    "seen": true,
+    "x": 330,
+    "y": 784,
+    "w": 44,
+    "h": 44
+   }
+  ]
+ },
+ "phone-open-header-arrival": {
+  "mock": {
+   "control": "header",
+   "open": true,
+   "on": true
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 290,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "mock-pop ",
+    "seen": true,
+    "x": 94,
+    "y": 68,
+    "w": 280,
+    "h": 294
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 844
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 7347,
+    "w": 358,
+    "h": 233
+   }
+  ]
+ },
+ "phone-open-menu-arrival": {
+  "mock": {
+   "control": "menu",
+   "open": true,
+   "on": true
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "mock-pop ",
+    "seen": true,
+    "x": 109,
+    "y": 477,
+    "w": 260,
+    "h": 274
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 844
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 7347,
+    "w": 358,
+    "h": 233
+   }
+  ]
+ },
+ "phone-open-float-arrival": {
+  "mock": {
+   "control": "float",
+   "open": true,
+   "on": true
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 844
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 7347,
+    "w": 358,
+    "h": 233
+   },
+   {
+    "sel": "mock-control float",
+    "seen": true,
+    "x": 330,
+    "y": 784,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "mock-pop float",
+    "seen": true,
+    "x": 94,
+    "y": 482,
+    "w": 280,
+    "h": 294
+   }
+  ]
+ },
+ "phone-player-bottom-right-companion": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 290,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "J162HG_card",
+    "seen": true,
+    "x": 43,
+    "y": 518,
+    "w": 304,
+    "h": 191
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 3971,
+    "w": 358,
+    "h": 233
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 172,
+    "y": 582,
+    "w": 202,
+    "h": 246
+   }
+  ]
+ },
+ "phone-player-bottom-right-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 290,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 101,
+    "y": 230,
+    "w": 59,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 83,
+    "y": 137,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 140,
+    "y": 118,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 180,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 171,
+    "y": 184,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 130,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 254,
+    "y": 174,
+    "w": 57,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 281,
+    "y": 97,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 82,
+    "y": 116,
+    "w": 53,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 225,
+    "y": 292,
+    "w": 114,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 245,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 253,
+    "y": 233,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 27,
+    "y": 292,
+    "w": 117,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 102,
+    "y": 351,
+    "w": 143,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 133,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 180,
+    "y": 248,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 177,
+    "y": 299,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 161,
+    "y": 409,
+    "w": 110,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 133,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 177,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 369,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 302,
+    "y": 409,
+    "w": 42,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 289,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 48,
+    "y": 409,
+    "w": 80,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 50,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 359,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 1439,
+    "w": 358,
+    "h": 233
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 172,
+    "y": 582,
+    "w": 202,
+    "h": 246
+   }
+  ]
+ },
+ "phone-player-top-right-companion": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "top-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 290,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "J162HG_card",
+    "seen": true,
+    "x": 43,
+    "y": 518,
+    "w": 304,
+    "h": 191
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 3971,
+    "w": 358,
+    "h": 233
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 172,
+    "y": 72,
+    "w": 202,
+    "h": 246
+   }
+  ]
+ },
+ "phone-player-top-right-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "top-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 290,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 101,
+    "y": 230,
+    "w": 59,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 83,
+    "y": 137,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 140,
+    "y": 118,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 180,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 171,
+    "y": 184,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 130,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 254,
+    "y": 174,
+    "w": 57,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 281,
+    "y": 97,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 82,
+    "y": 116,
+    "w": 53,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 225,
+    "y": 292,
+    "w": 114,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 245,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 253,
+    "y": 233,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 27,
+    "y": 292,
+    "w": 117,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 102,
+    "y": 351,
+    "w": 143,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 133,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 180,
+    "y": 248,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 177,
+    "y": 299,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 161,
+    "y": 409,
+    "w": 110,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 133,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 177,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 369,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 302,
+    "y": 409,
+    "w": 42,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 289,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 48,
+    "y": 409,
+    "w": 80,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 50,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 359,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 1439,
+    "w": 358,
+    "h": 233
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 172,
+    "y": 72,
+    "w": 202,
+    "h": 246
+   }
+  ]
+ },
+ "phone-player-bottom-left-companion": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-left"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 290,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "J162HG_card",
+    "seen": true,
+    "x": 43,
+    "y": 518,
+    "w": 304,
+    "h": 191
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 3971,
+    "w": 358,
+    "h": 233
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 0,
+    "y": 598,
+    "w": 390,
+    "h": 246
+   }
+  ]
+ },
+ "phone-player-bottom-left-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-left"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 290,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 340,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 101,
+    "y": 230,
+    "w": 59,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 83,
+    "y": 137,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 140,
+    "y": 118,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 180,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 171,
+    "y": 184,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 130,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 254,
+    "y": 174,
+    "w": 57,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 281,
+    "y": 97,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 82,
+    "y": 116,
+    "w": 53,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 84,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 225,
+    "y": 292,
+    "w": 114,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 245,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 253,
+    "y": 233,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 143,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 27,
+    "y": 292,
+    "w": 117,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 201,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 102,
+    "y": 351,
+    "w": 143,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 133,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 180,
+    "y": 248,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 177,
+    "y": 299,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 161,
+    "y": 409,
+    "w": 110,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 133,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 177,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 221,
+    "y": 369,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 264,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 260,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 302,
+    "y": 409,
+    "w": 42,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 308,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 289,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 48,
+    "y": 409,
+    "w": 80,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 50,
+    "y": 319,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 90,
+    "y": 377,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 46,
+    "y": 359,
+    "w": 36,
+    "h": 36
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 1439,
+    "w": 358,
+    "h": 233
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 0,
+    "y": 598,
+    "w": 390,
+    "h": 246
+   }
+  ]
+ },
+ "small-closed-header-arrival": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 260,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 360,
+    "h": 640
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 5467,
+    "w": 328,
+    "h": 277
+   }
+  ]
+ },
+ "small-closed-header-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 260,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 157,
+    "y": 192,
+    "w": 59,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 126,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 118,
+    "y": 113,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 162,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 169,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 125,
+    "y": 152,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 281,
+    "y": 153,
+    "w": 57,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 92,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 65,
+    "y": 114,
+    "w": 53,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 251,
+    "y": 199,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 164,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 204,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 234,
+    "y": 192,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 202,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 123,
+    "y": 189,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 164,
+    "y": 198,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 226,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 168,
+    "y": 235,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 146,
+    "y": 310,
+    "w": 110,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 123,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 164,
+    "y": 271,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 280,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 202,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 289,
+    "y": 309,
+    "w": 42,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 280,
+    "y": 279,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 31,
+    "y": 310,
+    "w": 80,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 280,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 45,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 987,
+    "w": 328,
+    "h": 277
+   }
+  ]
+ },
+ "small-closed-float-arrival": {
+  "mock": {
+   "control": "float",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 360,
+    "h": 640
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 5467,
+    "w": 328,
+    "h": 277
+   },
+   {
+    "sel": "mock-control float",
+    "seen": true,
+    "x": 300,
+    "y": 580,
+    "w": 44,
+    "h": 44
+   }
+  ]
+ },
+ "small-closed-float-constellations": {
+  "mock": {
+   "control": "float",
+   "open": false,
+   "on": false
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 157,
+    "y": 192,
+    "w": 59,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 126,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 118,
+    "y": 113,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 162,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 169,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 125,
+    "y": 152,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 281,
+    "y": 153,
+    "w": 57,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 92,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 65,
+    "y": 114,
+    "w": 53,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 251,
+    "y": 199,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 164,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 204,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 234,
+    "y": 192,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 202,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 123,
+    "y": 189,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 164,
+    "y": 198,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 226,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 168,
+    "y": 235,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 146,
+    "y": 310,
+    "w": 110,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 123,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 164,
+    "y": 271,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 280,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 202,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 289,
+    "y": 309,
+    "w": 42,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 280,
+    "y": 279,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 31,
+    "y": 310,
+    "w": 80,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 280,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 45,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 987,
+    "w": 328,
+    "h": 277
+   },
+   {
+    "sel": "mock-control float",
+    "seen": true,
+    "x": 300,
+    "y": 580,
+    "w": 44,
+    "h": 44
+   }
+  ]
+ },
+ "small-open-header-arrival": {
+  "mock": {
+   "control": "header",
+   "open": true,
+   "on": true
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 260,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "mock-pop ",
+    "seen": true,
+    "x": 64,
+    "y": 68,
+    "w": 280,
+    "h": 294
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 360,
+    "h": 640
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 5467,
+    "w": 328,
+    "h": 277
+   }
+  ]
+ },
+ "small-open-menu-arrival": {
+  "mock": {
+   "control": "menu",
+   "open": true,
+   "on": true
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "mock-pop ",
+    "seen": true,
+    "x": 79,
+    "y": 477,
+    "w": 260,
+    "h": 274
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 360,
+    "h": 640
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 5467,
+    "w": 328,
+    "h": 277
+   }
+  ]
+ },
+ "small-open-float-arrival": {
+  "mock": {
+   "control": "float",
+   "open": true,
+   "on": true
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "hero-copy",
+    "seen": true,
+    "x": 0,
+    "y": 0,
+    "w": 360,
+    "h": 640
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 5467,
+    "w": 328,
+    "h": 277
+   },
+   {
+    "sel": "mock-control float",
+    "seen": true,
+    "x": 300,
+    "y": 580,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "mock-pop float",
+    "seen": true,
+    "x": 64,
+    "y": 278,
+    "w": 280,
+    "h": 294
+   }
+  ]
+ },
+ "small-player-bottom-right-companion": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 260,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "J162HG_card",
+    "seen": true,
+    "x": 28,
+    "y": 346,
+    "w": 304,
+    "h": 191
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 2907,
+    "w": 328,
+    "h": 277
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 142,
+    "y": 378,
+    "w": 202,
+    "h": 246
+   }
+  ]
+ },
+ "small-player-bottom-right-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 260,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 157,
+    "y": 192,
+    "w": 59,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 126,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 118,
+    "y": 113,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 162,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 169,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 125,
+    "y": 152,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 281,
+    "y": 153,
+    "w": 57,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 92,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 65,
+    "y": 114,
+    "w": 53,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 251,
+    "y": 199,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 164,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 204,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 234,
+    "y": 192,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 202,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 123,
+    "y": 189,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 164,
+    "y": 198,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 226,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 168,
+    "y": 235,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 146,
+    "y": 310,
+    "w": 110,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 123,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 164,
+    "y": 271,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 280,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 202,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 289,
+    "y": 309,
+    "w": 42,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 280,
+    "y": 279,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 31,
+    "y": 310,
+    "w": 80,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 280,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 45,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 987,
+    "w": 328,
+    "h": 277
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 142,
+    "y": 378,
+    "w": 202,
+    "h": 246
+   }
+  ]
+ },
+ "small-player-top-right-companion": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "top-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 260,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "J162HG_card",
+    "seen": true,
+    "x": 28,
+    "y": 346,
+    "w": 304,
+    "h": 191
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 2907,
+    "w": 328,
+    "h": 277
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 142,
+    "y": 72,
+    "w": 202,
+    "h": 246
+   }
+  ]
+ },
+ "small-player-top-right-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "top-right"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 260,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 157,
+    "y": 192,
+    "w": 59,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 126,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 118,
+    "y": 113,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 162,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 169,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 125,
+    "y": 152,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 281,
+    "y": 153,
+    "w": 57,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 92,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 65,
+    "y": 114,
+    "w": 53,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 251,
+    "y": 199,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 164,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 204,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 234,
+    "y": 192,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 202,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 123,
+    "y": 189,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 164,
+    "y": 198,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 226,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 168,
+    "y": 235,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 146,
+    "y": 310,
+    "w": 110,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 123,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 164,
+    "y": 271,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 280,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 202,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 289,
+    "y": 309,
+    "w": 42,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 280,
+    "y": 279,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 31,
+    "y": 310,
+    "w": 80,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 280,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 45,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 987,
+    "w": 328,
+    "h": 277
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 142,
+    "y": 72,
+    "w": 202,
+    "h": 246
+   }
+  ]
+ },
+ "small-player-bottom-left-companion": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-left"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 260,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "J162HG_card",
+    "seen": true,
+    "x": 28,
+    "y": 346,
+    "w": 304,
+    "h": 191
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 2907,
+    "w": 328,
+    "h": 277
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 0,
+    "y": 394,
+    "w": 360,
+    "h": 246
+   }
+  ]
+ },
+ "small-player-bottom-left-constellations": {
+  "mock": {
+   "control": "header",
+   "open": false,
+   "on": true,
+   "player": "bottom-left"
+  },
+  "rects": [
+   {
+    "sel": "site-mark",
+    "seen": true,
+    "x": 16,
+    "y": 20,
+    "w": 116,
+    "h": 35
+   },
+   {
+    "sel": "mock-control",
+    "seen": true,
+    "x": 260,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "",
+    "seen": true,
+    "x": 310,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 157,
+    "y": 192,
+    "w": 59,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 126,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 118,
+    "y": 113,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 162,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 169,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 125,
+    "y": 152,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 281,
+    "y": 153,
+    "w": 57,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 92,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 65,
+    "y": 114,
+    "w": 53,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 84,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 251,
+    "y": 199,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 164,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 204,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 234,
+    "y": 192,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 123,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 202,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 162,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 123,
+    "y": 189,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 164,
+    "y": 198,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 226,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 168,
+    "y": 235,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 146,
+    "y": 310,
+    "w": 110,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 123,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 164,
+    "y": 271,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 205,
+    "y": 280,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 247,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 202,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 289,
+    "y": 309,
+    "w": 42,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 288,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 280,
+    "y": 279,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "sky-name sky-domain",
+    "seen": true,
+    "x": 31,
+    "y": 310,
+    "w": 80,
+    "h": 18
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 40,
+    "y": 241,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 81,
+    "y": 280,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "tool-star",
+    "seen": true,
+    "x": 45,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "sel": "horizon-content",
+    "seen": true,
+    "x": 16,
+    "y": 987,
+    "w": 328,
+    "h": 277
+   },
+   {
+    "sel": "mock-player",
+    "seen": true,
+    "x": 0,
+    "y": 394,
+    "w": 360,
+    "h": 246
+   }
+  ]
+ }
+}
