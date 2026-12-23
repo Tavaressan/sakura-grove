@@ -28,7 +28,13 @@ import type { QualityProfile } from "../runtime/quality";
 import { drawnStars } from "./dusk";
 import { isToolLit } from "./selectedTool";
 import { StarReflection } from "./StarReflection";
-import { SKY_RADIUS, skyRect, starPlaces } from "./starPlaces";
+import {
+  placeOnScreen,
+  SKY_RADIUS,
+  skyRect,
+  starPlaces,
+  type OnScreen,
+} from "./starPlaces";
 
 /** World size of a star's glow: the main tools are the brighter stars (D13). */
 const SIZE = { main: 5.2, supporting: 3.6 };
@@ -77,15 +83,19 @@ type Star = {
   sprite: Sprite;
   /** Where its button lies: the middle of the target, which the star is drawn off. */
   center: Vector3;
+  /** Where the star is drawn: its ring goes around it. */
+  drawn: Vector3;
   slug: string;
   size: number;
   dim: Color;
   glow: number;
   /** The list item of its button, which the variables are set on. */
   item: HTMLElement | null;
-  /** Where its button was last placed, px (rounded). */
+  /** Where its button was last placed, px (rounded), and its ring off it. */
   x: number;
   y: number;
+  ringX: number;
+  ringY: number;
 };
 /** A name written in the sky: its element follows its anchor star. */
 type Label = {
@@ -97,8 +107,6 @@ type Label = {
   y: number;
 };
 type Lines = { line: LineSegments; slugs: readonly string[]; glow: number };
-
-const point = new Vector3();
 
 /** Toward bright while its tool is pointed at or selected, and back. */
 const toward = (now: number, lit: boolean, seconds: number) => {
@@ -116,18 +124,25 @@ function brighten(star: Star, out: number, seconds: number) {
     .lerp(BRIGHT, star.glow);
 }
 
+const onScreen: OnScreen = { x: 0, y: 0, ringX: 0, ringY: 0, front: false };
+
 /**
- * Lays the button of a star over it (globals.css). Returns whether the star is on
- * screen.
+ * Lays the button of a star over its target, and its ring around the star (globals.css).
+ * Returns whether the star is on screen.
  */
 function placeButton(
   star: Star,
   camera: Camera,
   size: { width: number; height: number },
 ) {
-  point.copy(star.center).project(camera);
-  const x = Math.round(((1 + point.x) / 2) * size.width);
-  const y = Math.round(((1 - point.y) / 2) * size.height);
+  const { x, y, ringX, ringY, front } = placeOnScreen(
+    star.center,
+    star.drawn,
+    camera,
+    size.width,
+    size.height,
+    onScreen,
+  );
   // Every frame: the style is written only when the place changes.
   if (star.item && (x !== star.x || y !== star.y)) {
     star.x = x;
@@ -135,7 +150,13 @@ function placeButton(
     star.item.style.setProperty("--x", x + "px");
     star.item.style.setProperty("--y", y + "px");
   }
-  return point.z < 1 && x > 0 && x < size.width && y > 0 && y < size.height;
+  if (star.item && (ringX !== star.ringX || ringY !== star.ringY)) {
+    star.ringX = ringX;
+    star.ringY = ringY;
+    star.item.style.setProperty("--ring-x", ringX + "px");
+    star.item.style.setProperty("--ring-y", ringY + "px");
+  }
+  return front && x > 0 && x < size.width && y > 0 && y < size.height;
 }
 
 /** A stable pseudo-random sequence: the background stars do not move between visits. */
@@ -307,7 +328,7 @@ export function Stars({
   const starRefs = useMemo(
     () =>
       new Map(
-        (sky?.stars ?? []).map(({ slug, position }) => {
+        (sky?.stars ?? []).map(({ slug, position, drawn }) => {
           const role = roles.get(slug) ?? "supporting";
           const { size, tint } = varied(slug, role);
           return [
@@ -320,6 +341,7 @@ export function Stars({
               stars.current.set(slug, {
                 sprite,
                 center: position,
+                drawn,
                 slug,
                 size,
                 dim: tint,
@@ -329,6 +351,8 @@ export function Stars({
                   null,
                 x: NaN,
                 y: NaN,
+                ringX: NaN,
+                ringY: NaN,
               });
             },
           ];
@@ -387,7 +411,8 @@ export function Stars({
       shownOut.current = NaN;
       list.current = null;
       shown.current = null;
-      for (const star of placed.values()) star.x = star.y = NaN;
+      for (const star of placed.values())
+        star.x = star.y = star.ringX = star.ringY = NaN;
     };
   }, [sky, names]);
 

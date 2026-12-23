@@ -80,7 +80,7 @@ M06.0 goes first. M06.1, M06.2 and M06.3 run in parallel; M06.4 and M06.5 come l
 
 ## Leftovers for M06.5
 
-- The tree that covers the frame halfway down the dawn travel; the text over him at 360×640; the phone toolbar's 29 px shift; the domain names missing on the desktop.
+- The tree that covers the frame halfway down the dawn travel; the text over him at 360×640; the phone toolbar's 29 px shift; the domain names missing on the desktop; the scene that jumps behind Columbina's panel while the visitor types, where the keyboard resizes the page (#173, [m06-14](../review/m06-14/REVIEW.md)).
 - Old decisions: the résumé PDF's "Mainly backend", #99, the smooth scroll of "Contact" (M05 open point 1), old branches.
 
 ## Open questions
