@@ -1,0 +1,217 @@
+[
+{
+"name": "today-k-d",
+"site": "today",
+"query": "",
+"vp": "desktop",
+"hash": "katawaredoki"
+},
+{
+"name": "today-k-d-ui",
+"site": "today",
+"query": "",
+"vp": "desktop",
+"hash": "katawaredoki",
+"ui": true
+},
+{
+"name": "todayhid-k-d",
+"site": "today",
+"query": "tree=15.2,-11.6,hide",
+"vp": "desktop",
+"hash": "katawaredoki"
+},
+{
+"name": "today-k-p",
+"site": "today",
+"query": "",
+"vp": "phone",
+"hash": "katawaredoki"
+},
+{
+"name": "today-k-p-ui",
+"site": "today",
+"query": "",
+"vp": "phone",
+"hash": "katawaredoki",
+"ui": true
+},
+{
+"name": "todayhid-k-p",
+"site": "today",
+"query": "tree=15.2,-11.6,hide",
+"vp": "phone",
+"hash": "katawaredoki"
+},
+{
+"name": "today-k-s",
+"site": "today",
+"query": "",
+"vp": "small",
+"hash": "katawaredoki"
+},
+{
+"name": "today-k-s-ui",
+"site": "today",
+"query": "",
+"vp": "small",
+"hash": "katawaredoki",
+"ui": true
+},
+{
+"name": "todayhid-k-s",
+"site": "today",
+"query": "tree=15.2,-11.6,hide",
+"vp": "small",
+"hash": "katawaredoki"
+},
+{
+"name": "today-c-d",
+"site": "today",
+"query": "",
+"vp": "desktop",
+"hash": "constellations"
+},
+{
+"name": "today-c-d-ui",
+"site": "today",
+"query": "",
+"vp": "desktop",
+"hash": "constellations",
+"ui": true
+},
+{
+"name": "todayhid-c-d",
+"site": "today",
+"query": "tree=15.2,-11.6,hide",
+"vp": "desktop",
+"hash": "constellations"
+},
+{
+"name": "today-c-p",
+"site": "today",
+"query": "",
+"vp": "phone",
+"hash": "constellations"
+},
+{
+"name": "today-c-p-ui",
+"site": "today",
+"query": "",
+"vp": "phone",
+"hash": "constellations",
+"ui": true
+},
+{
+"name": "todayhid-c-p",
+"site": "today",
+"query": "tree=15.2,-11.6,hide",
+"vp": "phone",
+"hash": "constellations"
+},
+{
+"name": "today-c-s",
+"site": "today",
+"query": "",
+"vp": "small",
+"hash": "constellations"
+},
+{
+"name": "today-c-s-ui",
+"site": "today",
+"query": "",
+"vp": "small",
+"hash": "constellations",
+"ui": true
+},
+{
+"name": "todayhid-c-s",
+"site": "today",
+"query": "tree=15.2,-11.6,hide",
+"vp": "small",
+"hash": "constellations"
+},
+{
+"name": "today-h-d",
+"site": "today",
+"query": "",
+"vp": "desktop",
+"hash": "horizon"
+},
+{
+"name": "today-h-d-ui",
+"site": "today",
+"query": "",
+"vp": "desktop",
+"hash": "horizon",
+"ui": true
+},
+{
+"name": "today-h-p",
+"site": "today",
+"query": "",
+"vp": "phone",
+"hash": "horizon"
+},
+{
+"name": "today-h-p-ui",
+"site": "today",
+"query": "",
+"vp": "phone",
+"hash": "horizon",
+"ui": true
+},
+{
+"name": "today-h-s",
+"site": "today",
+"query": "",
+"vp": "small",
+"hash": "horizon"
+},
+{
+"name": "today-h-s-ui",
+"site": "today",
+"query": "",
+"vp": "small",
+"hash": "horizon",
+"ui": true
+},
+{
+"name": "today-t-d",
+"site": "today",
+"query": "",
+"vp": "desktop",
+"svh": 1050,
+"motion": true,
+"wait": 5000
+},
+{
+"name": "today-t-d-ui",
+"site": "today",
+"query": "",
+"vp": "desktop",
+"svh": 1050,
+"motion": true,
+"wait": 5000,
+"ui": true
+},
+{
+"name": "today-t-p",
+"site": "today",
+"query": "",
+"vp": "phone",
+"svh": 1050,
+"motion": true,
+"wait": 5000
+},
+{
+"name": "today-t-p-ui",
+"site": "today",
+"query": "",
+"vp": "phone",
+"svh": 1050,
+"motion": true,
+"wait": 5000,
+"ui": true
+}
+]
