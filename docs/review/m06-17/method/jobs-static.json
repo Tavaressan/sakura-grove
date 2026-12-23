@@ -1,0 +1,80 @@
+[
+ {
+  "name": "static-desktop",
+  "vp": "desktop",
+  "static": true,
+  "hash": "",
+  "steps": [
+   [
+    "note",
+    "before",
+    "(() => ({ scene: document.documentElement.dataset.scene, canvas: !!document.querySelector('canvas'), panel: !!document.querySelector('.sound-panel:not([hidden])'), pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), ctx: window.__ctx?.state ?? null, button: getComputedStyle(document.querySelector('.sound-control')).display }))()"
+   ],
+   [
+    "shot",
+    "static-desktop-off"
+   ],
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "wait",
+    600
+   ],
+   [
+    "rec"
+   ],
+   [
+    "wait",
+    8000
+   ],
+   [
+    "stop",
+    "static-ambience"
+   ],
+   [
+    "note",
+    "after",
+    "(() => ({ scene: document.documentElement.dataset.scene, canvas: !!document.querySelector('canvas'), panel: !!document.querySelector('.sound-panel:not([hidden])'), pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), ctx: window.__ctx?.state ?? null, button: getComputedStyle(document.querySelector('.sound-control')).display }))()"
+   ],
+   [
+    "shot",
+    "static-desktop-open"
+   ]
+  ]
+ },
+ {
+  "name": "static-small",
+  "vp": "small",
+  "static": true,
+  "hash": "",
+  "steps": [
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "wait",
+    600
+   ],
+   [
+    "note",
+    "after",
+    "(() => ({ scene: document.documentElement.dataset.scene, canvas: !!document.querySelector('canvas'), panel: !!document.querySelector('.sound-panel:not([hidden])'), pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), ctx: window.__ctx?.state ?? null, button: getComputedStyle(document.querySelector('.sound-control')).display }))()"
+   ],
+   [
+    "shot",
+    "static-small-open"
+   ]
+  ]
+ }
+]

@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/no-unused-expressions -- capture.mjs calls it
 (opts) => {
   // Mock of #176's sound control and the music card, for samples only.
   const { control, open, player, on } = opts;
@@ -35,7 +36,6 @@
     <div class="row"><label>Ambience</label><input type="range" value="60"></div>
     <div class="row"><label>Effects</label><input type="range" value="40"></div>
     <hr><div class="music"><small>Music · YouTube</small><b>Merry Christmas Mr.&nbsp;Lawrence</b><small>Ryuichi Sakamoto</small><br><span class="play">▶ Play the video</span></div></div>`;
-  const header = document.querySelector(".site-header");
   const menu = document.querySelector(".site-menu");
   if (control === "header") {
     const tools = document.createElement("div");

@@ -1,0 +1,938 @@
+{
+ "desktop-arrival": {
+  "notes": {
+   "closed": {
+    "panel": null,
+    "heroTitle": [
+     48,
+     603,
+     528,
+     696
+    ],
+    "lede": [
+     48,
+     708,
+     528,
+     764
+    ],
+    "mark": [
+     48,
+     20,
+     164,
+     56
+    ],
+    "button": [
+     1295,
+     16,
+     1339,
+     60
+    ],
+    "menu": [
+     1343,
+     16,
+     1387,
+     60
+    ],
+    "ink": "dark",
+    "pressed": "false",
+    "volumes": [
+     "60",
+     "60",
+     "50"
+    ],
+    "active": ""
+   },
+   "open": {
+    "panel": [
+     1097,
+     68,
+     1377,
+     293
+    ],
+    "heroTitle": [
+     48,
+     603,
+     528,
+     696
+    ],
+    "lede": [
+     48,
+     708,
+     528,
+     764
+    ],
+    "mark": [
+     48,
+     20,
+     164,
+     56
+    ],
+    "button": [
+     1295,
+     16,
+     1339,
+     60
+    ],
+    "menu": [
+     1343,
+     16,
+     1387,
+     60
+    ],
+    "ink": "dark",
+    "pressed": "true",
+    "volumes": [
+     "60",
+     "60",
+     "50"
+    ],
+    "active": "sound-switch"
+   }
+  },
+  "soundRequests": [
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/_next/static/chunks/39dpz2kxh2suq.js",
+   "/sound/gymnopedie-1.m4a"
+  ],
+  "requestsBeforeSteps": [
+   "/",
+   "/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2",
+   "/_next/static/media/6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2",
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/media/hero-wide.0op1sdi8_p06m.avif",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/models/environment/grove-environment.glb",
+   "/models/character/vitor-character.glb",
+   "/models/environment/tanabata.glb",
+   "/models/companion/bird.glb",
+   "blob:http://127.0.0.1:3176/b8a86ca9-8f25-4cdc-a203-da3b93305d0a"
+  ],
+  "logs": []
+ },
+ "desktop-night": {
+  "notes": {
+   "closed": {
+    "panel": null,
+    "heroTitle": [
+     48,
+     603,
+     528,
+     696
+    ],
+    "lede": [
+     48,
+     708,
+     528,
+     764
+    ],
+    "mark": [
+     48,
+     20,
+     164,
+     56
+    ],
+    "button": [
+     1295,
+     16,
+     1339,
+     60
+    ],
+    "menu": [
+     1343,
+     16,
+     1387,
+     60
+    ],
+    "ink": "light",
+    "pressed": "true",
+    "volumes": [
+     "60",
+     "60",
+     "50"
+    ],
+    "active": ""
+   }
+  },
+  "soundRequests": [
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/_next/static/chunks/39dpz2kxh2suq.js",
+   "/sound/gymnopedie-1.m4a"
+  ],
+  "requestsBeforeSteps": [
+   "/",
+   "/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2",
+   "/_next/static/media/6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2",
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/media/hero-wide.0op1sdi8_p06m.avif",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/models/environment/grove-environment.glb",
+   "/models/character/vitor-character.glb",
+   "/models/environment/tanabata.glb",
+   "/models/companion/bird.glb",
+   "blob:http://127.0.0.1:3176/4ef9466c-b07b-4495-9f64-9811d8056520"
+  ],
+  "logs": []
+ },
+ "phone-arrival": {
+  "notes": {
+   "closed": {
+    "panel": null,
+    "heroTitle": [
+     16,
+     518,
+     374,
+     564
+    ],
+    "lede": [
+     16,
+     576,
+     374,
+     660
+    ],
+    "mark": [
+     16,
+     20,
+     132,
+     56
+    ],
+    "button": [
+     292,
+     16,
+     336,
+     60
+    ],
+    "menu": [
+     340,
+     16,
+     384,
+     60
+    ],
+    "ink": "dark",
+    "pressed": "false",
+    "volumes": [
+     "60",
+     "60",
+     "50"
+    ],
+    "active": ""
+   },
+   "open": {
+    "panel": [
+     94,
+     68,
+     374,
+     293
+    ],
+    "heroTitle": [
+     16,
+     518,
+     374,
+     564
+    ],
+    "lede": [
+     16,
+     576,
+     374,
+     660
+    ],
+    "mark": [
+     16,
+     20,
+     132,
+     56
+    ],
+    "button": [
+     292,
+     16,
+     336,
+     60
+    ],
+    "menu": [
+     340,
+     16,
+     384,
+     60
+    ],
+    "ink": "dark",
+    "pressed": "true",
+    "volumes": [
+     "60",
+     "60",
+     "50"
+    ],
+    "active": "sound-switch"
+   }
+  },
+  "soundRequests": [
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/_next/static/chunks/39dpz2kxh2suq.js",
+   "/sound/gymnopedie-1.m4a"
+  ],
+  "requestsBeforeSteps": [
+   "/",
+   "/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2",
+   "/_next/static/media/6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2",
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/media/hero-portrait.2iopnan857918.avif",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/models/environment/grove-environment.glb",
+   "/models/character/vitor-character.glb",
+   "/models/environment/tanabata.glb",
+   "/models/companion/bird.glb",
+   "blob:http://127.0.0.1:3176/359346a6-2127-41b2-8488-df07a52dead6"
+  ],
+  "logs": []
+ },
+ "phone-night": {
+  "notes": {
+   "closed": {
+    "panel": null,
+    "heroTitle": [
+     16,
+     518,
+     374,
+     564
+    ],
+    "lede": [
+     16,
+     576,
+     374,
+     660
+    ],
+    "mark": [
+     16,
+     20,
+     132,
+     56
+    ],
+    "button": [
+     292,
+     16,
+     336,
+     60
+    ],
+    "menu": [
+     340,
+     16,
+     384,
+     60
+    ],
+    "ink": "light",
+    "pressed": "true",
+    "volumes": [
+     "60",
+     "60",
+     "50"
+    ],
+    "active": ""
+   }
+  },
+  "soundRequests": [
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/_next/static/chunks/39dpz2kxh2suq.js",
+   "/sound/gymnopedie-1.m4a"
+  ],
+  "requestsBeforeSteps": [
+   "/",
+   "/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2",
+   "/_next/static/media/6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2",
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/media/hero-portrait.2iopnan857918.avif",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/models/environment/grove-environment.glb",
+   "/models/character/vitor-character.glb",
+   "/models/environment/tanabata.glb",
+   "/models/companion/bird.glb",
+   "blob:http://127.0.0.1:3176/d3377956-63d5-40e9-8a3e-76f2d8966840"
+  ],
+  "logs": []
+ },
+ "small-arrival": {
+  "notes": {
+   "closed": {
+    "panel": null,
+    "heroTitle": [
+     16,
+     330,
+     344,
+     376
+    ],
+    "lede": [
+     16,
+     388,
+     344,
+     473
+    ],
+    "mark": [
+     16,
+     20,
+     132,
+     56
+    ],
+    "button": [
+     262,
+     16,
+     306,
+     60
+    ],
+    "menu": [
+     310,
+     16,
+     354,
+     60
+    ],
+    "ink": "dark",
+    "pressed": "false",
+    "volumes": [
+     "60",
+     "60",
+     "50"
+    ],
+    "active": ""
+   },
+   "open": {
+    "panel": [
+     64,
+     68,
+     344,
+     293
+    ],
+    "heroTitle": [
+     16,
+     330,
+     344,
+     376
+    ],
+    "lede": [
+     16,
+     388,
+     344,
+     473
+    ],
+    "mark": [
+     16,
+     20,
+     132,
+     56
+    ],
+    "button": [
+     262,
+     16,
+     306,
+     60
+    ],
+    "menu": [
+     310,
+     16,
+     354,
+     60
+    ],
+    "ink": "dark",
+    "pressed": "true",
+    "volumes": [
+     "60",
+     "60",
+     "50"
+    ],
+    "active": "sound-switch"
+   }
+  },
+  "soundRequests": [
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/_next/static/chunks/39dpz2kxh2suq.js",
+   "/sound/gymnopedie-1.m4a"
+  ],
+  "requestsBeforeSteps": [
+   "/",
+   "/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2",
+   "/_next/static/media/6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2",
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/media/hero-portrait.2iopnan857918.avif",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/models/environment/grove-environment.glb",
+   "/models/character/vitor-character.glb",
+   "/models/environment/tanabata.glb",
+   "/models/companion/bird.glb",
+   "blob:http://127.0.0.1:3176/08630e41-6f98-405e-996a-d855f1dd18a7"
+  ],
+  "logs": []
+ },
+ "small-night": {
+  "notes": {
+   "closed": {
+    "panel": null,
+    "heroTitle": [
+     16,
+     330,
+     344,
+     376
+    ],
+    "lede": [
+     16,
+     388,
+     344,
+     473
+    ],
+    "mark": [
+     16,
+     20,
+     132,
+     56
+    ],
+    "button": [
+     262,
+     16,
+     306,
+     60
+    ],
+    "menu": [
+     310,
+     16,
+     354,
+     60
+    ],
+    "ink": "light",
+    "pressed": "true",
+    "volumes": [
+     "60",
+     "60",
+     "50"
+    ],
+    "active": ""
+   }
+  },
+  "soundRequests": [
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/_next/static/chunks/39dpz2kxh2suq.js",
+   "/sound/gymnopedie-1.m4a"
+  ],
+  "requestsBeforeSteps": [
+   "/",
+   "/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2",
+   "/_next/static/media/6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2",
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/media/hero-portrait.2iopnan857918.avif",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/models/environment/grove-environment.glb",
+   "/models/character/vitor-character.glb",
+   "/models/environment/tanabata.glb",
+   "/models/companion/bird.glb",
+   "blob:http://127.0.0.1:3176/6fa985eb-50fb-4e24-9f33-eac34bc8f37d"
+  ],
+  "logs": []
+ },
+ "keyboard": {
+  "notes": {
+   "tab3": {
+    "panel": null,
+    "heroTitle": [
+     48,
+     603,
+     528,
+     696
+    ],
+    "lede": [
+     48,
+     708,
+     528,
+     764
+    ],
+    "mark": [
+     48,
+     20,
+     164,
+     56
+    ],
+    "button": [
+     1295,
+     16,
+     1339,
+     60
+    ],
+    "menu": [
+     1343,
+     16,
+     1387,
+     60
+    ],
+    "ink": "dark",
+    "pressed": "false",
+    "volumes": [
+     "60",
+     "60",
+     "50"
+    ],
+    "active": "sound-button"
+   },
+   "after": {
+    "panel": [
+     1097,
+     68,
+     1377,
+     293
+    ],
+    "heroTitle": [
+     48,
+     603,
+     528,
+     696
+    ],
+    "lede": [
+     48,
+     708,
+     528,
+     764
+    ],
+    "mark": [
+     48,
+     20,
+     164,
+     56
+    ],
+    "button": [
+     1295,
+     16,
+     1339,
+     60
+    ],
+    "menu": [
+     1343,
+     16,
+     1387,
+     60
+    ],
+    "ink": "dark",
+    "pressed": "true",
+    "volumes": [
+     "70",
+     "60",
+     "50"
+    ],
+    "active": ""
+   },
+   "escape": {
+    "panel": null,
+    "heroTitle": [
+     48,
+     603,
+     528,
+     696
+    ],
+    "lede": [
+     48,
+     708,
+     528,
+     764
+    ],
+    "mark": [
+     48,
+     20,
+     164,
+     56
+    ],
+    "button": [
+     1295,
+     16,
+     1339,
+     60
+    ],
+    "menu": [
+     1343,
+     16,
+     1387,
+     60
+    ],
+    "ink": "dark",
+    "pressed": "true",
+    "volumes": [
+     "70",
+     "60",
+     "50"
+    ],
+    "active": "sound-button"
+   }
+  },
+  "soundRequests": [
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/_next/static/chunks/39dpz2kxh2suq.js",
+   "/sound/gymnopedie-1.m4a"
+  ],
+  "requestsBeforeSteps": [
+   "/",
+   "/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2",
+   "/_next/static/media/6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2",
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/media/hero-wide.0op1sdi8_p06m.avif",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/models/environment/grove-environment.glb",
+   "/models/character/vitor-character.glb",
+   "/models/environment/tanabata.glb",
+   "/models/companion/bird.glb",
+   "blob:http://127.0.0.1:3176/bcaccc84-0741-454c-b0be-51e836941de7"
+  ],
+  "logs": []
+ },
+ "header-stays": {
+  "notes": {
+   "state": [
+    "hidden",
+    "1"
+   ],
+   "outside": true
+  },
+  "soundRequests": [
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js"
+  ],
+  "requestsBeforeSteps": [
+   "/",
+   "/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2",
+   "/_next/static/media/6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2",
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/media/hero-portrait.2iopnan857918.avif",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/models/environment/grove-environment.glb",
+   "/models/character/vitor-character.glb",
+   "/models/environment/tanabata.glb",
+   "/models/companion/bird.glb",
+   "blob:http://127.0.0.1:3176/4eaf7ffb-37aa-4d1d-9a98-d0e22bb53118"
+  ],
+  "logs": []
+ },
+ "returning": {
+  "notes": {
+   "state": {
+    "panel": null,
+    "heroTitle": [
+     48,
+     603,
+     528,
+     696
+    ],
+    "lede": [
+     48,
+     708,
+     528,
+     764
+    ],
+    "mark": [
+     48,
+     20,
+     164,
+     56
+    ],
+    "button": [
+     1295,
+     16,
+     1339,
+     60
+    ],
+    "menu": [
+     1343,
+     16,
+     1387,
+     60
+    ],
+    "ink": "dark",
+    "pressed": "false",
+    "volumes": [
+     "25",
+     "10",
+     "80"
+    ],
+    "active": ""
+   },
+   "audio": [
+    "undefined",
+    0
+   ]
+  },
+  "soundRequests": [
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js"
+  ],
+  "requestsBeforeSteps": [
+   "/",
+   "/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2",
+   "/_next/static/media/6f3ab718e3727c1a-s.p.3huc2loe0ie8a.woff2",
+   "/_next/static/chunks/08w8d8bc5rz73.css",
+   "/_next/static/chunks/3thv1pm4uun1s.css",
+   "/_next/static/chunks/0ybvs-j0c-31k.js",
+   "/_next/static/chunks/0rv3z29efv-iz.js",
+   "/_next/static/chunks/1pb_dqgs0rzec.js",
+   "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+   "/_next/static/chunks/12zzghlqdi8c5.js",
+   "/_next/static/chunks/3t-qwcf782dcp.js",
+   "/_next/static/chunks/0-0vr1m37awvf.js",
+   "/_next/static/media/hero-wide.0op1sdi8_p06m.avif",
+   "/_next/static/chunks/1k3yygkz39z_u.js",
+   "/_next/static/chunks/0mbznthgucv3k.js",
+   "/models/environment/grove-environment.glb",
+   "/models/character/vitor-character.glb",
+   "/models/environment/tanabata.glb",
+   "/models/companion/bird.glb",
+   "blob:http://127.0.0.1:3176/66f05010-96a3-4c7d-b5d8-68619f261ced"
+  ],
+  "logs": []
+ }
+}

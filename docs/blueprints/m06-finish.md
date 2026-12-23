@@ -70,6 +70,7 @@ M06.0 goes first. M06.1, M06.2 and M06.3 run in parallel; M06.4 and M06.5 come l
 - **D5 — Music only if lawful.** The study answers first; until then no recording enters the repository. The hypothesis to check is that both the composition and every recording are under copyright, so a public site needs a licence or an official embed.
 - **D6 — Media pass through the owner.** The owner names the folders; the agent lists, the owner picks, and nothing private is published.
 - **D7 — LinkedIn embeds are a study first.** Cost in privacy, load and the page without scripts.
+- **D8 — The music is a free piece, and a link (owner, 2026-12-23).** After the study, the owner first chose a visible YouTube player (#176), then judged that a player on screen spoils the journey. The scene plays Satie's *Gymnopédie No. 1* in a public-domain recording through the sound control, and the panel links to "Merry Christmas Mr. Lawrence" on YouTube in a new tab ([m06-17](../review/m06-17/REVIEW.md)). *Discarded:* the YouTube player, in any of the three places sampled.
 
 ## Risks
 
