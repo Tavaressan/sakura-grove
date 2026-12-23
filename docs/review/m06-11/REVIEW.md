@@ -4,7 +4,7 @@ From the wind spike ([#157](../../investigations/wind-spike.md)), as the owner c
 
 ## What changed
 
-- **`scene/wind.ts`** (new): one wind clock, its direction (almost +X) and its strength by time of day (0.6 in the afternoon, 1.0 at the golden hour, 0.35 at night), and `gustAt` in JS and in GLSL, as in the prototype. Paused (Pause motion or reduced motion), the clock holds **and the strength is 0**. `paperSway` gives a paper's lean and turn as shares of today's limits. `petalPresence` gives the share of petals drawn along the journey.
+- **`scene/wind.ts`** (new): one wind clock, its direction (almost +X) and its strength by the time of day the sky shows (`skyTimeOfDay`: 0.6 in the afternoon, 1.0 at the golden hour, 0.35 at night, and back toward the golden hour's at the dawn of #167), and `gustAt` in JS and in GLSL, as in the prototype. Paused (Pause motion or reduced motion), the clock holds **and the strength is 0**. `paperSway` gives a paper's lean and turn as shares of today's limits. `petalPresence` gives the share of petals drawn along the journey.
 - **Papers** (`Tanabata.tsx`): today's sines are replaced by the prototype's `windSway`. The gust leans each paper downwind and a swing rides on it. The peaks are `SWING × strength` and `TURN × strength`, and the strength is at most 1, so a paper never swings or turns past today's limits. Paused, they hang at rest exactly as today. **The rest pose did not change.**
 - **Petals** (`Petals.tsx`, new): the prototype's GPU petals. They use one `InstancedBufferGeometry` and one draw call. The count is a new field of the quality profile, `petals` (700 desktop, 300 phone), because `quality.ts` asks for that for new effects.
 - **Grass, reeds and far crowns** (`Environment.tsx`): the prototype's vertex sway, added after three's own projection, for `Grass_Short`, `Grass_Tall`, `Shore_Reeds` and `TreeLine_Spreading/Round/Tall`, with the prototype's amplitudes.
@@ -16,7 +16,7 @@ From the wind spike ([#157](../../investigations/wind-spike.md)), as the owner c
 |---|---|
 | Opening, grove, profile, papers, bird (progress 0 to 0.5) | all |
 | From the bird to where he lies down (0.5 to 0.5625) | fewer and fewer (smoothstep) |
-| From where he lies down (0.5625) through Katawaredoki, the constellations and the Horizon to the end | none: the mesh is not drawn |
+| From where he lies down (0.5625) through Katawaredoki, the constellations and the Horizon to the end (where, since #167, he stands again at the dawn) | none: the mesh is not drawn |
 | Paused, anywhere | none |
 
 "He lies down" is `characterState`: from halfway between the bird and Katawaredoki, Katawaredoki is the nearest view and his clip is `LyingDown`. The owner's words were that the petals are gone once he is lying. A first version ended the fade at Katawaredoki itself, and the travel frames then showed him already lying at 0.59 with about 10% of the petals still falling. The function is pure in the progress, so the petals behave the same both ways along the journey.
@@ -24,6 +24,8 @@ From the wind spike ([#157](../../investigations/wind-spike.md)), as the owner c
 ## Without the wind: today's frames, to the pixel
 
 **Reduced motion** (which pauses everything), the committed build against a build of `main` (a1adc39): 8 views (`arrival`, `grove`, `profile`, `wishes`, `companion`, `katawaredoki`, `constellations`, `horizon`) × 1440×900 and 390×844 gave **16 of 16 PNGs pixel-identical** (PIL difference, 0 pixels). In a later run, `phone-constellations` differed by 1 pixel at (208, 1144). Main alone does the same thing: in 11 captures of main, that pixel differed in 2. It is run-to-run noise of that view, not the wind.
+
+**After rebasing on `main` at 815a6f4** (the dawn of #167), the same 16 views were captured again against a build of that `main`. Two references of main were themselves outliers by 1 pixel (`desktop-constellations` and `phone-profile`). In four further captures of each case, main and the wind matched pixel for pixel every time (8 of 8 pairs). Petals on that build, scrolling down and back: drawn at 0.50 and 0.56, not drawn at 0.59, 0.70, 0.90 and 1 (the dawn, him standing), and drawn again at 0.56 and 0 on the way back, on both screens.
 
 Getting there needed one change from the prototype. With the swaying materials attached, the paused frames differed from main by 1 to 4 pixels at grove, profile, Katawaredoki and Horizon on desktop. The cause was the draw order, not the shader: guarding the displacement with `if (windStrength > 0.0)` left the same pixels. The material copies change three's sort among opaque objects, so ties in depth resolve differently. So the foliage draws its loaded materials whenever the strength is 0 and its copies only while the wind blows (`blow` in `Environment.tsx`), the same way `dusk.ts` swaps the sunset materials.
 
