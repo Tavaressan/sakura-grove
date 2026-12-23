@@ -7,7 +7,7 @@ import { drawnJourney } from "../camera/drawnJourney";
 import { WAYPOINTS, type Waypoint } from "../camera/waypoints";
 import { motionPaused } from "../runtime/motion";
 import { atTimeOfDay } from "./dusk";
-import { timeOfDay } from "./timeOfDay";
+import { skyTimeOfDay } from "./timeOfDay";
 
 // Where the wind blows, on the XZ plane: almost +X. Along the path that is ahead of him
 // and to his right, so it crosses the screen at the opening (camera behind him) and at
@@ -52,8 +52,8 @@ float gustAt(vec2 p) {
  * Advances the wind's clock, before anything reads it. Paused (Pause motion, or reduced
  * motion) the clock holds and the strength is 0: the papers, the grass and the crowns
  * hang at rest, as today, and a held view always draws the same frame. Playing, the
- * strength follows the time of day: a breeze in the afternoon, more present at the golden
- * hour, calm at night (docs/design/DESIGN_DIRECTION.md).
+ * strength follows the time of day the sky shows: a breeze in the afternoon, more present
+ * at the golden hour and at the dawn, calm at night (docs/design/DESIGN_DIRECTION.md).
  */
 export function advanceWind(delta: number, paused: boolean, time: number) {
   if (paused) {
@@ -67,7 +67,7 @@ export function advanceWind(delta: number, paused: boolean, time: number) {
 /** Runs the wind's clock before the frame callbacks that read it. */
 export function WindClock() {
   useFrame((_, delta) => {
-    advanceWind(delta, motionPaused(), timeOfDay(drawnJourney()));
+    advanceWind(delta, motionPaused(), skyTimeOfDay(drawnJourney()));
   }, -1);
   return null;
 }
