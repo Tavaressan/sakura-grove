@@ -1,0 +1,55 @@
+{
+  "url": "http://127.0.0.1:3177/yt.html",
+  "waitMs": 15000,
+  "requests": 20,
+  "bytes": 1216325,
+  "byHost": {
+    "127.0.0.1:3177": {
+      "n": 2,
+      "bytes": 1130
+    },
+    "www.youtube.com": {
+      "n": 9,
+      "bytes": 1141147
+    },
+    "fonts.gstatic.com": {
+      "n": 1,
+      "bytes": 40680
+    },
+    "googleads.g.doubleclick.net": {
+      "n": 1,
+      "bytes": 242
+    },
+    "static.doubleclick.net": {
+      "n": 1,
+      "bytes": 495
+    },
+    "www.google.com": {
+      "n": 1,
+      "bytes": 25476
+    },
+    "i.ytimg.com": {
+      "n": 1,
+      "bytes": 3178
+    },
+    "yt3.ggpht.com": {
+      "n": 1,
+      "bytes": 2934
+    },
+    "www.gstatic.com": {
+      "n": 1,
+      "bytes": 727
+    },
+    "jnn-pa.googleapis.com": {
+      "n": 2,
+      "bytes": 316
+    }
+  },
+  "cookies": [
+    {
+      "domain": ".claude.ai",
+      "name": "__cf_bm",
+      "expires": "2026-12-23"
+    }
+  ]
+}

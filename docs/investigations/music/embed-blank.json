@@ -1,0 +1,19 @@
+{
+  "url": "http://127.0.0.1:3177/blank.html",
+  "waitMs": 15000,
+  "requests": 2,
+  "bytes": 907,
+  "byHost": {
+    "127.0.0.1:3177": {
+      "n": 2,
+      "bytes": 907
+    }
+  },
+  "cookies": [
+    {
+      "domain": ".claude.ai",
+      "name": "__cf_bm",
+      "expires": "2026-12-23"
+    }
+  ]
+}
