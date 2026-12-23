@@ -1,0 +1,222 @@
+{
+ "desktop arrival": {
+  "main": {
+   "gpu_ms": [
+    5.306,
+    3.942,
+    4.015
+   ],
+   "draw_calls": [
+    51
+   ]
+  },
+  "wind": {
+   "gpu_ms": [
+    4.274,
+    3.935,
+    5.666
+   ],
+   "draw_calls": [
+    52
+   ]
+  }
+ },
+ "desktop profile": {
+  "main": {
+   "gpu_ms": [
+    4.132,
+    5.396,
+    4.35
+   ],
+   "draw_calls": [
+    47
+   ]
+  },
+  "wind": {
+   "gpu_ms": [
+    6.163,
+    4.292,
+    4.128
+   ],
+   "draw_calls": [
+    48
+   ]
+  }
+ },
+ "desktop wishes": {
+  "main": {
+   "gpu_ms": [
+    2.907,
+    3.194,
+    3.992
+   ],
+   "draw_calls": [
+    44
+   ]
+  },
+  "wind": {
+   "gpu_ms": [
+    2.886,
+    4.438,
+    3.162
+   ],
+   "draw_calls": [
+    45
+   ]
+  }
+ },
+ "desktop companion": {
+  "main": {
+   "gpu_ms": [
+    5.022,
+    3.113,
+    3.026
+   ],
+   "draw_calls": [
+    39
+   ]
+  },
+  "wind": {
+   "gpu_ms": [
+    3.27,
+    3.036,
+    3.939
+   ],
+   "draw_calls": [
+    40
+   ]
+  }
+ },
+ "desktop katawaredoki": {
+  "main": {
+   "gpu_ms": [
+    2.412,
+    3.447,
+    2.483
+   ],
+   "draw_calls": [
+    33
+   ]
+  },
+  "wind": {
+   "gpu_ms": [
+    3.074,
+    2.806,
+    2.348
+   ],
+   "draw_calls": [
+    33
+   ]
+  }
+ },
+ "phone arrival": {
+  "main": {
+   "gpu_ms": [
+    2.252,
+    2.251,
+    2.262
+   ],
+   "draw_calls": [
+    34
+   ]
+  },
+  "wind": {
+   "gpu_ms": [
+    2.421,
+    2.245,
+    2.488
+   ],
+   "draw_calls": [
+    35
+   ]
+  }
+ },
+ "phone profile": {
+  "main": {
+   "gpu_ms": [
+    2.316,
+    2.696,
+    2.337
+   ],
+   "draw_calls": [
+    27
+   ]
+  },
+  "wind": {
+   "gpu_ms": [
+    2.614,
+    2.422,
+    2.409
+   ],
+   "draw_calls": [
+    28
+   ]
+  }
+ },
+ "phone wishes": {
+  "main": {
+   "gpu_ms": [
+    1.702,
+    1.595,
+    1.762
+   ],
+   "draw_calls": [
+    30
+   ]
+  },
+  "wind": {
+   "gpu_ms": [
+    1.684,
+    1.676,
+    1.686
+   ],
+   "draw_calls": [
+    31
+   ]
+  }
+ },
+ "phone companion": {
+  "main": {
+   "gpu_ms": [
+    1.701,
+    1.476,
+    1.447
+   ],
+   "draw_calls": [
+    26
+   ]
+  },
+  "wind": {
+   "gpu_ms": [
+    1.533,
+    1.501,
+    1.55
+   ],
+   "draw_calls": [
+    27
+   ]
+  }
+ },
+ "phone katawaredoki": {
+  "main": {
+   "gpu_ms": [
+    0.975,
+    1.089,
+    0.945
+   ],
+   "draw_calls": [
+    21
+   ]
+  },
+  "wind": {
+   "gpu_ms": [
+    0.989,
+    0.98,
+    0.976
+   ],
+   "draw_calls": [
+    21
+   ]
+  }
+ }
+}
