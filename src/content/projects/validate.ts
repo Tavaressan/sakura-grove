@@ -75,6 +75,22 @@ export function validateProjects(projects: readonly Project[]): void {
       for (const id of f.evidence) check(id, `figure ${f.src}`);
     }
 
+    if (p.video) {
+      const v = p.video;
+      const dir = `/projects/${p.slug}/`;
+      if (!v.src.startsWith(dir) || !v.src.endsWith(".mp4")) {
+        fail(`${p.id}: video ${v.src} must be an mp4 under ${dir}`);
+      }
+      if (!v.poster.startsWith(dir) || !/\.(avif|webp)$/.test(v.poster)) {
+        fail(`${p.id}: video poster ${v.poster} must be an avif/webp under ${dir}`);
+      }
+      if (!(v.width > 0 && v.height > 0)) fail(`${p.id}: video ${v.src} size`);
+      if (v.description.trim() === "" || v.caption.trim() === "") {
+        fail(`${p.id}: video ${v.src} needs a description and a caption`);
+      }
+      for (const id of v.evidence) check(id, `video ${v.src}`);
+    }
+
     for (const { key } of CASE_STUDY_SECTIONS) {
       const section = p[key] as Section<Claim | { evidence: readonly string[] }>;
       if (section.status === "unknown") {

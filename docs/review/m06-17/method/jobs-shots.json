@@ -1,0 +1,379 @@
+[
+ {
+  "name": "desktop-arrival",
+  "vp": "desktop",
+  "hash": "arrival",
+  "steps": [
+   [
+    "note",
+    "closed",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "desktop-off-arrival"
+   ],
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "note",
+    "open",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "desktop-open-arrival"
+   ]
+  ]
+ },
+ {
+  "name": "desktop-night",
+  "vp": "desktop",
+  "hash": "constellations",
+  "steps": [
+   [
+    "eval",
+    "document.querySelector('.sound-button').focus()"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "eval",
+    "document.activeElement.blur()"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "note",
+    "closed",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "desktop-on-night"
+   ]
+  ]
+ },
+ {
+  "name": "phone-arrival",
+  "vp": "phone",
+  "hash": "arrival",
+  "steps": [
+   [
+    "note",
+    "closed",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "phone-off-arrival"
+   ],
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "note",
+    "open",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "phone-open-arrival"
+   ]
+  ]
+ },
+ {
+  "name": "phone-night",
+  "vp": "phone",
+  "hash": "constellations",
+  "steps": [
+   [
+    "eval",
+    "document.querySelector('.sound-button').focus()"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "eval",
+    "document.activeElement.blur()"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "note",
+    "closed",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "phone-on-night"
+   ]
+  ]
+ },
+ {
+  "name": "small-arrival",
+  "vp": "small",
+  "hash": "arrival",
+  "steps": [
+   [
+    "note",
+    "closed",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "small-off-arrival"
+   ],
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "note",
+    "open",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "small-open-arrival"
+   ]
+  ]
+ },
+ {
+  "name": "small-night",
+  "vp": "small",
+  "hash": "constellations",
+  "steps": [
+   [
+    "eval",
+    "document.querySelector('.sound-button').focus()"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "click",
+    ".sound-switch"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "eval",
+    "document.activeElement.blur()"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "note",
+    "closed",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "small-on-night"
+   ]
+  ]
+ },
+ {
+  "name": "keyboard",
+  "vp": "desktop",
+  "hash": "",
+  "steps": [
+   [
+    "key",
+    "Tab"
+   ],
+   [
+    "key",
+    "Tab"
+   ],
+   [
+    "key",
+    "Tab"
+   ],
+   [
+    "note",
+    "tab3",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "desktop-keyboard-focus"
+   ],
+   [
+    "key",
+    "Enter"
+   ],
+   [
+    "key",
+    "Tab"
+   ],
+   [
+    "key",
+    " "
+   ],
+   [
+    "key",
+    "Tab"
+   ],
+   [
+    "key",
+    "ArrowRight"
+   ],
+   [
+    "key",
+    "ArrowRight"
+   ],
+   [
+    "note",
+    "after",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "shot",
+    "desktop-keyboard-panel"
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "note",
+    "escape",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ]
+  ]
+ },
+ {
+  "name": "header-stays",
+  "vp": "phone",
+  "hash": "arrival",
+  "steps": [
+   [
+    "click",
+    ".sound-button"
+   ],
+   [
+    "eval",
+    "window.scrollBy(0, 400)"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "note",
+    "state",
+    "[document.documentElement.dataset.header ?? 'shown', getComputedStyle(document.querySelector('.site-header')).opacity]"
+   ],
+   [
+    "click",
+    "#hero-title"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "note",
+    "outside",
+    "document.querySelector('.sound-panel').hidden"
+   ]
+  ]
+ },
+ {
+  "name": "returning",
+  "vp": "desktop",
+  "hash": "arrival",
+  "storage": {
+   "on": true,
+   "ambience": 0.25,
+   "effects": 0.1,
+   "music": 0.8
+  },
+  "steps": [
+   [
+    "wait",
+    3000
+   ],
+   [
+    "note",
+    "state",
+    "(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.right), Math.round(b.bottom)]; }; return { panel: r('.sound-panel:not([hidden])'), heroTitle: r('#hero-title'), lede: r('.hero-copy .lede'), mark: r('.site-mark'), button: r('.sound-button'), menu: r('.site-menu summary'), ink: document.documentElement.dataset.headerInk ?? 'light', pressed: document.querySelector('.sound-switch').getAttribute('aria-pressed'), volumes: [...document.querySelectorAll('.sound-volume input')].map(i => i.value), active: document.activeElement?.className ?? '' }; })()"
+   ],
+   [
+    "note",
+    "audio",
+    "[typeof window.__ctx, performance.getEntriesByType('resource').filter(e => /\\/sound\\//.test(e.name)).length]"
+   ]
+  ]
+ }
+]

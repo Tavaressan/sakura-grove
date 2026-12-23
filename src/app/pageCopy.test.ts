@@ -22,7 +22,7 @@ test("the opening: the name, one line of work, the work and the résumé", () =>
   assert.match(hero, /<h1 id="hero-title">Vitor Tavares<\/h1>/);
   assert.match(
     hero.replaceAll('{"\\u00a0"}', " ").replace(/\s+/g, " "),
-    /I build backend services, connected devices and applied AI\. Software developer in São Paulo\./,
+    /I build backend services, connected devices and applied AI\. Software engineer in São Paulo\./,
   );
   assert.match(hero, /className="button" href="#wishes">\s*See the work\s*</);
   assert.match(hero, /href=\{RESUME\}>\s*Résumé \(PDF\)\s*</);
@@ -81,10 +81,10 @@ test("the Horizon: an invitation, two buttons, two links, the credit apart", () 
 });
 
 test("the link preview: title, description, a 1200×630 image, under the base path", () => {
-  assert.match(layout, /const TITLE = "Vitor Tavares · Software developer"/);
+  assert.match(layout, /const TITLE = "Vitor Tavares · Software engineer"/);
   assert.match(
     layout,
-    /const DESCRIPTION =\s*"I build backend services, connected devices and applied AI\. Software developer in São Paulo\."/,
+    /const DESCRIPTION =\s*"I build backend services, connected devices and applied AI\. Software engineer in São Paulo\."/,
   );
   assert.match(layout, /title: TITLE,\s*description: DESCRIPTION/);
   assert.match(layout, /metadataBase: new URL\(/);
