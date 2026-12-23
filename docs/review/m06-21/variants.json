@@ -1,0 +1,107 @@
+{
+ "today": {},
+ "tree4": {
+  "tree": [
+   4,
+   0
+  ]
+ },
+ "V1": {
+  "glb": "ume-v1-raw.glb",
+  "place": [
+   9.2,
+   -7.6,
+   1.6,
+   210
+  ],
+  "tree": [
+   4,
+   0
+  ],
+  "cam": "v1"
+ },
+ "V1p": {
+  "glb": "ume-v1p-raw.glb",
+  "place": [
+   9.2,
+   -7.6,
+   1.6,
+   210
+  ],
+  "tree": [
+   4,
+   0
+  ],
+  "cam": "night-a"
+ },
+ "V1t": {
+  "glb": "ume-v1t-raw.glb",
+  "place": [
+   8.8,
+   -6.8,
+   1.6,
+   260
+  ],
+  "tree": [
+   4,
+   0
+  ],
+  "cam": "night-a"
+ },
+ "V1q": {
+  "glb": "ume-v1q-raw.glb",
+  "place": [
+   9.2,
+   -7.6,
+   1.6,
+   210
+  ],
+  "tree": [
+   4,
+   0
+  ],
+  "cam": "night-a"
+ },
+ "V1r": {
+  "glb": "ume-v1r-raw.glb",
+  "place": [
+   9.2,
+   -7.6,
+   1.6,
+   210
+  ],
+  "tree": [
+   4,
+   0
+  ],
+  "cam": "night-a"
+ },
+ "V1qb": {
+  "glb": "ume-v1q-raw.glb",
+  "place": [
+   9.2,
+   -7.6,
+   1.6,
+   210
+  ],
+  "tree": [
+   4,
+   0
+  ],
+  "cam": "night-b"
+ },
+ "V1rb": {
+  "glb": "ume-v1r-raw.glb",
+  "place": [
+   9.2,
+   -7.6,
+   1.6,
+   210
+  ],
+  "tree": [
+   4,
+   0
+  ],
+  "cam": "night-b"
+ }
+}

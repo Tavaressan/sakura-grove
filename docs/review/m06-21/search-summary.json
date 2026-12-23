@@ -1,0 +1,213 @@
+{
+ "placements (header.ts, every 10th point, today's cameras)": {
+  "tried": 9360,
+  "grid": "x 8.0-10.4, z -9.0 to -6.2 every 0.2 m, scale 1.45 and 1.6, yaw every 15 degrees",
+  "suns clear and header clear": 116,
+  "best cover among them": 0.417,
+  "V1's place, every yaw: header points (desktop, phone, small)": {
+   "0": [
+    148,
+    183,
+    573
+   ],
+   "15": [
+    532,
+    30,
+    828
+   ],
+   "30": [
+    280,
+    0,
+    464
+   ],
+   "45": [
+    464,
+    0,
+    514
+   ],
+   "60": [
+    291,
+    0,
+    367
+   ],
+   "75": [
+    184,
+    0,
+    120
+   ],
+   "90": [
+    151,
+    0,
+    54
+   ],
+   "105": [
+    146,
+    0,
+    42
+   ],
+   "120": [
+    117,
+    0,
+    87
+   ],
+   "135": [
+    86,
+    0,
+    207
+   ],
+   "150": [
+    132,
+    0,
+    427
+   ],
+   "165": [
+    202,
+    108,
+    517
+   ],
+   "180": [
+    122,
+    46,
+    392
+   ],
+   "195": [
+    78,
+    535,
+    227
+   ],
+   "210": [
+    116,
+    367,
+    318
+   ],
+   "225": [
+    29,
+    0,
+    94
+   ],
+   "240": [
+    112,
+    0,
+    122
+   ],
+   "255": [
+    101,
+    0,
+    148
+   ],
+   "270": [
+    398,
+    38,
+    273
+   ],
+   "285": [
+    3,
+    17,
+    472
+   ],
+   "300": [
+    0,
+    82,
+    488
+   ],
+   "315": [
+    0,
+    149,
+    628
+   ],
+   "330": [
+    0,
+    78,
+    533
+   ],
+   "345": [
+    51,
+    92,
+    449
+   ]
+  }
+ },
+ "Katawaredoki camera, wide (header.ts, V1 in place)": {
+  "tried": 768,
+  "grid": "position +0 to +1.5 m in x, +0 or +0.4 m up, +0 to +1.2 m back; turned -2 to +12 degrees, pitched -3 to +1.5 degrees",
+  "header and suns clear": 3,
+  "and he whole on screen": 0,
+  "those": []
+ },
+ "Katawaredoki camera, narrow": {
+  "tried": 768,
+  "grid": "position +0 to +1.5 m in x, +0 or +0.4 m up, +0 to +1.2 m back; turned -2 to +12 degrees, pitched -3 to +1.5 degrees",
+  "header and suns clear": 105,
+  "and he whole on screen": 4,
+  "those": [
+   {
+    "narrow": {
+     "position": [
+      12.6,
+      3.5,
+      -1.0000000000000002
+     ],
+     "target": [
+      12.263,
+      5.312,
+      -12.918
+     ]
+    }
+   },
+   {
+    "narrow": {
+     "position": [
+      13.1,
+      3.5,
+      -1.0000000000000002
+     ],
+     "target": [
+      11.519,
+      5.312,
+      -12.818
+     ]
+    }
+   },
+   {
+    "narrow": {
+     "position": [
+      12.6,
+      3.5,
+      -1.0000000000000002
+     ],
+     "target": [
+      12.262,
+      4.999,
+      -12.962
+     ]
+    }
+   },
+   {
+    "narrow": {
+     "position": [
+      13.1,
+      3.5,
+      -1.0000000000000002
+     ],
+     "target": [
+      11.107,
+      5.312,
+      -12.755
+     ]
+    }
+   }
+  ]
+ },
+ "night round 1 (pruned tree, right-hand tree only)": {
+  "tried": 34560
+ },
+ "night round 2, finer": {
+  "tried": 26040
+ },
+ "night round 3, desktop, finer": {
+  "tried": 6048
+ },
+ "night round 4 (every tree of the grove, out of the canopies)": {
+  "tried": 39600
+ }
+}
