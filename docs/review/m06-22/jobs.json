@@ -1,0 +1,288 @@
+[
+ {
+  "name": "today-c-p-ui",
+  "site": "proto",
+  "query": "",
+  "vp": "phone",
+  "hash": "constellations",
+  "ui": true
+ },
+ {
+  "name": "today-c-p-txt",
+  "site": "proto",
+  "query": "",
+  "vp": "phone",
+  "hash": "constellations",
+  "textOff": true
+ },
+ {
+  "name": "today-c-p",
+  "site": "proto",
+  "query": "",
+  "vp": "phone",
+  "hash": "constellations"
+ },
+ {
+  "name": "today-c-s-ui",
+  "site": "proto",
+  "query": "",
+  "vp": "small",
+  "hash": "constellations",
+  "ui": true
+ },
+ {
+  "name": "today-c-s-txt",
+  "site": "proto",
+  "query": "",
+  "vp": "small",
+  "hash": "constellations",
+  "textOff": true
+ },
+ {
+  "name": "today-c-s",
+  "site": "proto",
+  "query": "",
+  "vp": "small",
+  "hash": "constellations"
+ },
+ {
+  "name": "C1-c-p-ui",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B8.7%2C2.61%2C-16.33%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations",
+  "ui": true
+ },
+ {
+  "name": "C1-c-p-txt",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B8.7%2C2.61%2C-16.33%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations",
+  "textOff": true
+ },
+ {
+  "name": "C1-c-p",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B8.7%2C2.61%2C-16.33%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations"
+ },
+ {
+  "name": "C1-c-s-ui",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B8.7%2C2.61%2C-16.33%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations",
+  "ui": true
+ },
+ {
+  "name": "C1-c-s-txt",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B8.7%2C2.61%2C-16.33%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations",
+  "textOff": true
+ },
+ {
+  "name": "C1-c-s",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B8.7%2C2.61%2C-16.33%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations"
+ },
+ {
+  "name": "C10-c-p",
+  "site": "proto",
+  "query": "camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B8.7%2C2.61%2C-16.33%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations"
+ },
+ {
+  "name": "C10-c-s",
+  "site": "proto",
+  "query": "camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B8.7%2C2.61%2C-16.33%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations"
+ },
+ {
+  "name": "C2-c-p-ui",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B13.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B6.6%2C3.05%2C-15.08%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations",
+  "ui": true
+ },
+ {
+  "name": "C2-c-p-txt",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B13.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B6.6%2C3.05%2C-15.08%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations",
+  "textOff": true
+ },
+ {
+  "name": "C2-c-p",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B13.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B6.6%2C3.05%2C-15.08%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations"
+ },
+ {
+  "name": "C2-c-s-ui",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B13.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B6.6%2C3.05%2C-15.08%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations",
+  "ui": true
+ },
+ {
+  "name": "C2-c-s-txt",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B13.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B6.6%2C3.05%2C-15.08%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations",
+  "textOff": true
+ },
+ {
+  "name": "C2-c-s",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B13.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B6.6%2C3.05%2C-15.08%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations"
+ },
+ {
+  "name": "C20-c-p",
+  "site": "proto",
+  "query": "camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B13.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B6.6%2C3.05%2C-15.08%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations"
+ },
+ {
+  "name": "C20-c-s",
+  "site": "proto",
+  "query": "camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B13.0%2C3.5%2C-4.0%5D%2C%22target%22%3A%5B6.6%2C3.05%2C-15.08%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A6.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations"
+ },
+ {
+  "name": "D-c-p-ui",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B15.0%2C5.5%2C2.0%5D%2C%22target%22%3A%5B13.89%2C5.95%2C-10.74%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A12.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations",
+  "ui": true
+ },
+ {
+  "name": "D-c-p-txt",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B15.0%2C5.5%2C2.0%5D%2C%22target%22%3A%5B13.89%2C5.95%2C-10.74%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A12.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations",
+  "textOff": true
+ },
+ {
+  "name": "D-c-p",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B15.0%2C5.5%2C2.0%5D%2C%22target%22%3A%5B13.89%2C5.95%2C-10.74%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A12.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations"
+ },
+ {
+  "name": "D-c-s-ui",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B15.0%2C5.5%2C2.0%5D%2C%22target%22%3A%5B13.89%2C5.95%2C-10.74%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A12.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations",
+  "ui": true
+ },
+ {
+  "name": "D-c-s-txt",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B15.0%2C5.5%2C2.0%5D%2C%22target%22%3A%5B13.89%2C5.95%2C-10.74%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A12.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations",
+  "textOff": true
+ },
+ {
+  "name": "D-c-s",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B15.0%2C5.5%2C2.0%5D%2C%22target%22%3A%5B13.89%2C5.95%2C-10.74%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A12.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations"
+ },
+ {
+  "name": "D0-c-p",
+  "site": "proto",
+  "query": "camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B15.0%2C5.5%2C2.0%5D%2C%22target%22%3A%5B13.89%2C5.95%2C-10.74%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A12.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations"
+ },
+ {
+  "name": "D0-c-s",
+  "site": "proto",
+  "query": "camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B15.0%2C5.5%2C2.0%5D%2C%22target%22%3A%5B13.89%2C5.95%2C-10.74%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A12.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations"
+ },
+ {
+  "name": "M-c-p-ui",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.75%2C3.5%2C-2.25%5D%2C%22target%22%3A%5B11.64%2C2.38%2C-14.95%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A4.0%2C%22leftNarrow%22%3A-7.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations",
+  "ui": true
+ },
+ {
+  "name": "M-c-p-txt",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.75%2C3.5%2C-2.25%5D%2C%22target%22%3A%5B11.64%2C2.38%2C-14.95%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A4.0%2C%22leftNarrow%22%3A-7.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations",
+  "textOff": true
+ },
+ {
+  "name": "M-c-p",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.75%2C3.5%2C-2.25%5D%2C%22target%22%3A%5B11.64%2C2.38%2C-14.95%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A4.0%2C%22leftNarrow%22%3A-7.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations"
+ },
+ {
+  "name": "M-c-s-ui",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.75%2C3.5%2C-2.25%5D%2C%22target%22%3A%5B11.64%2C2.38%2C-14.95%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A4.0%2C%22leftNarrow%22%3A-7.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations",
+  "ui": true
+ },
+ {
+  "name": "M-c-s-txt",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.75%2C3.5%2C-2.25%5D%2C%22target%22%3A%5B11.64%2C2.38%2C-14.95%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A4.0%2C%22leftNarrow%22%3A-7.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations",
+  "textOff": true
+ },
+ {
+  "name": "M-c-s",
+  "site": "proto",
+  "query": "ume=9.2,-7.6,1.6,210&umeglb=v1a&camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.75%2C3.5%2C-2.25%5D%2C%22target%22%3A%5B11.64%2C2.38%2C-14.95%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A4.0%2C%22leftNarrow%22%3A-7.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations"
+ },
+ {
+  "name": "M0-c-p",
+  "site": "proto",
+  "query": "camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.75%2C3.5%2C-2.25%5D%2C%22target%22%3A%5B11.64%2C2.38%2C-14.95%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A4.0%2C%22leftNarrow%22%3A-7.0%7D%7D",
+  "vp": "phone",
+  "hash": "constellations"
+ },
+ {
+  "name": "M0-c-s",
+  "site": "proto",
+  "query": "camj=%7B%22constellations%22%3A%7B%22position%22%3A%5B12.6%2C3.5%2C-4%5D%2C%22target%22%3A%5B9.52%2C2.24%2C-16.36%5D%2C%22narrow%22%3A%7B%22position%22%3A%5B12.75%2C3.5%2C-2.25%5D%2C%22target%22%3A%5B11.64%2C2.38%2C-14.95%5D%2C%22minHfov%22%3A52%7D%7D%2C%22horizon%22%3A%7B%22via%22%3A%5B14%2C3.8%2C-12%5D%2C%22targetVia%22%3A%5B2%2C2.4%2C-10%5D%7D%2C%22sky%22%3A%7B%22floorNarrow%22%3A4.0%2C%22leftNarrow%22%3A-7.0%7D%7D",
+  "vp": "small",
+  "hash": "constellations"
+ }
+]

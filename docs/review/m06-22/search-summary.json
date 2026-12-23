@@ -1,0 +1,241 @@
+{
+ "s1 (first pass, stopped part way, stars laid out for every pose)": {
+  "him above the card": 8079,
+  "him 130 px or longer": 332,
+  "star buttons under the crown among those": [
+   13,
+   31
+  ],
+  "names under the crown among those": [
+   2,
+   10
+  ],
+  "grid": "x 10 to 15, y 3.5, z -6 to 3, every 1 m; yaw -60 to 30 every 5, pitch -6 to 18 every 2, floor 6, 10, 14, 18"
+ },
+ "s3": {
+  "tried": 177840,
+  "him above the card": 36674,
+  "crown under 5% of the sky, stars laid out": 15437,
+  "crown on no star or name": 5360,
+  "longest him (phone px) among those": 61,
+  "close (him >= 100 px) among those": 0,
+  "grid": {
+   "pos": [
+    [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    [
+     3.5,
+     4.5,
+     5.5,
+     6.5
+    ],
+    [
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   ],
+   "yaw": [
+    -50,
+    -45,
+    -40,
+    -35,
+    -30,
+    -25,
+    -20,
+    -15,
+    -10,
+    -5,
+    0,
+    5,
+    10,
+    15,
+    20
+   ],
+   "pitch": [
+    -6,
+    -4,
+    -2,
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18
+   ],
+   "floor": [
+    6,
+    12,
+    18
+   ],
+   "minHfov": 52
+  }
+ },
+ "s4": {
+  "tried": 243000,
+  "him above the card": 21903,
+  "crown under 5% of the sky, stars laid out": 203,
+  "crown on no star or name": 0,
+  "longest him (phone px) among those": null,
+  "close (him >= 100 px) among those": 0,
+  "grid": {
+   "pos": [
+    [
+     11.0,
+     11.5,
+     12.0,
+     12.5,
+     13.0,
+     13.5,
+     14.0
+    ],
+    [
+     3.5,
+     4.0,
+     4.5
+    ],
+    [
+     -5.0,
+     -4.5,
+     -4.0,
+     -3.5,
+     -3.0,
+     -2.5,
+     -2.0
+    ]
+   ],
+   "yaw": [
+    -45,
+    -40,
+    -35,
+    -30,
+    -25,
+    -20,
+    -15,
+    -10,
+    -5,
+    0
+   ],
+   "pitch": [
+    -6,
+    -4,
+    -2,
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+   ],
+   "floor": [
+    6,
+    10
+   ],
+   "left": [
+    -10,
+    -7,
+    -4,
+    -1,
+    2,
+    5,
+    8,
+    11,
+    14,
+    17
+   ],
+   "minHfov": 52
+  }
+ },
+ "s5": {
+  "tried": 127575,
+  "him above the card": 44568,
+  "crown under 5% of the sky, stars laid out": 9548,
+  "crown on no star or name": 5,
+  "longest him (phone px) among those": 79,
+  "close (him >= 100 px) among those": 0,
+  "grid": {
+   "pos": [
+    [
+     12.5,
+     12.75,
+     13.0,
+     13.25,
+     13.5,
+     13.75,
+     14.0
+    ],
+    [
+     3.5,
+     3.75,
+     4.0
+    ],
+    [
+     -3.0,
+     -2.75,
+     -2.5,
+     -2.25,
+     -2.0
+    ]
+   ],
+   "yaw": [
+    -20.0,
+    -17.5,
+    -15.0,
+    -12.5,
+    -10.0,
+    -7.5,
+    -5.0,
+    -2.5,
+    0.0
+   ],
+   "pitch": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    0
+   ],
+   "floor": [
+    4,
+    6,
+    8
+   ],
+   "left": [
+    -12,
+    -11,
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4
+   ],
+   "minHfov": 52
+  }
+ }
+}
