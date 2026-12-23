@@ -37,10 +37,11 @@ WAYPOINTS = [
          narrow=dict(position=[5.209, 2.385, -3.398], target=[5.576, 2.364, -4.329])),
     dict(id="katawaredoki", at=M03_SHARE + scrolled(140), hold=scrolled(40), position=[11.7, 3.15, -2.7], via=[5, 5, 4], target=[10.9, 4.0, -14], fov=46, minHfov=44,
          narrow=dict(position=[11.6, 3.1, -2.2], target=[9.6, 4.6, -14], fov=62)),
-    dict(id="constellations", at=scrolled(980), hold=0, position=[12.6, 3.9, -1.2], target=[9.6, 2.6, -14], fov=56, minHfov=40,
-         narrow=dict(target=[9.6, 5.1, -14], minHfov=52)),
-    dict(id="horizon", at=1, hold=0, position=[10.72, 3.6, -10.06], via=[4.75, 4, -10.5], target=[11.23, 3.7, -7.33], targetVia=[22, 2.4, -10],
-         fov=32, minHfov=30, narrow=dict(position=[10.9, 3.45, -10.2], target=[10.62, 2.9, -7.5], fov=50, minHfov=24)),
+    dict(id="constellations", at=scrolled(980), hold=0, position=[12.6, 3.5, -4], target=[9.52, 2.24, -16.36], fov=56, minHfov=40,
+         narrow=dict(position=[15, 5.5, 2], target=[13.89, 5.95, -10.74], minHfov=52)),
+    dict(id="horizon", at=1, hold=0, position=[10.72, 3.6, -10.06], via=[14, 3.8, -12], target=[11.23, 3.7, -7.33], targetVia=[2, 2.4, -10],
+         fov=32, minHfov=30, narrow=dict(position=[10.9, 3.45, -10.2], via=[24, 4, -2], target=[10.62, 2.9, -7.5], targetVia=[-1, 2.4, -2],
+                                         fov=50, minHfov=24)),
 ]
 
 
