@@ -1,0 +1,45 @@
+{
+  "url": "http://127.0.0.1:3177/spotify.html",
+  "waitMs": 15000,
+  "requests": 38,
+  "bytes": 806092,
+  "byHost": {
+    "127.0.0.1:3177": {
+      "n": 2,
+      "bytes": 1143
+    },
+    "open.spotify.com": {
+      "n": 1,
+      "bytes": 0
+    },
+    "embed-cdn.spotifycdn.com": {
+      "n": 21,
+      "bytes": 695793
+    },
+    "image-cdn-ak.spotifycdn.com": {
+      "n": 1,
+      "bytes": 15315
+    },
+    "encore.scdn.co": {
+      "n": 2,
+      "bytes": 92563
+    },
+    "": {
+      "n": 1,
+      "bytes": 0
+    },
+    "o22381.ingest.us.sentry.io": {
+      "n": 3,
+      "bytes": 534
+    },
+    "apresolve.spotify.com": {
+      "n": 2,
+      "bytes": 512
+    },
+    "gue1-spclient.spotify.com": {
+      "n": 5,
+      "bytes": 232
+    }
+  },
+  "cookies": []
+}

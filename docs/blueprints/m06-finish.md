@@ -85,7 +85,7 @@ M06.0 goes first. M06.1, M06.2 and M06.3 run in parallel; M06.4 and M06.5 come l
 
 ## Open questions
 
-- The music's exact title and version ("Mr. Ward's" read as "Mr. Lawrence"; the three-piano version to be confirmed).
+- The music's exact title and version ("Mr. Ward's" read as "Mr. Lawrence"; the three-piano version to be confirmed). The [music study](../investigations/music.md) (#177) confirms the piece in JASRAC's database and finds no recording titled "3 Piano Version"; the best match is the 1996 *Version for Piano Trio*, pending the owner's link.
 - Which folders hold the new media.
 
 ## Derived items
