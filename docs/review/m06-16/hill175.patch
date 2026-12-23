@@ -1,0 +1,328 @@
+diff --git i/src/components/experience/camera/waypoints.ts w/src/components/experience/camera/waypoints.ts
+index 9a38367..c0a1a47 100644
+--- i/src/components/experience/camera/waypoints.ts
++++ w/src/components/experience/camera/waypoints.ts
+@@ -1,5 +1,6 @@
+ import type { Vector3Tuple } from "three";
+ import { CHARACTER_FACING_Y, CHARACTER_POSITION } from "../scene/layout";
++import { withCam } from "../hill175";
+ 
+ /**
+  * A point of interest on the journey. The camera arrives at `at` and rests
+@@ -67,7 +68,7 @@ const M03_SHARE = scrolled(560);
+ 
+ // He stands facing the sakura. The journey opens behind him, sharing his view of
+ // the tree, and comes around his right side to the profile.
+-export const WAYPOINTS: readonly Waypoint[] = [
++export const WAYPOINTS: readonly Waypoint[] = withCam<Waypoint>([
+   {
+     id: "arrival",
+     at: 0,
+@@ -193,7 +194,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
+       minHfov: 24,
+     },
+   },
+-];
++]);
+ 
+ /** Width / height below which the hero copy and the character cannot sit side by side. */
+ export const NARROW_ASPECT = 1.4;
+diff --git i/src/components/experience/hill175.ts w/src/components/experience/hill175.ts
+new file mode 100644
+index 0000000..e43d4b4
+--- /dev/null
++++ w/src/components/experience/hill175.ts
+@@ -0,0 +1,94 @@
++// Issue #175 (amostra, não vai para a main): a ameixeira maior sob ele, a câmera da noite (e de
++// Katawaredoki) mais perto ou virada, e a árvore da direita movida. Sem parâmetros a página é a de hoje.
++//   ?ume=x,z,escala,giro   onde fica a ameixeira (giro em graus, de +Z para +X), como no #169
++//   ?umeglb=nome           qual GLB de public/models/environment/ume-<nome>.glb
++//   ?tree=x,z,dx,dz        a árvore cujo tronco está mais perto de (x, z), movida (dx, dz) metros
++//   ?tree=x,z,hide         a mesma, escondida (para medir o que ela cobre)
++//   ?cam=nome              câmeras e céu de CAMS abaixo
++import type { Vector3Tuple } from "three";
++
++type Pose = {
++  position?: Vector3Tuple;
++  /** Só a viagem até a vista: a curva da posição e a do alvo (waypoints.ts). */
++  via?: Vector3Tuple;
++  targetVia?: Vector3Tuple;
++  target?: Vector3Tuple;
++  fov?: number;
++  minHfov?: number;
++  narrow?: { position?: Vector3Tuple; target?: Vector3Tuple; fov?: number; minHfov?: number };
++};
++
++export type HillCam = {
++  katawaredoki?: Pose;
++  constellations?: Pose;
++  /** Só `via`/`targetVia`: a viagem da noite à alvorada, sem mudar a vista da alvorada. */
++  horizon?: Pick<Pose, "via" | "targetVia">;
++  /** O céu das estrelas (scene/starPlaces.ts): graus sobre o horizonte e para os lados. */
++  sky?: { floor?: number; floorNarrow?: number; side?: number; sideNarrow?: number };
++};
++
++// As câmeras das amostras (docs/review/m06-16/REVIEW.md). Katawaredoki e a vista da alvorada ficam as de hoje.
++const PHONE_BACK = {
++  // Nas telas em pé, a câmera recua 4,7 m e sobe 0,7 m, e o céu começa a 18° (hoje 6°): a copa fica abaixo.
++  narrow: { position: [12.6, 4.6, 3.5], target: [7.24, 6.38, -7.99], minHfov: 52 },
++} satisfies Pose;
++// A ameixeira à esquerda dele fica no caminho de hoje da noite à alvorada (que passa pela esquerda dele): a viagem
++// passa pela direita, entre ele e a árvore da direita movida. A vista da alvorada não muda.
++const AROUND_HIS_RIGHT = { via: [15, 3.8, -11], targetVia: [2, 2.4, -10] } satisfies Pose;
++export const CAMS: Readonly<Record<string, HillCam>> = {
++  // 1: a ameixeira grande à esquerda dele; a câmera da noite 2 m mais perto e 0,5 m mais baixa, virada 3° à
++  // direita e 2,4° mais para baixo.
++  v1: {
++    constellations: { position: [12.6, 3.4, -3.2], target: [10.4, 1.62, -15.68], ...PHONE_BACK },
++    horizon: AROUND_HIS_RIGHT,
++    sky: { floorNarrow: 18 },
++  },
++  // 2: a ameixeira grande à direita dele; a câmera da noite 1,4 m mais perto, 1 m à esquerda e 0,5 m mais baixa,
++  // virada 12° à esquerda e 2,4° mais para baixo. Nas telas em pé, 3,2 m para trás, 1,5 m mais alta, e o céu a
++  // partir de 14°.
++  v2: {
++    constellations: {
++      position: [11.6, 3.4, -2.2],
++      target: [6.24, 1.62, -13.69],
++      narrow: { position: [11.6, 5.4, 2], target: [9.38, 6.29, -10.57], minHfov: 52 },
++    },
++    sky: { floorNarrow: 14 },
++  },
++  // 3: a ameixeira de 1, a câmera da noite no lugar de hoje, só virada 23° à direita (e 2,4° mais para baixo).
++  v3: {
++    constellations: { target: [14.8, 2.12, -13.68], ...PHONE_BACK },
++    horizon: AROUND_HIS_RIGHT,
++    sky: { floorNarrow: 18 },
++  },
++};
++
++const params =
++  typeof window === "undefined"
++    ? new URLSearchParams()
++    : new URLSearchParams(window.location.search);
++
++const numbers = (name: string) => params.get(name)?.split(",").map(Number) ?? null;
++
++export type UmePlace = { x: number; z: number; scale: number; yaw: number };
++const ume = numbers("ume");
++export const UME: UmePlace | null = ume
++  ? { x: ume[0], z: ume[1], scale: ume[2] ?? 1, yaw: ume[3] ?? 0 }
++  : null;
++export const UME_GLB = params.get("umeglb") ?? "v0";
++
++export type TreeMove = { x: number; z: number; dx: number; dz: number; hide: boolean };
++const tree = params.get("tree")?.split(",") ?? null;
++export const TREE: TreeMove | null = tree
++  ? { x: +tree[0], z: +tree[1], dx: +tree[2] || 0, dz: +tree[3] || 0, hide: tree[2] === "hide" }
++  : null;
++
++export const CAM: HillCam | null = CAMS[params.get("cam") ?? ""] ?? null;
++
++/** Os waypoints com as poses de `cam`. */
++export function withCam<W extends { id: string; narrow?: object }>(waypoints: W[], cam: HillCam | null = CAM): W[] {
++  if (!cam) return waypoints;
++  return waypoints.map((w) => {
++    const pose: Pose | undefined = cam[w.id as "katawaredoki" | "constellations" | "horizon"];
++    return pose ? { ...w, ...pose, narrow: { ...w.narrow, ...pose.narrow } } : w;
++  });
++}
+diff --git i/src/components/experience/scene/Environment.tsx w/src/components/experience/scene/Environment.tsx
+index c8be12a..b2c9080 100644
+--- i/src/components/experience/scene/Environment.tsx
++++ w/src/components/experience/scene/Environment.tsx
+@@ -12,6 +12,7 @@ import type { QualityProfile } from "../runtime/quality";
+ import { ENVIRONMENT_MODEL_URL } from "./layout";
+ import { ModelLoader } from "./ModelLoader";
+ import { useDusk } from "./dusk";
++import { moveTree } from "./moveTree";
+ import { thinInstances } from "./thinInstances";
+ import { GUST_GLSL, WIND } from "./wind";
+ 
+@@ -112,6 +113,7 @@ export function Environment({
+       // The sky and the hills are painted with their own distance haze.
+       if (node.material instanceof MeshBasicMaterial) node.material.fog = false;
+     });
++    moveTree(scene);
+     onLoaded();
+     const thinned = thinInstances(scene, quality.environment);
+     const swaying = windyFoliage(scene);
+diff --git i/src/components/experience/scene/SakuraGroveScene.tsx w/src/components/experience/scene/SakuraGroveScene.tsx
+index f011822..e29d1bb 100644
+--- i/src/components/experience/scene/SakuraGroveScene.tsx
++++ w/src/components/experience/scene/SakuraGroveScene.tsx
+@@ -11,6 +11,8 @@ import { Petals } from "./Petals";
+ import { Stars } from "./Stars";
+ import { Tanabata } from "./Tanabata";
+ import { WindClock } from "./wind";
++import { Ume } from "./Ume";
++import { UME } from "../hill175";
+ 
+ type Props = {
+   /** Slugs of the projects that hang as papers, in order. */
+@@ -56,6 +58,11 @@ export function SakuraGroveScene({
+         {/* Under the night sky, which the environment draws. */}
+         <Stars constellations={constellations} quality={quality} />
+       </ModelBoundary>
++      {UME && (
++        <ModelBoundary name="Ume">
++          <Ume />
++        </ModelBoundary>
++      )}
+       <ModelBoundary name="Character" onError={onCharacter}>
+         <Character onLoaded={onCharacter} />
+       </ModelBoundary>
+diff --git i/src/components/experience/scene/Ume.tsx w/src/components/experience/scene/Ume.tsx
+new file mode 100644
+index 0000000..6938ae7
+--- /dev/null
++++ w/src/components/experience/scene/Ume.tsx
+@@ -0,0 +1,28 @@
++// Issue #175 (amostra): a ameixeira de flores brancas, de docs/review/m06-13/build_ume_white.py, como o
++// Ume.tsx do #169. Só aparece com ?ume na URL; posta no chão por um raio até Terrain_Ground.
++import { useLoader } from "@react-three/fiber";
++import { useMemo } from "react";
++import { Mesh, Raycaster, Vector3 } from "three";
++import { UME, UME_GLB } from "../hill175";
++import { ENVIRONMENT_MODEL_URL } from "./layout";
++import { ModelLoader } from "./ModelLoader";
++
++const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
++
++export function Ume() {
++  const { scene: environment } = useLoader(ModelLoader, ENVIRONMENT_MODEL_URL);
++  const { scene } = useLoader(ModelLoader, `${BASE_PATH}/models/environment/ume-${UME_GLB}.glb`);
++  const tree = useMemo(() => {
++    const ground = environment.getObjectByName("Terrain_Ground");
++    environment.updateMatrixWorld(true);
++    const { x, z, scale, yaw } = UME!;
++    const ray = new Raycaster(new Vector3(x, 50, z), new Vector3(0, -1, 0));
++    const hit = ground instanceof Mesh ? ray.intersectObject(ground)[0] : undefined;
++    const t = scene.clone(true);
++    t.position.set(x, (hit?.point.y ?? 0) - 0.05, z);
++    t.scale.setScalar(scale);
++    t.rotation.y = (yaw * Math.PI) / 180;
++    return t;
++  }, [environment, scene]);
++  return <primitive object={tree} dispose={null} />;
++}
+diff --git i/src/components/experience/scene/moveTree.ts w/src/components/experience/scene/moveTree.ts
+new file mode 100644
+index 0000000..cbbcbd8
+--- /dev/null
++++ w/src/components/experience/scene/moveTree.ts
+@@ -0,0 +1,73 @@
++// Issue #175 (amostra): move ou esconde uma das árvores perto do morro (?tree na URL, hill175.ts).
++// O tronco é a instância de `wood` mais perto de (x, z); a copa são as instâncias de `crown` cujo
++// tronco mais perto é ele. Re-assenta no chão por um raio até Terrain_Ground.
++import { InstancedMesh, Matrix4, Mesh, Raycaster, Vector3, type Object3D } from "three";
++import { TREE } from "../hill175";
++
++const KINDS = [
++  // As árvores abertas (OPEN_TREES) e a de cima à esquerda (OVERHANG), que divide as folhas com elas.
++  { wood: "Trees_Open_Wood", crown: "Trees_Near_Leaves", extra: [[-7.4, -7.0]] },
++  // As sakuras pequenas (SMALL_SAKURAS).
++  { wood: "Sakura_Grove_Wood", crown: "Sakura_Grove_Blossoms", extra: [] },
++] as const;
++
++const m = new Matrix4();
++const p = new Vector3();
++
++export function moveTree(scene: Object3D) {
++  if (!TREE || scene.userData.hill175) return;
++  scene.userData.hill175 = true;
++  scene.updateMatrixWorld(true);
++  const ground = scene.getObjectByName("Terrain_Ground");
++  const heightAt = (x: number, z: number) => {
++    const ray = new Raycaster(new Vector3(x, 50, z), new Vector3(0, -1, 0));
++    return ground instanceof Mesh ? (ray.intersectObject(ground)[0]?.point.y ?? 0) : 0;
++  };
++  // A árvore mais perto de (x, z), entre todas as de KINDS.
++  let best: { kind: (typeof KINDS)[number]; trunks: [number, number][]; index: number; d: number } | null = null;
++  for (const kind of KINDS) {
++    const wood = scene.getObjectByName(kind.wood);
++    if (!(wood instanceof InstancedMesh)) continue;
++    const trunks: [number, number][] = [];
++    for (let i = 0; i < wood.count; i++) {
++      wood.getMatrixAt(i, m);
++      p.setFromMatrixPosition(m).applyMatrix4(wood.matrixWorld);
++      trunks.push([p.x, p.z]);
++      const d = Math.hypot(p.x - TREE.x, p.z - TREE.z);
++      if (!best || d < best.d) best = { kind, trunks, index: i, d };
++    }
++  }
++  if (!best) return;
++  const { kind, trunks, index } = best;
++  const all = [...trunks, ...kind.extra];
++  const [x0, z0] = trunks[index];
++  const dy = heightAt(x0 + TREE.dx, z0 + TREE.dz) - heightAt(x0, z0);
++  const hide = TREE.hide;
++  const moved = new Matrix4().makeTranslation(TREE.dx, dy, TREE.dz);
++  const hidden = new Matrix4().makeScale(0, 0, 0);
++  const edit = (mesh: InstancedMesh, i: number) => {
++    mesh.getMatrixAt(i, m);
++    // A translação está no espaço do nó; os nós do GLB não giram nem escalam (só se movem).
++    mesh.setMatrixAt(i, hide ? hidden : m.premultiply(moved));
++  };
++  const wood = scene.getObjectByName(kind.wood) as InstancedMesh;
++  edit(wood, index);
++  const crown = scene.getObjectByName(kind.crown);
++  if (crown instanceof InstancedMesh) {
++    for (let i = 0; i < crown.count; i++) {
++      crown.getMatrixAt(i, m);
++      p.setFromMatrixPosition(m).applyMatrix4(crown.matrixWorld);
++      let near = 0;
++      all.forEach(([x, z], k) => {
++        if (Math.hypot(p.x - x, p.z - z) < Math.hypot(p.x - all[near][0], p.z - all[near][1])) near = k;
++      });
++      if (near === index) edit(crown, i);
++    }
++    crown.instanceMatrix.needsUpdate = true;
++    crown.computeBoundingBox();
++    crown.computeBoundingSphere();
++  }
++  wood.instanceMatrix.needsUpdate = true;
++  wood.computeBoundingBox();
++  wood.computeBoundingSphere();
++}
+diff --git i/src/components/experience/scene/starPlaces.ts w/src/components/experience/scene/starPlaces.ts
+index e178684..af95eb7 100644
+--- i/src/components/experience/scene/starPlaces.ts
++++ w/src/components/experience/scene/starPlaces.ts
+@@ -11,14 +11,19 @@ import {
+   type SkyDomain,
+   type SkyLayout,
+ } from "../constellations/skyLayout";
++import { CAM } from "../hill175";
+ 
+ /** Degrees above the horizon where the open sky starts, over the far trees and hills. */
+-export const SKY_FLOOR = 6;
++export const SKY_FLOOR = CAM?.sky?.floor ?? 6;
++/** Issue #175 (amostra): o piso do céu numa tela em pé, se a câmera da amostra o muda. */
++const skyFloor = (width: number, height: number) =>
++  width < height ? (CAM?.sky?.floorNarrow ?? SKY_FLOOR) : SKY_FLOOR;
+ /**
+  * Degrees to either side of the view where the near trees leave the sky open. An
+  * upright screen is narrow: its stars need all of it but the corners.
+  */
+-const skySide = (width: number, height: number) => (width < height ? 22 : 18);
++const skySide = (width: number, height: number) =>
++  width < height ? (CAM?.sky?.sideNarrow ?? 22) : (CAM?.sky?.side ?? 18);
+ /** Room kept from the screen edges and the menu, px. */
+ const MARGIN = 8;
+ /** The stars lie on a sphere around the camera, beyond the hills and inside the sky (230 m). */
+@@ -85,11 +90,12 @@ export function skyRect(
+   const side = skySide(width, height);
+   const top = Math.max(headerBottom, 0) + MARGIN;
+   let bottom = height - MARGIN;
++  const floor = skyFloor(width, height);
+   for (let at = -side; at <= side; at += side / 4)
+-    bottom = Math.min(bottom, onScreen(view, width, height, at, SKY_FLOOR).y);
++    bottom = Math.min(bottom, onScreen(view, width, height, at, floor).y);
+   let left = MARGIN;
+   let right = width - MARGIN;
+-  for (let up = SKY_FLOOR; up < 85; up += 1) {
++  for (let up = floor; up < 85; up += 1) {
+     const l = onScreen(view, width, height, -side, up);
+     const r = onScreen(view, width, height, side, up);
+     if (l.y >= top && l.y <= bottom) left = Math.max(left, l.x);

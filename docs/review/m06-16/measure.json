@@ -1,0 +1,1230 @@
+{
+ "today": {
+  "desktop tree": {
+   "kSun": 323,
+   "cSky": 369,
+   "cFits": 1,
+   "cStars": 8,
+   "cNames": 3,
+   "cHit": 277,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 7,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.55,
+    "svh": 1120
+   }
+  },
+  "desktop suns": {
+   "katawaredoki": [
+    625,
+    433
+   ],
+   "horizon": [
+    1216,
+    377
+   ]
+  },
+  "desktop stars fit": true,
+  "phone tree": {
+   "kSun": 145,
+   "cSky": 1299,
+   "cFits": 1,
+   "cStars": 8,
+   "cNames": 2,
+   "cHit": 959,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 7.48,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7.48,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.59,
+    "svh": 1120
+   }
+  },
+  "phone suns": {
+   "katawaredoki": [
+    199,
+    438
+   ],
+   "horizon": [
+    213,
+    163
+   ]
+  },
+  "phone stars fit": true,
+  "small tree": {
+   "kSun": 134,
+   "cSky": 1377,
+   "cFits": 1,
+   "cStars": 10,
+   "cNames": 2,
+   "cHit": 1117,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 7.48,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7.48,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.59,
+    "svh": 1120
+   }
+  },
+  "small suns": {
+   "katawaredoki": [
+    183,
+    335
+   ],
+   "horizon": [
+    193,
+    124
+   ]
+  },
+  "small stars fit": true
+ },
+ "tree4": {
+  "desktop tree": {
+   "kSun": 666,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.23,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.23,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 5.24,
+    "svh": 1120
+   }
+  },
+  "desktop suns": {
+   "katawaredoki": [
+    625,
+    433
+   ],
+   "horizon": [
+    1216,
+    377
+   ]
+  },
+  "desktop stars fit": true,
+  "phone tree": {
+   "kSun": 9999,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.69,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.69,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 5.15,
+    "svh": 1120
+   }
+  },
+  "phone suns": {
+   "katawaredoki": [
+    199,
+    438
+   ],
+   "horizon": [
+    213,
+    163
+   ]
+  },
+  "phone stars fit": true,
+  "small tree": {
+   "kSun": 9999,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.69,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.69,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 5.15,
+    "svh": 1120
+   }
+  },
+  "small suns": {
+   "katawaredoki": [
+    183,
+    335
+   ],
+   "horizon": [
+    193,
+    124
+   ]
+  },
+  "small stars fit": true
+ },
+ "V1": {
+  "over": 0.254,
+  "cover": 0.882,
+  "crownTop": 6.01,
+  "points": 160568,
+  "desktop ume": {
+   "kSun": 233,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 96,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 2.72,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 2.63,
+    "svh": 872.6
+   },
+   "to horizon": {
+    "metres": 2.33,
+    "svh": 1030.8
+   }
+  },
+  "desktop tree": {
+   "kSun": 666,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.23,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7.29,
+    "svh": 980
+   },
+   "to horizon": {
+    "metres": 3.29,
+    "svh": 1051.7
+   }
+  },
+  "desktop suns": {
+   "katawaredoki": [
+    625,
+    433
+   ],
+   "horizon": [
+    1216,
+    377
+   ]
+  },
+  "desktop stars fit": true,
+  "phone ume": {
+   "kSun": 85,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 100,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 3.06,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 3.06,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.27,
+    "svh": 1046.8
+   }
+  },
+  "phone tree": {
+   "kSun": 9999,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.69,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.69,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 3.46,
+    "svh": 1056.9
+   }
+  },
+  "phone suns": {
+   "katawaredoki": [
+    199,
+    438
+   ],
+   "horizon": [
+    213,
+    163
+   ]
+  },
+  "phone stars fit": true,
+  "small ume": {
+   "kSun": 78,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 76,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 3.06,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 3.06,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.27,
+    "svh": 1046.8
+   }
+  },
+  "small tree": {
+   "kSun": 9999,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.69,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.69,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 3.46,
+    "svh": 1056.9
+   }
+  },
+  "small suns": {
+   "katawaredoki": [
+    183,
+    335
+   ],
+   "horizon": [
+    193,
+    124
+   ]
+  },
+  "small stars fit": true
+ },
+ "V2": {
+  "over": 0.141,
+  "cover": 0.563,
+  "crownTop": 6.01,
+  "points": 139904,
+  "desktop ume": {
+   "kSun": 70,
+   "cSky": 4,
+   "cFits": 1,
+   "cStars": 1,
+   "cNames": 1,
+   "cHit": 4,
+   "hSun": 254,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 1.53,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 1.53,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 1.57,
+    "svh": 1026.6
+   }
+  },
+  "desktop tree": {
+   "kSun": 666,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.23,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.23,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 5.24,
+    "svh": 1120
+   }
+  },
+  "desktop suns": {
+   "katawaredoki": [
+    625,
+    433
+   ],
+   "horizon": [
+    1216,
+    377
+   ]
+  },
+  "desktop stars fit": true,
+  "phone ume": {
+   "kSun": 47,
+   "cSky": 527,
+   "cFits": 1,
+   "cStars": 2,
+   "cNames": 2,
+   "cHit": 1768,
+   "hSun": 166,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 1.97,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 1.97,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 0.39,
+    "svh": 1036.3
+   }
+  },
+  "phone tree": {
+   "kSun": 9999,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.69,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.69,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 5.15,
+    "svh": 1120
+   }
+  },
+  "phone suns": {
+   "katawaredoki": [
+    199,
+    438
+   ],
+   "horizon": [
+    213,
+    163
+   ]
+  },
+  "phone stars fit": true,
+  "small ume": {
+   "kSun": 44,
+   "cSky": 527,
+   "cFits": 1,
+   "cStars": 2,
+   "cNames": 0,
+   "cHit": 141,
+   "hSun": 126,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 1.97,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 1.97,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 0.39,
+    "svh": 1036.3
+   }
+  },
+  "small tree": {
+   "kSun": 9999,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.69,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.69,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 5.15,
+    "svh": 1120
+   }
+  },
+  "small suns": {
+   "katawaredoki": [
+    183,
+    335
+   ],
+   "horizon": [
+    193,
+    124
+   ]
+  },
+  "small stars fit": true
+ },
+ "V3": {
+  "over": 0.254,
+  "cover": 0.882,
+  "crownTop": 6.01,
+  "points": 160568,
+  "desktop ume": {
+   "kSun": 233,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 96,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 2.72,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 2.72,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.32,
+    "svh": 1038.5
+   }
+  },
+  "desktop tree": {
+   "kSun": 9999,
+   "cSky": 20,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.86,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.86,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 4.8,
+    "svh": 1048.7
+   }
+  },
+  "desktop suns": {
+   "katawaredoki": [
+    625,
+    433
+   ],
+   "horizon": [
+    1216,
+    377
+   ]
+  },
+  "desktop stars fit": true,
+  "phone ume": {
+   "kSun": 85,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 100,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 3.06,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 3.06,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.27,
+    "svh": 1046.8
+   }
+  },
+  "phone tree": {
+   "kSun": 9999,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 9.26,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 9.26,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 4.9,
+    "svh": 1052.4
+   }
+  },
+  "phone suns": {
+   "katawaredoki": [
+    199,
+    438
+   ],
+   "horizon": [
+    213,
+    163
+   ]
+  },
+  "phone stars fit": true,
+  "small ume": {
+   "kSun": 78,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 76,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 3.06,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 3.06,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.27,
+    "svh": 1046.8
+   }
+  },
+  "small tree": {
+   "kSun": 9999,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 9.26,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 9.26,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 4.9,
+    "svh": 1052.4
+   }
+  },
+  "small suns": {
+   "katawaredoki": [
+    183,
+    335
+   ],
+   "horizon": [
+    193,
+    124
+   ]
+  },
+  "small stars fit": true
+ },
+ "V1s": {
+  "over": 0.211,
+  "cover": 0.764,
+  "crownTop": 5.98,
+  "points": 92084,
+  "desktop ume": {
+   "kSun": 233,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 96,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 2.73,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 2.67,
+    "svh": 873.5
+   },
+   "to horizon": {
+    "metres": 2.35,
+    "svh": 1120
+   }
+  },
+  "desktop tree": {
+   "kSun": 666,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.23,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7.29,
+    "svh": 980
+   },
+   "to horizon": {
+    "metres": 3.29,
+    "svh": 1051.7
+   }
+  },
+  "desktop suns": {
+   "katawaredoki": [
+    625,
+    433
+   ],
+   "horizon": [
+    1216,
+    377
+   ]
+  },
+  "desktop stars fit": true,
+  "phone ume": {
+   "kSun": 85,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 100,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 3.08,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 3.08,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.31,
+    "svh": 1046.8
+   }
+  },
+  "phone tree": {
+   "kSun": 9999,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.69,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.69,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 3.46,
+    "svh": 1056.9
+   }
+  },
+  "phone suns": {
+   "katawaredoki": [
+    199,
+    438
+   ],
+   "horizon": [
+    213,
+    163
+   ]
+  },
+  "phone stars fit": true,
+  "small ume": {
+   "kSun": 78,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 76,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 3.08,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 3.08,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.31,
+    "svh": 1046.8
+   }
+  },
+  "small tree": {
+   "kSun": 9999,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 8.69,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 8.69,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 3.46,
+    "svh": 1056.9
+   }
+  },
+  "small suns": {
+   "katawaredoki": [
+    183,
+    335
+   ],
+   "horizon": [
+    193,
+    124
+   ]
+  },
+  "small stars fit": true
+ },
+ "D": {
+  "over": 0.454,
+  "cover": 0.764,
+  "crownTop": 2.35,
+  "points": 71396,
+  "desktop ume": {
+   "kSun": 1,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 1,
+   "cHit": 20,
+   "hSun": 3,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 2.94,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 2.94,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 0.45,
+    "svh": 1041.6
+   }
+  },
+  "desktop tree": {
+   "kSun": 323,
+   "cSky": 369,
+   "cFits": 1,
+   "cStars": 8,
+   "cNames": 3,
+   "cHit": 277,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 7,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.55,
+    "svh": 1120
+   }
+  },
+  "desktop suns": {
+   "katawaredoki": [
+    625,
+    433
+   ],
+   "horizon": [
+    1216,
+    377
+   ]
+  },
+  "desktop stars fit": true,
+  "phone ume": {
+   "kSun": 0,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 1,
+   "cHit": 300,
+   "hSun": 1,
+   "hHit": 2,
+   "to katawaredoki": {
+    "metres": 3.39,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 3.39,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 0.42,
+    "svh": 1041.6
+   }
+  },
+  "phone tree": {
+   "kSun": 145,
+   "cSky": 1299,
+   "cFits": 1,
+   "cStars": 8,
+   "cNames": 2,
+   "cHit": 959,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 7.48,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7.48,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.59,
+    "svh": 1120
+   }
+  },
+  "phone suns": {
+   "katawaredoki": [
+    199,
+    438
+   ],
+   "horizon": [
+    213,
+    163
+   ]
+  },
+  "phone stars fit": true,
+  "small ume": {
+   "kSun": 0,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 2,
+   "cHit": 157,
+   "hSun": 0,
+   "hHit": 33,
+   "to katawaredoki": {
+    "metres": 3.39,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 3.39,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 0.42,
+    "svh": 1041.6
+   }
+  },
+  "small tree": {
+   "kSun": 134,
+   "cSky": 1377,
+   "cFits": 1,
+   "cStars": 10,
+   "cNames": 2,
+   "cHit": 1117,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 7.48,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7.48,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.59,
+    "svh": 1120
+   }
+  },
+  "small suns": {
+   "katawaredoki": [
+    183,
+    335
+   ],
+   "horizon": [
+    193,
+    124
+   ]
+  },
+  "small stars fit": true
+ },
+ "F": {
+  "over": 0,
+  "cover": 0,
+  "crownTop": 2.35,
+  "points": 72836,
+  "desktop ume": {
+   "kSun": 216,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 1129,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 4.66,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 4.66,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 1.88,
+    "svh": 1120
+   }
+  },
+  "desktop tree": {
+   "kSun": 323,
+   "cSky": 369,
+   "cFits": 1,
+   "cStars": 8,
+   "cNames": 3,
+   "cHit": 277,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 7,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.55,
+    "svh": 1120
+   }
+  },
+  "desktop suns": {
+   "katawaredoki": [
+    625,
+    433
+   ],
+   "horizon": [
+    1216,
+    377
+   ]
+  },
+  "desktop stars fit": true,
+  "phone ume": {
+   "kSun": 106,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 0,
+   "cHit": 0,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 5.17,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 5.17,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 1.78,
+    "svh": 1120
+   }
+  },
+  "phone tree": {
+   "kSun": 145,
+   "cSky": 1299,
+   "cFits": 1,
+   "cStars": 8,
+   "cNames": 2,
+   "cHit": 959,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 7.48,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7.48,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.59,
+    "svh": 1120
+   }
+  },
+  "phone suns": {
+   "katawaredoki": [
+    199,
+    438
+   ],
+   "horizon": [
+    213,
+    163
+   ]
+  },
+  "phone stars fit": true,
+  "small ume": {
+   "kSun": 97,
+   "cSky": 0,
+   "cFits": 1,
+   "cStars": 0,
+   "cNames": 1,
+   "cHit": 2,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 5.17,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 5.17,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 1.78,
+    "svh": 1120
+   }
+  },
+  "small tree": {
+   "kSun": 134,
+   "cSky": 1377,
+   "cFits": 1,
+   "cStars": 10,
+   "cNames": 2,
+   "cHit": 1117,
+   "hSun": 9999,
+   "hHit": 0,
+   "to katawaredoki": {
+    "metres": 7.48,
+    "svh": 700
+   },
+   "to constellations": {
+    "metres": 7.48,
+    "svh": 700.1
+   },
+   "to horizon": {
+    "metres": 2.59,
+    "svh": 1120
+   }
+  },
+  "small suns": {
+   "katawaredoki": [
+    183,
+    335
+   ],
+   "horizon": [
+    193,
+    124
+   ]
+  },
+  "small stars fit": true
+ }
+}

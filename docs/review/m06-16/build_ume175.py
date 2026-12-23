@@ -1,0 +1,208 @@
+"""Issue #175: #169's build_ume_white.py (docs/review/m06-13), with two changes, for one placement:
+
+- the camera path is assets/blender/environment/journey.py (which now has #165's dawn) with the sample's camera
+  overrides, if any (HILL_CAM: a JSON object shaped as `HillCam` of src/components/experience/hill175.ts), so
+  that the stalked flowers (#143) are chosen for the path the sample flies;
+- FLOWER (default 1): the flowers' size against the hero's (13.6 cm across), for the size comparison.
+
+    HILL_CAM='<json>' FLOWER=1 blender --background --factory-startup --python-exit-code 1 \
+        --python docs/review/m06-16/build_ume175.py -- <out.glb> <x> <z> <scale> <yaw> <ground y>
+
+Everything else is #169's, unchanged: the spike's wood (build_ume.py), the hero's flower in white at the hero
+crown's density, clear_of_wood, stalked_flowers with the 21 device px rule. It imports build_grove.py,
+build_tanabata.py, build_ume.py and journey.py read-only, and changes nothing in them.
+"""
+
+import json
+import math
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+args = sys.argv[sys.argv.index("--") + 1 :]
+OUTPUT, X, Z, SCALE, YAW, GROUND = Path(args[0]), *map(float, args[1:6])
+sys.path[:0] = [str(ROOT / "assets" / "blender" / "environment"), str(ROOT / "docs" / "investigations" / "dawn-spike")]
+sys.argv = [sys.argv[0], "--", str(OUTPUT)]  # build_ume reads its own arguments on import
+
+import os  # noqa: E402
+
+import bpy  # noqa: E402
+import journey  # noqa: E402  stalked_flowers and paper_views import it too: the same module
+
+FLOWER = float(os.environ.get("FLOWER", "1"))
+for w in journey.WAYPOINTS:
+    pose = json.loads(os.environ.get("HILL_CAM") or "{}").get(w["id"])
+    if pose:
+        narrow = {**w.get("narrow", {}), **pose.get("narrow", {})}
+        w.update({k: v for k, v in pose.items() if k != "narrow"}, narrow=narrow)
+import build_grove as grove  # noqa: E402
+import build_ume as ume  # noqa: E402
+import numpy as np  # noqa: E402
+from build_grove import Mesh, Scatter, frame, rgb, unit  # noqa: E402
+from mathutils import Quaternion  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
+
+# White: petals white to a faint warm white at the edge, the heart a faint green (the "green calyx"
+# ume), the stamens white with yellow anthers. The same tones as the spike's ume (build_ume.py).
+WHITE = {"petal": "#fbf8f1", "edge": "#ffffff", "heart": "#dfe3b8", "stamen": "#f4f0dc", "anther": "#e2b947", "calyx": "#6e3433"}
+HERO_PER_METRE = 16.23  # hero_density.py: 5,327 flowers on 328.2 m of Sapling's flowering twigs
+DOWN, ROTATE = math.radians(45), math.radians(77)  # Sapling's hill_cherry: leafDownAngle, leafRotate
+pick = np.random.default_rng(169)  # its own generator: the wood's draws stay the spike's
+
+
+def world_of(p):
+    """The page's placement (Ume.tsx): scaled, turned by YAW around +Y, set on the ground."""
+    return np.asarray(p) * SCALE @ grove.yaw_matrix(math.radians(YAW)).T + (X, GROUND - 0.05, Z)
+
+
+def local_of(p):
+    return (np.asarray(p) - (X, GROUND - 0.05, Z)) @ grove.yaw_matrix(math.radians(YAW)) / SCALE
+
+
+def matrix(q):
+    x, y, z, w = (float(a) for a in q)
+    return np.array(Quaternion((w, x, y, z)).to_matrix())
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    # The thinnest limbs (4 sides) and the shoots (3 sides), as build_ume draws them.
+    twigs = []
+    draw = ume.tube
+
+    def tube(mesh, pts, rad, color, sides=6, cap=False):
+        if sides in (3, 4):
+            twigs.append((np.asarray(pts, float), np.asarray(rad, float)))
+        return draw(mesh, pts, rad, color, sides, cap)
+
+    ume.tube = tube
+    tree = ume.ume_tree()
+    ume.tube = draw
+
+    sapling = grove.sapling_tree()
+    first, _, size, _ = grove.flower_fits(sapling["flowers"])
+    grove.FLOWER_HEART, grove.FLOWER_PETAL, grove.FLOWER_EDGE = rgb(WHITE["heart"]), rgb(WHITE["petal"]), rgb(WHITE["edge"])
+    own_flower, facing = grove.hero_flower(first)
+    heart = first[0]
+    k = float(np.median(size)) * FLOWER
+    flat = (np.array(own_flower.v) - heart) - np.outer((np.array(own_flower.v) - heart) @ facing, facing)
+    flower_radius = float(np.linalg.norm(flat, axis=1).max()) * k
+
+    turn = grove.yaw_matrix(math.radians(YAW))
+    blossoms = Scatter()
+    twig_length = 0.0
+    for pts, rad in twigs:
+        seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+        along = np.concatenate([[0], np.cumsum(seg)])
+        length = along[-1] * SCALE  # metres, after the page's scale
+        twig_length += length
+        n = int(HERO_PER_METRE * length + pick.random())
+        roll = pick.uniform(0, math.tau)
+        for i in range(n):
+            s = (i + pick.uniform(0.25, 0.75)) / n * along[-1]
+            j = min(int(np.searchsorted(along, s, side="right")) - 1, len(seg) - 1)
+            axis = unit(pts[j + 1] - pts[j])
+            p = pts[j] + axis * (s - along[j])
+            r = np.interp(s, along, rad)
+            a, b = frame(axis)
+            t = roll + i * ROTATE
+            out = a * math.cos(t) + b * math.sin(t)
+            d = unit(axis * math.cos(DOWN) + out * math.sin(DOWN))
+            # In scene space: the heart just off the bark, the flower at the hero's real size.
+            hw = world_of(p + out * (r + 0.3 * flower_radius / SCALE))
+            dw = turn @ d
+            rot = grove.axis_angle(dw, pick.uniform(0, math.tau)) @ grove.rotation_between(facing, dw)
+            blossoms.put(hw - rot @ (heart * k), k, tint=0.93 + 0.14 * pick.random(), quat=grove.quat_of(rot))
+
+    wood = Mesh()
+    wood.add(world_of(tree.mesh.v), tree.mesh.f, tree.mesh.c, np.asarray(tree.mesh.n) @ turn.T)
+    solid = BVHTree.FromPolygons(np.array(wood.v).tolist(), grove.triangles(wood.f), all_triangles=True)
+    grove.rng = np.random.default_rng(1690)  # Scatter.arrays shuffles with build_grove's generator
+    arrays = blossoms.arrays()
+    total = len(arrays["TRANSLATION"])
+    clear, counts = grove.clear_of_wood(arrays, own_flower, heart, facing, solid)
+    if counts["cut_after"]:
+        raise RuntimeError(f"{counts['cut_after']} flowers still cut by the wood")
+
+    import build_tanabata  # sets build_grove's generator again; nothing above draws from it any more
+
+    for name, key in (("PETAL", "petal"), ("PETAL_EDGE", "edge"), ("HEART", "heart"), ("STAMEN", "stamen"), ("ANTHER", "anther"), ("CALYX", "calyx")):
+        setattr(build_tanabata, name, rgb(WHITE[key]))
+    near_flower = build_tanabata.flower()
+    groups = [("Ume_Blossoms", clear, own_flower, heart, facing, wood)]
+    # `others`: one tiny triangle 100 m under the ground, for when every flower is near and nothing else
+    # would be in stalked_flowers' BVH of what no stalk may cross (it cannot be empty).
+    nothing = [(np.array([[0, -100, 0], [1e-3, -100, 0], [0, -100, 1e-3]]), [(0, 1, 2)])]
+    light, stalked, segments, near_report = grove.stalked_flowers(groups, near_flower, solid, nothing, None, lambda points: False)
+
+    cut = {}
+    if segments:
+        stalk_v, stalk_f, stalk_owner = grove.stalks_as_built(segments)
+        near_v, near_f = grove.cup(near_flower, np.zeros(3), grove.UP, [t for t in grove.triangles(near_flower.f) if min(near_flower.v[i][1] for i in t) > -0.2])
+        light_v, light_f = grove.cup(own_flower, heart, facing)
+        shapes = []
+        for name, arr, (v, f) in (("Ume_Blossoms", light["Ume_Blossoms"], (light_v, light_f)), ("Ume_Blossoms_Stalked", stalked, (near_v, near_f))):
+            for j, (at, s, q) in enumerate(zip(arr["TRANSLATION"], arr["SCALE"], arr["ROTATION"])):
+                shapes.append((name, (v * s[0]) @ matrix(q).T + at, f, j if name.endswith("Stalked") else -1, solid))
+        cut = grove.cut_by_wood_or_stalks(shapes, stalk_v, stalk_f, stalk_owner)
+        if any(cut.values()):
+            raise RuntimeError(f"Flowers cut by wood or by another flower's stalk: {cut}")
+
+    # Back to the tree's own space: the page scales and turns it.
+    def to_local(arr):
+        out = dict(arr)
+        out["TRANSLATION"] = local_of(arr["TRANSLATION"]).astype("<f4")
+        out["SCALE"] = (np.asarray(arr["SCALE"], float) / SCALE).astype("<f4")
+        out["ROTATION"] = np.array([grove.quat_of(turn.T @ matrix(q)) for q in arr["ROTATION"]], dtype="<f4")
+        return out
+
+    instances = {}
+    if len(light["Ume_Blossoms"]["TRANSLATION"]):  # none when the camera comes near every flower
+        instances["Ume_Blossoms"] = to_local(light["Ume_Blossoms"])
+    if len(stalked["TRANSLATION"]):
+        instances["Ume_Blossoms_Stalked"] = to_local(stalked)
+        pieces = [(at, sc, rot, col) for _, segs in segments for at, sc, rot, col in grove.stalk_pieces(segs)]
+        instances["Ume_Stalks"] = to_local({
+            "TRANSLATION": np.array([p[0] for p in pieces], dtype="<f4"),
+            "SCALE": np.array([p[1] for p in pieces], dtype="<f4"),
+            "ROTATION": np.array([grove.quat_of(p[2]) for p in pieces], dtype="<f4"),
+            "_COLOR_0": np.array([p[3] for p in pieces], dtype="<f4"),
+        })
+
+    scene = bpy.context.scene
+    bark = grove.material("Ume_Bark")
+    blossom = grove.material("Env_Blossom", rough=0.9)  # the hero's flowers' material, light and stalked
+    stats = {}
+
+    def place(name, mesh, mat):
+        data = grove.to_blender(mesh, name, mat)
+        scene.collection.objects.link(bpy.data.objects.new(name, data))
+        tris = sum(len(p.vertices) - 2 for p in data.polygons)
+        stats[name] = {"triangles": tris, "instances": len(instances[name]["TRANSLATION"]) if name in instances else 1}
+
+    place("Ume_Wood", tree.mesh, bark)
+    if "Ume_Blossoms" in instances:
+        place("Ume_Blossoms", own_flower, blossom)
+    if "Ume_Blossoms_Stalked" in instances:
+        place("Ume_Blossoms_Stalked", near_flower, blossom)
+        place("Ume_Stalks", grove.unit_stalk(), bark)
+
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.export_scene.gltf(
+        filepath=str(OUTPUT), export_format="GLB", export_yup=True, export_apply=False, export_animations=False,
+        export_normals=True, export_tangents=False, export_texcoords=False, export_materials="EXPORT",
+        export_vertex_color="ACTIVE", export_cameras=False, export_lights=False, export_extras=False,
+    )
+    grove.add_instancing(OUTPUT, instances)
+    print("VETOR_RESULT " + json.dumps({
+        "file": str(OUTPUT), "placement": [X, Z, SCALE, YAW, GROUND], "bytes": OUTPUT.stat().st_size, "nodes": stats,
+        "drawn_triangles": sum(s["triangles"] * s["instances"] for s in stats.values()),
+        "twig_metres": round(twig_length, 2), "flowers_placed": total, "flower_radius_m": round(flower_radius, 4),
+        "clear_of_wood": counts, "near": near_report, "cut": cut, "flower": FLOWER, "cam": os.environ.get("HILL_CAM") or None,
+    }))
+
+
+if __name__ == "__main__":
+    main()
