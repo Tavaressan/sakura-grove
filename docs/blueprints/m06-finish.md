@@ -98,4 +98,4 @@ M06.0 goes first. M06.1, M06.2 and M06.3 run in parallel; M06.4 and M06.5 come l
 - M06.3: #178 (content review), spike #179 (LinkedIn videos).
 - M06.4: #180.
 - M06.5: #181.
-- After M06, not planned: TTS for Columbina; the RAG study.
+- After M06, not planned: TTS for Columbina; the RAG study; a graphics study (owner, 2026-12-23): post-processing in three.js (Unity only as the reference of quality, not a port), bark textures for the sakura and the ume, better clouds and shooting stars, and finer motion, light and materials for the character, the sakura and the ume, with Genshin Impact as the visual inspiration. An original style in the genre, as D15 of M05 says: no copied character, textures or shaders. The character spike #109 is its starting point.
