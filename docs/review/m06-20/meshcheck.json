@@ -1,0 +1,97 @@
+{
+ "flowers": {
+  "Sakura_Hero_Blossoms": {
+   "total": 1353,
+   "petals": 0,
+   "disc": 0,
+   "either": 0,
+   "front": 0,
+   "by_stalk": 0,
+   "by_wood": {},
+   "wishes": {
+    "1440x900": {
+     "in": 0,
+     "cut": 0
+    },
+    "390x844": {
+     "in": 0,
+     "cut": 0
+    },
+    "360x640": {
+     "in": 0,
+     "cut": 0
+    }
+   }
+  },
+  "Sakura_Hero_Blossoms_Stalked": {
+   "total": 3208,
+   "petals": 0,
+   "disc": 0,
+   "either": 0,
+   "front": 0,
+   "by_stalk": 0,
+   "by_wood": {},
+   "wishes": {
+    "1440x900": {
+     "in": 56,
+     "cut": 0
+    },
+    "390x844": {
+     "in": 55,
+     "cut": 0
+    },
+    "360x640": {
+     "in": 52,
+     "cut": 0
+    }
+   }
+  },
+  "Tanabata_Blossoms": {
+   "total": 157,
+   "petals": 0,
+   "disc": 0,
+   "either": 0,
+   "front": 0,
+   "by_stalk": 0,
+   "by_wood": {},
+   "wishes": {
+    "1440x900": {
+     "in": 75,
+     "cut": 0
+    },
+    "390x844": {
+     "in": 60,
+     "cut": 0
+    },
+    "360x640": {
+     "in": 60,
+     "cut": 0
+    }
+   }
+  },
+  "Tanabata_Buds": {
+   "total": 82,
+   "petals": 0,
+   "disc": 0,
+   "either": 0,
+   "front": 0,
+   "by_stalk": 0,
+   "by_wood": {},
+   "wishes": {
+    "1440x900": {
+     "in": 38,
+     "cut": 0
+    },
+    "390x844": {
+     "in": 33,
+     "cut": 0
+    },
+    "360x640": {
+     "in": 33,
+     "cut": 0
+    }
+   }
+  }
+ },
+ "list": []
+}

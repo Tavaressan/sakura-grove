@@ -183,7 +183,7 @@ DRY, EARTH, EARTH_DARK, WET = rgb("#a3975a"), rgb("#a98762"), rgb("#86694c"), rg
 
 # Trunks near the visitor (x, z, radius): the ground is darkened under them. This
 # is contact shade, not a cast shadow, so it stays valid at any time of day.
-OPEN_TREES = [(15.2, -11.6, 0.6, 1.05), (20.5, -5.5, 2.6, 0.95), (25, 4.5, 4.4, 1.15)]
+OPEN_TREES = [(19.2, -11.6, 0.6, 1.05), (20.5, -5.5, 2.6, 0.95), (25, 4.5, 4.4, 1.15)]
 SMALL_SAKURAS = [
     (-4.6, -7.4, 0.4, 1.15), (-9.8, -5.2, 2.2, 1.0), (7.6, -4.4, 4.0, 1.1), (9.6, 5.2, 1.2, 1.35), (15.5, -2.2, 5.1, 1.3), (-8.4, 3.6, 3.3, 1.2),
 ]
