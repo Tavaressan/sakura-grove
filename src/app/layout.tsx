@@ -11,9 +11,9 @@ const cormorant = Cormorant_Garamond({
 });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
-const TITLE = "Vitor Tavares · Software developer";
+const TITLE = "Vitor Tavares · Software engineer";
 const DESCRIPTION =
-  "I build backend services, connected devices and applied AI. Software developer in São Paulo.";
+  "I build backend services, connected devices and applied AI. Software engineer in São Paulo.";
 
 // The published site (GitHub Pages, under the base path of next.config.ts): link
 // previews need absolute addresses.

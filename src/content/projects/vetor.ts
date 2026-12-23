@@ -34,7 +34,7 @@ export const vetor: Project = {
   ),
   role: known(
     fact(
-      "I am its main author, with 400 contributions credited on GitHub.",
+      "I am its main author, as GitHub's contributor graph shows.",
       "contributors",
     ),
   ),

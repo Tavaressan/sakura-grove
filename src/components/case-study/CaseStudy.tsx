@@ -76,9 +76,9 @@ export function CaseStudy({ project }: { project: Project }) {
           )}
         </p>
       </header>
-      {project.figures?.length ? (
+      {project.figures?.length || project.video ? (
         <div className="case-study-figures">
-          {project.figures.map((f) => (
+          {(project.figures ?? []).map((f) => (
             <figure
               key={f.src}
               style={
@@ -100,6 +100,34 @@ export function CaseStudy({ project }: { project: Project }) {
               <figcaption>{f.caption}</figcaption>
             </figure>
           ))}
+          {project.video ? (
+            <figure
+              style={
+                {
+                  "--ratio": project.video.width / project.video.height,
+                  "--width": `${project.video.width}px`,
+                } as React.CSSProperties
+              }
+            >
+              {/* Nothing downloads until the visitor presses play. */}
+              <video
+                src={withBasePath(project.video.src)}
+                poster={withBasePath(project.video.poster)}
+                width={project.video.width}
+                height={project.video.height}
+                controls
+                preload="none"
+                playsInline
+                aria-describedby={`${project.id}-video-description`}
+              >
+                <a href={withBasePath(project.video.src)}>Download the video</a>
+              </video>
+              <p id={`${project.id}-video-description`} className="visually-hidden">
+                {project.video.description}
+              </p>
+              <figcaption>{project.video.caption}</figcaption>
+            </figure>
+          ) : null}
         </div>
       ) : null}
       {CASE_STUDY_SECTIONS.map(({ key, heading }) => {

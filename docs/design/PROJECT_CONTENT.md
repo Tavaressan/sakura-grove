@@ -23,7 +23,7 @@ The owner picked the projects. For each one I read the README, status and design
 
 - Usage, users, performance and outcome figures for every project. None is claimed.
 - Vetor: adoption and measured outcomes.
-- Caféy: mains-side electrical validation, enclosure testing and any measurements. The case study lists these as pending.
+- Caféy: certification and any measurements. Its electrical safety was reviewed by Alfabra's engineers (owner, 2026-12-23, #178).
 - UP Barber: how the rest of the team divided the work. Only what the owner's commits show is attributed.
 - Gisele Tavares Portfolio: traffic and results.
 
@@ -38,6 +38,7 @@ Code lives in `src/content/projects/`; it has no React or three imports, so it i
 - A `Section` is either `known` with items or `missing(note)`, an explicit unknown shown to the reader.
 - `Evidence` is a public source with an https `url`, or a source without a URL: `private-repository` and `private-document` (consulted by me, shown only as "Private repository") and `unlinked-public` (public, address deliberately not listed). Each carries a `checkedOn` date that is not shown. The page links only sources a visitor can open and never implies otherwise.
 - `Figure` is an optional image (AVIF or WebP under `public/projects/<slug>/`) with width, height, English alt text and a caption that says when the image shows a prototype. At most 5 per project.
+- `Video` is an optional H.264 MP4 under `public/projects/<slug>/` with an AVIF or WebP poster, a text description and a caption. It is shown after the figures with native controls and `preload="none"`, so nothing downloads until the visitor plays it (#178, option D of the #179 study).
 - `tanzaku.ts`: `toTanzaku(project)` derives the paper content (name, one line, up to three stack names, path) from the same record. Nothing is stored twice.
 - `validate.ts`: runs when the module loads. The home page imports the module, so it guards the build. It rejects a bad slug, duplicate id, dangling evidence reference, a URL on unlinked evidence, a missing URL on public evidence, over-long text, bad figures or more than 6 projects.
 - `src/components/case-study/CaseStudy.tsx`: server-renderable semantic HTML (article, headings, lists, figures with captions, links list). Sections marked as missing are not rendered. The static routes are in `src/app/projects/[slug]/` (#42).

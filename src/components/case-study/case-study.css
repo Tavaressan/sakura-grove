@@ -85,7 +85,8 @@ footer.editorial-bar {
   margin: 0;
 }
 
-.case-study img {
+.case-study img,
+.case-study video {
   display: block;
   width: 100%;
   height: auto;
