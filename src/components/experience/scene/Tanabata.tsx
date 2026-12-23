@@ -1,6 +1,13 @@
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
-import { MathUtils, Mesh, Vector3, type Camera, type Object3D } from "three";
+import {
+  MathUtils,
+  Mesh,
+  Quaternion,
+  Vector3,
+  type Camera,
+  type Object3D,
+} from "three";
 import { hasArrived } from "../camera/arrival";
 import { drawnJourney } from "../camera/drawnJourney";
 import { motionPaused } from "../runtime/motion";
@@ -9,6 +16,7 @@ import { TANABATA_MODEL_URL } from "./layout";
 import { ModelLoader } from "./ModelLoader";
 import { revealedPaper } from "./revealedPaper";
 import { thinInstances } from "./thinInstances";
+import { paperSway, WIND } from "./wind";
 
 // Wind: the most a paper swings on its cord and turns around it, in radians.
 const SWING = 0.045;
@@ -38,14 +46,28 @@ type Paper = {
 const paperNumber = (node: Object3D) =>
   Number(node.name.replace("Tanzaku_", ""));
 
-/** The same time always gives the same pose. The breeze crosses the branch in order. */
-function sway({ node, yaw }: Paper, index: number, time: number) {
-  const gust = 0.65 + 0.35 * Math.sin(time * 0.31 - index * 0.5);
-  node.rotation.set(
-    SWING * 0.7 * gust * Math.sin(time * 1.3 - index * 1.1),
-    yaw + TURN * gust * Math.sin(time * 0.7 + index * 2.3),
-    SWING * gust * Math.sin(time * 1.05 - index * 0.6),
+const tilt = new Quaternion();
+const twist = new Quaternion();
+const downwind = new Vector3();
+const UP = new Vector3(0, 1, 0);
+
+/**
+ * The same wind time always gives the same pose. The shared wind (wind.ts) leans the
+ * paper downwind and swings it, the gust crossing the branch paper by paper.
+ */
+function sway(paper: Paper, index: number, time: number) {
+  const { node, yaw } = paper;
+  const { lean, turn } = paperSway(
+    time,
+    node.position.x,
+    node.position.z,
+    index,
   );
+  // Turning around (−dz, 0, dx) moves the lower edge downwind.
+  const d = WIND.windDir.value;
+  tilt.setFromAxisAngle(downwind.set(-d.y, 0, d.x).normalize(), SWING * lean);
+  twist.setFromAxisAngle(UP, yaw + TURN * turn);
+  node.quaternion.multiplyQuaternions(tilt, twist);
 }
 
 /** Over its current pose, calms a revealed paper and turns it around its cord. */
@@ -152,7 +174,7 @@ export function Tanabata({
     };
   }, [scene, papers]);
 
-  useFrame(({ clock, camera, size }, delta) => {
+  useFrame(({ camera, size }, delta) => {
     camera.updateMatrixWorld(); // it may have just moved
     let bottom = 0;
     // The card waits for the camera to reach the papers, not only to see them.
@@ -160,7 +182,7 @@ export function Tanabata({
     const still = motionPaused();
     hung.current.forEach((paper, i) => {
       if (still) paper.node.rotation.set(0, paper.yaw, 0);
-      else sway(paper, i, clock.elapsedTime);
+      else sway(paper, i, WIND.windTime.value);
       turn(paper, still ? REVEAL_TIME : delta);
       const edge = placeLink(paper, camera, size);
       inView &&= edge > 0;

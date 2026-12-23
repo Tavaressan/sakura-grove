@@ -27,6 +27,8 @@ export type QualityProfile = {
    * still, or not drawn. A phone keeps them, still (S5).
    */
   reflection: "wobbling" | "still" | "off";
+  /** Falling petals around the camera (scene/Petals.tsx), in one draw call. */
+  petals: number;
 };
 
 export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
@@ -38,6 +40,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     environment: {},
     decorativeStars: 900,
     reflection: "wobbling",
+    petals: 700,
   },
   mobile: {
     id: "mobile",
@@ -63,6 +66,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     },
     decorativeStars: 300,
     reflection: "still",
+    petals: 300,
   },
 };
 

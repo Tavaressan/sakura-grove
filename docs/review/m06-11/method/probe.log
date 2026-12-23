@@ -1,0 +1,4 @@
+ probe-desktop-main {"visible":"visible","ready":"true","calls":44,"petals":false,"probe":{"max":13.000922552411529,"sum":91861.34699082504,"n":18010}}
+ probe-desktop-wind {"visible":"visible","ready":"true","calls":45,"petals":true,"probe":{"max":7.434641612338952,"sum":46978.32571134994,"n":18010}}
+ probe-phone-main {"visible":"visible","ready":"true","calls":30,"petals":false,"probe":{"max":19.838163816829546,"sum":136840.76718128202,"n":17995}}
+ probe-phone-wind {"visible":"visible","ready":"true","calls":31,"petals":true,"probe":{"max":11.320463744762028,"sum":71621.90346828332,"n":18020}}
