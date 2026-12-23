@@ -1,0 +1,82 @@
+diff --git i/src/components/experience/scene/SakuraGroveScene.tsx w/src/components/experience/scene/SakuraGroveScene.tsx
+index e512414..709a8cd 100644
+--- i/src/components/experience/scene/SakuraGroveScene.tsx
++++ w/src/components/experience/scene/SakuraGroveScene.tsx
+@@ -9,6 +9,8 @@ import { Haze } from "./Haze";
+ import { ModelBoundary } from "./ModelBoundary";
+ import { Stars } from "./Stars";
+ import { Tanabata } from "./Tanabata";
++import { Ume } from "./Ume";
++import { UME } from "../ume169";
+ 
+ type Props = {
+   /** Slugs of the projects that hang as papers, in order. */
+@@ -52,6 +54,11 @@ export function SakuraGroveScene({
+         {/* Under the night sky, which the environment draws. */}
+         <Stars constellations={constellations} quality={quality} />
+       </ModelBoundary>
++      {UME && (
++        <ModelBoundary name="Ume">
++          <Ume />
++        </ModelBoundary>
++      )}
+       <ModelBoundary name="Character" onError={onCharacter}>
+         <Character onLoaded={onCharacter} />
+       </ModelBoundary>
+diff --git i/src/components/experience/scene/Ume.tsx w/src/components/experience/scene/Ume.tsx
+new file mode 100644
+index 0000000..deb0463
+--- /dev/null
++++ w/src/components/experience/scene/Ume.tsx
+@@ -0,0 +1,28 @@
++// Issue #169 (amostra): a ameixeira de flores brancas, de docs/review/m06-13/build_ume_white.py.
++// Só aparece com ?ume na URL; posta no chão como o Ume.tsx do protótipo do #156.
++import { useLoader } from "@react-three/fiber";
++import { useMemo } from "react";
++import { Mesh, Raycaster, Vector3 } from "three";
++import { UME, UME_GLB } from "../ume169";
++import { ENVIRONMENT_MODEL_URL } from "./layout";
++import { ModelLoader } from "./ModelLoader";
++
++const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
++
++export function Ume() {
++  const { scene: environment } = useLoader(ModelLoader, ENVIRONMENT_MODEL_URL);
++  const { scene } = useLoader(ModelLoader, `${BASE_PATH}/models/environment/ume-${UME_GLB}.glb`);
++  const tree = useMemo(() => {
++    const ground = environment.getObjectByName("Terrain_Ground");
++    environment.updateMatrixWorld(true);
++    const { x, z, scale, yaw } = UME!;
++    const ray = new Raycaster(new Vector3(x, 50, z), new Vector3(0, -1, 0));
++    const hit = ground instanceof Mesh ? ray.intersectObject(ground)[0] : undefined;
++    const t = scene.clone(true);
++    t.position.set(x, (hit?.point.y ?? 0) - 0.05, z);
++    t.scale.setScalar(scale);
++    t.rotation.y = (yaw * Math.PI) / 180;
++    return t;
++  }, [environment, scene]);
++  return <primitive object={tree} dispose={null} />;
++}
+diff --git i/src/components/experience/ume169.ts w/src/components/experience/ume169.ts
+new file mode 100644
+index 0000000..c1a9633
+--- /dev/null
++++ w/src/components/experience/ume169.ts
+@@ -0,0 +1,17 @@
++// Issue #169 (amostra, não vai para a main): a ameixeira de flores brancas, de
++// docs/review/m06-13/build_ume_white.py. Sem `?ume` na URL a página é a de hoje.
++//   ?ume=x,z,escala,giro  onde fica a árvore (giro em graus, de +Z para +X)
++//   ?umeglb=v0            qual GLB de public/models/environment/ume-<nome>.glb
++
++const params =
++  typeof window === "undefined"
++    ? new URLSearchParams()
++    : new URLSearchParams(window.location.search);
++
++export type UmePlace = { x: number; z: number; scale: number; yaw: number };
++
++const umeParam = params.get("ume");
++export const UME: UmePlace | null = umeParam
++  ? (([x, z, scale = 1, yaw = 0]) => ({ x, z, scale, yaw }))(umeParam.split(",").map(Number))
++  : null;
++export const UME_GLB = params.get("umeglb") ?? "v0";

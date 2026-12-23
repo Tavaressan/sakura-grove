@@ -1,0 +1,104 @@
+{
+ "v0": {
+  "Ume_Blossoms": {
+   "total": 35,
+   "petals": 0,
+   "disc": 0,
+   "front": 0,
+   "either": 0,
+   "by_stalk": 0
+  },
+  "Ume_Blossoms_Stalked": {
+   "total": 438,
+   "petals": 0,
+   "disc": 0,
+   "front": 0,
+   "either": 0,
+   "by_stalk": 0
+  }
+ },
+ "v1": {
+  "Ume_Blossoms": {
+   "total": 179,
+   "petals": 0,
+   "disc": 0,
+   "front": 0,
+   "either": 0,
+   "by_stalk": 0
+  },
+  "Ume_Blossoms_Stalked": {
+   "total": 522,
+   "petals": 0,
+   "disc": 0,
+   "front": 0,
+   "either": 0,
+   "by_stalk": 0
+  }
+ },
+ "v2": {
+  "Ume_Blossoms": {
+   "total": 188,
+   "petals": 0,
+   "disc": 0,
+   "front": 0,
+   "either": 0,
+   "by_stalk": 0
+  },
+  "Ume_Blossoms_Stalked": {
+   "total": 649,
+   "petals": 0,
+   "disc": 0,
+   "front": 0,
+   "either": 0,
+   "by_stalk": 0
+  }
+ },
+ "v3": {
+  "Ume_Blossoms_Stalked": {
+   "total": 468,
+   "petals": 0,
+   "disc": 0,
+   "front": 0,
+   "either": 0,
+   "by_stalk": 0
+  }
+ },
+ "v4": {
+  "Ume_Blossoms_Stalked": {
+   "total": 811,
+   "petals": 0,
+   "disc": 0,
+   "front": 0,
+   "either": 0,
+   "by_stalk": 0
+  }
+ },
+ "v5": {
+  "Ume_Blossoms_Stalked": {
+   "total": 478,
+   "petals": 0,
+   "disc": 0,
+   "front": 0,
+   "either": 0,
+   "by_stalk": 0
+  }
+ },
+ "v0-control": {
+  "Ume_Blossoms": {
+   "total": 35,
+   "petals": 0,
+   "disc": 0,
+   "front": 0,
+   "either": 0,
+   "by_stalk": 0
+  },
+  "Ume_Blossoms_Stalked": {
+   "total": 438,
+   "petals": 68,
+   "disc": 65,
+   "front": 60,
+   "either": 68,
+   "by_stalk": 23
+  }
+ }
+}

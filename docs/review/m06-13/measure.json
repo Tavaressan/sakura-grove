@@ -1,0 +1,787 @@
+{
+ "v0": {
+  "ground": 2.2197,
+  "crownTop": 4.52,
+  "desktop nearest, to katawaredoki": {
+   "metres": 3.62,
+   "progress": 0.625,
+   "svh": 700
+  },
+  "desktop nearest, to constellations": {
+   "metres": 3.62,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "desktop nearest, to horizon (dawn)": {
+   "metres": 0,
+   "progress": 0.9311,
+   "svh": 1042.9
+  },
+  "desktop katawaredoki": {
+   "box": [
+    0,
+    182,
+    486,
+    824
+   ],
+   "points": 49391,
+   "sun": [
+    625,
+    433
+   ],
+   "sunGapPx": 140,
+   "nearSun": 0
+  },
+  "desktop constellations": {
+   "box": [
+    223,
+    279,
+    604,
+    620
+   ],
+   "points": 69176,
+   "inBoxes": {
+    "name:Agent tooling": 1
+   }
+  },
+  "desktop horizon": {
+   "box": [
+    1068,
+    242,
+    1440,
+    821
+   ],
+   "points": 13620,
+   "sun": [
+    1216,
+    377
+   ],
+   "sunGapPx": 1,
+   "nearSun": 1151,
+   "inBoxes": {}
+  },
+  "phone nearest, to katawaredoki": {
+   "metres": 3.97,
+   "progress": 0.625,
+   "svh": 700
+  },
+  "phone nearest, to constellations": {
+   "metres": 3.97,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "phone nearest, to horizon (dawn)": {
+   "metres": 0.01,
+   "progress": 0.9286,
+   "svh": 1040.1
+  },
+  "phone katawaredoki": {
+   "box": [
+    0,
+    343,
+    163,
+    594
+   ],
+   "points": 41807,
+   "sun": [
+    199,
+    438
+   ],
+   "sunGapPx": 36,
+   "nearSun": 451
+  },
+  "phone constellations": {
+   "box": [
+    0,
+    418,
+    140,
+    585
+   ],
+   "points": 58200,
+   "inBoxes": {
+    "name:Agent tooling": 4
+   }
+  },
+  "phone horizon": {
+   "box": [
+    173,
+    51,
+    390,
+    374
+   ],
+   "points": 16201,
+   "sun": [
+    213,
+    163
+   ],
+   "sunGapPx": 10,
+   "nearSun": 1188,
+   "inBoxes": {}
+  }
+ },
+ "v1": {
+  "ground": 2.2197,
+  "crownTop": 5.37,
+  "desktop nearest, to katawaredoki": {
+   "metres": 3.28,
+   "progress": 0.6026,
+   "svh": 674.9
+  },
+  "desktop nearest, to constellations": {
+   "metres": 3.3,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "desktop nearest, to horizon (dawn)": {
+   "metres": 0.01,
+   "progress": 0.9339,
+   "svh": 1045.9
+  },
+  "desktop katawaredoki": {
+   "box": [
+    0,
+    0,
+    635,
+    839
+   ],
+   "points": 57971,
+   "sun": [
+    625,
+    433
+   ],
+   "sunGapPx": 82,
+   "nearSun": 0
+  },
+  "desktop constellations": {
+   "box": [
+    117,
+    155,
+    681,
+    627
+   ],
+   "points": 89912,
+   "inBoxes": {
+    "name:Agent tooling": 12,
+    "name:Languages": 1925,
+    "star:C++": 1456,
+    "star:GitHub CLI (gh)": 297,
+    "name:Java": 31,
+    "star:Java": 163
+   }
+  },
+  "desktop horizon": {
+   "box": [
+    832,
+    0,
+    1440,
+    782
+   ],
+   "points": 28121,
+   "sun": [
+    1216,
+    377
+   ],
+   "sunGapPx": 2,
+   "nearSun": 698,
+   "inBoxes": {}
+  },
+  "phone nearest, to katawaredoki": {
+   "metres": 3.58,
+   "progress": 0.6102,
+   "svh": 683.5
+  },
+  "phone nearest, to constellations": {
+   "metres": 3.58,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "phone nearest, to horizon (dawn)": {
+   "metres": 0.03,
+   "progress": 0.9338,
+   "svh": 1045.8
+  },
+  "phone katawaredoki": {
+   "box": [
+    0,
+    262,
+    222,
+    600
+   ],
+   "points": 54805,
+   "sun": [
+    199,
+    438
+   ],
+   "sunGapPx": 23,
+   "nearSun": 1503
+  },
+  "phone constellations": {
+   "box": [
+    0,
+    363,
+    177,
+    589
+   ],
+   "points": 67970,
+   "inBoxes": {
+    "name:Agent tooling": 3933,
+    "star:git worktree": 2,
+    "star:GitHub CLI (gh)": 2032
+   }
+  },
+  "phone horizon": {
+   "box": [
+    35,
+    0,
+    390,
+    353
+   ],
+   "points": 21889,
+   "sun": [
+    213,
+    163
+   ],
+   "sunGapPx": 2,
+   "nearSun": 762,
+   "inBoxes": {}
+  }
+ },
+ "v2": {
+  "ground": 2.2197,
+  "crownTop": 5.92,
+  "desktop nearest, to katawaredoki": {
+   "metres": 3.25,
+   "progress": 0.5978,
+   "svh": 669.5
+  },
+  "desktop nearest, to constellations": {
+   "metres": 3.29,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "desktop nearest, to horizon (dawn)": {
+   "metres": 0.19,
+   "progress": 0.9296,
+   "svh": 1041.2
+  },
+  "desktop katawaredoki": {
+   "box": [
+    0,
+    0,
+    736,
+    849
+   ],
+   "points": 65160,
+   "sun": [
+    625,
+    433
+   ],
+   "sunGapPx": 98,
+   "nearSun": 0
+  },
+  "desktop constellations": {
+   "box": [
+    35,
+    71,
+    734,
+    632
+   ],
+   "points": 108740,
+   "inBoxes": {
+    "name:Agent tooling": 729,
+    "name:Languages": 3759,
+    "star:C++": 2162,
+    "star:GitHub CLI (gh)": 314,
+    "star:Java": 2085,
+    "star:Kotlin": 14,
+    "star:git worktree": 303,
+    "name:Java": 803,
+    "star:Rust": 2093,
+    "name:Front end": 114,
+    "name:Data and messaging": 1240,
+    "star:Python": 1871,
+    "star:ESP32": 195,
+    "name:Embedded and hardware": 3,
+    "star:PostgreSQL": 716,
+    "star:Tailwind CSS": 410,
+    "name:Back end": 19
+   }
+  },
+  "desktop horizon": {
+   "box": [
+    691,
+    0,
+    1440,
+    713
+   ],
+   "points": 26623,
+   "sun": [
+    1216,
+    377
+   ],
+   "sunGapPx": 1,
+   "nearSun": 2021,
+   "inBoxes": {}
+  },
+  "phone nearest, to katawaredoki": {
+   "metres": 3.55,
+   "progress": 0.6018,
+   "svh": 674
+  },
+  "phone nearest, to constellations": {
+   "metres": 3.57,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "phone nearest, to horizon (dawn)": {
+   "metres": 0.21,
+   "progress": 0.9296,
+   "svh": 1041.2
+  },
+  "phone katawaredoki": {
+   "box": [
+    0,
+    210,
+    262,
+    603
+   ],
+   "points": 64990,
+   "sun": [
+    199,
+    438
+   ],
+   "sunGapPx": 24,
+   "nearSun": 1542
+  },
+  "phone constellations": {
+   "box": [
+    0,
+    328,
+    202,
+    592
+   ],
+   "points": 78518,
+   "inBoxes": {
+    "star:git worktree": 15,
+    "name:Agent tooling": 7594,
+    "star:GitHub CLI (gh)": 4238,
+    "name:Cloud and delivery": 1577,
+    "star:Docker": 190,
+    "name:Embedded and hardware": 1563,
+    "star:AWS IoT Core": 56
+   }
+  },
+  "phone horizon": {
+   "box": [
+    0,
+    0,
+    390,
+    338
+   ],
+   "points": 16499,
+   "sun": [
+    213,
+    163
+   ],
+   "sunGapPx": 1,
+   "nearSun": 2141,
+   "inBoxes": {}
+  }
+ },
+ "v3": {
+  "ground": 2.22,
+  "crownTop": 4.52,
+  "desktop nearest, to katawaredoki": {
+   "metres": 2.94,
+   "progress": 0.625,
+   "svh": 700
+  },
+  "desktop nearest, to constellations": {
+   "metres": 2.94,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "desktop nearest, to horizon (dawn)": {
+   "metres": 0.45,
+   "progress": 0.93,
+   "svh": 1041.6
+  },
+  "desktop katawaredoki": {
+   "box": [
+    113,
+    210,
+    678,
+    803
+   ],
+   "points": 71396,
+   "sun": [
+    625,
+    433
+   ],
+   "sunGapPx": 1,
+   "nearSun": 4110
+  },
+  "desktop constellations": {
+   "box": [
+    413,
+    282,
+    713,
+    616
+   ],
+   "points": 71396,
+   "inBoxes": {}
+  },
+  "desktop horizon": {
+   "box": [
+    760,
+    1,
+    1440,
+    898
+   ],
+   "points": 53292,
+   "sun": [
+    1216,
+    377
+   ],
+   "sunGapPx": 3,
+   "nearSun": 1274,
+   "inBoxes": {}
+  },
+  "phone nearest, to katawaredoki": {
+   "metres": 3.39,
+   "progress": 0.625,
+   "svh": 700
+  },
+  "phone nearest, to constellations": {
+   "metres": 3.39,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "phone nearest, to horizon (dawn)": {
+   "metres": 0.42,
+   "progress": 0.93,
+   "svh": 1041.6
+  },
+  "phone katawaredoki": {
+   "box": [
+    17,
+    351,
+    239,
+    589
+   ],
+   "points": 71396,
+   "sun": [
+    199,
+    438
+   ],
+   "sunGapPx": 0,
+   "nearSun": 26180
+  },
+  "phone constellations": {
+   "box": [
+    49,
+    420,
+    192,
+    583
+   ],
+   "points": 71396,
+   "inBoxes": {}
+  },
+  "phone horizon": {
+   "box": [
+    0,
+    0,
+    390,
+    624
+   ],
+   "points": 52655,
+   "sun": [
+    213,
+    163
+   ],
+   "sunGapPx": 0,
+   "nearSun": 7178,
+   "inBoxes": {
+    "horizon:If something here caught your ": 8
+   }
+  }
+ },
+ "v4": {
+  "ground": 2.22,
+  "crownTop": 5.93,
+  "desktop nearest, to katawaredoki": {
+   "metres": 3.01,
+   "progress": 0.625,
+   "svh": 700
+  },
+  "desktop nearest, to constellations": {
+   "metres": 3.01,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "desktop nearest, to horizon (dawn)": {
+   "metres": 1.47,
+   "progress": 0.9279,
+   "svh": 1039.2
+  },
+  "desktop katawaredoki": {
+   "box": [
+    416,
+    0,
+    1287,
+    813
+   ],
+   "points": 103394,
+   "sun": [
+    625,
+    433
+   ],
+   "sunGapPx": 26,
+   "nearSun": 8
+  },
+  "desktop constellations": {
+   "box": [
+    557,
+    57,
+    1081,
+    629
+   ],
+   "points": 120788,
+   "inBoxes": {
+    "name:Embedded and hardware": 6502,
+    "star:Python": 1504,
+    "star:C++": 1787,
+    "star:Rust": 2722,
+    "star:ESP32": 1626,
+    "star:Kotlin Multiplatform": 2785,
+    "name:Languages": 195,
+    "star:ESP-IDF": 1016,
+    "name:Data and messaging": 2270,
+    "star:RabbitMQ": 1431,
+    "name:Back end": 558,
+    "star:Spring Boot": 672,
+    "star:Flyway": 251,
+    "name:Java": 61,
+    "star:Tailwind CSS": 2705,
+    "star:Java": 101,
+    "star:pgvector": 718,
+    "name:React": 295,
+    "star:PostgreSQL": 204,
+    "star:KiCad": 3184,
+    "star:Ollama": 3202,
+    "name:Testing": 1270,
+    "star:JaCoCo": 1094,
+    "star:Google Vertex AI (Gemini)": 6,
+    "star:FreeRTOS": 662,
+    "name:Cloud and delivery": 437,
+    "star:AWS IoT Core": 1051,
+    "star:Ktor": 1546,
+    "name:Docker": 308,
+    "star:Docker": 122
+   }
+  },
+  "desktop horizon": {
+   "box": [
+    0,
+    0,
+    1280,
+    893
+   ],
+   "points": 31193,
+   "sun": [
+    1216,
+    377
+   ],
+   "sunGapPx": 101,
+   "nearSun": 0,
+   "inBoxes": {
+    "horizon:Play motion": 7,
+    "horizon:If something here caught your ": 11,
+    "horizon:Bird: Bird Orange by Wen Yeh, ": 5,
+    "horizon:Bird Orange": 2,
+    "horizon:Résumé (PDF)": 4,
+    "horizon:Email": 4
+   }
+  },
+  "phone nearest, to katawaredoki": {
+   "metres": 3.5,
+   "progress": 0.625,
+   "svh": 700
+  },
+  "phone nearest, to constellations": {
+   "metres": 3.5,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "phone nearest, to horizon (dawn)": {
+   "metres": 1.45,
+   "progress": 0.9279,
+   "svh": 1039.2
+  },
+  "phone katawaredoki": {
+   "box": [
+    134,
+    183,
+    390,
+    597
+   ],
+   "points": 105563,
+   "sun": [
+    199,
+    438
+   ],
+   "sunGapPx": 7,
+   "nearSun": 83
+  },
+  "phone constellations": {
+   "box": [
+    121,
+    322,
+    363,
+    590
+   ],
+   "points": 120788,
+   "inBoxes": {
+    "name:Cloud and delivery": 15047,
+    "star:Docker": 6065,
+    "name:Agent tooling": 162,
+    "star:GitHub CLI (gh)": 97,
+    "name:Embedded and hardware": 10264,
+    "star:AWS IoT Core": 2483,
+    "star:KiCad": 111,
+    "star:ESP32": 5,
+    "star:GitHub Actions": 7576,
+    "name:Testing": 4718,
+    "star:JaCoCo": 4988,
+    "star:MQTT": 422
+   }
+  },
+  "phone horizon": {
+   "box": [
+    1,
+    0,
+    251,
+    338
+   ],
+   "points": 2007,
+   "sun": [
+    213,
+    163
+   ],
+   "sunGapPx": 54,
+   "nearSun": 0,
+   "inBoxes": {}
+  }
+ },
+ "v5": {
+  "ground": 2.0463,
+  "crownTop": 4.35,
+  "desktop nearest, to katawaredoki": {
+   "metres": 4.66,
+   "progress": 0.625,
+   "svh": 700
+  },
+  "desktop nearest, to constellations": {
+   "metres": 4.66,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "desktop nearest, to horizon (dawn)": {
+   "metres": 1.88,
+   "progress": 1,
+   "svh": 1120
+  },
+  "desktop katawaredoki": {
+   "box": [
+    841,
+    283,
+    1314,
+    789
+   ],
+   "points": 72836,
+   "sun": [
+    625,
+    433
+   ],
+   "sunGapPx": 216,
+   "nearSun": 0
+  },
+  "desktop constellations": {
+   "box": [
+    840,
+    308,
+    1142,
+    618
+   ],
+   "points": 72836,
+   "inBoxes": {}
+  },
+  "desktop horizon": {
+   "box": [
+    0,
+    410,
+    94,
+    679
+   ],
+   "points": 1889,
+   "sun": [
+    1216,
+    377
+   ],
+   "sunGapPx": 1125,
+   "nearSun": 0,
+   "inBoxes": {}
+  },
+  "phone nearest, to katawaredoki": {
+   "metres": 5.17,
+   "progress": 0.625,
+   "svh": 700
+  },
+  "phone nearest, to constellations": {
+   "metres": 5.17,
+   "progress": 0.6251,
+   "svh": 700.1
+  },
+  "phone nearest, to horizon (dawn)": {
+   "metres": 1.78,
+   "progress": 1,
+   "svh": 1120
+  },
+  "phone katawaredoki": {
+   "box": [
+    304,
+    376,
+    390,
+    590
+   ],
+   "points": 42688,
+   "sun": [
+    199,
+    438
+   ],
+   "sunGapPx": 106,
+   "nearSun": 0
+  },
+  "phone constellations": {
+   "box": [
+    252,
+    431,
+    390,
+    584
+   ],
+   "points": 72508,
+   "inBoxes": {}
+  },
+  "phone horizon": {
+   "box": null,
+   "points": 0,
+   "sun": [
+    213,
+    163
+   ],
+   "sunGapPx": null,
+   "nearSun": 0,
+   "inBoxes": {}
+  }
+ }
+}
