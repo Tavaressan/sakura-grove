@@ -7,8 +7,10 @@ import { Daylight } from "./Daylight";
 import { Environment } from "./Environment";
 import { Haze } from "./Haze";
 import { ModelBoundary } from "./ModelBoundary";
+import { Petals } from "./Petals";
 import { Stars } from "./Stars";
 import { Tanabata } from "./Tanabata";
+import { WindClock } from "./wind";
 
 type Props = {
   /** Slugs of the projects that hang as papers, in order. */
@@ -45,6 +47,8 @@ export function SakuraGroveScene({
 
   return (
     <>
+      <WindClock />
+      <Petals quality={quality} />
       <Haze />
       <Daylight shadows={quality.shadows} />
       <ModelBoundary name="Environment" onError={onError}>
