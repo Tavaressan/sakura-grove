@@ -1,0 +1,302 @@
+[
+{
+"name": "today-k-d",
+"site": "proto",
+"query": "",
+"hash": "katawaredoki",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "today-k-p",
+"site": "proto",
+"query": "",
+"hash": "katawaredoki",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "today-c-d",
+"site": "proto",
+"query": "",
+"hash": "constellations",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "today-c-p",
+"site": "proto",
+"query": "",
+"hash": "constellations",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "today-d-d",
+"site": "proto",
+"query": "dawn=b",
+"hash": "horizon",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "today-d-p",
+"site": "proto",
+"query": "dawn=b",
+"hash": "horizon",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-k-d",
+"site": "proto",
+"query": "ume=9.1,-6.7,0.62,255&umelite",
+"hash": "katawaredoki",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-k-p",
+"site": "proto",
+"query": "ume=9.1,-6.7,0.62,255&umelite",
+"hash": "katawaredoki",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-c-d",
+"site": "proto",
+"query": "ume=9.1,-6.7,0.62,255&umelite",
+"hash": "constellations",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-c-p",
+"site": "proto",
+"query": "ume=9.1,-6.7,0.62,255&umelite",
+"hash": "constellations",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-d-d",
+"site": "proto",
+"query": "dawn=b&ume=9.1,-6.7,0.62,255&umelite",
+"hash": "horizon",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-d-p",
+"site": "proto",
+"query": "dawn=b&ume=9.1,-6.7,0.62,255&umelite",
+"hash": "horizon",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "head-k-d",
+"site": "proto",
+"query": "ume=9.9,-4.8,0.55,135&umelite",
+"hash": "katawaredoki",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "head-k-p",
+"site": "proto",
+"query": "ume=9.9,-4.8,0.55,135&umelite",
+"hash": "katawaredoki",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "head-c-d",
+"site": "proto",
+"query": "ume=9.9,-4.8,0.55,135&umelite",
+"hash": "constellations",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "head-c-p",
+"site": "proto",
+"query": "ume=9.9,-4.8,0.55,135&umelite",
+"hash": "constellations",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "head-d-d",
+"site": "proto",
+"query": "dawn=b&ume=9.9,-4.8,0.55,135&umelite",
+"hash": "horizon",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "head-d-p",
+"site": "proto",
+"query": "dawn=b&ume=9.9,-4.8,0.55,135&umelite",
+"hash": "horizon",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "side-k-d",
+"site": "proto",
+"query": "ume=13.4,-8.2,0.62,15&umelite",
+"hash": "katawaredoki",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "side-k-p",
+"site": "proto",
+"query": "ume=13.4,-8.2,0.62,15&umelite",
+"hash": "katawaredoki",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "side-c-d",
+"site": "proto",
+"query": "ume=13.4,-8.2,0.62,15&umelite",
+"hash": "constellations",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "side-c-p",
+"site": "proto",
+"query": "ume=13.4,-8.2,0.62,15&umelite",
+"hash": "constellations",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "side-d-d",
+"site": "proto",
+"query": "dawn=b&ume=13.4,-8.2,0.62,15&umelite",
+"hash": "horizon",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "side-d-p",
+"site": "proto",
+"query": "dawn=b&ume=13.4,-8.2,0.62,15&umelite",
+"hash": "horizon",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-single-k-d",
+"site": "proto",
+"query": "ume=9.1,-6.7,0.62,255",
+"hash": "katawaredoki",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-single-k-p",
+"site": "proto",
+"query": "ume=9.1,-6.7,0.62,255",
+"hash": "katawaredoki",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-single-c-d",
+"site": "proto",
+"query": "ume=9.1,-6.7,0.62,255",
+"hash": "constellations",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-single-c-p",
+"site": "proto",
+"query": "ume=9.1,-6.7,0.62,255",
+"hash": "constellations",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-single-d-d",
+"site": "proto",
+"query": "dawn=b&ume=9.1,-6.7,0.62,255",
+"hash": "horizon",
+"vp": "desktop",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+},
+{
+"name": "over-single-d-p",
+"site": "proto",
+"query": "dawn=b&ume=9.1,-6.7,0.62,255",
+"hash": "horizon",
+"vp": "phone",
+"ui": false,
+"gpu": 2500,
+"windows": 4
+}
+]
