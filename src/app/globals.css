@@ -1236,8 +1236,8 @@ html[data-scene="static"] .journey-caption {
   min-width: 2.75rem;
 }
 
-/* The scene is on screen, at night: a scrim that goes with the text is enough, and it
-   fades out before him and the lake. */
+/* The scene is on screen, at the dawn: a scrim that goes with the text is enough, and
+   it fades out before him. */
 html:has(.scene-stage[data-ready="true"]) {
   .horizon-screen {
     background: none;
@@ -1307,8 +1307,8 @@ html[data-scene="static"] .horizon-content {
 
 /* Narrow screens. */
 @media (max-width: 40rem) {
-  /* The text goes under him and the lake (`narrow` in camera/waypoints.ts), so it takes
-     as little of the height as it can. */
+  /* The text goes under him (`narrow` in camera/waypoints.ts), so it takes as little
+     of the height as it can. */
   .horizon-screen {
     padding: 12rem 1rem 1rem;
   }

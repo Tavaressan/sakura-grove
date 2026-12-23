@@ -27,6 +27,10 @@ if (process.env.NODE_ENV !== "production") assertWaypointOrder(WAYPOINTS);
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
+/** From a to b, along a quadratic curve through `via` when there is one. */
+const bend = (a: number, via: number | undefined, b: number, t: number) =>
+  via === undefined ? lerp(a, b, t) : lerp(lerp(a, via, t), lerp(via, b, t), t);
+
 /** Samples the pose for a progress value. Pure: writes only into `out`. */
 export function sampleJourney(
   progress: number,
@@ -53,17 +57,13 @@ export function sampleJourney(
     }
     from = to = b; // reached b; the next segment may override
   }
-  // A quadratic curve through `to.via` when it has one; resting, from === to and t = 0.
+  // Quadratic curves through `to.via` and `to.targetVia` when it has them; resting,
+  // from === to and t = 0.
   const via = from !== to ? to.via : undefined;
+  const targetVia = from !== to ? to.targetVia : undefined;
   for (let k = 0; k < 3; k++) {
-    out.position[k] = via
-      ? lerp(
-          lerp(from.position[k], via[k], t),
-          lerp(via[k], to.position[k], t),
-          t,
-        )
-      : lerp(from.position[k], to.position[k], t);
-    out.target[k] = lerp(from.target[k], to.target[k], t);
+    out.position[k] = bend(from.position[k], via?.[k], to.position[k], t);
+    out.target[k] = bend(from.target[k], targetVia?.[k], to.target[k], t);
   }
   out.fov = lerp(from.fov, to.fov, t);
   out.minHfov = lerp(from.minHfov ?? 0, to.minHfov ?? 0, t);
