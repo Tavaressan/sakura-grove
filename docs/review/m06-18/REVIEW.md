@@ -165,3 +165,50 @@ Seven per project (overview, role, architecture, stack, decisions, results, limi
 4. **Résumé facts beyond employer, title and dates.** Should Columbina answer education (institution and dates), languages and certifications from the résumé? That needs a change to policy §2.
 5. **Vetor's count.** Update it to 461, or drop the number?
 6. **Caféy media.** Pick from the catalogue in [CAFEY.md](CAFEY.md); say whether the inside of the module may be shown (you left it out of the LinkedIn posts).
+
+## The owner's answers (2026-12-23) and what was applied
+
+| # | Answer | Applied |
+| --- | --- | --- |
+| 1 | Accepts the credit (Role, items 1 and 2, without the optional sentence about three days of soldering) and the summary "Capstone: software solo, hardware with Alfabra Elevadores"; the same idea in `team-or-solo` | `cafey.ts` (summary, role, new evidence `owner-credit`); `entries.ts` `team-or-solo` |
+| 2 | Safety: "validated by Alfabra". Text: "Its electrical safety was reviewed by Alfabra's engineers; it is still a research prototype, not a certified product." | `cafey.ts`, first item of Limitations. **Left to the owner:** the Caféy hardware README still says the validation is pending (#19 of the Caféy repository); that repository was not touched |
+| 3 | Profession: "software engineer", on the page and in Columbina. City: Columbina may say São Paulo | Columbina already said "software engineer"; `personal-details` now answers São Paulo (home page and résumé) and keeps age as not documented. **Not applied on the page**: see "Waiting" below. The résumé PDF says "Software developer"; it is the owner's document and was not changed |
+| 4 | Widen policy §2: education (institution and dates), languages and certifications from the résumé, citing it | `COMPANION_ANSWER_POLICY.md` §1 rule 6 and §2; `education-details` and `personal-details` became known answers; new entry `languages`; five new eval cases; synonyms added to `education-details` ("certified", "study", "studies", "studying", "enrolled") |
+| 5 | Vetor: drop the contribution count | `vetor.ts`: "I am its main author, as GitHub's contributor graph shows." |
+| 6 | Caféy media without the inside of the module: C01, C04, C03 and the current symbol; metadata stripped; old images removed | `base-with-coffee-maker.avif` (C01), `app-brewing.avif` (C04), `base-button.avif` (C03), each 478×850 like its source, AVIF with `-strip`; `bench-prototype.avif`, `app-home-prototype.avif` and `app-schedule-prototype.avif` removed |
+| 7 | Video (study #179, option D): host one file, the brew from the app (V05) | `brew-from-app.mp4`, see below |
+
+The rest of the proposal in [CAFEY.md](CAFEY.md) was applied as drafted: Architecture names the 15 A relay and the HLW8032; Decisions tells the three hardware versions once; Implementation drops revision B's ERC and adds the check of power against the command (on Caféy's `main`: the app text "Preparo comandado, mas sem consumo detectado", with a test); Results has the brew with a real coffee maker, EnGeTec 2026 and the college's examining board; Limitations has the tests run on a PC and the fixed brew time. Caféy evidence re-read today carries `checkedOn` 2026-12-23; the mechanical README, the CI files and the brand assets keep 2026-12-10.
+
+Columbina's `companion-bird` now cites `public/models/companion/LICENSE.md` first. The entries changed today carry `reviewedOn` 2026-12-23; the entries derived from the case studies keep the shared date of 2026-12-10 (one constant for all projects).
+
+### The video
+
+- Source: `~/Videos/cafey_videos/cafey_montado_ideal.mp4` (V05), 478×850, 33 s, H.264 with stereo AAC.
+- Encoded with ffmpeg: H.264 High, CRF 30, `yuv420p`, `+faststart`, 478×850 kept (under 720 px wide), metadata and chapters removed (`-map_metadata -1 -map_chapters -1`, bit-exact flags). `ffprobe` shows only the container's technical tags (brand, encoder, handler).
+- **No audio.** The track is quiet room noise (mean −39 dB, long silences); the demo is visual, and dropping it removes any chance of other people's voices and the need for captions. The description says the video is silent.
+- Poster: the frame at 2 s, the coffee maker on the base, no people; AVIF, stripped.
+- Markup: native `<video controls preload="none" playsInline>` with the poster, an `aria-describedby` text description and a caption, after the figures. The schema got a minimal optional `video` field (`Video` in `schema.ts`), checked by `validate.ts` (an mp4 and an AVIF or WebP poster under the project's folder, a size, a description and a caption, known evidence), with tests in `cafey.test.ts`.
+- **No link to the LinkedIn post**: no public address of post 01 is in the owner's documents (`posts_linkedin/` has its text, not its URL). It can be added later as evidence.
+- Measured in headless Brave on the static build: the page did not request the mp4 at 1440×900 or 390×844 (`readyState` 0); the poster loads.
+
+### Bytes
+
+| | Bytes |
+| --- | ---: |
+| Added to `public/projects/cafey/`: three images, the poster, the video | 94,789 + 1,857,959 = 1,952,748 |
+| Removed: the three old images | 73,434 |
+| Net in the repository (media) | +1,879,314 |
+| Caféy case study, images on first load (four figures and the poster), before → after | 81,781 → 103,136 (+21,355) |
+| When the visitor presses play | +1,857,959 |
+
+### Checks
+
+- `npm run validate`: pass (lint with one warning from an unrelated file on `main`, typecheck, 203 tests, build).
+- `npm run companion:check`: corpus ok, 53 entries (6 documented gaps; was 52 and 8).
+- `npm run companion:eval`: 53/67 (79%). The same 14 failures as before; the five new cases pass. No existing case was changed.
+- Captures, headless Brave over CDP on the static build, tab visible, full page: [`cafey-1440x900.jpg`](cafey-1440x900.jpg) and [`cafey-390x844.jpg`](cafey-390x844.jpg). The case study has no 3D scene, so the scene's `data-ready` check does not apply.
+
+### Waiting
+
+**The page still says "Software developer".** Changing it means editing `src/app/page.tsx` (hero), `src/app/layout.tsx` (`TITLE` and `DESCRIPTION`) and `public/og-image.png` (the link preview shows "Software developer"), and changing three assertions of an existing test, `src/app/pageCopy.test.ts` (lines 25, 84 and 87). The project's rule keeps existing tests unchanged unless the owner approves that change, so it waits for that approval. The image would need to be re-rendered.

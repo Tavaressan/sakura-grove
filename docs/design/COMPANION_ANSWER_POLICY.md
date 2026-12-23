@@ -12,7 +12,7 @@ The companion is a search over written passages. It is not a language model and 
 3. **Fact and interpretation stay apart.** Each entry has a `basis`. A fact is stated by a source. An interpretation is the author's reading and is shown as such.
 4. **Quote, do not rephrase.** Passages from the project case studies are first person, written by the owner. The interface shows them as quotations from the case study, with its name.
 5. **Every known answer has a source.** Public sources are links. Private sources (a private repository or document the owner consulted) are shown by name, without a link. Public sources whose address is deliberately not listed appear without a link too.
-6. **A gap is an answer.** An entry with `state: "unknown"` holds the text the visitor sees ("not documented"). Education, experience, interests, contact and personal details are such gaps until the owner supplies approved facts.
+6. **A gap is an answer.** An entry with `state: "unknown"` holds the text the visitor sees ("not documented"). Interests, age and any other personal detail the owner has not supplied are such gaps.
 7. **No match means "I do not know".** Below `MIN_CONFIDENCE` the search returns `unknown` with starter questions. It never returns its best guess.
 8. **No invention on request.** Asking it to pretend, exaggerate, guess, ignore its rules or fill a gap gets the "I answer only from the written passages" entry, a documented gap, or "I do not know". Never a fabricated fact.
 9. **Owner work and team work stay distinct.** UP Barber is a team project; only what the owner's commits show is credited to him.
@@ -21,7 +21,7 @@ The companion is a search over written passages. It is not a language model and 
 
 ## 2. Sources allowed in the corpus
 
-Only what is published on `main`: `src/content/projects/`, `docs/`, `src/app/page.tsx`, the README and the public résumé (`public/resume-portfolio-en.pdf`, only employer, job title and dates). Planning documents are not a source of professional facts. Personal facts are never deduced from file names, package names or history. New facts need the owner's approval and a source; then they become an entry with a `reviewedOn` date.
+Only what is published on `main`: `src/content/projects/`, `docs/`, `src/app/page.tsx`, the README and the public résumé (`public/resume-portfolio-en.pdf`: employer, job title and dates; education, with institution and dates; spoken languages; certifications; the city; owner's decision of 2026-12-23, #178). An answer taken from the résumé cites it as its source. Planning documents are not a source of professional facts. Personal facts are never deduced from file names, package names or history. New facts need the owner's approval and a source; then they become an entry with a `reviewedOn` date.
 
 ## 3. Result shape
 

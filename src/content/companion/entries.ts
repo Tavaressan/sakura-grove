@@ -28,8 +28,11 @@ const RESUME: Source = {
   repoPath: `public${CONTACT.resumePath}`,
 };
 const BIRD_REVIEW = repoFile("docs/review/m03/companion/REVIEW.md", "Columbina asset review");
+const BIRD_LICENSE = repoFile("public/models/companion/LICENSE.md", "Columbina model licence");
 
 const base = { reviewedOn: REVIEWED_ON } as const;
+// Entries changed after the owner's answers to the review of #178.
+const reviewed = { reviewedOn: "2026-12-23" } as const;
 
 const nothing = (what: string) =>
   `That is not documented in the sources I am allowed to use, so I cannot say ${what}. I would rather tell you that than guess. `;
@@ -88,7 +91,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       projects: all,
     },
     {
-      ...base,
+      ...reviewed,
       id: "team-or-solo",
       topic: "experience",
       questions: ["Did Vitor work alone or in a team?", "Did he work alone or in a team?", "Which work is his own and which is team work?"],
@@ -96,11 +99,11 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       state: "known",
       basis: "fact",
       answer:
-        "The case studies keep the two apart. UP Barber was a team project: Vitor built the manager dashboard and wrote the tests and the documentation, and the API and the mobile app are the team's work. Caféy was an individual capstone project, and Delphos and the Gisele Tavares Portfolio are described as built on his own. For Vetor he is the main author. How the rest of the UP Barber team divided the work is not documented.",
+        "The case studies keep the two apart. UP Barber was a team project: Vitor built the manager dashboard and wrote the tests and the documentation, and the API and the mobile app are the team's work. Caféy was his capstone: he built the software on his own, and the hardware was built with major support from Alfabra Elevadores. Delphos and the Gisele Tavares Portfolio are described as built on his own. For Vetor he is the main author. How the rest of the UP Barber team divided the work is not documented.",
       sources: [
         ...evidenceOf("up-barber", "dash-contributors", "back-commits"),
         ...evidenceOf("vetor", "contributors"),
-        ...evidenceOf("cafey", "readme"),
+        ...evidenceOf("cafey", "readme", "owner-credit"),
         ...evidenceOf("delphos", "repo"),
         ...evidenceOf("portfolio-gisele", "repo"),
       ],
@@ -145,17 +148,17 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       projects: ["cafey", "up-barber"],
     },
     {
-      ...base,
+      ...reviewed,
       id: "education-details",
       topic: "education",
       questions: ["Which university did Vitor attend?", "Which university did he attend?", "When did he graduate?", "Does he have any certifications?"],
-      terms: ["institution", "graduation", "graduated", "certificate", "certifications", "diploma", "gpa", "masters", "bachelor", "year", "finished", "completed"],
-      state: "unknown",
+      terms: ["institution", "graduation", "graduated", "certificate", "certifications", "diploma", "gpa", "masters", "bachelor", "year", "finished", "completed", "fatec", "aws", "cisco", "bootcamp", "certified", "study", "studies", "studying", "enrolled"],
+      state: "known",
       basis: "fact",
       answer:
-        nothing("the institution, dates, completion status or any certification") +
-        "What is documented is that his projects came from a software development degree.",
-      sources: [],
+        "According to his résumé, Vitor studies for an Associate Degree in Multiplatform Software Development at FATEC Itaquera, from February 2024 to December 2026, expected.\n\n" +
+        "Certifications listed there: Cisco Networking Basics; AWS Academy ML Foundations; Java bootcamps by Santander (80 h) and GFT (70 h); AWS re/Start (300 h, in progress); AWS Certified Cloud Practitioner (expected March 2027).",
+      sources: [RESUME],
     },
     {
       ...base,
@@ -196,15 +199,28 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       ),
     },
     {
-      ...base,
+      ...reviewed,
       id: "personal-details",
       topic: "identity",
-      questions: ["Where does he live?", "How old is he?", "What languages does he speak?"],
-      terms: ["location", "city", "country", "age", "born", "nationality", "family", "salary", "spoken", "speak", "live", "from", "lives", "married", "address"],
-      state: "unknown",
+      questions: ["Where does he live?", "How old is he?", "Where is he based?"],
+      terms: ["location", "city", "country", "age", "born", "nationality", "family", "salary", "live", "from", "lives", "married", "address", "based", "brazil"],
+      state: "known",
       basis: "fact",
-      answer: nothing("personal details such as where he lives, his age or the languages he speaks"),
-      sources: [],
+      answer:
+        "Vitor is based in São Paulo, Brazil, as the home page and his résumé say. Other personal details, such as his age, are not documented in my sources, so I cannot say.",
+      sources: [HOME, RESUME],
+    },
+    {
+      ...reviewed,
+      id: "languages",
+      topic: "identity",
+      questions: ["What languages does he speak?", "Does Vitor speak English?"],
+      terms: ["languages", "spoken", "speak", "speaks", "english", "french", "spanish", "portuguese", "fluent", "native", "toeic", "multilingual"],
+      state: "known",
+      basis: "fact",
+      answer:
+        "According to his résumé: English at C1 (TOEIC Listening and Reading 950 of 990), French fluent, Spanish advanced and Portuguese native.",
+      sources: [RESUME],
     },
     {
       ...base,
@@ -243,7 +259,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       sources: [README, HOME],
     },
     {
-      ...base,
+      ...reviewed,
       id: "companion-bird",
       topic: "companion",
       questions: ["What kind of bird are you?", "Who is Columbina?"],
@@ -252,7 +268,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       basis: "fact",
       answer:
         "I am Columbina, the bird on this branch. My 3D model is \"Bird Orange\" by Wen Yeh, which looks like a European robin.",
-      sources: [BIRD_REVIEW],
+      sources: [BIRD_LICENSE, BIRD_REVIEW],
     },
     {
       ...base,
