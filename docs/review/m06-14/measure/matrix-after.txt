@@ -1,0 +1,100 @@
+== after-390-resize 390 844 336 resize
+1 at the bird                          CLOSED BODY                            0.4999 844 coarse 
+2 tapped Ask Columbina                 open   DIV#companion-panel             0.4999 844 coarse 
+3 tapped the field                     open   INPUT#companion-panel-question  0.4999 844 coarse 
+4 keyboard up (resize, 336px)          open   INPUT#companion-panel-question  0.8306 508 coarse 
+5 typed                                open   INPUT#companion-panel-question  0.8306 508 coarse 
+6 sent, keyboard down                  open   H3                              0.4999 844 coarse What did he build in Rust?
+7 tapped the field again, keyboard up  open   INPUT#companion-panel-question  0.8306 508 coarse What did he build in Rust?
+8 asked again, keyboard down           open   H3                              0.4999 844 coarse Which projects use ESP32?
+9 scrolled away from the bird          CLOSED BODY                            0.6071 844 coarse Which projects use ESP32?
+== after-360-resize 360 640 280 resize
+1 at the bird                          CLOSED BODY                            0.5    640 coarse 
+2 tapped Ask Columbina                 open   DIV#companion-panel             0.5    640 coarse 
+3 tapped the field                     open   INPUT#companion-panel-question  0.5    640 coarse 
+4 keyboard up (resize, 280px)          open   INPUT#companion-panel-question  0.8889 360 coarse 
+5 typed                                open   INPUT#companion-panel-question  0.8889 360 coarse 
+6 sent, keyboard down                  open   H3                              0.5    640 coarse What did he build in Rust?
+7 tapped the field again, keyboard up  open   INPUT#companion-panel-question  0.8889 360 coarse What did he build in Rust?
+8 asked again, keyboard down           open   H3                              0.5    640 coarse Which projects use ESP32?
+9 scrolled away from the bird          CLOSED BODY                            0.6071 640 coarse Which projects use ESP32?
+== after-390-scroll 390 844 336 scroll
+1 at the bird                          CLOSED BODY                            0.4999 844 coarse 
+2 tapped Ask Columbina                 open   DIV#companion-panel             0.4999 844 coarse 
+3 tapped the field                     open   INPUT#companion-panel-question  0.4999 844 coarse 
+4 keyboard up (scroll, 336px)          open   INPUT#companion-panel-question  0.5355 844 coarse 
+5 typed                                open   INPUT#companion-panel-question  0.5355 844 coarse 
+6 sent, keyboard down                  open   H3                              0.5355 844 coarse What did he build in Rust?
+7 tapped the field again, keyboard up  open   INPUT#companion-panel-question  0.571  844 coarse What did he build in Rust?
+8 asked again, keyboard down           open   H3                              0.571  844 coarse Which projects use ESP32?
+9 scrolled away from the bird          CLOSED BODY                            0.6782 844 coarse Which projects use ESP32?
+== after-360-scroll 360 640 280 scroll
+1 at the bird                          CLOSED BODY                            0.5    640 coarse 
+2 tapped Ask Columbina                 open   DIV#companion-panel             0.5    640 coarse 
+3 tapped the field                     open   INPUT#companion-panel-question  0.5    640 coarse 
+4 keyboard up (scroll, 280px)          open   INPUT#companion-panel-question  0.5391 640 coarse 
+5 typed                                open   INPUT#companion-panel-question  0.5391 640 coarse 
+6 sent, keyboard down                  open   H3                              0.5391 640 coarse What did he build in Rust?
+7 tapped the field again, keyboard up  open   INPUT#companion-panel-question  0.5781 640 coarse What did he build in Rust?
+8 asked again, keyboard down           open   H3                              0.5781 640 coarse Which projects use ESP32?
+9 scrolled away from the bird          CLOSED BODY                            0.6853 640 coarse Which projects use ESP32?
+== after-390-both 390 844 336 both
+1 at the bird                          CLOSED BODY                            0.4999 844 coarse 
+2 tapped Ask Columbina                 open   DIV#companion-panel             0.4999 844 coarse 
+3 tapped the field                     open   INPUT#companion-panel-question  0.4999 844 coarse 
+4 keyboard up (both, 336px)            open   INPUT#companion-panel-question  0.8896 508 coarse 
+5 typed                                open   INPUT#companion-panel-question  0.8896 508 coarse 
+6 sent, keyboard down                  open   H3                              0.5355 844 coarse What did he build in Rust?
+7 tapped the field again, keyboard up  open   INPUT#companion-panel-question  0.9487 508 coarse What did he build in Rust?
+8 asked again, keyboard down           open   H3                              0.571  844 coarse Which projects use ESP32?
+9 scrolled away from the bird          CLOSED BODY                            0.6782 844 coarse Which projects use ESP32?
+== after-360-both 360 640 280 both
+1 at the bird                          CLOSED BODY                            0.5    640 coarse 
+2 tapped Ask Columbina                 open   DIV#companion-panel             0.5    640 coarse 
+3 tapped the field                     open   INPUT#companion-panel-question  0.5    640 coarse 
+4 keyboard up (both, 280px)            open   INPUT#companion-panel-question  0.9583 360 coarse 
+5 typed                                open   INPUT#companion-panel-question  0.9583 360 coarse 
+6 sent, keyboard down                  open   H3                              0.5391 640 coarse What did he build in Rust?
+7 tapped the field again, keyboard up  open   INPUT#companion-panel-question  1      360 coarse What did he build in Rust?
+8 asked again, keyboard down           open   H3                              0.5625 640 coarse Which projects use ESP32?
+9 scrolled away from the bird          CLOSED BODY                            0.6696 640 coarse Which projects use ESP32?
+== after-desktop 1440 900 0 none
+1 at the bird                          CLOSED BODY                            0.5    900 fine 
+2 tapped Ask Columbina                 open   DIV#companion-panel             0.5    900 fine 
+3 tapped the field                     open   INPUT#companion-panel-question  0.5    900 fine 
+4 keyboard up (none, 0px)              open   INPUT#companion-panel-question  0.5    900 fine 
+5 typed                                open   INPUT#companion-panel-question  0.5    900 fine 
+6 sent, keyboard down                  open   H3                              0.5    900 fine What did he build in Rust?
+7 tapped the field again, keyboard up  open   INPUT#companion-panel-question  0.5    900 fine What did he build in Rust?
+8 asked again, keyboard down           open   H3                              0.5    900 fine Which projects use ESP32?
+9 scrolled away from the bird          CLOSED BODY                            0.6071 900 fine Which projects use ESP32?
+== after-desktop-field 1440 900 0 none
+1 at the bird                          CLOSED BODY                            0.5    900 fine 
+2 tapped Ask Columbina                 open   DIV#companion-panel             0.5    900 fine 
+3 tapped the field                     open   INPUT#companion-panel-question  0.5    900 fine 
+4 keyboard up (none, 0px)              open   INPUT#companion-panel-question  0.5    900 fine 
+5 typed                                open   INPUT#companion-panel-question  0.5    900 fine 
+6 sent, keyboard down                  open   H3                              0.5    900 fine What did he build in Rust?
+7 tapped the field again, keyboard up  open   INPUT#companion-panel-question  0.5    900 fine What did he build in Rust?
+8 asked again, keyboard down           open   H3                              0.5    900 fine Which projects use ESP32?
+9 scrolled away from the bird          CLOSED BODY                            0.6071 900 fine Which projects use ESP32?
+== after-390-resize-reduced 390 844 336 resize
+1 at the bird                          CLOSED BODY                            0.5    844 coarse 
+2 tapped Ask Columbina                 open   DIV#companion-panel             0.5    844 coarse 
+3 tapped the field                     open   INPUT#companion-panel-question  0.5    844 coarse 
+4 keyboard up (resize, 336px)          open   INPUT#companion-panel-question  0.8307 508 coarse 
+5 typed                                open   INPUT#companion-panel-question  0.8307 508 coarse 
+6 sent, keyboard down                  open   H3                              0.5    844 coarse What did he build in Rust?
+7 tapped the field again, keyboard up  open   INPUT#companion-panel-question  0.8307 508 coarse What did he build in Rust?
+8 asked again, keyboard down           open   H3                              0.5    844 coarse Which projects use ESP32?
+9 scrolled away from the bird          CLOSED BODY                            0.65   844 coarse Which projects use ESP32?
+== after-390-both-reduced 390 844 336 both
+1 at the bird                          CLOSED BODY                            0.5    844 coarse 
+2 tapped Ask Columbina                 open   DIV#companion-panel             0.5    844 coarse 
+3 tapped the field                     open   INPUT#companion-panel-question  0.5    844 coarse 
+4 keyboard up (both, 336px)            open   INPUT#companion-panel-question  0.9134 508 coarse 
+5 typed                                open   INPUT#companion-panel-question  0.9134 508 coarse 
+6 sent, keyboard down                  open   H3                              0.5498 844 coarse What did he build in Rust?
+7 tapped the field again, keyboard up  open   INPUT#companion-panel-question  0.9961 508 coarse What did he build in Rust?
+8 asked again, keyboard down           open   H3                              0.5995 844 coarse Which projects use ESP32?
+9 scrolled away from the bird          CLOSED BODY                            0.7496 844 coarse Which projects use ESP32?

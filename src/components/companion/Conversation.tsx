@@ -16,6 +16,7 @@ import {
 import { prose } from "@/components/prose";
 import type { SearchResult, Suggestion } from "@/content/companion";
 import styles from "./companion.module.css";
+import { closesPanel } from "./leaving";
 
 export type ProjectLink = { slug: string; name: string; href: string };
 
@@ -100,6 +101,7 @@ export function Conversation({
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const [knowledge, setKnowledge] = useState<Knowledge | null>(null);
   const [failed, setFailed] = useState(false);
   // Whether the camera rests at the bird: the card shows only then.
@@ -141,18 +143,22 @@ export function Conversation({
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  // The panel stays beside the bird: it goes when the camera leaves her. Without the
-  // scene there is no journey, so it never does.
-  const wasAtBird = useRef(false);
+  // The panel stays beside the bird: it goes when the camera leaves her, but not for the
+  // soft keyboard (leaving.ts). Without the scene there is no journey, so it never does.
   useEffect(() => {
-    const left = wasAtBird.current && !atBird;
-    wasAtBird.current = atBird;
-    if (!left) return;
-    // Without the focus, which would go back to the button and bring the bird back.
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && panel.current?.contains(active)) active.blur();
-    panel.current?.hidePopover();
-  }, [atBird]);
+    const touch = window.matchMedia("(pointer: coarse)");
+    let from = readJourneyProgress();
+    return subscribeJourneyProgress((to) => {
+      const typing = touch.matches && document.activeElement === field.current;
+      const closes = closesPanel(from, to, typing);
+      from = to;
+      if (!closes) return;
+      // Without the focus, which would go back to the button and bring the bird back.
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && panel.current?.contains(active)) active.blur();
+      panel.current?.hidePopover();
+    });
+  }, []);
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -262,6 +268,7 @@ export function Conversation({
         <form className={styles.form} onSubmit={onSubmit}>
           <label htmlFor={`${PANEL}-question`}>Or ask in your own words</label>
           <input
+            ref={field}
             id={`${PANEL}-question`}
             name="question"
             type="text"
