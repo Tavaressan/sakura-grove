@@ -10,6 +10,7 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const CHARACTER_MODEL_URL = `${BASE_PATH}/models/character/vitor-character.glb`;
 export const ENVIRONMENT_MODEL_URL = `${BASE_PATH}/models/environment/grove-environment.glb`;
 export const TANABATA_MODEL_URL = `${BASE_PATH}/models/environment/tanabata.glb`;
+export const UME_MODEL_URL = `${BASE_PATH}/models/environment/ume.glb`;
 export const BIRD_MODEL_URL = `${BASE_PATH}/models/companion/bird.glb`;
 
 /** Height of the lake's surface (`LAKE_LEVEL` in build_grove.py). */
@@ -35,3 +36,14 @@ export const RISE_FACING_Y = Math.PI;
 export const BIRD_POSITION: Vec3 = [5.5755, 2.4053, -4.3239];
 /** Almost square to the branch, so that both feet hold it, and toward the conversation. */
 export const BIRD_FACING_Y = 0.225;
+
+/**
+ * The ume over him on the rise (#196): where its foot stands (5 cm into the ground),
+ * its scale and its turn around +Y. The flowers near the camera's path are chosen for
+ * this place: X, Z, SCALE, YAW and GROUND in assets/blender/environment/build_ume.py.
+ */
+export const UME_PLACE = {
+  position: [9.2, 2.1537, -7.6] as Vec3,
+  scale: 1.6,
+  yaw: (210 * Math.PI) / 180,
+};

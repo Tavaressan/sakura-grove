@@ -22,13 +22,13 @@ const DOMAINS = visibleDomains(TOOLS).map((domain) => ({
 
 const NIGHT = WAYPOINTS.find((w) => w.id === "constellations")!;
 
-// The bottom of the fixed header (with its eight links), measured in Chromium; whether
-// the viewport has a mouse; and the target size it gets: one that hugs the star with a
-// mouse, the sizes the owner accepted in #81 on the phones.
+// The bottom of the fixed header, measured in Chromium (on the phones the folded menu's,
+// 76 px, #196); whether the viewport has a mouse; and the target size it gets: one that
+// hugs the star with a mouse, and on the phones the size their sky leaves (#196).
 const VIEWPORTS = [
   ["desktop", 1440, 900, 64, true, 24],
-  ["phone", 390, 844, 175, false, 32],
-  ["small phone", 360, 640, 175, false, 28],
+  ["phone", 390, 844, 76, false, 40],
+  ["small phone", 360, 640, 76, false, 28],
 ] as const;
 
 /** The camera as JourneyCamera poses it at #constellations. */
