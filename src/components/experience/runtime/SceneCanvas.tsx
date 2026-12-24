@@ -24,8 +24,8 @@ type Props = {
   onContextRestored: () => void;
 };
 
-/** Models the scene waits for: the environment and the character. */
-const MODELS = 2;
+/** Models the scene waits for: the environment, the sakura and the character. */
+const MODELS = 3;
 
 /** Reports readiness after a real frame and keeps the loop in sync with `running`. */
 function FrameController({
@@ -69,7 +69,7 @@ function FrameController({
 }
 
 export default function SceneCanvas(props: Props) {
-  // Until both models have loaded or failed to, the page keeps its still instead of
+  // Until those models have loaded or failed to, the page keeps its still instead of
   // fading in an empty scene.
   const settled = useRef(new Set<string>());
   const onModelSettled = useCallback((name: string) => {

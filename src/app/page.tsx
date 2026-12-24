@@ -105,6 +105,7 @@ const TOOL_ENTRIES = CONSTELLATIONS.map(({ domain, tools }) => ({
 // The host compresses the models, so the browser is not told their real size.
 const MODEL_BYTES = [
   "environment/grove-environment.glb",
+  "environment/sakura.glb",
   "character/vitor-character.glb",
 ].reduce((sum, file) => sum + statSync(`public/models/${file}`).size, 0);
 

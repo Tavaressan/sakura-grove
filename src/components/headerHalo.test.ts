@@ -32,10 +32,14 @@ test("only where the ume stands behind: not the desktop's menu at Katawaredoki (
   assert.ok(!headerHalo(at("katawaredoki"), WIDE).includes("menu"));
 });
 
-test("the halo shows only under the dark ink, and fades unless motion is reduced (#196)", () => {
+test("the halo is pale under the dark ink and dark under the light one, and fades unless motion is reduced (#196)", () => {
   assert.match(
     css,
-    /html\[data-header-ink="dark"\]:not\(\[data-scene="static"\]\)\s*\{\s*--header-halo:\s*drop-shadow/,
+    /html\[data-header-ink="dark"\]:not\(\[data-scene="static"\]\)\s*\{\s*--header-halo:\s*drop-shadow\([^;]*var\(--paper\)/,
+  );
+  assert.match(
+    css,
+    /html:not\(\[data-header-ink="dark"\]\):not\(\[data-scene="static"\]\)\s*\{\s*--header-halo:\s*drop-shadow\([^;]*var\(--night\)/,
   );
   assert.match(
     css,

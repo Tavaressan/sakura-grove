@@ -8,6 +8,7 @@ type Loading = {
   code: boolean;
   /** Bytes of each model the scene waits for. */
   environment: number;
+  sakura: number;
   character: number;
   /** The scene has drawn its first frame. */
   ready: boolean;
@@ -19,6 +20,7 @@ const INITIAL: Loading = {
   open: null,
   code: false,
   environment: 0,
+  sakura: 0,
   character: 0,
   ready: false,
   failed: false,
@@ -48,7 +50,7 @@ export function setLoading(change: Partial<Loading>) {
 
 /** Never goes back, even when a download starts again. */
 export const reportBytes =
-  (model: "environment" | "character") => (event: { loaded: number }) =>
+  (model: "environment" | "sakura" | "character") => (event: { loaded: number }) =>
     setLoading({ [model]: Math.max(loading[model], event.loaded) });
 
 export const useLoading = () =>

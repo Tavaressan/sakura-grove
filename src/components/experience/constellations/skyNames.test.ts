@@ -88,6 +88,7 @@ test("which names show at each size", () => {
     "react",
     "spring-boot",
     "docker",
+    "github-actions",
   ]);
   // A phone writes only the domains: ten of them.
   assert.deepEqual(

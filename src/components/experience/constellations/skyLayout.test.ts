@@ -44,7 +44,7 @@ const crosses = (a: Point, b: Point, c: Point, d: Point) =>
 // the target sizes the viewport gets: a mouse on the desktop, touch on the phones.
 const SKIES = {
   "desktop 1440×900": {
-    rect: { left: 441, top: 72, right: 999, bottom: 270 },
+    rect: { left: 537, top: 72, right: 1103, bottom: 266 },
     sizes: targetSizes(true),
     target: 24,
   },

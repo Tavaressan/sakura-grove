@@ -287,7 +287,7 @@ html[data-header-ink="dark"]:not([data-scene="static"]) .sound-button {
   color: var(--night);
 }
 
-/* A halo glued to the glyphs while the ume stands behind them under the dark ink
+/* A halo glued to the glyphs while the ume stands behind them: pale under the dark ink
    (headerHalo.ts, #196): strength 3 of the samples in docs/review/m06-22. Over the crown
    it stays under WCAG's 4.5:1 for the name and 3:1 for the icons; the owner chose it,
    knowing that (REVIEW.md there). */
@@ -299,6 +299,12 @@ html[data-header-ink="dark"]:not([data-scene="static"]) {
   --header-halo: drop-shadow(0 0 1px var(--paper))
     drop-shadow(0 0 2px var(--paper))
     drop-shadow(0 0 5px rgb(246 237 226 / 0.8));
+}
+
+/* The same under the light ink of the night, dark: the crown in bloom is pale there too. */
+html:not([data-header-ink="dark"]):not([data-scene="static"]) {
+  --header-halo: drop-shadow(0 0 1px var(--night))
+    drop-shadow(0 0 3px var(--night));
 }
 
 html[data-header-halo~="name"] .site-mark,

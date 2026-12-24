@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const models = [
   ["environment/grove-environment.glb", false],
+  ["environment/sakura.glb", false],
   ["character/vitor-character.glb", true],
   ["environment/tanabata.glb", false],
   ["environment/ume.glb", false],

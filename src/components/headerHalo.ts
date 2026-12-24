@@ -10,28 +10,28 @@ type Windows = Record<HaloPart, readonly (readonly [number, number])[]>;
  * 0.015 closed, and each stretch padded by 0.003, so the fade ends before the crown
  * comes. The opening is left out, as the owner asked: its stills show no halo. Upright,
  * the phone's and the small phone's stretches together.
- * Those up to the constellations were kept when the turning sky made the track longer;
- * those of the dawn were measured again. At night the ink is light, and shows none.
+ * All measured again on 2026-12-24, for the ume in full bloom on the track with the turning
+ * sky. On the desktop the sound icon rests at the horizon just clear of it.
  */
 const WINDOWS: { wide: Windows; narrow: Windows } = {
   wide: {
-    name: [[0.457, 0.7]],
+    name: [[0.456, 0.754]],
     sound: [
-      [0.08, 0.175],
+      [0.08, 0.176],
       [0.259, 0.28],
-      [0.432, 0.463],
-      [0.947, 0.984],
+      [0.364, 0.463],
+      [0.947, 0.988],
     ],
     menu: [
-      [0.149, 0.177],
+      [0.146, 0.177],
       [0.258, 0.282],
-      [0.44, 0.461],
-      [0.947, 0.986],
+      [0.361, 0.461],
+      [0.947, 0.988],
     ],
   },
   narrow: {
     name: [
-      [0.439, 0.605],
+      [0.439, 0.606],
       [0.958, 0.998],
     ],
     sound: [
@@ -40,7 +40,7 @@ const WINDOWS: { wide: Windows; narrow: Windows } = {
       [0.965, 1],
     ],
     menu: [
-      [0.262, 0.282],
+      [0.262, 0.283],
       [0.429, 0.48],
       [0.967, 1],
     ],
@@ -48,7 +48,7 @@ const WINDOWS: { wide: Windows; narrow: Windows } = {
 };
 
 /** The parts of the header that get a halo at this progress: those the ume stands behind.
- * The CSS shows it only under the dark ink (globals.css). */
+ * The CSS makes it pale under the dark ink and dark under the light one (globals.css). */
 export function headerHalo(progress: number, aspect: number): HaloPart[] {
   const windows = WINDOWS[aspect < NARROW_ASPECT ? "narrow" : "wide"];
   return (Object.keys(windows) as HaloPart[]).filter((part) =>

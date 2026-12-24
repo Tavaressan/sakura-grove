@@ -11,8 +11,8 @@ seen from about a meter away, so unlike that tree it has real sizes: a branch as
 as a finger, flowers of 4 cm and papers of 7.5 x 27 cm.
 
 Nodes: `Tanabata_Wood`, `Tanabata_Blossoms` and `Tanabata_Buds` (instanced), and
-`Tanzaku_1` to `Tanzaku_6`, left to right. Each paper has its origin where its cord
-leaves the branch, so rotating the node swings it. The papers are blank: text is HTML,
+`Tanzaku_1` to `Tanzaku_6`, left to right, each with its `Knot_N`. Each paper has its origin where
+its cord leaves the branch, so rotating the node swings it; the knot around the branch does not turn. The papers are blank: text is HTML,
 and each back, the logo or name of its project, is printed at runtime (scene/paperBacks.ts).
 It prints where the bird stands, for `BIRD_POSITION` (scene/layout.ts).
 """
@@ -94,7 +94,8 @@ def bark(mesh, points, radii, color, sides):
     """A tube with the smooth, banded bark of a cherry: uneven, with pale lenticels."""
     tangent = unit(np.gradient(points, axis=0))
     a, _ = frame(tangent[0])
-    verts, norms, cols = [], [], []
+    along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]) / 0.11
+    verts, norms, cols, uv = [], [], [], []
     for i, (p, r) in enumerate(zip(points, radii)):
         a = unit(a - tangent[i] * np.dot(a, tangent[i]))
         b = np.cross(tangent[i], a)
@@ -107,6 +108,7 @@ def bark(mesh, points, radii, color, sides):
             pale = 0.55 * rng.random() if band and math.cos(t - start) > 0.1 else 0.0
             verts.append(p + n * r)
             norms.append(n)
+            uv.append((1 - abs(1 - 2 * s / sides), along[i]))  # as grove.tube
             cols.append(mix(color, BARK_LIGHT, pale) * (0.86 + 0.16 * n[1] + 0.14 * rng.random()))
     faces = [
         (i * sides + s, i * sides + (s + 1) % sides, (i + 1) * sides + (s + 1) % sides, (i + 1) * sides + s)
@@ -116,8 +118,9 @@ def bark(mesh, points, radii, color, sides):
     verts.append(points[-1] + tangent[-1] * radii[-1])
     norms.append(tangent[-1])
     cols.append(color)
+    uv.append((0, along[-1]))
     faces += [(last + s, last + (s + 1) % sides, tip) for s in range(sides)]
-    mesh.add(verts, faces, cols, norms)
+    mesh.add(verts, faces, cols, norms, uv)
 
 
 class Branch:
@@ -311,8 +314,9 @@ def sheet(mesh, top, curl, twist, tint):
 
 
 def paper(direction, radius, cord):
-    """One paper with its cord, hanging from the underside of the limb (the origin)."""
-    m = Mesh()
+    """One paper with its cord, hanging from the underside of the limb (the origin), and the knot that
+    ties it there: apart, because the paper turns on its cord and the knot stays on the branch."""
+    m, knot = Mesh(), Mesh()
     # The cord goes twice around the branch.
     a = unit(np.cross(direction, (0, 1, 0)))
     b = np.cross(a, direction)
@@ -320,17 +324,17 @@ def paper(direction, radius, cord):
         np.array([0, radius, 0]) + (a * math.cos(t) + b * math.sin(t)) * (radius + 0.0014) + unit(direction) * (t / math.tau - 1) * 0.003
         for t in np.linspace(0, 2 * math.tau, 29)
     ]
-    tube(m, ring, [0.0015] * len(ring), CORD, 5)
+    tube(knot, ring, [0.0015] * len(ring), CORD, 5)
     # A knot with two loose ends under it, then the cord down to the paper.
-    m.add(grove.ICO_V * 0.0036 + (0, -0.003, 0.001), grove.ICO_F, CORD, grove.ICO_V)
+    knot.add(grove.ICO_V * 0.0036 + (0, -0.003, 0.001), grove.ICO_F, CORD, grove.ICO_V)
     for side, end in ((-1, 0.022), (1, 0.03)):
-        tube(m, [(0, -0.003, 0.002), (side * 0.005, -0.011, 0.005), (side * 0.0035, -end, 0.004)], [0.0011, 0.001, 0.0009], CORD, 4)
+        tube(knot, [(0, -0.003, 0.002), (side * 0.005, -0.011, 0.005), (side * 0.0035, -end, 0.004)], [0.0011, 0.001, 0.0009], CORD, 4)
     hole = 0.009
     for side in (-1, 1):  # through the paper and back up, as a loop
         tube(m, [(0, -0.003, 0), (0, -cord * 0.6, 0), (0, -cord + 0.004, side * 0.0028), (0, -cord - hole, side * 0.0012)], [0.0011] * 4, CORD, 4)
     tint = mix((1, 1, 1), (0.97, 0.95, 0.9), rng.random())
     sheet(m, np.array([0, -cord, 0]), rng.choice([-1, 1]) * rng.uniform(0.5, 1), rng.normal(0, 0.16), tint)
-    return m
+    return m, knot
 
 
 def free_of_stalks(wood):
@@ -399,7 +403,7 @@ def main():
     triangles = {}
 
     def place(name, mesh, mat, at=(0, 0, 0), yaw=0.0, count=1):
-        data = grove.to_blender(mesh, name, mat)
+        data = grove.to_blender(mesh, name, mat, uv=mat is wood)
         o = bpy.data.objects.new(name, data)
         o.location = (at[0], -at[2], at[1])
         o.rotation_euler[2] = yaw
@@ -420,12 +424,14 @@ def main():
         ahead = at(x + 0.02)[0] - at(x - 0.02)[0]
         # In the paper's own axes, which the node turns back.
         ahead = np.array([ahead[0] * math.cos(yaw) - ahead[2] * math.sin(yaw), ahead[1], ahead[0] * math.sin(yaw) + ahead[2] * math.cos(yaw)])
-        place(f"Tanzaku_{i}", paper(unit(ahead), r, cord), leaf, center - (0, r, 0), yaw)
+        sheet_, knot = paper(unit(ahead), r, cord)
+        place(f"Tanzaku_{i}", sheet_, leaf, center - (0, r, 0), yaw)
+        place(f"Knot_{i}", knot, leaf, center - (0, r, 0), yaw)
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=str(OUTPUT), export_format="GLB", export_yup=True, export_apply=False, export_animations=False,
-        export_normals=True, export_tangents=False, export_texcoords=False, export_materials="EXPORT",
+        export_normals=True, export_tangents=False, export_texcoords=True, export_materials="EXPORT",
         export_vertex_color="ACTIVE", export_cameras=False, export_lights=False, export_extras=False,
     )
     grove.add_instancing(OUTPUT, instances)

@@ -10,6 +10,8 @@ The hero paints a still of its opening view until the live scene fades in over i
 
 **Redone again on 2026-12-21** for the flowers moved out of the wood ([#106](https://github.com/Tavaressan/sakura-grove/issues/106)): the three stills only. Sizes and comparison are in the [M05.3 review](../../m05-3/REVIEW.md#opening-stills).
 
+**Redone again on 2026-12-24** for the new hero sakura and ume: the three stills only, now 165 KB, 59 KB and 81 KB (wide, narrow, portrait), by the method below, waiting for `sakura.glb` and `ume.glb` too.
+
 | View | Still | Live scene | With the text, no WebGL |
 | --- | --- | --- | --- |
 | Desktop, 1440x900 | [still](./still-1440x900.jpg) | [live](./live-1440x900.jpg) | [page](./no-webgl-1440x900.jpg) |

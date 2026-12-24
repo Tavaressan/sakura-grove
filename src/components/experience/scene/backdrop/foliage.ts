@@ -215,21 +215,25 @@ const DRESS: Readonly<Record<string, () => BufferGeometry>> = {
   TreeLine_Araucaria: araucaria,
   Undergrowth_Bushes: () => bunch(34, 20, TUFTS.leaves, OLIVE, 1.35, 0.85),
   Trees_Near_Leaves: () => bunch(55, 11, [TUFTS.near], LEAF, 1.75, 0.75),
+  Sakura_Hero_Clouds: () => bunch(144, 6, [TUFTS.blossoms], PINK, 2.1, 0.95),
   Sakura_Grove_Blossoms: () => bunch(89, 6, [TUFTS.blossoms], PINK, 2.5, 0.95),
 };
 
 /**
  * The tufts, lit by the scene as any leaf,
  * warm where the painting is light and cool where it is dark. Cards that face away are
- * not drawn: those in front cover them.
+ * not drawn: those in front cover them. `shade` tints the dark of the painting and `glow` is
+ * the light that petals let through.
  */
-function tuftMaterial(map: Texture) {
+function tuftMaterial(map: Texture, shade = "0.30, 0.40, 0.42", glow = 0.3) {
   const material = new MeshLambertMaterial({
     map,
     vertexColors: true,
     alphaTest: 0.42,
     ...SOFT_EDGES,
   });
+  // three tells programs apart by the source of the hook, which is the same for both.
+  material.customProgramCacheKey = () => `tufts:${shade}:${glow}`;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.litColor = AIR_UNIFORMS.litColor;
     shader.fragmentShader = shader.fragmentShader
@@ -237,7 +241,7 @@ function tuftMaterial(map: Texture) {
       // Thin leaves and petals let some of the light behind them through.
       .replace(
         "#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(dot(litColor, vec3(0.3, 0.5, 0.2))), litColor, 0.3) * (0.10 + 0.30 * smoothstep(0.25, 0.6, diffuseColor.b));",
+        `#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(dot(litColor, vec3(0.3, 0.5, 0.2))), litColor, 0.3) * (0.10 + ${glow.toFixed(2)} * smoothstep(0.25, 0.6, diffuseColor.b));`,
       )
       .replace(
         "#include <map_fragment>",
@@ -245,7 +249,7 @@ function tuftMaterial(map: Texture) {
         vec4 painted = texture2D(map, vMapUv);
         bool wood = vMapUv.x < 0.0;
         if (wood) painted = vec4(vec3(0.45), 1.0);
-        diffuseColor.rgb *= mix(vec3(0.30, 0.40, 0.42), vec3(1.42, 1.34, 1.12), painted.r);
+        diffuseColor.rgb *= mix(vec3(${shade}), vec3(1.42, 1.34, 1.12), painted.r);
         diffuseColor.a *= painted.a;
         // A card seen from its side would show as a streak.
         vec3 across = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
@@ -260,6 +264,8 @@ function tuftMaterial(map: Texture) {
 export function dressPlants(scene: Object3D, cell: number) {
   const map = paintTufts(cell);
   const material = tuftMaterial(map);
+  // Cherry crowns are seen from under: their shade stays pink, where the grass would turn it tan.
+  const petals = tuftMaterial(map, "0.62, 0.50, 0.62", 0.42);
   const undo: (() => void)[] = [];
   scene.traverse((node) => {
     const make = DRESS[node.name];
@@ -267,7 +273,7 @@ export function dressPlants(scene: Object3D, cell: number) {
     const { geometry: oldGeometry, material: oldMaterial } = node;
     const geometry = make();
     node.geometry = geometry;
-    node.material = material;
+    node.material = node.name.startsWith("Sakura_") ? petals : material;
     undo.push(() => {
       node.geometry = oldGeometry;
       node.material = oldMaterial;
@@ -277,6 +283,7 @@ export function dressPlants(scene: Object3D, cell: number) {
   return () => {
     undo.forEach((back) => back());
     material.dispose();
+    petals.dispose();
     map.dispose();
   };
 }
