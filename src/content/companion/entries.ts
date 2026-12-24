@@ -143,13 +143,13 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       state: "known",
       basis: "fact",
       answer:
-        "According to his résumé, Vitor studies for an Associate Degree in Multiplatform Software Development at FATEC Itaquera, from February 2024 to December 2026, expected.\n\n" +
+        "According to his résumé, Vitor has an Associate Degree in Multiplatform Software Development from FATEC Itaquera, where he studied from February 2024 to December 2026.\n\n" +
         "Two of the projects here come from that course: Caféy, his individual capstone project in the sixth semester, and UP Barber, the integrative project of the fifth.",
       sources: [RESUME, ...evidenceOf("cafey", "readme"), ...evidenceOf("up-barber", "back-readme")],
       projects: ["cafey", "up-barber"],
     },
     {
-      ...reviewed,
+      reviewedOn: "2026-12-24",
       id: "education-details",
       topic: "education",
       questions: ["Which university did Vitor attend?", "Which university did he attend?", "When did he graduate?", "Does he have any certifications?"],
@@ -157,7 +157,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       state: "known",
       basis: "fact",
       answer:
-        "According to his résumé, Vitor studies for an Associate Degree in Multiplatform Software Development at FATEC Itaquera, from February 2024 to December 2026, expected.\n\n" +
+        "According to his résumé, Vitor has an Associate Degree in Multiplatform Software Development from FATEC Itaquera, where he studied from February 2024 to December 2026.\n\n" +
         "Certifications listed there: Cisco Networking Basics; AWS Academy ML Foundations; Java bootcamps by Santander (80 h) and GFT (70 h); AWS re/Start (300 h, in progress); AWS Certified Cloud Practitioner (expected March 2027).",
       sources: [RESUME],
     },
