@@ -68,12 +68,18 @@ export function starlight(
  */
 export const DAWN_TIME = 0.56;
 
-/** Scroll distance (svh) between a view and the start or the end of the dawn. */
+/** Scroll distance (svh) from the end of the dawn to the horizon. */
 export const DAWN_MARGIN = 20;
 
+/** Scroll distance (svh) from the camera reaching the turning sky to the first light. */
+export const FIRST_LIGHT = 70;
+
+/** Scroll distances (svh) from the constellations over which the tool stars go out. */
+export const TOOLS_LEAVE = { from: 8, to: 62 };
+
 /**
- * How far the dawn has come at a journey progress (0..1): none up to a little past the
- * constellations, whole a little before the horizon. Pure, as `timeOfDay`.
+ * How far the dawn has come at a journey progress (0..1): none until the stars have turned
+ * for a while over the camera, whole a little before the horizon. Pure, as `timeOfDay`.
  */
 export function dawnAt(
   progress: number,
@@ -81,7 +87,7 @@ export function dawnAt(
 ): number {
   return ease(
     progress,
-    find(waypoints, "constellations").at + scrolled(DAWN_MARGIN),
+    find(waypoints, "night-sky").at + scrolled(FIRST_LIGHT),
     find(waypoints, "horizon").at - scrolled(DAWN_MARGIN),
   );
 }
@@ -97,8 +103,40 @@ export const skyTimeOfDay = (
   timeOfDay(progress, waypoints) +
   (DAWN_TIME - 1) * dawnAt(progress, waypoints);
 
-/** The stars the sky shows: `starlight`, fading out with the dawn. */
+/** How far the camera has left the constellations for the sky above (0..1). */
+const leftTools = (progress: number, waypoints: readonly Waypoint[]) => {
+  const { at } = find(waypoints, "constellations");
+  return ease(progress, at + scrolled(TOOLS_LEAVE.from), at + scrolled(TOOLS_LEAVE.to));
+};
+
+/** The tool stars and those around them: `starlight`, going out as the camera leaves. */
 export const skyStarlight = (
   progress: number,
   waypoints: readonly Waypoint[] = WAYPOINTS,
-) => starlight(progress, waypoints) * (1 - dawnAt(progress, waypoints));
+) => starlight(progress, waypoints) * (1 - leftTools(progress, waypoints));
+
+/**
+ * The stars that turn (Firmament.tsx): they come out as those of the constellations go,
+ * and go out themselves in the first third of the dawn.
+ */
+export const turningStarlight = (
+  progress: number,
+  waypoints: readonly Waypoint[] = WAYPOINTS,
+) =>
+  leftTools(progress, waypoints) *
+  Math.max(0, 1 - dawnAt(progress, waypoints) / 0.34);
+
+/**
+ * How far the birds have gone to roost (0..1), at a time of day and a dawn (Flock.tsx):
+ * from the end of the golden hour to the dark, and back up in the second half of the dawn.
+ * The root undoes the slow start of the nightfall, which would keep them all for its
+ * fastest stretch.
+ */
+export function roostAt(time: number, dawn: number): number {
+  if (dawn > 0) {
+    const t = Math.max(0, (dawn - 0.45) / 0.55);
+    return 1 - t * t * (3 - 2 * t);
+  }
+  const dark = (time - GOLDEN_HOUR) / (0.92 - GOLDEN_HOUR);
+  return Math.sqrt(Math.min(1, Math.max(0, dark)));
+}

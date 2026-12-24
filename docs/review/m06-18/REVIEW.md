@@ -186,7 +186,8 @@ Columbina's `companion-bird` now cites `public/models/companion/LICENSE.md` firs
 
 - Source: `~/Videos/cafey_videos/cafey_montado_ideal.mp4` (V05), 478×850, 33 s, H.264 with stereo AAC.
 - Encoded with ffmpeg: H.264 High, CRF 30, `yuv420p`, `+faststart`, 478×850 kept (under 720 px wide), metadata and chapters removed (`-map_metadata -1 -map_chapters -1`, bit-exact flags). `ffprobe` shows only the container's technical tags (brand, encoder, handler).
-- **No audio.** The track is quiet room noise (mean −39 dB, long silences); the demo is visual, and dropping it removes any chance of other people's voices and the need for captions. The description says the video is silent.
+- **Sound since 2026-12-24.** The owner asked for it. The line below was wrong: the track has the narration of the test, in Portuguese (about 22 s of speech). The picture is the same stream; the sound is mono AAC, 80 kb/s, with a fixed gain of 16 dB and a limiter. English captions are in `brew-from-app.en.vtt`. The file went from 1,857,959 to 2,204,806 bytes.
+- **No audio** (until then). The track is quiet room noise (mean −39 dB, long silences); the demo is visual, and dropping it removes any chance of other people's voices and the need for captions. The description says the video is silent.
 - Poster: the frame at 2 s, the coffee maker on the base, no people; AVIF, stripped.
 - Markup: native `<video controls preload="none" playsInline>` with the poster, an `aria-describedby` text description and a caption, after the figures. The schema got a minimal optional `video` field (`Video` in `schema.ts`), checked by `validate.ts` (an mp4 and an AVIF or WebP poster under the project's folder, a size, a description and a caption, known evidence), with tests in `cafey.test.ts`.
 - **No link to the LinkedIn post**: no public address of post 01 is in the owner's documents (`posts_linkedin/` has its text, not its URL). It can be added later as evidence.

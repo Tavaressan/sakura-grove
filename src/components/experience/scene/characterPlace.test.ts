@@ -119,6 +119,7 @@ test("the clip of each view", () => {
     companion: "Idle",
     katawaredoki: "LyingDown",
     constellations: "LyingDown",
+    "night-sky": "LyingDown",
     horizon: "Idle",
   };
   for (const w of WAYPOINTS)

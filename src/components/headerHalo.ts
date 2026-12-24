@@ -9,39 +9,40 @@ type Windows = Record<HaloPart, readonly (readonly [number, number])[]>;
  * the tree's faces into each part's box. Runs a few points touch are left out, gaps under
  * 0.015 closed, and each stretch padded by 0.003, so the fade ends before the crown
  * comes. The opening is left out, as the owner asked: its stills show no halo. Upright,
- * the phone's and the small phone's stretches together. Measured again on 2026-12-24 for the
- * ume in full bloom. On the desktop the sound icon rests at the horizon just clear of it.
+ * the phone's and the small phone's stretches together.
+ * All measured again on 2026-12-24, for the ume in full bloom on the track with the turning
+ * sky. On the desktop the sound icon rests at the horizon just clear of it.
  */
 const WINDOWS: { wide: Windows; narrow: Windows } = {
   wide: {
-    name: [[0.571, 0.973]],
+    name: [[0.456, 0.754]],
     sound: [
-      [0.1, 0.218],
-      [0.324, 0.35],
-      [0.455, 0.579],
-      [0.958, 0.99],
+      [0.08, 0.176],
+      [0.259, 0.28],
+      [0.364, 0.463],
+      [0.947, 0.988],
     ],
     menu: [
-      [0.183, 0.221],
-      [0.322, 0.352],
-      [0.451, 0.576],
-      [0.958, 0.987],
+      [0.146, 0.177],
+      [0.258, 0.282],
+      [0.361, 0.461],
+      [0.947, 0.988],
     ],
   },
   narrow: {
     name: [
-      [0.549, 0.756],
-      [0.941, 1],
+      [0.439, 0.606],
+      [0.958, 0.998],
     ],
     sound: [
-      [0.334, 0.346],
-      [0.539, 0.605],
-      [0.938, 1],
+      [0.267, 0.277],
+      [0.431, 0.484],
+      [0.965, 1],
     ],
     menu: [
-      [0.328, 0.354],
-      [0.536, 0.6],
-      [0.936, 1],
+      [0.262, 0.283],
+      [0.429, 0.48],
+      [0.967, 1],
     ],
   },
 };

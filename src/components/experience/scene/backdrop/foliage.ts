@@ -20,6 +20,9 @@ type RGB = readonly [number, number, number];
 /** A mass of leaves: its middle and its radius (m). */
 type Lobe = readonly [x: number, y: number, z: number, r: number];
 
+/** Off the sheet of tufts: tells the material that this is wood, which has no holes. */
+const WOOD = -1;
+
 /** Gathers cards and limbs into one geometry. */
 class Plant {
   private position: number[] = [];
@@ -96,8 +99,7 @@ class Plant {
         const n = side.clone().multiplyScalar(Math.cos(a)).addScaledVector(other, Math.sin(a));
         this.position.push(p.x + n.x * radii[j], p.y + n.y * radii[j], p.z + n.z * radii[j]);
         this.normal.push(n.x, n.y, n.z);
-        // Any opaque place of the sheet: the middle of a tuft.
-        this.uv.push((0.42 + 0.16 * (i / sides)) / TUFTS.across, 0.42 + 0.16 * (j / points.length));
+        this.uv.push(WOOD, 0);
         this.color.push(...tint);
       }
     });
@@ -132,15 +134,22 @@ const PINK: RGB = [1.0, 0.72, 0.79];
 /** A trunk, a limb to each mass of leaves, and the leaves. */
 function crowned(seed: number, lobes: readonly Lobe[], top: number, bark: RGB, girth: number, tint: RGB, cards: number, flat: number) {
   const plant = new Plant(seeded(seed));
-  plant.limb([v(0, -0.5, 0), v(0.15, top * 0.5, 0.05), v(0, top, 0)], [girth, girth * 0.75, girth * 0.5], bark);
+  // Wider at the roots.
+  plant.limb(
+    [v(0, -0.5, 0), v(0.03, 0.5, 0.01), v(0.15, top * 0.5, 0.05), v(0, top, 0)],
+    [girth * 1.45, girth, girth * 0.8, girth * 0.45],
+    bark,
+    7,
+  );
   const heart = lobes.reduce((h, l) => h.add(v(l[0], l[1], l[2])), v(0, 0, 0)).divideScalar(lobes.length);
   heart.y -= 0.6;
   lobes.forEach((l, i) => {
-    const from = v(0, top * 0.8, 0);
     const to = v(l[0], l[1], l[2]);
+    // Limbs rise from the trunk, also to the lowest masses.
+    const from = v(0, Math.min(top * 0.94, l[1] - 1.1), 0);
     // Every other mass shows its limb: more would look like the ribs of a fan.
     if (i % 2 === 0)
-      plant.limb([from, from.clone().add(to).multiplyScalar(0.5).add(v(0, -0.2, 0)), to], [girth * 0.36, girth * 0.24, 0.03], bark, 3);
+      plant.limb([from, from.clone().add(to).multiplyScalar(0.5).add(v(0, -0.2, 0)), to], [girth * 0.45, girth * 0.3, 0.05], bark, 4);
     plant.tufts(l, heart, cards, TUFTS.leaves, tint, { flat });
   });
   return plant.build();
@@ -151,25 +160,25 @@ const round = () =>
   crowned(5, [
     [0.1, 4.7, 0, 1.75], [1.3, 3.6, 0.5, 1.7], [-1.4, 3.4, 0.3, 1.65], [0.2, 3.3, 1.4, 1.6], [-0.2, 3.7, -1.3, 1.6],
     [1.7, 2.0, -0.6, 1.55], [-1.5, 1.7, 0.4, 1.6], [0.2, 1.7, 1.5, 1.5],
-  ], 2.6, BARK, 0.3, LEAF, 17, 0.95);
+  ], 2.6, BARK, 0.4, LEAF, 17, 0.95);
 
 const spreading = () =>
   crowned(8, [
     [0.2, 3.1, 0.1, 1.4], [1.3, 2.4, 0.6, 1.3], [2.3, 3.4, -0.2, 1.35], [3.4, 2.7, 0.5, 1.5], [4.4, 3.2, 0, 1.3],
     [5.4, 2.6, 0.7, 1.4], [0.9, 0.8, 1.1, 1.6], [3.9, 1.0, 1.0, 1.4],
-  ].map(([a, r, h, s]) => [Math.cos(a) * r, 5.6 + h, Math.sin(a) * r, s * 1.12] as const), 4.2, [0.17, 0.11, 0.075], 0.26, OLIVE, 17, 0.6);
+  ].map(([a, r, h, s]) => [Math.cos(a) * r, 5.6 + h, Math.sin(a) * r, s * 1.12] as const), 4.2, [0.17, 0.11, 0.075], 0.38, OLIVE, 17, 0.6);
 
 const tall = () =>
   crowned(13, [
     [0.9, 5.2, 0.3, 1.05], [-1.0, 6.3, -0.2, 1.2], [0.7, 7.3, -0.6, 1.3], [-0.5, 8.3, 0.5, 1.25], [0.9, 8.9, 0.3, 1.1],
     [0, 10, -0.1, 1.2], [-1.1, 8.9, -0.7, 0.9],
-  ], 8.2, PALE, 0.2, OLIVE, 15, 0.78);
+  ], 8.2, PALE, 0.3, OLIVE, 15, 0.78);
 
 /** The candelabra of the araucaria: upswept limbs with a tuft of needles at their ends. */
 function araucaria() {
   const next = seeded(21);
   const plant = new Plant(next);
-  plant.limb([v(0, -0.5, 0), v(0.1, 5, 0), v(0, 10, 0.1), v(0.1, 14, 0)], [0.34, 0.27, 0.2, 0.1], BARK, 6);
+  plant.limb([v(0, -0.5, 0), v(0.1, 5, 0), v(0, 10, 0.1), v(0.1, 14, 0)], [0.46, 0.36, 0.26, 0.12], BARK, 7);
   const heart = v(0, 8.5, 0);
   const tiers = [[6.4, 3.4, 4], [7.8, 4.2, 5], [9.2, 4.1, 6], [10.6, 3.5, 6], [11.9, 2.6, 5], [13, 1.5, 4]];
   tiers.forEach(([y, reach, count], j) => {
@@ -178,7 +187,7 @@ function araucaria() {
       const r = reach * (0.8 + 0.35 * next());
       const lift = 1.5 + 0.25 * r * next();
       const at = (t: number, h: number) => v(Math.cos(a) * r * t, y + h, Math.sin(a) * r * t);
-      plant.limb([at(0, 0), at(0.45, 0.12), at(0.82, lift * 0.5), at(1, lift)], [0.09, 0.07, 0.055, 0.04], BARK, 3);
+      plant.limb([at(0, 0), at(0.45, 0.12), at(0.82, lift * 0.5), at(1, lift)], [0.12, 0.095, 0.07, 0.05], BARK, 4);
       const end = at(1, lift + 0.1);
       const s = 0.95 + 0.3 * next();
       plant.tufts([end.x, end.y, end.z, s], heart, 9, TUFTS.leaves, PINE, { flat: 0.75, size: 1.35 });
@@ -238,11 +247,14 @@ function tuftMaterial(map: Texture, shade = "0.30, 0.40, 0.42", glow = 0.3) {
         "#include <map_fragment>",
         /* glsl */ `
         vec4 painted = texture2D(map, vMapUv);
+        bool wood = vMapUv.x < 0.0;
+        if (wood) painted = vec4(vec3(0.45), 1.0);
         diffuseColor.rgb *= mix(vec3(${shade}), vec3(1.42, 1.34, 1.12), painted.r);
         diffuseColor.a *= painted.a;
         // A card seen from its side would show as a streak.
         vec3 across = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
-        diffuseColor.a *= smoothstep(0.12, 0.34, abs(dot(across, normalize(vViewPosition))));`,
+        float facing = smoothstep(0.12, 0.34, abs(dot(across, normalize(vViewPosition))));
+        if (!wood) diffuseColor.a *= facing;`,
       );
   };
   return material;

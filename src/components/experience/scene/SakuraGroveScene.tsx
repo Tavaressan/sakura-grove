@@ -7,6 +7,7 @@ import { Bird } from "./Bird";
 import { Character } from "./Character";
 import { Daylight } from "./Daylight";
 import { Environment } from "./Environment";
+import { Firmament } from "./Firmament";
 import { Haze } from "./Haze";
 import { ModelBoundary } from "./ModelBoundary";
 import type { HungPaper } from "./paperBacks";
@@ -62,6 +63,7 @@ export function SakuraGroveScene({
         <Environment quality={quality} onLoaded={onEnvironment} />
         {/* Under the night sky, which the environment draws. */}
         <Stars constellations={constellations} quality={quality} />
+        <Firmament stars={quality.turningStars} />
       </ModelBoundary>
       <ModelBoundary name="Sakura" onError={onSakura}>
         <Sakura quality={quality} onLoaded={onSakura} />

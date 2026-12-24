@@ -63,6 +63,8 @@ test("Caféy hosts one video of a brew from the app, with a poster", () => {
   assert.ok(existsSync(publicFile(v.poster)));
   assert.ok(statSync(publicFile(v.src)).size < 3_000_000, "video over 3 MB");
   assert.ok(v.description.trim().length > 0);
+  assert.ok(v.captions, "he speaks in it: captions");
+  assert.match(readFileSync(publicFile(v.captions), "utf8"), /^WEBVTT\n/);
 });
 
 test("the case study loads the video only on request, with native controls", () => {
@@ -80,6 +82,7 @@ test("a video must be an mp4 under the project's folder with a poster and a desc
   assert.throws(bad({ src: "/projects/cafey/brew.webm" }), /video/);
   assert.throws(bad({ src: "/projects/other/brew-from-app.mp4" }), /video/);
   assert.throws(bad({ poster: "/projects/cafey/poster.png" }), /video/);
+  assert.throws(bad({ captions: "/projects/cafey/brew.srt" }), /video/);
   assert.throws(bad({ description: " " }), /video/);
 });
 
