@@ -29,6 +29,13 @@ const VIEWPORTS = [
   ["small phone", 360, 640],
 ] as const;
 
+/** The top of the introduction's card at #constellations, a share of the height. */
+const CARD_TOP: Record<(typeof VIEWPORTS)[number][0], number> = {
+  desktop: 0.832,
+  phone: 0.821,
+  "small phone": 0.764,
+};
+
 /** A point in a place's own axes (x: his left, z: ahead), in the world. */
 function inPlace(place: keyof typeof PLACES, x: number, y: number, z: number) {
   const { position, facingY } = PLACES[place];
@@ -182,8 +189,12 @@ for (const [name, width, height] of VIEWPORTS) {
     const camera = cameraAt(NIGHT.at, width, height);
     assert.ok(inFrame(HAT, camera), "hat");
     assert.ok(inFrame(LAKE, camera), "lake");
-    // Above the introduction to the tools, at the foot of the screen (globals.css).
-    assert.ok(onScreen(HAT, camera).y < 0.72, "hat above the introduction");
+    // Above the introduction to the tools, at the foot of the screen (globals.css): the
+    // top of its card, measured in Chromium (#196).
+    assert.ok(
+      onScreen(HAT, camera).y < CARD_TOP[name],
+      "hat above the introduction",
+    );
   });
 
   // The dawn (#165, which reverses D16): he stands facing the camera, close.
@@ -224,7 +235,9 @@ test("the camera comes down in front of him at the horizon, a little under his e
   for (const [, width, height] of VIEWPORTS) {
     const night = cameraAt(NIGHT.at, width, height).position;
     const camera = cameraAt(HORIZON.at, width, height).position;
-    assert.ok(camera.y < night.y, "lower than at night");
+    // On the desktop the night camera is close behind him and low (#196): the dawn's is
+    // no more than 0.1 m above it.
+    assert.ok(camera.y <= night.y + 0.1 + 1e-9, "lower than at night");
     const eyes = PLACES.rise.position[1] + 1.65;
     assert.ok(camera.y < eyes && camera.y > eyes - 0.6, `${camera.y} m high`);
     const [x, , z] = PLACES.rise.position;

@@ -15,6 +15,12 @@ import {
 /** Degrees above the horizon where the open sky starts, over the far trees and hills. */
 export const SKY_FLOOR = 6;
 /**
+ * On an upright screen the night camera stands higher and farther back (#196): the
+ * tree line and the ume's crown reach higher in its view, so the sky starts higher.
+ */
+const skyFloor = (width: number, height: number) =>
+  width < height ? 12 : SKY_FLOOR;
+/**
  * Degrees to either side of the view where the near trees leave the sky open. An
  * upright screen is narrow: its stars need all of it but the corners.
  */
@@ -85,11 +91,12 @@ export function skyRect(
   const side = skySide(width, height);
   const top = Math.max(headerBottom, 0) + MARGIN;
   let bottom = height - MARGIN;
+  const floor = skyFloor(width, height);
   for (let at = -side; at <= side; at += side / 4)
-    bottom = Math.min(bottom, onScreen(view, width, height, at, SKY_FLOOR).y);
+    bottom = Math.min(bottom, onScreen(view, width, height, at, floor).y);
   let left = MARGIN;
   let right = width - MARGIN;
-  for (let up = SKY_FLOOR; up < 85; up += 1) {
+  for (let up = floor; up < 85; up += 1) {
     const l = onScreen(view, width, height, -side, up);
     const r = onScreen(view, width, height, side, up);
     if (l.y >= top && l.y <= bottom) left = Math.max(left, l.x);
