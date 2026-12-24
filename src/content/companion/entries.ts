@@ -135,7 +135,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       sources: [],
     },
     {
-      ...base,
+      reviewedOn: "2026-12-24",
       id: "education-degree",
       topic: "education",
       questions: ["What did Vitor study?", "What did he study?", "Does he have a degree?", "What is his education?"],
@@ -143,8 +143,9 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       state: "known",
       basis: "fact",
       answer:
-        "The case studies mention a software development degree: Caféy was his individual capstone project for the sixth semester, and UP Barber was the fifth-semester integrative project. Nothing more about his education is documented here.",
-      sources: [...evidenceOf("cafey", "readme"), ...evidenceOf("up-barber", "back-readme")],
+        "According to his résumé, Vitor studies for an Associate Degree in Multiplatform Software Development at FATEC Itaquera, from February 2024 to December 2026, expected.\n\n" +
+        "Two of the projects here come from that course: Caféy, his individual capstone project in the sixth semester, and UP Barber, the integrative project of the fifth.",
+      sources: [RESUME, ...evidenceOf("cafey", "readme"), ...evidenceOf("up-barber", "back-readme")],
       projects: ["cafey", "up-barber"],
     },
     {
