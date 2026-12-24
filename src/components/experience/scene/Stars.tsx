@@ -29,6 +29,7 @@ import { drawnStars } from "./dusk";
 import { isToolLit } from "./selectedTool";
 import { StarReflection } from "./StarReflection";
 import {
+  headerBottom,
   placeOnScreen,
   SKY_RADIUS,
   skyRect,
@@ -192,19 +193,24 @@ function decorativeGeometry(count: number) {
   return geometry;
 }
 
+const readHeaderBottom = (header: Element) =>
+  headerBottom(
+    getComputedStyle(header).position,
+    header.getBoundingClientRect(),
+  );
+
 /** The bottom of the menu, which the buttons stay under. */
 function useHeaderBottom() {
   // The scene renders only in the browser.
-  const [bottom, setBottom] = useState(
-    () =>
-      document.querySelector(".site-header")?.getBoundingClientRect().bottom ??
-      0,
-  );
+  const [bottom, setBottom] = useState(() => {
+    const header = document.querySelector(".site-header");
+    return header ? readHeaderBottom(header) : 0;
+  });
   useEffect(() => {
     const header = document.querySelector(".site-header");
     if (!header) return;
     const observer = new ResizeObserver(() =>
-      setBottom(header.getBoundingClientRect().bottom),
+      setBottom(readHeaderBottom(header)),
     );
     observer.observe(header);
     return () => observer.disconnect();

@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 
 import { snapToWaypoint } from "./experience/camera/interpolate";
-import { readJourneyProgress } from "./experience/scroll/journeyProgress";
+import {
+  readJourneyProgress,
+  subscribeJourneyProgress,
+} from "./experience/scroll/journeyProgress";
 import { skyTimeOfDay } from "./experience/scene/timeOfDay";
 import { headerHalo } from "./headerHalo";
 import {
@@ -44,11 +47,10 @@ export function HeaderVisibility() {
     };
 
     const onScroll = () => {
-      updateInk();
       const y = window.scrollY;
-      if (Math.abs(y - lastY) < HEADER_THRESHOLD && y > 0) return;
       const atEnd =
         y + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      if (Math.abs(y - lastY) < HEADER_THRESHOLD && y > 0 && !atEnd) return;
       const next = nextHeaderHidden({ hidden, y, lastY, atEnd });
       lastY = y;
       if (next === hidden) return;
@@ -59,10 +61,11 @@ export function HeaderVisibility() {
 
     updateInk();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", updateInk, { passive: true });
+    // Mede o trilho antes de avisar: um listener de resize próprio leria a medida antiga.
+    const unsubscribe = subscribeJourneyProgress(updateInk);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", updateInk);
+      unsubscribe();
       delete root.dataset.header;
       delete root.dataset.headerInk;
       delete root.dataset.headerHalo;

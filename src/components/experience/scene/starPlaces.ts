@@ -79,6 +79,16 @@ function onScreen(
 }
 
 /**
+ * The bottom of the header at rest, px. While it is hidden, CSS slides it above the
+ * screen, but it returns over the stars: fixed at the top, its height is what counts.
+ * On a short window it goes with the page.
+ */
+export const headerBottom = (
+  position: string,
+  rect: Pick<DOMRect, "bottom" | "height">,
+) => (position === "fixed" ? rect.height : rect.bottom);
+
+/**
  * The open sky at #constellations, in CSS px: under the menu, over the far trees and
  * between the near ones, inside the screen.
  */

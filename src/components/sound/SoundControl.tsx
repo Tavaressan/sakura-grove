@@ -10,6 +10,7 @@ import {
 import { withBasePath } from "@/basePath";
 import { MUSIC } from "./credits";
 import type { SoundEngine } from "./engine";
+import { loadOnce } from "./loadOnce";
 import { DEFAULT_SOUND, type SoundSettings } from "./settings";
 import { setSoundSettings, soundSettings, subscribeSound } from "./store";
 
@@ -50,12 +51,12 @@ export function SoundControl() {
     defaults,
   );
   const [open, setOpen] = useState(false);
-  const engine = useRef<Promise<SoundEngine> | null>(null);
+  const engine = useRef<Promise<SoundEngine | null> | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    void engine.current?.then((e) => e.set(settings));
+    void engine.current?.then((e) => e?.set(settings));
   }, [settings]);
 
   useEffect(() => {
@@ -80,8 +81,17 @@ export function SoundControl() {
       // Started and stopped in the click, so that iOS lets the engine play it later.
       music.play().catch(() => {});
       music.pause();
-      engine.current = import("./engine").then(({ startSound }) =>
-        startSound(ctx, music, soundSettings()),
+      loadOnce(
+        engine,
+        () =>
+          import("./engine").then(({ startSound }) =>
+            startSound(ctx, music, soundSettings()),
+          ),
+        (error) => {
+          console.error("[SoundControl] the sound did not load", error);
+          void ctx.close();
+          setSoundSettings({ ...soundSettings(), on: false });
+        },
       );
     }
     update({ on });

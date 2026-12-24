@@ -4,7 +4,7 @@
   "private": true,
   "description": "Sakura Grove: independent development repository for the next Vitor Tavares portfolio.",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "dev": "next dev",

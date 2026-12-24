@@ -1,0 +1,252 @@
+{
+ "stars": {
+  "visible": {
+   "header": "visible",
+   "headerBottom": 76,
+   "stars": 33,
+   "under": 0,
+   "noClick": 0,
+   "places": [
+    [
+     "star-typescript",
+     453,
+     153
+    ],
+    [
+     "star-kotlin",
+     518,
+     197
+    ],
+    [
+     "star-java",
+     567,
+     206
+    ],
+    [
+     "star-rust",
+     620,
+     198
+    ],
+    [
+     "star-python",
+     648,
+     242
+    ],
+    [
+     "star-cpp",
+     603,
+     250
+    ],
+    [
+     "star-nextjs",
+     453,
+     104
+    ],
+    [
+     "star-react",
+     525,
+     121
+    ],
+    [
+     "star-tailwind-css",
+     583,
+     153
+    ],
+    [
+     "star-spring-boot",
+     648,
+     104
+    ],
+    [
+     "star-postgresql",
+     648,
+     153
+    ],
+    [
+     "star-pgvector",
+     583,
+     104
+    ],
+    [
+     "star-flyway",
+     713,
+     104
+    ],
+    [
+     "star-rabbitmq",
+     692,
+     149
+    ],
+    [
+     "star-vertex-ai",
+     907,
+     202
+    ],
+    [
+     "star-ollama",
+     972,
+     251
+    ],
+    [
+     "star-kotlin-multiplatform",
+     713,
+     202
+    ],
+    [
+     "star-ktor",
+     778,
+     153
+    ],
+    [
+     "star-esp32",
+     713,
+     251
+    ],
+    [
+     "star-esp-idf",
+     760,
+     211
+    ],
+    [
+     "star-freertos",
+     824,
+     197
+    ],
+    [
+     "star-mqtt",
+     907,
+     251
+    ],
+    [
+     "star-kicad",
+     863,
+     243
+    ],
+    [
+     "star-aws-iot-core",
+     778,
+     104
+    ],
+    [
+     "star-docker",
+     839,
+     135
+    ],
+    [
+     "star-github-actions",
+     892,
+     149
+    ],
+    [
+     "star-vercel",
+     972,
+     104
+    ],
+    [
+     "star-sanity",
+     907,
+     104
+    ],
+    [
+     "star-junit",
+     972,
+     153
+    ],
+    [
+     "star-jacoco",
+     959,
+     201
+    ],
+    [
+     "star-deno",
+     453,
+     202
+    ],
+    [
+     "star-github-cli",
+     518,
+     241
+    ],
+    [
+     "star-git-worktree",
+     474,
+     251
+    ]
+   ]
+  },
+  "headerAtResize": "hidden",
+  "afterResize": {
+   "header": "visible",
+   "headerBottom": 76,
+   "stars": 33,
+   "under": 9,
+   "noClick": 8
+  },
+  "afterResizeSamePlaces": false,
+  "lateLoad": {
+   "header": "visible",
+   "headerBottom": 76,
+   "stars": 33,
+   "under": 9,
+   "noClick": 8
+  },
+  "lateLoadSamePlaces": false
+ },
+ "sound": {
+  "afterFailure": "Sound On / pressed true",
+  "contexts": [
+   "running"
+  ],
+  "errors": [
+   "ChunkLoadError: Failed to load chunk /sakura-grove/_next/static/chunks/39dpz2kxh2suq.js from module 10433"
+  ],
+  "nextTry": "Sound On / pressed true",
+  "contextsAfter": [
+   "running"
+  ],
+  "enginesStarted": 0,
+  "allErrors": [
+   "ChunkLoadError: Failed to load chunk /sakura-grove/_next/static/chunks/39dpz2kxh2suq.js from module 10433",
+   "ChunkLoadError: Failed to load chunk /sakura-grove/_next/static/chunks/39dpz2kxh2suq.js from module 10433",
+   "ChunkLoadError: Failed to load chunk /sakura-grove/_next/static/chunks/39dpz2kxh2suq.js from module 10433"
+  ]
+ },
+ "panel": {
+  "noWebGL": {
+   "y": 1418,
+   "opened": true,
+   "after -60": false,
+   "after -200": false,
+   "after -400": false
+  },
+  "noWebGL#companion": {
+   "y": 1426,
+   "opened": true,
+   "after -60": false,
+   "after -200": false,
+   "after -400": false
+  },
+  "lostScene": {
+   "opened": true,
+   "scene": "static",
+   "whenItFails": false,
+   "afterScrollUp": false
+  }
+ },
+ "end": {
+  "max": 10080,
+  "before": "hidden",
+  "y": 10080,
+  "atEnd": "hidden",
+  "up": "visible",
+  "down": "hidden"
+ },
+ "ink": {
+  "turn": 7440,
+  "y": 7640,
+  "at900": "light",
+  "scrollEvents": 0,
+  "at1000": "light",
+  "at1000AfterScroll": "dark"
+ }
+}

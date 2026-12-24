@@ -28,6 +28,8 @@ function measure() {
 /** Progress through the track: 0 when its top meets the viewport top, 1 at the end of its range. */
 export function readJourneyProgress(): number {
   if (typeof document === "undefined") return 0;
+  // Sem a cena o trilho encolhe para uma tela, sem resize que refaça a medida.
+  if (document.documentElement.dataset.scene === "static") return 0;
   const track = document.getElementById(JOURNEY_TRACK_ID);
   if (!track) return 0;
   if (range <= 0) measure();
