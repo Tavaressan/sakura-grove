@@ -1,7 +1,7 @@
 // Key positions of the scene, in world units (1 unit = 1 m, +Y up). The ground,
 // the trees and the lake come from the environment model, which is generated
-// around these same positions (assets/blender/environment/build_grove.py):
-// change both. The journey camera aims at these constants.
+// around these same positions (assets/blender/environment/build_grove.py;
+// the hero sakura, build_sakura.py): change both. The journey camera aims at these constants.
 export type Vec3 = readonly [number, number, number];
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -9,6 +9,7 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 /** Served from public/; the base path is set for GitHub Pages (next.config.ts). */
 export const CHARACTER_MODEL_URL = `${BASE_PATH}/models/character/vitor-character.glb`;
 export const ENVIRONMENT_MODEL_URL = `${BASE_PATH}/models/environment/grove-environment.glb`;
+export const SAKURA_MODEL_URL = `${BASE_PATH}/models/environment/sakura.glb`;
 export const TANABATA_MODEL_URL = `${BASE_PATH}/models/environment/tanabata.glb`;
 export const UME_MODEL_URL = `${BASE_PATH}/models/environment/ume.glb`;
 export const BIRD_MODEL_URL = `${BASE_PATH}/models/companion/bird.glb`;

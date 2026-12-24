@@ -35,7 +35,7 @@ export function LoadingScreen({
   /** Size of the models that the scene waits for. */
   modelBytes: number;
 }) {
-  const { open, code, environment, character, ready, failed } = useLoading();
+  const { open, code, environment, sakura, character, ready, failed } = useLoading();
 
   // Takes over from the inline script.
   useLayoutEffect(() => {
@@ -73,7 +73,7 @@ export function LoadingScreen({
     return () => page.forEach((element) => (element.inert = false));
   }, [open, ready, failed]);
 
-  const models = Math.min(1, (environment + character) / modelBytes);
+  const models = Math.min(1, (environment + sakura + character) / modelBytes);
   const percent = code ? CODE_PERCENT + (100 - CODE_PERCENT) * models : 0;
   const close = () => setLoading({ open: false });
 

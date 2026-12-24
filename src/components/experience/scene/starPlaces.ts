@@ -21,10 +21,12 @@ export const SKY_FLOOR = 6;
 const skyFloor = (width: number, height: number) =>
   width < height ? 12 : SKY_FLOOR;
 /**
- * Degrees to either side of the view where the near trees leave the sky open. An
- * upright screen is narrow: its stars need all of it but the corners.
+ * Degrees from the middle of the view, to the left and to the right, where the near trees
+ * leave the sky open: on a wide screen the ume's crown takes the left. An upright screen is
+ * narrow: its stars need all of it but the corners.
  */
-const skySide = (width: number, height: number) => (width < height ? 22 : 18);
+const skySides = (width: number, height: number): readonly [number, number] =>
+  width < height ? [-22, 22] : [-12, 24];
 /** Room kept from the screen edges and the menu, px. */
 const MARGIN = 8;
 /** The stars lie on a sphere around the camera, beyond the hills and inside the sky (230 m). */
@@ -98,17 +100,17 @@ export function skyRect(
   headerBottom: number,
 ): Rect {
   const view = nightCamera(width, height);
-  const side = skySide(width, height);
+  const [from, to] = skySides(width, height);
   const top = Math.max(headerBottom, 0) + MARGIN;
   let bottom = height - MARGIN;
   const floor = skyFloor(width, height);
-  for (let at = -side; at <= side; at += side / 4)
+  for (let at = from; at <= to; at += (to - from) / 8)
     bottom = Math.min(bottom, onScreen(view, width, height, at, floor).y);
   let left = MARGIN;
   let right = width - MARGIN;
   for (let up = floor; up < 85; up += 1) {
-    const l = onScreen(view, width, height, -side, up);
-    const r = onScreen(view, width, height, side, up);
+    const l = onScreen(view, width, height, from, up);
+    const r = onScreen(view, width, height, to, up);
     if (l.y >= top && l.y <= bottom) left = Math.max(left, l.x);
     if (r.y >= top && r.y <= bottom) right = Math.min(right, r.x);
   }

@@ -12,6 +12,7 @@ import { hasArrived } from "../camera/arrival";
 import { drawnJourney } from "../camera/drawnJourney";
 import { motionPaused } from "../runtime/motion";
 import type { QualityProfile } from "../runtime/quality";
+import { dressBark } from "./backdrop/bark";
 import { TANABATA_MODEL_URL } from "./layout";
 import { ModelLoader } from "./ModelLoader";
 import {
@@ -137,10 +138,15 @@ export function Tanabata({
   const lowest = useRef(0);
   const print = useRef<(() => void) | null>(null);
 
-  useLayoutEffect(
-    () => thinInstances(scene, quality.environment),
-    [scene, quality],
-  );
+  useLayoutEffect(() => {
+    const thinned = thinInstances(scene, quality.environment);
+    // The bark of the hero sakura: the branch is one of its limbs.
+    const barked = dressBark(scene, "Tanabata_Wood", quality.bark, 1.7);
+    return () => {
+      barked();
+      thinned();
+    };
+  }, [scene, quality]);
 
   useLayoutEffect(() => {
     const all = scene.children
@@ -160,6 +166,9 @@ export function Tanabata({
     all.forEach(({ node }, i) => {
       node.visible = i < papers.length;
       node.userData.slug = papers[i]?.slug;
+      // Its knot stays on the branch when the paper turns.
+      const knot = scene.getObjectByName(`Knot_${i + 1}`);
+      if (knot) knot.visible = i < papers.length;
     });
     hung.current = all.slice(0, papers.length);
     let unprint = () => {};
@@ -184,6 +193,8 @@ export function Tanabata({
       all.forEach(({ node, yaw }) => {
         node.rotation.set(0, yaw, 0);
         node.visible = true;
+        const knot = scene.getObjectByName(node.name.replace("Tanzaku", "Knot"));
+        if (knot) knot.visible = true;
         delete node.userData.slug;
       });
     };

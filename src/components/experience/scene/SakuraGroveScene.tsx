@@ -11,6 +11,7 @@ import { Haze } from "./Haze";
 import { ModelBoundary } from "./ModelBoundary";
 import type { HungPaper } from "./paperBacks";
 import { Petals } from "./Petals";
+import { Sakura } from "./Sakura";
 import { Stars } from "./Stars";
 import { Tanabata } from "./Tanabata";
 import { Ume } from "./Ume";
@@ -44,6 +45,7 @@ export function SakuraGroveScene({
     onModelSettled("environment");
     setEnvironmentSettled(true);
   }, [onModelSettled]);
+  const onSakura = useCallback(() => onModelSettled("sakura"), [onModelSettled]);
   const onCharacter = useCallback(() => {
     onModelSettled("character");
     setCharacterSettled(true);
@@ -60,6 +62,9 @@ export function SakuraGroveScene({
         <Environment quality={quality} onLoaded={onEnvironment} />
         {/* Under the night sky, which the environment draws. */}
         <Stars constellations={constellations} quality={quality} />
+      </ModelBoundary>
+      <ModelBoundary name="Sakura" onError={onSakura}>
+        <Sakura quality={quality} onLoaded={onSakura} />
       </ModelBoundary>
       {/* Far from the opening: the scene does not wait for it either. */}
       <ModelBoundary name="Ume">
