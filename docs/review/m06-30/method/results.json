@@ -1,0 +1,281 @@
+{
+ "360 cue": {
+  "text": "Scroll to walk. Next: The grove",
+  "href": "#grove",
+  "shown": true,
+  "opacity": 1,
+  "x": 263.1953125,
+  "y": 612,
+  "w": 162,
+  "h": 44,
+  "box": [
+   182,
+   590,
+   344,
+   634
+  ],
+  "top": true,
+  "focused": false,
+  "petal": 1
+ },
+ "360 touch": {
+  "popover": false,
+  "path": "arrival > grove > profile > wishes > companion > katawaredoki > constellations > horizon > hidden",
+  "over": {},
+  "opacityOnTheWay": 0
+ },
+ "360 wishes open": {
+  "over": []
+ },
+ "360 companion open": {
+  "over": "not shown"
+ },
+ "360 constellations open": {
+  "over": "not shown"
+ },
+ "360 errors": [],
+ "390 cue": {
+  "text": "Scroll to walk. Next: The grove",
+  "href": "#grove",
+  "shown": true,
+  "opacity": 1,
+  "x": 293.1953125,
+  "y": 816,
+  "w": 162,
+  "h": 44,
+  "box": [
+   212,
+   794,
+   374,
+   838
+  ],
+  "top": true,
+  "focused": false,
+  "petal": 1
+ },
+ "390 touch": {
+  "popover": false,
+  "path": "arrival > grove > profile > wishes > companion > katawaredoki > constellations > horizon > hidden",
+  "over": {},
+  "opacityOnTheWay": 0
+ },
+ "390 wishes open": {
+  "over": []
+ },
+ "390 companion open": {
+  "over": "not shown"
+ },
+ "390 constellations open": {
+  "over": "not shown"
+ },
+ "390 errors": [],
+ "1440 cue": {
+  "text": "Scroll to walk. Next: The grove",
+  "href": "#grove",
+  "shown": true,
+  "opacity": 1,
+  "x": 1296.1953125,
+  "y": 854,
+  "w": 162,
+  "h": 44,
+  "box": [
+   1215,
+   832,
+   1377,
+   876
+  ],
+  "top": true,
+  "focused": false,
+  "petal": 1
+ },
+ "1440 mouse": {
+  "popover": false,
+  "path": "arrival > grove > profile > wishes > companion > katawaredoki > constellations > horizon > hidden",
+  "over": {},
+  "opacityOnTheWay": 0
+ },
+ "1440 companion open": {
+  "over": "not shown"
+ },
+ "1440 constellations open": {
+  "over": []
+ },
+ "1440 errors": [],
+ "keyboard focus": true,
+ "keyboard": {
+  "popover": false,
+  "path": "arrival > grove > profile > wishes > companion > katawaredoki > constellations > horizon > hidden",
+  "over": {},
+  "opacityOnTheWay": 1
+ },
+ "keyboard focus at the end": "horizon",
+ "status said": "The Horizon",
+ "then Tab": "Email",
+ "scroll after 6 s alone": 0,
+ "invitation after 150 px": {
+  "text": "Scroll to walk. Next: The grove",
+  "href": "#grove",
+  "shown": false,
+  "opacity": 0,
+  "x": 1296.1953125,
+  "y": 854,
+  "w": 162,
+  "h": 44,
+  "box": [
+   1215,
+   832,
+   1377,
+   876
+  ],
+  "top": false,
+  "focused": false,
+  "petal": 1
+ },
+ "Pause motion": {
+  "text": "Scroll to walk. Next: The grove",
+  "href": "#grove",
+  "shown": true,
+  "opacity": 1,
+  "x": 1296.1953125,
+  "y": 854,
+  "w": 162,
+  "h": 44,
+  "box": [
+   1215,
+   832,
+   1377,
+   876
+  ],
+  "top": true,
+  "focused": false,
+  "petal": 0
+ },
+ "1440 reduced cue": {
+  "text": "Scroll to walk. Next: The grove",
+  "href": "#grove",
+  "shown": true,
+  "opacity": 1,
+  "x": 1296.1953125,
+  "y": 854,
+  "w": 162,
+  "h": 44,
+  "box": [
+   1215,
+   832,
+   1377,
+   876
+  ],
+  "top": true,
+  "focused": false,
+  "petal": 0
+ },
+ "1440 reduced": {
+  "popover": false,
+  "path": "arrival > grove > profile > wishes > companion > katawaredoki > constellations > horizon > hidden",
+  "over": {},
+  "opacityOnTheWay": 0
+ },
+ "390 reduced cue": {
+  "text": "Scroll to walk. Next: The grove",
+  "href": "#grove",
+  "shown": true,
+  "opacity": 1,
+  "x": 293.1953125,
+  "y": 816,
+  "w": 162,
+  "h": 44,
+  "box": [
+   212,
+   794,
+   374,
+   838
+  ],
+  "top": true,
+  "focused": false,
+  "petal": 0
+ },
+ "390 reduced": {
+  "popover": false,
+  "path": "arrival > grove > profile > wishes > companion > katawaredoki > constellations > horizon > hidden",
+  "over": {},
+  "opacityOnTheWay": 0
+ },
+ "360 no webgl": {
+  "text": "Next: The wishes",
+  "href": "#wishes",
+  "shown": true,
+  "over": [],
+  "wishesTop": 0
+ },
+ "360 no script": {
+  "text": "Next: The wishes",
+  "href": "#wishes",
+  "shown": true,
+  "over": [],
+  "wishesTop": 0
+ },
+ "390 no webgl": {
+  "text": "Next: The wishes",
+  "href": "#wishes",
+  "shown": true,
+  "over": [],
+  "wishesTop": 0
+ },
+ "390 no script": {
+  "text": "Next: The wishes",
+  "href": "#wishes",
+  "shown": true,
+  "over": [],
+  "wishesTop": 0
+ },
+ "1440 no webgl": {
+  "text": "Next: The wishes",
+  "href": "#wishes",
+  "shown": true,
+  "over": [],
+  "wishesTop": 0
+ },
+ "1440 no script": {
+  "text": "Next: The wishes",
+  "href": "#wishes",
+  "shown": true,
+  "over": [],
+  "wishesTop": 0
+ },
+ "360x560 over": {
+  "horizon": "not shown"
+ },
+ "320x500 over": {
+  "constellations": [
+   "tool-panel"
+  ],
+  "horizon": "not shown"
+ },
+ "844x390 over": {
+  "constellations": [
+   "tool-panel"
+  ],
+  "horizon": "not shown"
+ },
+ "768x1024 over": {
+  "horizon": "not shown"
+ },
+ "1024x768 over": {
+  "horizon": "not shown"
+ },
+ "720x450 over": {
+  "constellations": [
+   "tool-panel"
+  ],
+  "horizon": "not shown"
+ },
+ "1280x640 over": {
+  "horizon": "not shown"
+ },
+ "900x700 over": {
+  "horizon": "not shown"
+ },
+ "1920x1080 over": {
+  "horizon": "not shown"
+ }
+}

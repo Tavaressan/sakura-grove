@@ -132,11 +132,12 @@ export function Conversation({
     if (asked) heading.current?.focus();
   }, [asked]);
 
-  // The link in the navigation goes to the bird, and opens the panel there.
+  // The link in the navigation goes to the bird, and opens the panel there. The way to the
+  // next stop (NextStop.tsx), which handles its own press, only goes.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const link = (e.target as Element).closest('a[href="#companion"]');
-      if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (!link || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (!panel.current?.matches(":popover-open")) panel.current?.showPopover();
     };
     document.addEventListener("click", onClick);

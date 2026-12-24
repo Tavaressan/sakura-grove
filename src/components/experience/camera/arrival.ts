@@ -1,4 +1,5 @@
-import { WAYPOINTS } from "./waypoints";
+import { snapToWaypoint } from "./interpolate";
+import { scrolled, WAYPOINTS } from "./waypoints";
 
 /** The last share of the way in, where the eased camera is all but there. */
 const LEAD = 0.1;
@@ -52,4 +53,30 @@ export function captionAt(progress: number, snapped: boolean): Captioned | null 
     if (snapped ? progress === at : progress >= from && progress <= to) return id;
   }
   return null;
+}
+
+/** How far the page scrolls before the opening's invitation to scroll leaves. */
+const INVITED = scrolled(8);
+
+/** What the camera frames: with reduced motion it jumps to the nearest view. */
+const framedAt = (progress: number, reduced: boolean) => {
+  const p = reduced ? snapToWaypoint(progress) : progress;
+  return { p, i: WAYPOINTS.findIndex((w) => restsAt(w.id, p)) };
+};
+
+/** The stop after the one on screen or, on the way, the one ahead; none at the last. */
+export function nextStopAt(progress: number, reduced: boolean): string | null {
+  const { p, i } = framedAt(progress, reduced);
+  const next = i < 0 ? WAYPOINTS.find((w) => w.at > p) : WAYPOINTS[i + 1];
+  return next?.id ?? null;
+}
+
+/**
+ * Whether the way to the next stop shows (scroll/NextStop.tsx): while the camera frames
+ * a stop that has one after it and, at the opening, until the visitor scrolls.
+ */
+export function nextStopShows(progress: number, reduced: boolean) {
+  const { i } = framedAt(progress, reduced);
+  if (i === 0) return progress <= INVITED;
+  return i > 0 && i < WAYPOINTS.length - 1;
 }
