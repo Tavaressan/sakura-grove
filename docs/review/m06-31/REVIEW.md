@@ -1,6 +1,6 @@
 # M06-31: papers and stars that ask to be tapped (#217, #218)
 
-A sample for the owner. The site has variant **A** of both texts; **B** was written over the page only for the captures. Captured from the static build in headless Brave (Chromium 159) with [probe.mjs](method/probe.mjs); what it read is in [results.json](method/results.json).
+On 2026-12-24 the owner chose **A** for the papers and **B** for the stars, which is what the site has. The captures are of the sample, when the site had A of both and B was written over the page. The GIFs and the still rings of the stars show text A. Captured from the static build in headless Brave (Chromium 159) with [probe.mjs](method/probe.mjs); what it read is in [results.json](method/results.json).
 
 ## Papers (#217)
 
@@ -23,8 +23,8 @@ After the first tap, "Read the case study" is now a filled button, 44 px tall, o
 
 | | By touch | By mouse |
 |---|---|---|
-| **A** (in the site) | Tap a star to see where I used it. | Click a star to see where I used it. |
-| **B** | Each star is a tool. Tap one to see where I used it. | Each star is a tool. Click one to see where I used it. |
+| **A** | Tap a star to see where I used it. | Click a star to see where I used it. |
+| **B** (in the site) | Each star is a tool. Tap one to see where I used it. | Each star is a tool. Click one to see where I used it. |
 
 Half a second after the stars are out, the rings of the ten main stars open once and fade, in 1.4 s: [1440](stars-1440.gif), [390](stars-390.gif), [360](stars-360.gif). The ring is the one a star already had, never larger than it, around the drawn star.
 

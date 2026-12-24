@@ -38,8 +38,8 @@ export type ConstellationEntry = {
 
 const INVITATION = {
   plain: "Each star is a tool I have used in my projects.",
-  touch: "Tap a star to see where I used it.",
-  mouse: "Click a star to see where I used it.",
+  touch: "Each star is a tool. Tap one to see where I used it.",
+  mouse: "Each star is a tool. Click one to see where I used it.",
 };
 
 const panelId = (slug: string) => `tool-${slug}`;
