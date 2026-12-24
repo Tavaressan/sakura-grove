@@ -42,10 +42,18 @@ export const BACK_CELL = {
 type Rect = { x: number; y: number; width: number; height: number };
 
 /** The largest rectangle of this aspect (width / height) in the box, centred. */
-export function fit(box: { width: number; height: number }, aspect: number): Rect {
+export function fitInside(
+  box: { width: number; height: number },
+  aspect: number,
+): Rect {
   const width = Math.min(box.width, box.height * aspect);
   const height = width / aspect;
-  return { x: (box.width - width) / 2, y: (box.height - height) / 2, width, height };
+  return {
+    x: (box.width - width) / 2,
+    y: (box.height - height) / 2,
+    width,
+    height,
+  };
 }
 
 /** Raio dos cantos de um selo de fundo opaco, em fração da largura e da altura (o mesmo
@@ -62,12 +70,15 @@ async function drawBack(back: PaperBack): Promise<CanvasTexture> {
   canvas.width = BACK_CELL.width;
   canvas.height = BACK_CELL.height;
   const context = canvas.getContext("2d")!;
-  const box = { width: canvas.width - 2 * MARGIN, height: canvas.height - 2 * MARGIN };
+  const box = {
+    width: canvas.width - 2 * MARGIN,
+    height: canvas.height - 2 * MARGIN,
+  };
   if ("src" in back) {
     const image = new Image();
     image.src = back.src;
     await image.decode();
-    const r = fit(box, back.width / back.height);
+    const r = fitInside(box, back.width / back.height);
     context.drawImage(image, MARGIN + r.x, MARGIN + r.y, r.width, r.height);
     if (back.opaqueBackground) {
       // Recorta os cantos: o retângulo arredondado guarda o que já foi desenhado, com borda
