@@ -5,14 +5,15 @@ import { useEffect } from "react";
 import { snapToWaypoint } from "./experience/camera/interpolate";
 import { readJourneyProgress } from "./experience/scroll/journeyProgress";
 import { skyTimeOfDay } from "./experience/scene/timeOfDay";
+import { headerHalo } from "./headerHalo";
 import {
   HEADER_THRESHOLD,
   headerInkIsDark,
   nextHeaderHidden,
 } from "./headerRule";
 
-// Sets data-header on the root ("hidden" or absent) and data-header-ink ("dark" or
-// absent); the CSS does the rest. No state: a scroll event only writes an attribute
+// Sets data-header on the root ("hidden" or absent), data-header-ink ("dark" or absent)
+// and data-header-halo (the parts the ume stands behind, or absent); the CSS does the rest. No state: a scroll event only writes an attribute
 // when it changes. Without script neither exists, so the header stays visible and light.
 export function HeaderVisibility() {
   useEffect(() => {
@@ -21,12 +22,21 @@ export function HeaderVisibility() {
     let lastY = window.scrollY;
     let hidden = false;
     let dark = false;
+    let halo = "";
 
     const updateInk = () => {
-      const p = readJourneyProgress();
-      const next = headerInkIsDark(
-        skyTimeOfDay(reduced.matches ? snapToWaypoint(p) : p),
-      );
+      const raw = readJourneyProgress();
+      const p = reduced.matches ? snapToWaypoint(raw) : raw;
+      const nextHalo = headerHalo(
+        p,
+        window.innerWidth / window.innerHeight,
+      ).join(" ");
+      if (nextHalo !== halo) {
+        halo = nextHalo;
+        if (halo) root.dataset.headerHalo = halo;
+        else delete root.dataset.headerHalo;
+      }
+      const next = headerInkIsDark(skyTimeOfDay(p));
       if (next === dark) return;
       dark = next;
       if (dark) root.dataset.headerInk = "dark";
@@ -55,6 +65,7 @@ export function HeaderVisibility() {
       window.removeEventListener("resize", updateInk);
       delete root.dataset.header;
       delete root.dataset.headerInk;
+      delete root.dataset.headerHalo;
     };
   }, []);
 

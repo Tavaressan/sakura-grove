@@ -287,6 +287,32 @@ html[data-header-ink="dark"]:not([data-scene="static"]) .sound-button {
   color: var(--night);
 }
 
+/* A halo glued to the glyphs while the ume stands behind them under the dark ink
+   (headerHalo.ts, #196): strength 3 of the samples in docs/review/m06-22. Over the crown
+   it stays under WCAG's 4.5:1 for the name and 3:1 for the icons; the owner chose it,
+   knowing that (REVIEW.md there). */
+:is(.site-mark, .header-tools svg) {
+  transition: filter 0.5s ease;
+}
+
+html[data-header-ink="dark"]:not([data-scene="static"]) {
+  --header-halo: drop-shadow(0 0 1px var(--paper))
+    drop-shadow(0 0 2px var(--paper))
+    drop-shadow(0 0 5px rgb(246 237 226 / 0.8));
+}
+
+html[data-header-halo~="name"] .site-mark,
+html[data-header-halo~="sound"] .sound-button svg,
+html[data-header-halo~="menu"] .site-menu summary svg {
+  filter: var(--header-halo, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.site-mark, .header-tools svg) {
+    transition: none;
+  }
+}
+
 .sound-button:focus-visible {
   outline: 2px solid var(--sakura);
   outline-offset: 3px;

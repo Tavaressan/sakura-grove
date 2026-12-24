@@ -93,3 +93,86 @@ Each board shows the header with the halo off and at the five strengths: [k-d](h
 - **The measure.** [halocontrast.py](halocontrast.py) finds the glyphs as the pixels that differ between frames with the ink in magenta and in green. It measures the ring within 2 px of them, using the same WCAG ratio as contrast2.py (the lower of the ratios against the 5% darkest and the 5% brightest pixels). The split between crown and sky comes from the frames of the same view without the ume, from #192's prototype build. The scene outside the header matched those captures (0 differing pixels).
 - **The ring width is a choice.** WCAG has no rule for halos. 2 px is a little wider than the strokes of the name.
 - **Not done:** a real phone; GPU cost of the filters; the halo's switch along the scroll.
+
+# The build
+
+The owner's choices (2026-12-23):
+
+- The desktop keeps `night-a` of #192 for the night. The phones get camera D.
+- The six old assertions that follow the new cameras change as proposed: `skyNames.test.ts`, `characterPlace.test.ts`, `starPlaces.test.ts` and `horizonTravel.test.ts` (the right-hand tree moves to 19.2).
+- The header gets halo 3, per part, only while the ume is behind that part and the ink is dark, and never at the opening.
+
+## What changed
+
+- **The ume is its own GLB.** It is built by `assets/blender/environment/build_ume.py` into `assets/source-models/environment/ume.glb`, and `npm run models:optimize` turns that into `public/models/environment/ume.glb` (157,692 B, 114,612 B with gzip -9). `Ume.tsx` places it with `UME_PLACE` in `layout.ts`, inside its own `ModelBoundary`. The scene does not wait for it.
+  - **Why a separate GLB:** it can be rebuilt and measured alone. It also leaves the grove's GLB, the opening's largest download, unchanged.
+  - **Triangles:** 124,469. Wood 6,597; 894 flowers × 60; 518 stalked flowers × 106; 1,036 stalks × 9. The browser counts the same, plus 6,597 more on the desktop for the wood's shadow.
+- **Shadow from the wood only, on the desktop.** The phones' quality profile has no shadows. On the desktop the shadow adds 1 draw call and 6,597 triangles. Its GPU cost is within the noise: −0.04 to +0.09 ms per frame against a build without it. On the phones the same two builds differ by −0.07 to +0.03 ms, which shows the noise level. So the shadow stays.
+- **No wind on the ume.** It stays still, like the hero sakura and the near trees, so the stalked flowers never come off their shoots in the close-ups.
+- **The cameras:**
+  - The desktop's night is `night-a`. The phones' night is D, and the sky starts at 12° on upright screens.
+  - The phones' dawn travel goes out east and comes back past his right: via (24, 4, −2), target via (−1, 2.4, −2). See the dawn travel section above.
+  - `journey.py` follows the page, and `journeyCopy.test.ts` checks it.
+- **The header's halo** is decided by `src/components/headerHalo.ts` and set by `HeaderVisibility.tsx` as `data-header-halo`. The CSS in `globals.css` shows it only under the dark ink. It fades over 0.5 s, with no fade when motion is reduced.
+  - **The stretches** come from [headerwin2.ts](headerwin2.ts) ([headerwin2.json](headerwin2.json)). It projects the tree's faces, not only its vertices, because a long limb can cross a box with no vertex inside it. That is what happens at the phones' dawn.
+  - **What was left out:** runs touched by fewer than 50 faces or points, and the stretch that starts at the opening. Gaps under 0.015 are closed, and each stretch gets 0.003 of padding at both ends.
+  - **Checked in the built page** with captures: halo on the name at Katawaredoki on the desktop, on the sound button at the phone's dawn, and none at the opening.
+- **The opening stills** were redone, without a halo, because the ume shows at the top right. Compared with the same capture without the ume, 24,621 px change in the wide still, 15,596 in the narrow one and 14,887 in the portrait one.
+  - **Method:** as in #191, [stills.mjs](../m06-20/stills.mjs) with this issue's ports, then `avifenc`. There is no Exif, XMP or colour profile.
+  - **Check of the method:** the committed stills differ from today's capture without the ume by a mean of 4.29, 2.94 and 3.05 of 255, and #191 measured 4.25, 2.91 and 3.09.
+  - **Sizes:** `hero-wide.avif` 152,835 → 156,568 B, `hero-narrow.avif` 45,401 → 47,199 B, `hero-portrait.avif` 59,980 → 62,131 B.
+
+## Known accessibility deviation: the header over the crown
+
+The owner chose halo 3 knowing that it does not reach WCAG 2.2's minimums over the crown: 4.5:1 for the name (SC 1.4.3) and 3:1 for the icons (SC 1.4.11). The table gives the measures 2 px from the glyphs, crown / sky ([halo-contrast-r2.jsonl](halo-contrast-r2.jsonl)):
+
+|                              | No halo      | Halo 3           |
+| ---------------------------- | ------------ | ---------------- |
+| Name, Katawaredoki, 1440×900 | 1.18 / 7.67  | **1.58** / 9.53  |
+| Name, Katawaredoki, 390×844  | 1.18 / 6.05  | **3.31** / 9.14  |
+| Name, Katawaredoki, 360×640  | 1.19 / 9.25  | **2.49** / 10.50 |
+| Sound, dawn, 390×844         | 1.16 / 11.86 | **1.64** / 12.52 |
+| Sound, dawn, 360×640         | 1.16 / 11.77 | **1.67** / 12.49 |
+
+At 1 px from the glyphs these are 2.28, 4.80, 3.95, 3.02 and 3.11 ([halo-contrast-r1.jsonl](halo-contrast-r1.jsonl)). The sky's part passes everywhere.
+
+**Old failures, left as they were** (no ume behind them, no halo), as the owner asked:
+
+- the desktop's menu at Katawaredoki, over the tree line: 1.08;
+- the desktop's name at `#grove`: 1.18;
+- the desktop's and the small phone's icons at the opening: 1.0 to 1.31;
+- the small phone's name at the opening: 3.55.
+
+## Measures, three screens
+
+|                                                                  | 1440×900                                   | 390×844                                    | 360×640                                    |
+| ---------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------ | ------------------------------------------ |
+| Names shown at night (with ume / without)                        | 15 / 15                                    | 10 / 10                                    | 6 / 6                                      |
+| Star buttons and names the crown touches at night (frames)       | 0 of 33, 0 of 15                           | 0, 0                                       | 0, 0                                       |
+| Sun at Katawaredoki: changed within 45 px, centre                | 0, clear                                   | 0, clear                                   | 0, clear                                   |
+| Sun at `#horizon`                                                | 0, clear                                   | 0, clear                                   | 0, clear                                   |
+| Nearest ume vertex to the sun (geometry, Katawaredoki / dawn)    | 233 / 96 px                                | 85 / 100 px                                | 78 / 76 px                                 |
+| Camera to the ume: travel to Katawaredoki / night / dawn         | 2.72 / 2.32 / 1.97 m                       | 3.06 / 3.06 / 2.57 m                       | as the phone                               |
+| Camera to the small sakuras: to the night / the dawn             | 1.69 / 1.70 m                              | 1.50 / 1.45 m                              | as the phone                               |
+| Dawn travel (`horizonTravel.test.ts`'s rules)                    | lowest 3.50 m, him 2.41 m, turn 1.87°      | 3.45 m, 2.43 m, 1.85°                      | as the phone                               |
+| Draw calls, Katawaredoki (without the ume → with)                | 33 → 38                                    | 21 → 25                                    | 21 → 25                                    |
+| Triangles, Katawaredoki                                          | 876,915 → 1,007,981                        | 120,255 → 244,724                          | 120,255 → 244,724                          |
+| GPU time per frame, Katawaredoki / night / dawn (without → with) | 2.41 → 2.60 / 2.52 → 2.72 / 2.20 → 2.30 ms | 1.46 → 1.91 / 1.51 → 1.56 / 1.70 → 1.80 ms | 1.24 → 1.53 / 1.28 → 1.36 / 1.63 → 1.75 ms |
+
+**Sources.**
+
+- **The frames:** [coverage-final.jsonl](coverage-final.jsonl), each frame against a build of the same commit without the `Ume` component. The suns' centres come from the geometry.
+- **The geometry:** [measure-final.json](measure-final.json), #192's [measure192.ts](../m06-21/measure192.ts) on [variants-final.json](variants-final.json).
+  - Its own count of names and its margin to the trees are not cited. It still uses the right-hand tree at 15.2 and an older name count.
+  - The camera's margin to every tree of the grove on the phones' dawn travel, 1.42 m, is from [viatrees.ts](viatrees.ts) (above).
+  - At the companion's pose the camera stands 0.81 m from a small sakura on the desktop. That pose is older than this issue and did not change.
+- **The GPU:** [gpu.json](gpu.json), the median of three 3 s windows of `EXT_disjoint_timer_query_webgl2`, Brave with Vulkan on this machine.
+
+**The mesh.** [meshcheck.py](meshcheck.py) is #120's check with the ume added. It runs on the decoded published GLBs, with the ume set in place by [umeplace.mjs](umeplace.mjs) (`INNER` 0.25). No flower of the ume, the hero or the Tanabata is cut ([meshcheck.json](meshcheck.json)).
+
+**Boards and GIFs.**
+
+- [final-1440.jpg](final-1440.jpg) and [final-phones.jpg](final-phones.jpg): Katawaredoki, the night and the dawn, canvas only.
+- [journey-1440.gif](journey-1440.gif) and [journey-390.gif](journey-390.gif): a pass from Katawaredoki through the night to the dawn, at 5 frames a second, from [journeygif.mjs](journeygif.mjs). The header hides while the scroll goes down and comes back at the end, as it always has.
+
+**Not done:** a real phone; other GPUs and browsers; the camera's margin to every grove tree on the desktop's travels.
