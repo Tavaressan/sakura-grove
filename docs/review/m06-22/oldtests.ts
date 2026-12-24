@@ -58,7 +58,7 @@ for (const [name, w, h, mouse] of [
       starPlaces(DOMAINS, w, h, header, targetSizes(mouse))?.size ?? null,
     ]),
   );
-  console.log(
+  process.stdout.write(
     JSON.stringify({
       screen: name,
       hatYOnScreen: +((1 - p.y) / 2).toFixed(3),
@@ -69,6 +69,6 @@ for (const [name, w, h, mouse] of [
         "header 175 (the test's)": sizes[175],
         "header 76 (the page's)": sizes[76],
       },
-    }),
+    }) + "\n",
   );
 }

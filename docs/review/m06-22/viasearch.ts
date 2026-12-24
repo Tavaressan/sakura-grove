@@ -103,7 +103,7 @@ for (const vx of spec.via[0])
                   toUme,
                   Math.hypot(q[0] - x, q[1] - y, q[2] - z),
                 );
-            console.log(
+            process.stdout.write(
               JSON.stringify({
                 via: [vx, vy, vz],
                 targetVia: [tx, ty, tz],
@@ -112,6 +112,6 @@ for (const vx of spec.via[0])
                 treesMargin: +trees.toFixed(2),
                 turnDeg: +((turn * 180) / Math.PI).toFixed(2),
                 ume: +toUme.toFixed(2),
-              }),
+              }) + "\n",
             );
           }

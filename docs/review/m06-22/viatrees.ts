@@ -51,7 +51,7 @@ for (const r of rows) {
         if (d < best) [best, kind] = [d, k];
       }
   }
-  console.log(
-    JSON.stringify({ ...r, grove: +best.toFixed(2), groveKind: kind }),
+  process.stdout.write(
+    JSON.stringify({ ...r, grove: +best.toFixed(2), groveKind: kind }) + "\n",
   );
 }

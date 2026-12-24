@@ -178,7 +178,9 @@ if (mode === "shots") {
       r.files[state] = file;
     }
     results[name] = r;
-    console.log(name, r.ink, r.boxes.map((b) => b.color).join(" "));
+    process.stdout.write(
+      `${name} ${r.ink} ${r.boxes.map((b) => b.color).join(" ")}\n`,
+    );
     await page.close();
   }
   fs.writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 1));
