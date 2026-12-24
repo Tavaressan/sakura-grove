@@ -945,10 +945,11 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 
   /* The star is the mark: the ring shows only under the pointer, on focus and while
      its panel is open. Its size is the most the sky has room for (Stars.tsx). The
-     name is hidden by its size, so the ring can show off the button. */
+     name is hidden by its size, so the ring can show off the button. Fixed, as the
+     names are (below), so the screen's scroll does not move it off its star. */
   .tool-star {
     display: block;
-    position: absolute;
+    position: fixed;
     top: var(--y, -50vh);
     left: var(--x, -50vw);
     width: var(--star-target, 2.75rem);
@@ -995,9 +996,10 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     border-color: var(--paper);
   }
 
+  /* Fixed too: they stay in their place on the screen, and come and go by fading. */
   .constellations-intro,
   .tool-panel {
-    position: absolute;
+    position: fixed;
     bottom: 2rem;
     left: 50%;
     width: min(22rem, 100vw - 2rem);
@@ -1051,10 +1053,14 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 
   /* The names written in the sky (scene/Stars.tsx puts them over the stars they follow,
      as many as fit): light, with a dark halo, over the night. The buttons and the
-     headings already name them for assistive tech, so these are hidden from it. */
+     headings already name them for assistive tech, so these are hidden from it.
+     Stars.tsx places them in px of the viewport, so they are fixed to it: the screen
+     is sticky only from the constellations' view to the stars leaving, and on the way in
+     it scrolls up from below, which would move them off their stars (#197). They appear
+     and go only by fading. */
   .sky-name[data-shown="true"] {
     display: block;
-    position: absolute;
+    position: fixed;
     top: var(--y, -50vh);
     left: var(--x, -50vw);
     translate: -50% -50%;
@@ -1071,6 +1077,7 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
       0 0 16px rgb(6 9 22 / 0.7);
     pointer-events: none;
     user-select: none;
+    transition: opacity 280ms ease;
   }
 
   .sky-name.sky-domain[data-shown="true"] {
@@ -1114,6 +1121,10 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     .constellations-intro,
     .tool-panel {
       transition-duration: 160ms, 0s;
+    }
+
+    .sky-name[data-shown="true"] {
+      transition-duration: 160ms;
     }
   }
 }
