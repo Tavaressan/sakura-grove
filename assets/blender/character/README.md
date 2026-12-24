@@ -15,12 +15,12 @@ blender --background --factory-startup --python-exit-code 1 \
 | Node | What it is |
 | --- | --- |
 | `Character` | Root. 1 unit = 1 m, origin between the feet, facing +Z |
-| `Body` | One skinned mesh, four materials: `character-skin`, `-hair`, `-cloth`, `-leather` |
+| `Body` | One skinned mesh, seven materials: `character-skin`, `-eye`, `-satin` (lips and tie), `-hair`, `-jacket`, `-cloth` (shirt, trousers, socks), `-leather` |
 | `Root` ... | 55 bones, including three joints for each finger and thumb |
-| `Hat` > `HatMesh` | The hat: a bone under `Head` carrying an ordinary mesh, two materials |
+| `Hat` > `HatMesh` | The hat: a bone under `Head` carrying an ordinary mesh, two materials: `character-straw`, `-band` |
 | `Idle`, `Walk`, `LookAtSakura`, `LyingDown` | Animation clips |
 
-Colors are albedo times ambient occlusion in vertex colors: no textures. Export settings are in `export()`: Y up, skins with four influences, one clip per NLA track sampled at 24 fps, no texture coordinates.
+Colors are albedo times ambient occlusion in vertex colors: no textures. The occlusion is softer on the eyes, skin and hair. The weave of the jacket, the tie and the straw is drawn by the site, from the material's name and the rest position (`scene/fabric.ts`): rename a material there too. Export settings are in `export()`: Y up, skins with four influences, one clip per NLA track sampled at 24 fps, no texture coordinates.
 
 ## Bones
 
@@ -43,7 +43,7 @@ Root
   └ RightUpperLeg └ RightLowerLeg └ RightFoot └ RightToes
 ```
 
-Left and right are the character's. The eyes do not turn. `LeftLid` and `RightLid` close the upper eyelids: `+x` by `LID_CLOSED` (44 degrees) is shut, half of it is a lowered gaze.
+Left and right are the character's. The eyes do not turn. `LeftLid` and `RightLid` close the upper eyelids: `+x` by `LID_CLOSED` (50 degrees) is shut, half of it is a lowered gaze.
 
 **Axes.** Every bone has an identity rest rotation, so its local axes are the character's: X = its left, Y = up, Z = forward. The same angles work in Blender (`pose_bone.rotation_euler`) and in three.js (`bone.rotation`).
 
@@ -78,6 +78,7 @@ The bone sits at the center of the head opening. The mesh leans back 6 degrees, 
 
 ## Changing it
 
+- **Seams:** `seam()` lays a narrow ribbon with a dark groove on a surface (`surface()`). For one seen from afar, lower `soft`, or it breaks into dashes.
 - **Color:** the palette at the top of `build_character.py`.
 - **Weights:** functions of rest position in `rig.py`. Garments that overlap share them (`torso` and `trousers` blend over the same heights); change both or the trousers will poke through the blazer.
 - **Photographs** are private: never commit them, derivatives, file names or local paths. Cite logical IDs from the [reference matrix](../../../docs/references/reference-matrix.md).
