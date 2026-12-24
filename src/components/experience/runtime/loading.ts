@@ -34,6 +34,13 @@ const subscribe = (listener: () => void) => {
 
 export const readLoading = () => loading;
 
+/**
+ * Whether the visitor sees the scene: it has drawn its first frame, and the loading
+ * screen is not over it (`open` is null while that screen may still never show). It does
+ * not know a lost context, but no frame runs during one (SceneStage.tsx).
+ */
+export const sceneShows = () => loading.ready && !loading.open;
+
 export function setLoading(change: Partial<Loading>) {
   loading = { ...loading, ...change };
   listeners.forEach((listener) => listener());

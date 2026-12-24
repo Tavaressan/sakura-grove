@@ -489,6 +489,12 @@ html[data-scene="static"] {
   }
 }
 
+/* What to do with the papers and the stars (runtime/Invitation.tsx): the page alone has
+   nothing to tap, so the sentence that says so shows only over them (below). */
+.over-scene {
+  display: none;
+}
+
 /* The projects (wishes/Wishes.tsx) lie over the track, from the end of the rest on the
    profile to the screen of the bird (--to): all along, their content sticks to the
    screen, as the scene does, so that the links stay over the papers. Only the links
@@ -679,6 +685,14 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     text-wrap: balance;
   }
 
+  .wishes .without-scene {
+    display: none;
+  }
+
+  .wishes .over-scene {
+    display: inline;
+  }
+
   /* The card is the introduction's: pointing at a paper swaps "Five projects" for
      its name and its line, in the same place. The revealed paper turns in the scene. */
   .wish-card {
@@ -694,9 +708,18 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     line-height: 1.2;
   }
 
+  /* A button: after the first tap, it says how to open the case study. */
   .wish-open {
-    display: inline-block;
-    padding-block: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: 0.6rem 0.4rem;
+    padding-inline: 1.25rem;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--paper);
+    font-weight: 600;
+    text-decoration: none;
   }
 
   /* A project takes the place of the introduction. */
@@ -894,6 +917,22 @@ html[data-scene="static"] .constellations-screen {
   }
 }
 
+@keyframes star-pulse {
+  from {
+    border-color: transparent;
+    scale: 0.5;
+  }
+
+  40% {
+    border-color: var(--paper);
+  }
+
+  to {
+    border-color: transparent;
+    scale: 1;
+  }
+}
+
 /* The stars shine in the scene, which is on screen: each button lies over its own
    (scene/Stars.tsx sets the variables), and selecting it opens its panel. The same
    condition is in constellations/Constellations.tsx. */
@@ -994,6 +1033,33 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 
   .tool[data-selected="true"] .tool-star::before {
     border-color: var(--paper);
+  }
+
+  /* The stars are out: the rings of the main ones open once, and fade
+     (scene/selectedTool.ts says when). */
+  .constellations[data-cue="pulse"] .tool[data-main="true"] .tool-star::before {
+    animation: star-pulse 1400ms ease-out;
+  }
+
+  /* Paused in the middle of it, they hold; playing goes on. */
+  &[data-motion="paused"]
+    .constellations[data-cue="pulse"]
+    .tool[data-main="true"]
+    .tool-star::before {
+    animation-play-state: paused;
+  }
+
+  /* With motion paused since before. */
+  .constellations[data-cue="still"] .tool[data-main="true"] .tool-star::before {
+    border-color: rgb(246 237 226 / 0.45);
+  }
+
+  .constellations .without-scene {
+    display: none;
+  }
+
+  .constellations .over-scene {
+    display: inline;
   }
 
   /* Fixed too: they stay in their place on the screen, and come and go by fading. */

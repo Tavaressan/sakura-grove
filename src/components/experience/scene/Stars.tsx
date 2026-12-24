@@ -24,9 +24,11 @@ import {
   skyNames,
   type NamedDomain,
 } from "../constellations/skyNames";
+import { motionPaused } from "../runtime/motion";
+import { PRECISE_POINTER } from "../runtime/pointer";
 import type { QualityProfile } from "../runtime/quality";
 import { drawnStars } from "./dusk";
-import { isToolLit } from "./selectedTool";
+import { isToolLit, starCue } from "./selectedTool";
 import { StarReflection } from "./StarReflection";
 import {
   headerBottom,
@@ -48,6 +50,8 @@ const LINE_REST = 0.16;
 const LINE_LIT = 0.7;
 /** Seconds to brighten fully. */
 const BRIGHTEN_TIME = 0.4;
+/** How far the stars come out before their rings pulse. */
+const STARS_OUT = 0.95;
 /** Size of a background star, px. */
 const DOT = 1.6;
 
@@ -218,10 +222,7 @@ function useHeaderBottom() {
   return bottom;
 }
 
-/** A mouse or another precise pointer that can hover: the targets then hug the stars. */
-const PRECISE_POINTER = "(hover: hover) and (pointer: fine)";
-
-/** Whether the primary pointer is precise, kept up as it changes (a tablet's keyboard). */
+/** Whether the primary pointer is precise (the targets then hug the stars), kept up as it changes (a tablet's keyboard). */
 function usePrecisePointer() {
   const [precise, setPrecise] = useState(
     () => window.matchMedia(PRECISE_POINTER).matches,
@@ -326,6 +327,7 @@ export function Stars({
   const lines = useRef(new Map<string, Lines>());
   const points = useRef<PointsMaterial>(null);
   const shown = useRef<boolean | null>(null);
+  const cued = useRef("");
   const list = useRef<HTMLElement | null>(null);
   const labels = useRef(new Map<string, Label>());
   const shownOut = useRef(NaN);
@@ -421,6 +423,13 @@ export function Stars({
         star.x = star.y = star.ringX = star.ringY = NaN;
     };
   }, [sky, names]);
+  // Not above: a new layout, during the pulse, would start it again.
+  useEffect(
+    () => () => {
+      delete document.getElementById(CONSTELLATIONS_ID)?.dataset.cue;
+    },
+    [],
+  );
 
   useFrame(({ camera, size }, delta) => {
     const out = drawnStars();
@@ -453,7 +462,16 @@ export function Stars({
       shownOut.current = faded;
       list.current.style.setProperty("--sky-out", String(faded));
     }
-    if (!list.current || inView === shown.current) return;
+    if (!list.current) return;
+    // Pulsing or still, as it starts: pausing or playing meanwhile does not start it again.
+    const cue = starCue.step(inView && out > STARS_OUT, delta)
+      ? cued.current || (motionPaused() ? "still" : "pulse")
+      : "";
+    if (cue !== cued.current) {
+      cued.current = cue;
+      list.current.dataset.cue = cue;
+    }
+    if (inView === shown.current) return;
     shown.current = inView;
     list.current.dataset.inView = inView ? "true" : "false";
   });

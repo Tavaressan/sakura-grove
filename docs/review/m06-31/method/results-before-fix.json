@@ -1,0 +1,402 @@
+{
+ "slow": {
+  "papers firstVisit": {
+   "shown": 11014,
+   "cue": 5497,
+   "seen": false,
+   "log": [
+    [
+     64,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     5497,
+     "show",
+     "false",
+     "1",
+     null,
+     null
+    ],
+    [
+     10220,
+     "leaving",
+     "true",
+     "1",
+     null,
+     null
+    ],
+    [
+     11014,
+     "closed",
+     "true",
+     "1",
+     null,
+     null
+    ]
+   ]
+  },
+  "papers continue": {
+   "shown": 10183,
+   "cue": 5467,
+   "seen": false,
+   "log": [
+    [
+     56,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     2601,
+     "closed",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     5467,
+     "closed",
+     "false",
+     "1",
+     null,
+     null
+    ],
+    [
+     10183,
+     "closed",
+     "true",
+     "1",
+     null,
+     null
+    ]
+   ]
+  },
+  "papers seenSlow": {
+   "shown": 10953,
+   "cue": 5437,
+   "seen": false,
+   "log": [
+    [
+     21,
+     "wait",
+     "none",
+     null,
+     null,
+     null
+    ],
+    [
+     29,
+     "wait",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     1570,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     5437,
+     "show",
+     "false",
+     "1",
+     null,
+     null
+    ],
+    [
+     10184,
+     "leaving",
+     "true",
+     "1",
+     null,
+     null
+    ],
+    [
+     10953,
+     "closed",
+     "true",
+     "1",
+     null,
+     null
+    ]
+   ]
+  },
+  "papers seenFast": {
+   "shown": 1487,
+   "cue": 5443,
+   "seen": true,
+   "log": [
+    [
+     25,
+     "wait",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     1487,
+     "wait",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     1576,
+     "closed",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     5443,
+     "closed",
+     "true",
+     "1",
+     null,
+     null
+    ]
+   ]
+  },
+  "stars firstVisit": {
+   "shown": 11480,
+   "cue": 2447,
+   "seen": false,
+   "log": [
+    [
+     27,
+     "show",
+     "none",
+     null,
+     null,
+     null
+    ],
+    [
+     36,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     2447,
+     "show",
+     "false",
+     null,
+     "1",
+     "true"
+    ],
+    [
+     6464,
+     "show",
+     "false",
+     null,
+     "1",
+     "false"
+    ],
+    [
+     10687,
+     "leaving",
+     "true",
+     null,
+     "1",
+     "false"
+    ],
+    [
+     11480,
+     "closed",
+     "true",
+     null,
+     "1",
+     "false"
+    ]
+   ]
+  },
+  "stars continue": {
+   "shown": 10704,
+   "cue": 2436,
+   "seen": false,
+   "log": [
+    [
+     30,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     2436,
+     "show",
+     "false",
+     null,
+     "1",
+     "true"
+    ],
+    [
+     2586,
+     "closed",
+     "false",
+     null,
+     "1",
+     "true"
+    ],
+    [
+     6452,
+     "closed",
+     "false",
+     null,
+     "1",
+     "false"
+    ],
+    [
+     10704,
+     "closed",
+     "true",
+     null,
+     "1",
+     "false"
+    ]
+   ]
+  },
+  "stars seenSlow": {
+   "shown": 11453,
+   "cue": 2420,
+   "seen": false,
+   "log": [
+    [
+     41,
+     "wait",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     1570,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     2420,
+     "show",
+     "false",
+     null,
+     "1",
+     "true"
+    ],
+    [
+     6420,
+     "show",
+     "false",
+     null,
+     "1",
+     "false"
+    ],
+    [
+     10664,
+     "leaving",
+     "true",
+     null,
+     "1",
+     "false"
+    ],
+    [
+     11453,
+     "closed",
+     "true",
+     null,
+     "1",
+     "false"
+    ]
+   ]
+  },
+  "stars seenFast": {
+   "shown": 2786,
+   "cue": 2419,
+   "seen": false,
+   "log": [
+    [
+     20,
+     "wait",
+     "none",
+     null,
+     null,
+     null
+    ],
+    [
+     43,
+     "wait",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     1569,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     2009,
+     "leaving",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     2419,
+     "leaving",
+     "true",
+     null,
+     "1",
+     "true"
+    ],
+    [
+     2786,
+     "closed",
+     "true",
+     null,
+     "1",
+     "true"
+    ]
+   ]
+  }
+ },
+ "pulse": {
+  "nothing": {
+   "starts": 1,
+   "cue": "false"
+  },
+  "pause": {
+   "starts": 2,
+   "cue": "false"
+  },
+  "resize": {
+   "starts": 1,
+   "cue": "false"
+  }
+ }
+}
