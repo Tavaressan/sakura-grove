@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { withBasePath } from "@/basePath";
 import { CaseStudy } from "@/components/case-study/CaseStudy";
 import { LanguageLink } from "@/components/LanguageLink";
-import { projectPath, projectsIn } from "@/content/projects";
+import { projectsIn } from "@/content/localized";
+import { projectPath } from "@/content/projects";
 import { localePath, TEXTS, type Locale } from "@/i18n/texts";
 import { languagesOf } from "./Shell";
 

@@ -7,7 +7,7 @@ export function SoundCredit({ locale }: { locale: Locale }) {
   return (
     <>
       {horizon.music} <a href={MUSIC.link}>{MUSIC.title}</a>, {horizon.musicBy}{" "}
-      {MUSIC.author}, {horizon.musicLicence}.
+      {MUSIC.author}, {horizon.musicFor}, {horizon.musicLicence}.
     </>
   );
 }

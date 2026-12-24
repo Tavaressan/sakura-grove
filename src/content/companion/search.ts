@@ -18,7 +18,12 @@ const STOPWORDS = new Set(
     "what who whom whose how why when where which can could would should will shall may might " +
     "he him his she her it its this that these those i me my mine you your we our they their them " +
     "with at by from as about tell please there has have had not no yes many much some any also " +
-    "s t if so than then too very just vitor"
+    "s t if so than then too very just vitor " +
+    // Portuguese, without accents: both languages share the search.
+    "o os um uma uns umas da das dos em na nas nos ao aos e ou com sem por para pelo pela que " +
+    "qual quais quem quando onde como porque ele dele ela dela seu sua seus suas eu meu minha voce " +
+    "foi foram ser sao era esta estao tem ter tinha ha pode poderia faz fez sobre este esse isso isto " +
+    "me fale diga conte mais muito nao sim tambem ja quero queria gostaria saber"
   ).split(" "),
 );
 
@@ -122,6 +127,7 @@ export function search(
   query: string,
   entries: readonly Entry[],
   minConfidence: number = MIN_CONFIDENCE,
+  noMatchMessage: string = NO_MATCH_MESSAGE,
 ): SearchResult {
   const ix = indexOf(entries);
   // Só a pergunta é limitada: os termos do corpus entram inteiros no índice.
@@ -130,7 +136,7 @@ export function search(
   const noMatch: SearchResult = {
     kind: "unknown",
     reason: "no-match",
-    message: NO_MATCH_MESSAGE,
+    message: noMatchMessage,
     links: [],
     projects: [],
     suggestions: starterQuestions(entries),

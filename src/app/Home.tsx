@@ -20,10 +20,10 @@ import {
   getProject,
   PROJECTS,
   projectPath,
-  projectsIn,
   toTanzaku,
 } from "@/content/projects";
-import { domainName, TOOLS, toolsIn, visibleDomains } from "@/content/tools";
+import { domainName, projectsIn, toolsIn } from "@/content/localized";
+import { TOOLS, visibleDomains } from "@/content/tools";
 import { localePath, TEXTS, type Locale } from "@/i18n/texts";
 
 // One paper per project, and what its back shows. Only this much reaches the client:

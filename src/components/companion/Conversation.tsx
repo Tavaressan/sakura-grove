@@ -14,14 +14,17 @@ import {
   subscribeJourneyProgress,
 } from "@/components/experience/scroll/journeyProgress";
 import { prose } from "@/components/prose";
-import { useTexts } from "@/i18n/LocaleProvider";
+import { useLocale, useTexts } from "@/i18n/LocaleProvider";
 import type { SearchResult, Suggestion } from "@/content/companion";
 import styles from "./companion.module.css";
 import { closesPanel } from "./leaving";
 
 export type ProjectLink = { slug: string; name: string; href: string };
 
-type Knowledge = typeof import("@/content/companion");
+type Knowledge = Pick<
+  typeof import("@/content/companion"),
+  "CORPUS" | "search"
+>;
 
 const PANEL = "companion-panel";
 
@@ -101,6 +104,7 @@ export function Conversation({
   /** The text of the card. */
   children: ReactNode;
 }) {
+  const locale = useLocale();
   const { companion: texts } = useTexts();
   const panel = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -119,7 +123,11 @@ export function Conversation({
   const load = () => {
     if (knowledge) return;
     setFailed(false);
-    import("@/content/companion").then(
+    const notes: Promise<Knowledge> =
+      locale === "pt"
+        ? import("@/content/companion/pt")
+        : import("@/content/companion");
+    notes.then(
       (loaded) => setKnowledge(loaded),
       () => setFailed(true),
     );

@@ -134,6 +134,7 @@ const en = {
       ", adapted: resized, smoothed, perched, with the animation trimmed.",
     music: "Music:",
     musicBy: "played by",
+    musicFor: "for Musopen",
     musicLicence: "public domain",
   },
   caseStudy: {
@@ -295,6 +296,7 @@ const pt: Texts = {
       ", adaptado: redimensionado, suavizado, pousado no galho e com a animação cortada.",
     music: "Música:",
     musicBy: "interpretada por",
+    musicFor: "para o Musopen",
     musicLicence: "domínio público",
   },
   caseStudy: {

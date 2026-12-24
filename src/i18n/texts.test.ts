@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DESTINATIONS } from "../components/experience/camera/waypoints";
-import { PROJECTS, projectsIn } from "../content/projects";
-import { TOOLS, toolsIn } from "../content/tools";
+import { projectsIn, toolsIn } from "../content/localized";
+import { PROJECTS } from "../content/projects";
+import { TOOLS } from "../content/tools";
 import { CONTENT_PT } from "../content/content.pt";
 import { localePath, TEXTS } from "./texts";
 import { phrasesOf, translate } from "./translate";
@@ -20,12 +21,27 @@ test("every stop of the journey has a name in both languages", () => {
 
 test("the content in Portuguese changes the phrases, and nothing else", () => {
   const pt = projectsIn("pt");
+  // The résumé is a file for each language.
+  const links = (projects: typeof PROJECTS) =>
+    projects.map((p) => [
+      p.slug,
+      p.evidence.map((e) => [
+        e.id,
+        "url" in e
+          ? e.url?.replace("portfolio-pt.pdf", "portfolio-en.pdf")
+          : "",
+      ]),
+    ]);
+  assert.deepEqual(links(pt), links(PROJECTS));
+  assert.ok(JSON.stringify(pt).includes("/resume-portfolio-pt.pdf"));
+  assert.ok(!JSON.stringify(pt).includes("/resume-portfolio-en.pdf"));
   assert.deepEqual(
-    pt.map((p) => [p.slug, p.evidence.map((e) => [e.id, e.url])]),
-    PROJECTS.map((p) => [p.slug, p.evidence.map((e) => [e.id, e.url])]),
-  );
-  assert.deepEqual(
-    toolsIn("pt").map(({ slug, name, role, projects }) => [slug, name, role, projects]),
+    toolsIn("pt").map(({ slug, name, role, projects }) => [
+      slug,
+      name,
+      role,
+      projects,
+    ]),
     TOOLS.map(({ slug, name, role, projects }) => [slug, name, role, projects]),
   );
   assert.notEqual(pt[0].oneLiner, PROJECTS[0].oneLiner);

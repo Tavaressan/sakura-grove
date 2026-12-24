@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { WAYPOINTS } from "@/components/experience/camera/waypoints";
 import { CORPUS, starterQuestions } from "@/content/companion";
+import { CORPUS as CORPUS_PT } from "@/content/companion/pt";
 import { TEXTS, type Locale } from "@/i18n/texts";
 import styles from "./companion.module.css";
 import { Conversation, type ProjectLink } from "./Conversation";
@@ -49,7 +50,8 @@ export function Companion({
       style={PLACE}
       aria-labelledby="companion-title"
     >
-      <Conversation starters={starterQuestions(CORPUS)} projects={projects}>
+      <Conversation starters={starterQuestions(locale === "pt" ? CORPUS_PT : CORPUS)}
+        projects={projects}>
         <h2 id="companion-title">{title}</h2>
         <p>{TEXTS[locale].companion.card}</p>
       </Conversation>

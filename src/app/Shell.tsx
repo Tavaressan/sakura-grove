@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import type { ReactNode } from "react";
-import { withBasePath } from "@/basePath";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { LANG, LOCALES, localePath, TEXTS, type Locale } from "@/i18n/texts";
 import "./globals.css";
@@ -31,7 +30,7 @@ export function siteMetadata(locale: Locale): Metadata {
     openGraph: {
       type: "website",
       siteName: "Vitor Tavares",
-      locale: LANG[locale],
+      locale: { en: "en_US", pt: "pt_BR" }[locale],
       images: [
         { url: "/og-image.png", width: 1200, height: 630, alt: imageAlt },
       ],
@@ -40,10 +39,10 @@ export function siteMetadata(locale: Locale): Metadata {
   };
 }
 
-/** Tells a search engine where the page is in each language. */
+/** Tells a search engine where the page is in each language. The base path is in SITE. */
 export const languagesOf = (path: string): Metadata["alternates"] => ({
   languages: Object.fromEntries(
-    LOCALES.map((l) => [LANG[l], withBasePath(localePath(l, path))]),
+    LOCALES.map((l) => [LANG[l], localePath(l, path)]),
   ),
 });
 
