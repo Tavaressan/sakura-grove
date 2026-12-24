@@ -106,10 +106,19 @@ test("which names show at each size", () => {
       "Agent tooling",
     ),
   );
-  // A small phone: six, under the night camera D of #196.
+  // A small phone: eight, under the night camera D of #196.
   assert.deepEqual(
     shown(VIEWPORTS[2]),
-    domains("Languages", "Front end", "Back end", "AI", "Content", "Testing"),
+    domains(
+      "Languages",
+      "Front end",
+      "Data and messaging",
+      "AI",
+      "Embedded and hardware",
+      "Cloud and delivery",
+      "Content",
+      "Testing",
+    ),
   );
 });
 
