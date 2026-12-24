@@ -41,7 +41,7 @@ test("the education questions give what the résumé says", () => {
     const r = search(q, CORPUS);
     assert.equal(r.kind, "answer", q);
     if (r.kind !== "answer") continue;
-    assert.match(r.answer, /Associate Degree in Multiplatform Software Development at FATEC Itaquera/, q);
+    assert.match(r.answer, /Associate Degree in Multiplatform Software Development from FATEC Itaquera/, q);
     assert.doesNotMatch(r.answer, /Nothing more/, q);
     assert.ok(r.links.some((l) => /resume-portfolio-en\.pdf$/.test(l.url ?? "")), `${q}: résumé link`);
   }
