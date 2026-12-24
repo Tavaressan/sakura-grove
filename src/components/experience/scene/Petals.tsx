@@ -1,7 +1,6 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import {
-  BufferAttribute,
   DoubleSide,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
@@ -12,6 +11,7 @@ import {
 import { drawnJourney } from "../camera/drawnJourney";
 import { motionPaused } from "../runtime/motion";
 import type { QualityProfile } from "../runtime/quality";
+import { petalGeometry } from "./backdrop/petals";
 import { GUST_GLSL, petalPresence, WIND } from "./wind";
 
 // The petals live in a box that follows the camera, so the density is the same in every
@@ -67,23 +67,12 @@ const uniforms = {
 
 function petalMesh(count: number) {
   const geometry = new InstancedBufferGeometry();
-  // The diamond of the fallen petals (petal() in build_grove.py), 2 long: at 0.014 it is
+  // The petal that lies on the ground (backdrop/petals.ts), 2 long: at 0.014 it is
   // 2.8 cm, twice a real petal, which at real size is a speck at 4 m.
-  geometry.setAttribute(
-    "position",
-    new BufferAttribute(
-      new Float32Array([-1, 0, 0, 0, 0.2, -0.6, 1, 0, 0, 0, 0.12, 0.6]),
-      3,
-    ),
-  );
-  geometry.setAttribute(
-    "normal",
-    new BufferAttribute(
-      new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]),
-      3,
-    ),
-  );
-  geometry.setIndex([0, 3, 2, 0, 2, 1]);
+  const petal = petalGeometry();
+  geometry.setAttribute("position", petal.getAttribute("position"));
+  geometry.setAttribute("normal", petal.getAttribute("normal"));
+  geometry.setIndex(petal.getIndex());
   const seeds = new Float32Array(count * 4);
   // Fixed seeds: every visit draws the same petals.
   let s = 157;

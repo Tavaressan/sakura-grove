@@ -17,6 +17,7 @@ export type Wood = {
   count: number;
 };
 
+/** Columns of the sheet: the cherries have two, of three forms each (paint.ts). */
 const KIND = { broad: 0, tall: 1, conifer: 2, sakura: 3 } as const;
 
 /**
@@ -57,18 +58,23 @@ export function plant(from: number, to: number, count: number, seed: number): Wo
       (kind === KIND.conifer ? 6.4 : kind === KIND.tall ? 6.2 : kind === KIND.sakura ? 4.3 : 5.2) *
       (0.72 + 0.55 * next());
     place.push(x, y - 0.35, z, height);
-    look.push(kind, Math.floor(next() * 3), next() * 2 - 1, (r - HILLS.from) / (HILLS.to - HILLS.from));
+    // A grove mixes the six forms of cherry.
+    const column = kind === KIND.sakura ? kind + (planted % 2) : kind;
+    look.push(column, Math.floor(next() * 3), next() * 2 - 1, (r - HILLS.from) / (HILLS.to - HILLS.from));
     planted++;
   }
   return { place: Float32Array.from(place), look: Float32Array.from(look), count: planted };
 }
 
-/** Trees that stand alone on the field behind the rise: x, z, height and kind. */
-const ALONE: readonly (readonly [number, number, number, number])[] = [
-  [-13, 41, 5.6, KIND.sakura], [-8.5, 46, 6.4, KIND.sakura], [-3, 53, 5.4, KIND.sakura],
-  [6, 56, 6.6, KIND.broad], [11.5, 50, 5.8, KIND.sakura], [15, 54, 6.6, KIND.sakura],
-  [27, 45, 6.8, KIND.sakura], [31, 51, 6.2, KIND.sakura], [38, 47, 7.2, KIND.broad],
-  [44, 40, 6.4, KIND.sakura], [-19, 47, 7, KIND.broad], [-26, 40, 6, KIND.sakura],
+/**
+ * Trees that stand alone on the field behind the rise: x, z, height, kind and, of three, which
+ * of its paintings. No two cherries in a view are of one form.
+ */
+const ALONE: readonly (readonly [number, number, number, number, number])[] = [
+  [-13, 41, 5.8, KIND.sakura + 1, 0], [-8.5, 46, 6.2, KIND.sakura, 1], [-3, 53, 7.6, KIND.sakura, 2],
+  [6, 56, 6.6, KIND.broad, 0], [11.5, 50, 6, KIND.sakura + 1, 1], [19.5, 57, 7, KIND.sakura, 0],
+  [27, 45, 7.2, KIND.sakura, 0], [31, 51, 4.8, KIND.sakura + 1, 2], [38, 47, 7.2, KIND.broad, 2],
+  [44, 40, 6.4, KIND.sakura, 1], [-19, 47, 7, KIND.broad, 1], [-26, 40, 7, KIND.sakura, 2],
 ];
 
 /** The lone trees of the field, on the ground given. */
@@ -76,7 +82,7 @@ export function alone(ground: (x: number, z: number) => number): Wood {
   const next = seeded(5);
   return {
     place: Float32Array.from(ALONE.flatMap(([x, z, h]) => [x, ground(x, z) - 0.15, z, h])),
-    look: Float32Array.from(ALONE.flatMap(([, , , kind], i) => [kind, i % 3, next() * 1.2 - 0.6, 0.02])),
+    look: Float32Array.from(ALONE.flatMap(([, , , kind, form]) => [kind, form, next() * 1.2 - 0.6, 0.02])),
     count: ALONE.length,
   };
 }

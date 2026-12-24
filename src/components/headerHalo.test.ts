@@ -28,8 +28,17 @@ test("on the phones the sound button has a halo at the dawn, over a limb (#196)"
   assert.ok(!headerHalo(at("horizon"), WIDE).includes("sound"));
 });
 
-test("only where the ume stands behind: not the desktop's menu at Katawaredoki (#196)", () => {
-  assert.ok(!headerHalo(at("katawaredoki"), WIDE).includes("menu"));
+// Medido: ali mais de 90% dos pixels sob os ícones, e mais da metade dos sob o nome, ficam
+// abaixo de 3:1 contra a tinta escura.
+test("over the dark leaves by the lake too: the desktop's icons at Katawaredoki, the name at the grove", () => {
+  assert.ok(headerHalo(at("katawaredoki"), WIDE).includes("menu"));
+  assert.ok(headerHalo(at("katawaredoki"), WIDE).includes("sound"));
+  assert.ok(headerHalo(at("grove"), WIDE).includes("name"));
+});
+
+test("only where it is needed: none over the open sky of the constellations", () => {
+  for (const aspect of [WIDE, PHONE])
+    assert.deepEqual(headerHalo(at("constellations"), aspect), []);
 });
 
 test("the halo is pale under the dark ink and dark under the light one, and fades unless motion is reduced (#196)", () => {

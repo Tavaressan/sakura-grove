@@ -95,10 +95,11 @@ const en = {
   stars: {
     invitation: {
       plain: "Each star is a tool I have used in my projects.",
-      touch: "Each star is a tool. Tap one to see where I used it.",
-      mouse: "Each star is a tool. Click one to see where I used it.",
+      touch: "Each circled star is a tool. Tap one to see where I used it.",
+      mouse: "Each circled star is a tool. Click one to see where I used it.",
     },
     usedIn: "Used in",
+    alsoIn: (domain: string) => `Also in ${domain}`,
     and: " and ",
     close: "Close",
   },
@@ -256,11 +257,12 @@ const pt: Texts = {
     invitation: {
       plain: "Cada estrela é uma ferramenta que usei nos meus projetos.",
       touch:
-        "Cada estrela é uma ferramenta. Toque em uma para ver onde a usei.",
+        "Cada estrela com um anel é uma ferramenta. Toque em uma para ver onde a usei.",
       mouse:
-        "Cada estrela é uma ferramenta. Clique em uma para ver onde a usei.",
+        "Cada estrela com um anel é uma ferramenta. Clique em uma para ver onde a usei.",
     },
     usedIn: "Usada em",
+    alsoIn: (domain) => `Também em ${domain}`,
     and: " e ",
     close: "Fechar",
   },

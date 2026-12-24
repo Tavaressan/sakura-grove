@@ -164,41 +164,40 @@ export const WAYPOINTS: readonly Waypoint[] = [
     id: "constellations",
     at: scrolled(980),
     hold: 0,
-    // Close behind him, under the ume (#196, night-a of #192): he lies large in the
-    // lower left, the crown arches over the top left, and the stars and their names
-    // keep to the sky over the lake.
-    position: [12.6, 3.5, -4],
-    target: [9.52, 2.24, -16.36],
-    fov: 56,
-    minHfov: 40,
-    // Upright, the crown over him would fill the sky: the camera stands back and to the
-    // right (camera D of #196), with him small at the lower left, the crown at the left
-    // edge, and the stars above the trees (the sky starts higher, scene/starPlaces.ts).
+    // Voltada para o sul, onde estão o Cruzeiro e as constelações das ferramentas
+    // (constellations/skyMap.ts): da margem do lago, com o umê na borda esquerda e o céu
+    // aberto sobre as árvores do outro lado. As estrelas ficam onde estão de verdade, então é
+    // a câmera que se ajusta a elas: a altura e o campo de visão enquadram de Gama de
+    // Centauro, no alto, a Beta da Hidra Macho, embaixo.
+    position: [16.4, 2.9, -15.8],
+    // Depois dele e do umê, longe da copa da árvore ao lado (OPEN_TREES em build_grove.py).
+    via: [15, 5, -8],
+    target: [7.54, 7.52, -15.49],
+    fov: 76,
+    minHfov: 62,
+    // Em pé, mais alta, para o umê ficar abaixo do Triângulo Austral.
     narrow: {
-      position: [15, 5.5, 2],
-      target: [13.89, 7.4, -10.74],
-      minHfov: 52,
+      position: [14.65, 6, -11.2],
+      via: [14.6, 5, -5],
+      target: [5.67, 10.07, -9.54],
+      fov: 82,
+      minHfov: 58,
     },
   },
   {
     id: "night-sky",
-    // Up from the lake to the sky of the south, where the stars turn around the pole
+    // Up to the sky over the same view of the south, where the stars turn around the pole
     // while the visitor scrolls: the rest of the night in a time-lapse (scene/skyTurn.ts),
     // up to the first light. From here the camera comes down to the east, to the sunrise.
     at: scrolled(1120),
     hold: scrolled(110),
     position: [13.2, 5.2, -12.6],
-    via: [15.4, 4.6, -7.5],
     target: [3.2, 12.4, -12.4],
-    targetVia: [4, 9, -20],
     fov: 64,
     minHfov: 50,
     narrow: {
       position: [13.6, 5.4, -12.8],
-      // Between him and the small sakura beside the rise.
-      via: [10.8, 5.6, -5],
       target: [3.6, 13.6, -12.6],
-      targetVia: [6, 10, -18],
       fov: 72,
       minHfov: 44,
     },

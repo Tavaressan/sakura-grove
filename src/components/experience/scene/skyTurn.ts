@@ -17,7 +17,36 @@ export const POLE = new Vector3(
   0,
 );
 
-/** How far the sky turns, all in all (degrees): the hours from the stars to the sunrise. */
+// Dois eixos em volta do polo: sobre ele (para o zênite) e a oeste dele. `TO_ZENITH x
+// TO_WEST` é o polo, então as estrelas giram para os ângulos crescentes.
+export const TO_ZENITH = new Vector3(0, 1, 0)
+  .addScaledVector(POLE, -POLE.y)
+  .normalize();
+export const TO_WEST = POLE.clone().cross(TO_ZENITH);
+
+/**
+ * A hora sideral (h) em que as estrelas saem, em #constellations: em São Paulo, por volta das
+ * 20h de 23 de abril. O Cruzeiro do Sul está alto, a leste do sul, com Carina sobre o polo e
+ * Centauro subindo.
+ */
+export const SIDEREAL_TIME = 10;
+
+/** O ângulo em volta do polo (rad) de uma ascensão reta (h), antes do giro: 0 é o meridiano. */
+export const aroundPole = (ra: number) =>
+  (SIDEREAL_TIME - ra) * (Math.PI / 12);
+
+/** Para onde fica no céu, antes do giro, um ponto das coordenadas equatoriais (h, graus). */
+export function skyDirection(ra: number, dec: number, out = new Vector3()) {
+  const fromPole = (90 + dec) * DEG;
+  const around = aroundPole(ra);
+  return out
+    .copy(POLE)
+    .multiplyScalar(Math.cos(fromPole))
+    .addScaledVector(TO_ZENITH, Math.sin(fromPole) * Math.cos(around))
+    .addScaledVector(TO_WEST, Math.sin(fromPole) * Math.sin(around));
+}
+
+/** How far the sky turns, all in all (degrees): the ten hours from the stars to the sunrise. */
 export const TURN = 150;
 /** How long the trail of a star is at full speed (degrees of the turn). */
 export const TRAIL = 24;

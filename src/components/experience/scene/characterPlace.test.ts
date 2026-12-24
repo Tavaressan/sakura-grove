@@ -21,6 +21,7 @@ const WISHES = waypoint("wishes");
 const COMPANION = waypoint("companion");
 const DUSK = waypoint("katawaredoki");
 const NIGHT = waypoint("constellations");
+const NIGHT_SKY = waypoint("night-sky");
 const HORIZON = waypoint("horizon");
 
 const VIEWPORTS = [
@@ -28,13 +29,6 @@ const VIEWPORTS = [
   ["phone", 390, 844],
   ["small phone", 360, 640],
 ] as const;
-
-/** The top of the introduction's card at #constellations, a share of the height. */
-const CARD_TOP: Record<(typeof VIEWPORTS)[number][0], number> = {
-  desktop: 0.832,
-  phone: 0.803,
-  "small phone": 0.818,
-};
 
 /** A point in a place's own axes (x: his left, z: ahead), in the world. */
 function inPlace(place: keyof typeof PLACES, x: number, y: number, z: number) {
@@ -55,8 +49,8 @@ const body = (place: keyof typeof PLACES) =>
 
 /** The hat on the grass at the end of LyingDown: HAT_DOWN in animation.py. */
 const HAT = inPlace("rise", 0.56, 0.012, -0.66);
-/** Open water beyond the rise, on the lake (build_grove.py). */
-const LAKE = new Vector3(12, -0.4, -26);
+/** Open water by the southern bank of the lake (build_grove.py). */
+const LAKE_SOUTH = new Vector3(-5, -0.4, -13);
 /** The low bank at the far end of the lake, with the gap in the trees over it. */
 const FAR_BANK = new Vector3(5, 0, -70);
 /** The level crown of the rise, where he can lie (LYING in build_grove.py). */
@@ -186,16 +180,18 @@ for (const [name, width, height] of VIEWPORTS) {
       assert.ok(inFrame(point, camera), `${point.toArray()}`);
   });
 
-  test(`the hat and the lake share the frame at night (${name})`, () => {
+  // À noite a vista é do céu verdadeiro do sul, e o umê fica exatamente ao sul dele: não há
+  // lugar de onde ele e as constelações caibam juntos sem que a copa as cubra. A câmera passa
+  // por ele no caminho e o deixa; o lago fica.
+  test(`the lake keeps the foot of the night view, and he is out of it (${name})`, () => {
     const camera = cameraAt(NIGHT.at, width, height);
-    assert.ok(inFrame(HAT, camera), "hat");
-    assert.ok(inFrame(LAKE, camera), "lake");
-    // Above the introduction to the tools, at the foot of the screen (globals.css): the
-    // top of its card, measured in Chromium (#196).
-    assert.ok(
-      onScreen(HAT, camera).y < CARD_TOP[name],
-      "hat above the introduction",
-    );
+    const lake = onScreen(LAKE_SOUTH, camera);
+    assert.ok(lake.ahead && lake.x > 0 && lake.x < 1 && lake.y > 0.5, "lake");
+    assert.ok(!inFrame(HAT, camera), "hat");
+    // Sem um pedaço dele cortado na borda: deitado, dos pés à cabeça, está fora.
+    for (let z = -1.8; z <= 0.2; z += 0.2)
+      for (const x of [-0.4, 0, 0.4])
+        assert.ok(!inFrame(inPlace("rise", x, 0.3, z), camera), "him");
   });
 
   // The dawn (#165, which reverses D16): he stands facing the camera, close.
@@ -234,11 +230,9 @@ for (const [name, width, height] of VIEWPORTS) {
 
 test("the camera comes down in front of him at the horizon, a little under his eyes", () => {
   for (const [, width, height] of VIEWPORTS) {
-    const night = cameraAt(NIGHT.at, width, height).position;
+    const sky = cameraAt(NIGHT_SKY.at, width, height).position;
     const camera = cameraAt(HORIZON.at, width, height).position;
-    // On the desktop the night camera is close behind him and low (#196): the dawn's is
-    // no more than 0.1 m above it.
-    assert.ok(camera.y <= night.y + 0.1 + 1e-9, "lower than at night");
+    assert.ok(camera.y < sky.y - 1, "lower than under the turning sky");
     const eyes = PLACES.rise.position[1] + 1.65;
     assert.ok(camera.y < eyes && camera.y > eyes - 0.6, `${camera.y} m high`);
     const [x, , z] = PLACES.rise.position;

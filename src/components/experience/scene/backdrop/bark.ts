@@ -99,31 +99,36 @@ function paintBark(kind: Bark, size: number) {
       const at = y * size + x;
       const u = x / size;
       const v = y / size;
-      const old = broad(u, v) * 0.6 + cloudy(u, v) * 0.4;
-      const band = bands(u, v + 0.012 * warp(u, v));
+      // Cada ruído uma vez só por pixel: são a maior parte do tempo da pintura.
+      const cloud = cloudy(u, v);
+      const warped = warp(u, v);
+      const pit = pits(u, v);
+      const old = broad(u, v) * 0.6 + cloud * 0.4;
+      const band = bands(u, v + 0.012 * warped);
       const thread = threads(u, v);
       // Cracks run up the trunk where noise crosses its middle; only the old patches split.
-      const line = Math.abs(cracks(u + 0.09 * warp(u, v) + 0.02 * thread, v) - 0.5);
+      const line = Math.abs(cracks(u + 0.09 * warped + 0.02 * thread, v) - 0.5);
       let crack = (1 - step(0.006, 0.06, line)) * step(0.38, 0.6, old);
       if (rough) {
         // Two sets of cracks that meet: long plates.
-        const other = Math.abs(plates(u + 0.05 * warp(u, v), v + 0.03 * thread) - 0.5);
+        const other = Math.abs(plates(u + 0.05 * warped, v + 0.03 * thread) - 0.5);
         crack = Math.max(1 - step(0.01, 0.11, line), 0.85 * (1 - step(0.01, 0.12, other)));
       }
-      const ring = (1 - step(0.12, 0.3, band)) * step(0.35, 0.6, cloudy(u, v));
+      const ring = (1 - step(0.12, 0.3, band)) * step(0.35, 0.6, cloud);
       const h =
         0.5 + 0.22 * (old - 0.5) + 0.09 * (band - 0.5) + 0.08 * (thread - 0.5) +
-        0.05 * (pits(u, v) - 0.5) + 0.2 * mark[at] - 0.2 * slit[at] - 0.42 * crack - 0.05 * ring;
+        0.05 * (pit - 0.5) + 0.2 * mark[at] - 0.2 * slit[at] - 0.42 * crack - 0.05 * ring;
       height[at] = h;
       const shade = clamp(0.7 * crack + 0.13 * ring + 0.5 * slit[at] + 0.25 * (1 - thread) * (1 - band));
       const sheen = step(0.5, 0.85, band) * step(0.35, 0.7, 1 - old) * 0.75;
       const pale = mark[at] * (1 - slit[at]) * 0.72;
-      const grain = 0.9 + 0.2 * pits(u, v);
+      const grain = 0.9 + 0.2 * pit;
+      const lichen = rough ? 0.7 * step(0.6, 0.78, broad(u + 0.4, v)) * step(0.4, 0.6, pit * 0.4 + cloud * 0.6) : 0;
       for (let c = 0; c < 3; c++) {
-        let tone = SKIN[c] * (0.8 + 0.4 * cloudy(u, v));
+        let tone = SKIN[c] * (0.8 + 0.4 * cloud);
         tone += (SHEEN[c] - tone) * sheen;
         tone += (LENTICEL[c] - tone) * pale;
-        if (rough) tone += (LICHEN[c] - tone) * 0.7 * step(0.6, 0.78, broad(u + 0.4, v)) * step(0.4, 0.6, pits(u, v) * 0.4 + cloudy(u, v) * 0.6);
+        if (rough) tone += (LICHEN[c] - tone) * lichen;
         tone += (GROOVE[c] * (rough ? 0.6 : 1) - tone) * shade;
         color[at * 4 + c] = Math.min(255, tone * grain);
       }

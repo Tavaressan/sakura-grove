@@ -8,16 +8,17 @@ import {
   Float32BufferAttribute,
   LineBasicMaterial,
   MathUtils,
-  PointsMaterial,
   Sprite,
   SpriteMaterial,
   Vector3,
   type Camera,
+  type Group,
   type LineSegments,
   type Texture,
 } from "three";
 import { CONSTELLATIONS_ID, toolStarId } from "../constellations/ids";
-import { jitter, targetSizes } from "../constellations/skyLayout";
+import { largestTarget } from "../constellations/skyLayout";
+import { FIGURES } from "../constellations/skyMap";
 import {
   nameRegion,
   showsToolNames,
@@ -29,9 +30,17 @@ import { PRECISE_POINTER } from "../runtime/pointer";
 import type { QualityProfile } from "../runtime/quality";
 import { drawnStars } from "./dusk";
 import { isToolLit, starCue } from "./selectedTool";
+import { skyDirection } from "./skyTurn";
+import {
+  catalogStarAt,
+  catalogStars,
+  prominence,
+  starColor,
+} from "./starCatalog";
 import { StarReflection } from "./StarReflection";
 import {
   headerBottom,
+  nightCamera,
   placeOnScreen,
   SKY_RADIUS,
   skyRect,
@@ -39,32 +48,48 @@ import {
   type OnScreen,
 } from "./starPlaces";
 
-/** World size of a star's glow: the main tools are the brighter stars (D13). */
-const SIZE = { main: 5.2, supporting: 3.6 };
-const GROWTH = 0.6;
-const DIM = { main: new Color("#dfe5f7"), supporting: new Color("#9fb0d8") };
+const GROWTH = 0.7;
 const BRIGHT = new Color("#fff4d6");
-const LINE = new Color("#c8d3f0");
+const LINE = new Color("#b9c8f2");
 /** Opacity of the lines of a constellation, at rest and lit. */
-const LINE_REST = 0.16;
-const LINE_LIT = 0.7;
+const LINE_REST = 0.3;
+const LINE_LIT = 0.85;
+/**
+ * Os traços param antes das estrelas (graus, e no máximo esta parte do traço): o ponto delas
+ * fica livre, e os traços curtos das figuras pequenas não viram fragmentos.
+ */
+const LINE_GAP = 0.7;
+const LINE_GAP_SHARE = 0.16;
 /** Seconds to brighten fully. */
 const BRIGHTEN_TIME = 0.4;
 /** How far the stars come out before their rings pulse. */
 const STARS_OUT = 0.95;
-/** Size of a background star, px. */
+/** Size of a mirrored background star, px. */
 const DOT = 1.6;
+/**
+ * A que distância da vista de #constellations (graus entre a mira da câmera e a dela) os
+ * traços e os nomes começam a aparecer, e onde estão inteiros: o céu vem primeiro, e as
+ * figuras se desenham sobre ele quando a câmera chega perto.
+ */
+const FIGURES_FROM = 16;
+const FIGURES_WHOLE = 2;
 
 /**
- * No two stars alike: each is a little larger or smaller, and a little dimmer, than its
- * role says, by amounts that stay the same for a tool on every visit.
+ * O halo de uma estrela de ferramenta (tamanho no mundo, e cor), sobre o ponto que o
+ * firmamento já desenha: maior quanto mais brilhante ela é no céu, e da cor dela.
  */
-const varied = (slug: string, role: "main" | "supporting") => ({
-  size: SIZE[role] * (1 + 0.22 * jitter(slug, 3)),
-  tint: DIM[role]
-    .clone()
-    .multiplyScalar(0.86 + 0.14 * ((jitter(slug, 4) + 1) / 2)),
-});
+function halo(domain: string, slug: string) {
+  const figure = FIGURES[domain];
+  const [ra, dec] = figure.stars[figure.tools[slug]];
+  const star = catalogStarAt(ra, dec);
+  const shows = prominence(star?.magnitude ?? 4);
+  return {
+    size: 2.6 + 4.4 * shows,
+    tint: new Color(...starColor(star?.color ?? 0)).multiplyScalar(
+      0.45 + 0.55 * shows,
+    ),
+  };
+}
 
 /** A soft round glow, bright in the middle: every star is one. */
 let glowTexture: Texture | null = null;
@@ -86,21 +111,20 @@ function glow() {
 
 type Star = {
   sprite: Sprite;
-  /** Where its button lies: the middle of the target, which the star is drawn off. */
-  center: Vector3;
-  /** Where the star is drawn: its ring goes around it. */
-  drawn: Vector3;
   slug: string;
+  /** Para onde fica no céu. */
+  direction: Vector3;
+  /** Do ponto da estrela ao centro do seu alvo, px (constellations/skyLayout.ts). */
+  offX: number;
+  offY: number;
   size: number;
   dim: Color;
   glow: number;
   /** The list item of its button, which the variables are set on. */
   item: HTMLElement | null;
-  /** Where its button was last placed, px (rounded), and its ring off it. */
+  /** Where the star was last drawn on screen, px (rounded). */
   x: number;
   y: number;
-  ringX: number;
-  ringY: number;
 };
 /** A name written in the sky: its element follows its anchor star. */
 type Label = {
@@ -129,7 +153,7 @@ function brighten(star: Star, out: number, seconds: number) {
     .lerp(BRIGHT, star.glow);
 }
 
-const onScreen: OnScreen = { x: 0, y: 0, ringX: 0, ringY: 0, front: false };
+const seen: OnScreen = { x: 0, y: 0, front: false };
 
 /**
  * Lays the button of a star over its target, and its ring around the star (globals.css).
@@ -140,56 +164,45 @@ function placeButton(
   camera: Camera,
   size: { width: number; height: number },
 ) {
-  const { x, y, ringX, ringY, front } = placeOnScreen(
-    star.center,
-    star.drawn,
-    camera,
-    size.width,
-    size.height,
-    onScreen,
-  );
+  placeOnScreen(star.direction, camera, size.width, size.height, seen);
+  const x = Math.round(seen.x);
+  const y = Math.round(seen.y);
   // Every frame: the style is written only when the place changes.
   if (star.item && (x !== star.x || y !== star.y)) {
     star.x = x;
     star.y = y;
-    star.item.style.setProperty("--x", x + "px");
-    star.item.style.setProperty("--y", y + "px");
+    star.item.style.setProperty("--x", x + star.offX + "px");
+    star.item.style.setProperty("--y", y + star.offY + "px");
   }
-  if (star.item && (ringX !== star.ringX || ringY !== star.ringY)) {
-    star.ringX = ringX;
-    star.ringY = ringY;
-    star.item.style.setProperty("--ring-x", ringX + "px");
-    star.item.style.setProperty("--ring-y", ringY + "px");
-  }
-  return front && x > 0 && x < size.width && y > 0 && y < size.height;
+  return seen.front && x > 0 && y > 0 && x < size.width && y < size.height;
 }
 
-/** A stable pseudo-random sequence: the background stars do not move between visits. */
-function random(seed: number) {
-  let s = seed;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 0x100000000;
-  };
+/** Os traços de uma figura, sem as pontas que tocam as estrelas. */
+function lineGeometry(lines: readonly { from: Vector3; to: Vector3 }[]) {
+  const ends = lines.flatMap(({ from, to }) => {
+    const cut = Math.min(
+      (LINE_GAP * MathUtils.DEG2RAD) / from.angleTo(to),
+      LINE_GAP_SHARE,
+    );
+    return [from.clone().lerp(to, cut), to.clone().lerp(from, cut)];
+  });
+  return new BufferGeometry().setFromPoints(
+    ends.map((v) => v.setLength(SKY_RADIUS)),
+  );
 }
 
-/** Background stars over the whole sky above the hills, a little beyond the tool stars. */
-function decorativeGeometry(count: number) {
-  const next = random(81);
+/** As estrelas mais brilhantes do catálogo, que o lago espelha: direção e cor de cada uma. */
+function mirroredSky(count: number) {
   const positions: number[] = [];
   const colors: number[] = [];
-  for (let i = 0; i < count; i++) {
-    // Even over the dome: the sine of the height is uniform.
-    const up = Math.asin(MathUtils.lerp(Math.sin(0.05), 1, next()));
-    const around = next() * Math.PI * 2;
-    const r = SKY_RADIUS * 1.04;
-    positions.push(
-      Math.cos(up) * Math.sin(around) * r,
-      Math.sin(up) * r,
-      -Math.cos(up) * Math.cos(around) * r,
-    );
-    const light = 0.25 + 0.55 * next() ** 2;
-    colors.push(light * 0.85, light * 0.9, light);
+  const at = new Vector3();
+  for (const { ra, dec, magnitude, color } of catalogStars()) {
+    if (positions.length === count * 3) break;
+    // As que ainda não nasceram não têm reflexo.
+    if (skyDirection(ra, dec, at).y < 0.03) continue;
+    positions.push(at.x, at.y, at.z);
+    const light = 0.3 + 0.7 * prominence(magnitude);
+    colors.push(...starColor(color).map((c) => c * light));
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
@@ -236,13 +249,15 @@ function usePrecisePointer() {
   return precise;
 }
 
+const looking = new Vector3();
+
 /**
- * The tool stars, one per tool, in constellations by domain, with background stars
- * around them. The scene holds no tool text: it places each button of the
- * #constellations list over its star, and a star and its constellation's lines
- * brighten while its tool is pointed at or selected (scene/selectedTool.ts). The lake
- * mirrors them (StarReflection.tsx). The names are page text too: the list holds the
- * elements of the domains and of the main tools, and this places the ones that fit
+ * As marcas das ferramentas no firmamento (Firmament.tsx): um halo sobre a estrela de cada
+ * uma, os traços das constelações e, na página, os nomes e os botões. The scene holds no tool
+ * text: it places each button of the #constellations list over its star, and a star and its
+ * constellation's lines brighten while its tool is pointed at or selected
+ * (scene/selectedTool.ts). The lake mirrors them (StarReflection.tsx). The names are page text
+ * too: the list holds their elements, and this places the ones that fit
  * (constellations/skyNames.ts), each following its star, as sharp as the page.
  */
 export function Stars({
@@ -250,24 +265,17 @@ export function Stars({
   quality,
 }: {
   constellations: readonly NamedDomain[];
-  /** How many background stars to draw, and how the lake mirrors them. */
+  /** How many stars the lake mirrors, and how. */
   quality: QualityProfile;
 }) {
-  const decorative = quality.decorativeStars;
-  const size = useThree((s) => s.size);
+  const { width, height } = useThree((s) => s.size);
   const header = useHeaderBottom();
   const precise = usePrecisePointer();
-  // Laid out for this viewport, as the camera frames it at #constellations.
+  // Where this viewport sees them, as the camera frames the sky at #constellations.
   const sky = useMemo(
     () =>
-      starPlaces(
-        constellations,
-        size.width,
-        size.height,
-        header,
-        targetSizes(precise),
-      ),
-    [constellations, size.width, size.height, header, precise],
+      starPlaces(constellations, width, height, header, largestTarget(precise)),
+    [constellations, width, height, header, precise],
   );
   // Which names fit at this size, and where, from the star they follow.
   const names = useMemo(
@@ -275,57 +283,45 @@ export function Stars({
       sky
         ? skyNames(
             constellations,
-            sky,
-            nameRegion(
-              skyRect(size.width, size.height, header),
-              size.width,
-              size.height,
-            ),
-            showsToolNames(size.width),
+            sky.stars,
+            sky.figures,
+            nameRegion(skyRect(width, height, header), width, height),
+            showsToolNames(width),
           )
         : [],
-    [constellations, sky, size.width, size.height, header],
+    [constellations, sky, width, height, header],
   );
-  const roles = useMemo(
+  const aim = useMemo(
+    () => nightCamera(width, height).getWorldDirection(new Vector3()),
+    [width, height],
+  );
+  const marks = useMemo(
     () =>
-      new Map(
-        constellations.flatMap((d) => d.tools.map((t) => [t.slug, t.role])),
-      ),
-    [constellations],
+      (sky?.stars ?? []).map((s) => ({ ...s, ...halo(s.domain, s.slug) })),
+    [sky],
   );
-  const lineGeometries = useMemo(() => {
-    if (!sky) return [];
-    const at = new Map(sky.stars.map((s) => [s.slug, s.drawn]));
-    return constellations.flatMap(({ domain, tools }) => {
-      const pairs = sky.lines.filter(([a]) => tools.some((t) => t.slug === a));
-      if (pairs.length === 0) return [];
-      const geometry = new BufferGeometry().setFromPoints(
-        pairs.flatMap(([a, b]) => [at.get(a)!, at.get(b)!]),
-      );
-      return [{ domain, geometry, slugs: tools.map((t) => t.slug) }];
-    });
-  }, [constellations, sky]);
-  const background = useMemo(
-    () => decorativeGeometry(decorative),
-    [decorative],
-  );
-  useEffect(() => () => background.dispose(), [background]);
-  const reflected = useMemo(
+  const lineGeometries = useMemo(
     () =>
-      (sky?.stars ?? []).map(({ slug, drawn: position }) => {
-        const role = roles.get(slug) ?? "supporting";
-        return { slug, position, ...varied(slug, role) };
-      }),
-    [sky, roles],
+      (sky?.figures ?? []).map(({ domain, lines }) => ({
+        domain,
+        geometry: lineGeometry(lines),
+        slugs: Object.keys(FIGURES[domain].tools),
+      })),
+    [sky],
   );
   useEffect(
     () => () => lineGeometries.forEach((l) => l.geometry.dispose()),
     [lineGeometries],
   );
+  const background = useMemo(
+    () => mirroredSky(quality.mirroredStars),
+    [quality.mirroredStars],
+  );
+  useEffect(() => () => background.dispose(), [background]);
 
+  const group = useRef<Group>(null);
   const stars = useRef(new Map<string, Star>());
   const lines = useRef(new Map<string, Lines>());
-  const points = useRef<PointsMaterial>(null);
   const shown = useRef<boolean | null>(null);
   const cued = useRef("");
   const list = useRef<HTMLElement | null>(null);
@@ -336,37 +332,32 @@ export function Stars({
   const starRefs = useMemo(
     () =>
       new Map(
-        (sky?.stars ?? []).map(({ slug, position, drawn }) => {
-          const role = roles.get(slug) ?? "supporting";
-          const { size, tint } = varied(slug, role);
-          return [
-            slug,
-            (sprite: Sprite | null) => {
-              if (!sprite) {
-                stars.current.delete(slug);
-                return;
-              }
-              stars.current.set(slug, {
-                sprite,
-                center: position,
-                drawn,
-                slug,
-                size,
-                dim: tint,
-                glow: 0,
-                item:
-                  document.getElementById(toolStarId(slug))?.parentElement ??
-                  null,
-                x: NaN,
-                y: NaN,
-                ringX: NaN,
-                ringY: NaN,
-              });
-            },
-          ];
-        }),
+        marks.map(({ slug, direction, sx, sy, x, y, size, tint }) => [
+          slug,
+          (sprite: Sprite | null) => {
+            if (!sprite) {
+              stars.current.delete(slug);
+              return;
+            }
+            stars.current.set(slug, {
+              sprite,
+              slug,
+              direction,
+              offX: Math.round(x - sx),
+              offY: Math.round(y - sy),
+              size,
+              dim: tint,
+              glow: 0,
+              item:
+                document.getElementById(toolStarId(slug))?.parentElement ??
+                null,
+              x: NaN,
+              y: NaN,
+            });
+          },
+        ]),
       ),
-    [sky, roles],
+    [marks],
   );
   const lineRefs = useMemo(
     () =>
@@ -391,21 +382,30 @@ export function Stars({
     const named = labels.current;
     list.current = section;
     root.dataset.stars = "lit";
-    section.style.setProperty("--star-target", `${sky.size}px`);
-    // The panels stay below the stars.
-    for (const { key, anchor, dx, dy } of names) {
+    const items = sky.stars.flatMap((s) => {
+      const item = document.getElementById(toolStarId(s.slug))?.parentElement;
+      if (!item) return [];
+      item.style.setProperty("--star-target", `${s.size}px`);
+      item.style.setProperty("--ring-x", `${Math.round(s.sx - s.x)}px`);
+      item.style.setProperty("--ring-y", `${Math.round(s.sy - s.y)}px`);
+      return [item];
+    });
+    for (const { key, anchor, dx, dy, shown } of names) {
       const el = section.querySelector<HTMLElement>(
         `[data-sky-name="${CSS.escape(key)}"]`,
       );
       if (!el) continue;
-      el.dataset.shown = "true";
+      el.dataset.shown = shown;
       named.set(key, { el, anchor, dx, dy, x: NaN, y: NaN });
     }
-    const lowest = Math.max(...sky.stars.map((s) => s.y)) + sky.size / 2;
+    // The panels stay below the stars.
+    const lowest = Math.max(...sky.stars.map((s) => s.y + s.size / 2));
     section.style.setProperty("--stars-bottom", `${lowest}px`);
     return () => {
       delete root.dataset.stars;
-      section.style.removeProperty("--star-target");
+      for (const item of items)
+        for (const name of ["--star-target", "--ring-x", "--ring-y"])
+          item.style.removeProperty(name);
       section.style.removeProperty("--stars-bottom");
       // A remount (a lost context, a new layout) works it out again.
       delete section.dataset.inView;
@@ -419,8 +419,7 @@ export function Stars({
       shownOut.current = NaN;
       list.current = null;
       shown.current = null;
-      for (const star of placed.values())
-        star.x = star.y = star.ringX = star.ringY = NaN;
+      for (const star of placed.values()) star.x = star.y = NaN;
     };
   }, [sky, names]);
   // Not above: a new layout, during the pulse, would start it again.
@@ -433,19 +432,24 @@ export function Stars({
 
   useFrame(({ camera, size }, delta) => {
     const out = drawnStars();
+    // The sky is as far for every place of the camera: it goes with it.
+    group.current?.position.copy(camera.position);
+    const off =
+      camera.getWorldDirection(looking).angleTo(aim) * MathUtils.RAD2DEG;
+    const drawn =
+      out * (1 - MathUtils.smoothstep(off, FIGURES_WHOLE, FIGURES_FROM));
     let inView = out > 0;
     for (const star of stars.current.values()) {
-      brighten(star, out, delta);
+      brighten(star, drawn, delta);
       inView = placeButton(star, camera, size) && inView;
     }
     for (const l of lines.current.values()) {
       l.glow = toward(l.glow, l.slugs.some(isToolLit), delta);
-      l.line.visible = out > 0;
+      l.line.visible = drawn > 0;
       (l.line.material as LineBasicMaterial).opacity =
-        out * MathUtils.lerp(LINE_REST, LINE_LIT, l.glow);
+        drawn * MathUtils.lerp(LINE_REST, LINE_LIT, l.glow);
     }
-    if (points.current) points.current.opacity = out;
-    // The names fade in with the stars, and follow them.
+    // The names fade in with the figures, and follow them.
     for (const label of labels.current.values()) {
       const star = stars.current.get(label.anchor);
       if (!star || Number.isNaN(star.x)) continue;
@@ -457,14 +461,14 @@ export function Stars({
       label.el.style.setProperty("--x", x + "px");
       label.el.style.setProperty("--y", y + "px");
     }
-    const faded = Math.round(out * 100) / 100;
+    const faded = Math.round(drawn * 100) / 100;
     if (list.current && faded !== shownOut.current) {
       shownOut.current = faded;
       list.current.style.setProperty("--sky-out", String(faded));
     }
     if (!list.current) return;
     // Pulsing or still, as it starts: pausing or playing meanwhile does not start it again.
-    const cue = starCue.step(inView && out > STARS_OUT, delta)
+    const cue = starCue.step(inView && drawn > STARS_OUT, delta)
       ? cued.current || (motionPaused() ? "still" : "pulse")
       : "";
     if (cue !== cued.current) {
@@ -478,42 +482,29 @@ export function Stars({
 
   return (
     <>
-      <points geometry={background} frustumCulled={false}>
-        <pointsMaterial
-          ref={points}
-          size={DOT}
-          sizeAttenuation={false}
-          vertexColors
-          transparent
-          opacity={0}
-          depthWrite={false}
-          fog={false}
-          toneMapped={false}
-        />
-      </points>
-      {lineGeometries.map(({ domain, geometry }) => (
-        <lineSegments
-          key={domain}
-          geometry={geometry}
-          visible={false}
-          ref={lineRefs.get(domain)}
-        >
-          <lineBasicMaterial
-            color={LINE}
-            transparent
-            opacity={0}
-            depthWrite={false}
-            fog={false}
-            toneMapped={false}
-          />
-        </lineSegments>
-      ))}
-      {sky?.stars.map(({ slug, drawn: position }) => {
-        const role = roles.get(slug) ?? "supporting";
-        return (
+      <group ref={group}>
+        {lineGeometries.map(({ domain, geometry }) => (
+          <lineSegments
+            key={domain}
+            geometry={geometry}
+            visible={false}
+            frustumCulled={false}
+            ref={lineRefs.get(domain)}
+          >
+            <lineBasicMaterial
+              color={LINE}
+              transparent
+              opacity={0}
+              depthWrite={false}
+              fog={false}
+              toneMapped={false}
+            />
+          </lineSegments>
+        ))}
+        {marks.map(({ slug, direction, tint }) => (
           <sprite
             key={slug}
-            position={position}
+            position={direction.clone().setLength(SKY_RADIUS)}
             visible={false}
             ref={starRefs.get(slug)}
           >
@@ -521,7 +512,7 @@ export function Stars({
             <spriteMaterial
               dispose={null}
               map={glow()}
-              color={varied(slug, role).tint}
+              color={tint}
               blending={AdditiveBlending}
               transparent
               depthWrite={false}
@@ -529,12 +520,12 @@ export function Stars({
               toneMapped={false}
             />
           </sprite>
-        );
-      })}
+        ))}
+      </group>
       {quality.reflection !== "off" && (
         <StarReflection
-          stars={reflected}
-          decorative={background}
+          stars={marks}
+          background={background}
           dotSize={DOT}
           bright={BRIGHT}
           map={glow()}

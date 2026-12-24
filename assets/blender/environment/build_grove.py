@@ -602,16 +602,6 @@ def yaw_matrix(a):
     return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 
 
-def hero_twig(skeleton, radii):
-    """The limb the character points at, grown from the hero's limb nearest to where LOW_BRANCH
-    starts; its other points and its tip (BLOSSOM_FACE) stay. Scene space."""
-    fit = (radii >= 0.02) & (skeleton[:, 1] > 1.9) & (skeleton[:, 1] < 2.9)
-    cand, cand_r = skeleton[fit], radii[fit]
-    i = np.argmin(np.linalg.norm(cand - LOW_BRANCH[0], axis=1) + np.linalg.norm(cand - LOW_BRANCH[1], axis=1))
-    # No thicker than the limb it grows from.
-    return low_branch([tuple(cand[i])] + LOW_BRANCH[1:], min(0.8 * cand_r[i], 0.07))
-
-
 def triangles(faces):
     return [(f[0], f[i], f[i + 1]) for f in faces for i in range(1, len(f) - 1)]
 

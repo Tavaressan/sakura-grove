@@ -22,10 +22,19 @@ export type QualityProfile = {
   environment: Readonly<Record<string, number>>;
   /** Size (px) of the painted barks of the sakura and the ume (scene/backdrop/bark.ts). */
   bark: number;
-  /** Background stars around the tool stars, which a phone always keeps all of (D12). */
-  decorativeStars: number;
-  /** Stars, with their trails, that turn over the time-lapse (scene/Firmament.tsx). */
-  turningStars: number;
+  /**
+   * The ground near the journey (scene/backdrop/turf.ts, grass.ts): size (px) of its painted
+   * tile, tufts of low grass per square meter, how wide a blade is (1 is a desktop's;
+   * fewer blades are wider, to cover the same), and the petals fallen under the sakuras.
+   */
+  ground: { turf: number; grass: number; blade: number; petals: number };
+  /**
+   * As estrelas do catálogo (scene/starCatalog.ts), das mais brilhantes às mais fracas: as do
+   * firmamento (scene/Firmament.tsx), e quantas delas o lago espelha. As das ferramentas
+   * aparecem todas em qualquer perfil (D12).
+   */
+  stars: number;
+  mirroredStars: number;
   /**
    * The stars mirrored in the lake (scene/StarReflection.tsx): swaying with the water,
    * still, or not drawn. A phone keeps them, still (S5).
@@ -58,11 +67,12 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     shadows: true,
     environment: {},
     bark: 1024,
-    decorativeStars: 900,
-    turningStars: 3600,
+    ground: { turf: 1024, grass: 46, blade: 1, petals: 1500 },
+    stars: 3600,
+    mirroredStars: 900,
     reflection: "wobbling",
     petals: 700,
-    backdrop: { detail: 1, trees: 1.4, cell: 512, clouds: 4096, grass: 3200, mirror: 0.8, mirrorSamples: 4 },
+    backdrop: { detail: 1, trees: 1.4, cell: 512, clouds: 4096, grass: 6500, mirror: 0.8, mirrorSamples: 4 },
   },
   mobile: {
     id: "mobile",
@@ -72,7 +82,6 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     shadows: false,
     environment: {
       Terrain_Stones: 0,
-      Sakura_FallenPetals: 0,
       Sakura_Grove_Wood: 0,
       Sakura_Grove_Blossoms: 0,
       Trees_Near_Leaves: 0.25,
@@ -80,17 +89,18 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
       TreeLine_Spreading: 0.2,
       TreeLine_Round: 0.15,
       TreeLine_Tall: 0.15,
-      Grass_Short: 0.15,
-      Grass_Tall: 0.15,
+      Grass_Short: 0.3,
+      Grass_Tall: 0.4,
       Shore_Reeds: 0.2,
       Undergrowth_Bushes: 0.2,
     },
     bark: 512,
-    decorativeStars: 300,
-    turningStars: 1700,
+    ground: { turf: 512, grass: 20, blade: 1.5, petals: 450 },
+    stars: 1700,
+    mirroredStars: 300,
     reflection: "still",
     petals: 300,
-    backdrop: { detail: 0.6, trees: 0.8, cell: 256, clouds: 2048, grass: 1200, mirror: 0.5, mirrorSamples: 0 },
+    backdrop: { detail: 0.6, trees: 0.8, cell: 256, clouds: 2048, grass: 2200, mirror: 0.5, mirrorSamples: 0 },
   },
 };
 

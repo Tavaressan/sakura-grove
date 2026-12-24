@@ -63,7 +63,7 @@ export function SakuraGroveScene({
         <Environment quality={quality} onLoaded={onEnvironment} />
         {/* Under the night sky, which the environment draws. */}
         <Stars constellations={constellations} quality={quality} />
-        <Firmament stars={quality.turningStars} />
+        <Firmament stars={quality.stars} />
       </ModelBoundary>
       <ModelBoundary name="Sakura" onError={onSakura}>
         <Sakura quality={quality} onLoaded={onSakura} />

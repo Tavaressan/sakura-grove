@@ -34,10 +34,11 @@ for (const [name, aspect] of [
       const p: number = night.at + ((1 - night.at) * i) / steps;
       const { position, target } = sampleJourney(p, pose, waypoints);
       const [x, y, z] = position;
-      // Well over the crown of the rise (2.2 m); a little under his eyes at the end.
-      assert.ok(y > 3.4, `${y} m high at ${p}`);
       // Clear of him, lying or standing up (RISE_POSITION in scene/layout.ts).
       const him = Math.hypot(x - RISE_POSITION[0], z - RISE_POSITION[2]);
+      // Well over the crown of the rise (2.2 m); a little under his eyes at the end. The
+      // night starts away from it, low over the lake (-0.4 m).
+      assert.ok(y > (him < 6 ? 3.4 : 2.8), `${y} m high at ${p}`);
       assert.ok(him > 1.8, `${him.toFixed(2)} m from him at ${p}`);
       for (const [tx, tz, reach] of NEAR_TREES) {
         const d = Math.hypot(x - tx, z - tz);

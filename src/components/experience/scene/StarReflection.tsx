@@ -16,6 +16,7 @@ import type { QualityProfile } from "../runtime/quality";
 import { drawnStars } from "./dusk";
 import { LAKE_LEVEL } from "./layout";
 import { followStar, stillEcho, wobbles } from "./reflection";
+import { SKY_RADIUS } from "./starPlaces";
 
 /**
  * How deep under the water a star is mirrored, as a share of how high above it the star
@@ -33,7 +34,8 @@ const SURFACE = LAKE_LEVEL + 0.05;
 
 export type ReflectedStar = {
   slug: string;
-  position: Vector3;
+  /** Para onde a estrela fica no céu. */
+  direction: Vector3;
   /** World size of its star's glow. */
   size: number;
   tint: Color;
@@ -62,19 +64,20 @@ const vertexShader = /* glsl */ `
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
-    // Every star is above the water, so its image is below the camera.
-    vec3 image = vec3(position.x, level - (position.y - level) * squash, position.z);
+    // Every star is above the water, so its image is below the camera. The sky goes with it.
+    vec3 star = cameraPosition + position * ${SKY_RADIUS.toFixed(1)};
+    vec3 image = vec3(star.x, level - (star.y - level) * squash, star.z);
     vec3 toImage = image - cameraPosition;
     vec3 onWater = cameraPosition
       + toImage * ((surface - cameraPosition.y) / toImage.y);
     gl_Position = projectionMatrix * viewMatrix * vec4(onWater, 1.0);
     // Each reflection sways on its own beat.
-    float beat = time * 1.7 + position.x * 0.37 + position.y * 0.23;
+    float beat = time * 1.7 + position.x * 77.0 + position.y * 48.0;
     gl_Position.x += wobble * gl_Position.w * sin(beat);
     float grow = 1.0 + 0.6 * glow;
     gl_PointSize = max(
       dot * dpr,
-      size * grow * projectionMatrix[1][1] * pixels / distance(position, cameraPosition)
+      size * grow * projectionMatrix[1][1] * pixels / ${SKY_RADIUS.toFixed(1)}
     );
     vColor = mix(tint, bright, glow);
     vAlpha = mix(rest, 1.0, glow) * (0.85 + 0.15 * sin(beat * 1.3 + 1.0));
@@ -97,23 +100,23 @@ const fragmentShader = /* glsl */ `
 /** The tool stars first, then the background ones (their dots in px). */
 function reflectionGeometry(
   stars: readonly ReflectedStar[],
-  decorative: BufferGeometry,
+  background: BufferGeometry,
   dotSize: number,
 ) {
-  const background = decorative.getAttribute("position");
-  const backgroundTint = decorative.getAttribute("color");
-  const count = stars.length + background.count;
+  const directions = background.getAttribute("position");
+  const colors = background.getAttribute("color");
+  const count = stars.length + directions.count;
   const positions = new Float32Array(count * 3);
   const tints = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const dots = new Float32Array(count);
   stars.forEach((star, i) => {
-    star.position.toArray(positions, i * 3);
+    star.direction.toArray(positions, i * 3);
     star.tint.toArray(tints, i * 3);
     sizes[i] = star.size;
   });
-  positions.set(background.array, stars.length * 3);
-  tints.set(backgroundTint.array, stars.length * 3);
+  positions.set(directions.array, stars.length * 3);
+  tints.set(colors.array, stars.length * 3);
   dots.fill(dotSize, stars.length);
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
@@ -134,14 +137,15 @@ function reflectionGeometry(
  */
 export function StarReflection({
   stars,
-  decorative,
+  background,
   dotSize,
   bright,
   map,
   quality,
 }: {
   stars: readonly ReflectedStar[];
-  decorative: BufferGeometry;
+  /** As outras estrelas: para onde ficam, e a cor de cada uma. */
+  background: BufferGeometry;
   /** Size of a background star, px. */
   dotSize: number;
   /** Color of a lit tool's star. */
@@ -151,8 +155,8 @@ export function StarReflection({
   quality: QualityProfile;
 }) {
   const geometry = useMemo(
-    () => reflectionGeometry(stars, decorative, dotSize),
-    [stars, decorative, dotSize],
+    () => reflectionGeometry(stars, background, dotSize),
+    [stars, background, dotSize],
   );
   useEffect(() => () => geometry.dispose(), [geometry]);
   const echoes = useMemo(() => stars.map(() => stillEcho()), [stars]);

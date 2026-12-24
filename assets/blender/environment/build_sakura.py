@@ -63,6 +63,26 @@ def grown(p):
     return out
 
 
+# O galho da flor para a qual ele aponta: um ramo lateral que o Sapling já fez, sem outros nele, o que
+# acaba mais perto dela (0,45 m) entre os que têm grossura para chegar lá.
+POINTED_LIMB = 151
+
+
+def reaching(skeleton, radii, spans, tip):
+    """The skeleton with that limb turned at its own root, and stretched, until it ends at `tip`: the
+    curve, the bends and the taper it grew with stay."""
+    first, count = spans[POINTED_LIMB]
+    at = slice(first, first + count)
+    root, end = skeleton[first], skeleton[first + count - 1]
+    if np.linalg.norm(end - tip) > 0.5:
+        raise RuntimeError(f"Limb {POINTED_LIMB} ends {np.linalg.norm(end - tip):.2f} m from the flower: pick another")
+    k = np.linalg.norm(tip - root) / np.linalg.norm(end - root)
+    skeleton, radii = skeleton.copy(), radii.copy()
+    skeleton[at] = root + (skeleton[at] - root) @ grove.rotation_between(unit(end - root), unit(tip - root)).T * k
+    radii[at] *= k
+    return skeleton, radii
+
+
 def girth(r):
     """An old cherry's limbs are thick and its shoots are as thin as Sapling's."""
     return r * (1 + 1.25 * smooth(0.004, 0.036, r))
@@ -418,16 +438,9 @@ def main():
         fine = np.stack([np.interp(np.linspace(0, len(line) - 1, 40), np.arange(len(line)), line[:, k]) for k in range(3)], 1)
         return not any(covers(np.array([p, p + (0.004, 0, 0), p + (0, 0.004, 0), q])) for p, q in zip(fine, fine[1:]))
 
-    wood, lines, pruned = wood_of((grown(skeleton), radii, sapling["spans"]), clear)
-    twig = grove.hero_twig(skeleton, radii)
-    wood.add(twig.mesh.v, twig.mesh.f, np.array(twig.mesh.c) / grove.SAKURA_BARK * mix(YOUNG, BARK, 0.4), twig.mesh.n, twig.mesh.uv)
-
     tip = np.array(BLOSSOM_FACE)
+    wood, lines, pruned = wood_of((*reaching(grown(skeleton), radii, sapling["spans"], tip), sapling["spans"]), clear)
     sites = around_twigs(lines)
-    twig_v, twig_n = np.array(twig.mesh.v), np.array(twig.mesh.n)
-    for p, _ in twig.sites:
-        i = int(np.linalg.norm(twig_v - p, axis=1).argmin())
-        sites.append((twig_v[i], unit(twig_n[i] + UP * 0.2), 0.008))
     # Clear of the camera, of his head and hand, of the bird, and of the papers' branch and flowers.
     bird = paper_at(build_tanabata.BIRD_X)[0] + UP * 0.09
     others = [*branch.mesh.v[::3], *[p for p, _, _ in branch.flowers + branch.buds]]
@@ -487,7 +500,7 @@ def main():
             return None
         return None if covers(verts) else tree
 
-    # The flower he points at: its heart at the tip of the low limb, halfway between his eyes and the camera.
+    # The flower he points at: its heart at the tip of the limb, halfway between his eyes and the camera.
     toward = unit(unit(grove.EYES - tip) + unit(grove.PROFILE_CAMERA - tip))
     pointed = build_tanabata.flower()
     for ahead in np.arange(0, 0.0301, 0.002):
@@ -497,7 +510,7 @@ def main():
         if not tree.overlap(solid):
             break
     else:
-        raise RuntimeError("The flower at the tip of the low limb is cut by the wood")
+        raise RuntimeError("The flower at the tip of its limb is cut by the wood")
     placed.append((tip, tree))
 
     for i in rng.permutation(np.flatnonzero(near)):

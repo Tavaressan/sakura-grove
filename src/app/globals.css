@@ -869,6 +869,8 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
 /* Over its star only (below). */
 .tool-star,
 .tool-domain,
+.tool-place,
+.tool-siblings,
 .tool-close {
   display: none;
 }
@@ -1029,14 +1031,15 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     pointer-events: auto;
   }
 
-  /* The ring, as large as the target, goes around the drawn star, which the layout
-     puts off the middle of the target (Stars.tsx sets the offset, #174). */
+  /* The ring goes around the drawn star, one size for all: where two stars are close, the
+     layout puts them off the middle of their targets (Stars.tsx sets the offset, #174). */
   .tool-star::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: calc(50% - 0.9rem);
     translate: var(--ring-x, 0px) var(--ring-y, 0px);
-    border: 1px solid transparent;
+    /* Faint at rest: it tells the stars that are tools from the others of the figure. */
+    border: 1px solid rgb(185 200 242 / calc(0.3 * var(--sky-out, 0)));
     border-radius: 50%;
     pointer-events: none;
     transition: border-color 160ms ease;
@@ -1087,51 +1090,138 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     display: inline;
   }
 
-  /* Fixed too: they stay in their place on the screen, and come and go by fading. */
+  /* Fixed too: they stay in their place on the screen, and come and go by fading. Of the
+     night they lie over: a dark, clear pane, with a thin edge of starlight. */
   .constellations-intro,
   .tool-panel {
     position: fixed;
     bottom: 2rem;
     left: 50%;
-    width: min(22rem, 100vw - 2rem);
+    width: min(24rem, 100vw - 2rem);
     max-height: calc(100svh - 2.5rem - var(--stars-bottom, 10rem));
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(185 200 242 / 0.4) transparent;
     translate: -50% 0;
-    padding: 0.9rem 1.25rem 0.7rem;
-    border-top: 0.3rem solid var(--sage);
-    background: var(--paper);
-    color: var(--bark);
-    box-shadow: 0 0.25rem 1.5rem rgb(23 26 23 / 0.3);
+    padding: 1rem 1.25rem;
+    border: 1px solid rgb(185 200 242 / 0.28);
+    border-radius: 0.9rem;
+    background: rgb(9 13 32 / 0.9);
+    color: var(--paper);
+    box-shadow: 0 0.5rem 2rem rgb(3 5 14 / 0.5);
     pointer-events: auto;
     transition:
       opacity 280ms ease,
+      translate 280ms ease,
       visibility 0s;
   }
 
   .constellations-intro {
+    padding-block: 0.8rem;
     text-align: center;
+    text-wrap: balance;
   }
 
-  .tool-domain {
-    display: block;
-    margin-bottom: 0.2rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--moss);
+  /* Wide, so that it reads whole in the strip of land under the stars. */
+  .tool-panel {
+    width: min(38rem, 100vw - 2rem);
   }
 
-  .tool-close {
+  .tool-panel h4 {
+    margin-block: 0.1rem 0.3rem;
+    padding-right: 2.25rem; /* clear of the close button */
+  }
+
+  .tool-panel p {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .tool-panel a {
+    color: var(--sakura);
+  }
+
+  /* One line over the name: the domain, and the star. */
+  .tool-panel :is(.tool-domain, .tool-place) {
     display: inline-block;
-    margin: 0.6rem 0 0.2rem;
-    padding: 0.35rem 0.9rem;
-    border: 1px solid rgb(41 39 35 / 0.35);
+    margin: 0 0.75rem 0 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #b9c8f2;
+  }
+
+  .tool-panel .tool-place {
+    margin-right: 2.25rem; /* clear of the close button */
+    color: var(--paper);
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+
+  /* The other tools of the constellation, one tap away. */
+  .tool-siblings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .tool-siblings button {
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid rgb(185 200 242 / 0.35);
     border-radius: 999px;
     background: none;
     color: inherit;
     font: inherit;
-    font-size: 0.85rem;
+    font-size: 0.8125rem;
     cursor: pointer;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .tool-siblings button:hover {
+    border-color: rgb(185 200 242 / 0.8);
+  }
+
+  .tool-siblings button[aria-current] {
+    border-color: transparent;
+    background: rgb(185 200 242 / 0.2);
+    cursor: default;
+  }
+
+  .tool-close {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .tool-close:hover {
+    background: rgb(185 200 242 / 0.14);
+  }
+
+  .tool-close svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .tool-panel :is(a, button):focus-visible {
+    outline-color: var(--sakura);
   }
 
   /* A tool takes the place of the introduction. */
@@ -1139,17 +1229,36 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   &:has(.tool[data-selected="true"]) .constellations-intro {
     visibility: hidden;
     opacity: 0;
-    transition-delay: 0s, 280ms;
+    translate: -50% 0.5rem;
+    transition-delay: 0s, 0s, 280ms;
   }
 
-  /* The names written in the sky (scene/Stars.tsx puts them over the stars they follow,
-     as many as fit): light, with a dark halo, over the night. The buttons and the
-     headings already name them for assistive tech, so these are hidden from it.
-     Stars.tsx places them in px of the viewport, so they are fixed to it: the screen
-     is sticky only from the constellations' view to the stars leaving, and on the way in
-     it scrolls up from below, which would move them off their stars (#197). They appear
-     and go only by fading. */
-  .sky-name[data-shown="true"] {
+  /* A wide screen has room beside the figures, which stay in its middle: there the panel
+     reads whole at any height, and covers none of them. */
+  @media (width >= 80rem) and (min-aspect-ratio: 8 / 5) {
+    .tool-panel {
+      top: 46%;
+      right: 1.5rem;
+      bottom: auto;
+      left: auto;
+      width: 20rem;
+      max-height: 70svh;
+      translate: 0 -50%;
+    }
+
+    .tool:not([data-selected="true"]) .tool-panel {
+      translate: 0.5rem -50%;
+    }
+  }
+
+  /* The names written in the sky (scene/Stars.tsx puts them where they fit, by the stars
+     they follow): light, with a dark halo, over the night. The buttons and the headings
+     already name them for assistive tech, so these are hidden from it. Stars.tsx places
+     them in px of the viewport, so they are fixed to it: the screen is sticky only from the
+     constellations' view to the stars leaving, and on the way in it scrolls up from below,
+     which would move them off their stars (#197). They appear and go only by fading, as the
+     camera comes to the figures and leaves them (`--sky-out`). */
+  .sky-name[data-shown] {
     display: block;
     position: fixed;
     top: var(--y, -50vh);
@@ -1157,9 +1266,10 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     translate: -50% -50%;
     opacity: var(--sky-out, 0);
     color: var(--paper);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    line-height: 1.25;
+    line-height: 1.2;
+    text-align: center;
     white-space: nowrap;
     text-shadow:
       0 0 2px rgb(6 9 22),
@@ -1168,22 +1278,99 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
       0 0 16px rgb(6 9 22 / 0.7);
     pointer-events: none;
     user-select: none;
-    transition: opacity 280ms ease;
+    transition:
+      opacity 280ms ease,
+      color 160ms ease;
   }
 
-  .sky-name.sky-domain[data-shown="true"] {
+  .sky-name.sky-domain[data-shown] {
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 1.125rem;
     font-style: italic;
     font-weight: 600;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
   }
 
-  /* A phone writes only the domains, and smaller (constellations/skyNames.ts). */
+  /* The constellation it is, under its domain. */
+  .sky-domain small {
+    display: block;
+    color: #b9c8f2;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  /* The stars are closer on a phone, and so are the rings around them; and the land under
+     them is a shorter strip. */
   @media (width < 40rem) {
-    .sky-name.sky-domain[data-shown="true"] {
-      font-size: 0.875rem;
+    .tool-star::before {
+      inset: calc(50% - 0.65rem);
     }
+
+    .tool-panel {
+      bottom: 0.75rem;
+      max-height: calc(100svh - 1.25rem - var(--stars-bottom, 10rem));
+      padding: 0.75rem 1rem;
+    }
+  }
+
+  /* A phone writes only the domains, smaller and in two lines (constellations/skyNames.ts). */
+  @media (width < 40rem) {
+    .sky-name.sky-domain[data-shown] {
+      width: max-content;
+      max-width: 5.5rem;
+      font-size: 0.875rem;
+      white-space: normal;
+      text-wrap: balance;
+    }
+
+    .sky-domain small {
+      margin-inline: -1.25rem; /* a long name of the sky keeps its line */
+      font-size: 0.65625rem;
+      white-space: nowrap;
+    }
+  }
+
+  /* The other tools are named while their constellation is pointed at, and the rest of the
+     sky steps back. */
+  .sky-tool:is([data-shown="constellation"], [data-shown="alone"]) {
+    opacity: 0;
+  }
+
+  .constellation:has(
+      .tool-star:is(:hover, :focus-visible),
+      .tool[data-selected="true"]
+    )
+    .sky-tool[data-shown="constellation"],
+  .tool:is(
+      :has(.tool-star:is(:hover, :focus-visible)),
+      [data-selected="true"]
+    )
+    .sky-tool[data-shown] {
+    opacity: var(--sky-out, 0);
+  }
+
+  .tool:is(
+      :has(.tool-star:is(:hover, :focus-visible)),
+      [data-selected="true"]
+    )
+    .sky-tool[data-shown] {
+    color: #fff4d6;
+  }
+
+  .constellation-list:has(
+      .tool-star:is(:hover, :focus-visible),
+      .tool[data-selected="true"]
+    )
+    .constellation:not(
+      :has(
+        .tool-star:is(:hover, :focus-visible),
+        .tool[data-selected="true"]
+      )
+    )
+    .sky-name[data-shown="always"] {
+    opacity: calc(var(--sky-out, 0) * 0.35);
   }
 
   .constellations:not([data-in-view="true"]) .sky-name,
@@ -1211,10 +1398,10 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   @media (prefers-reduced-motion: reduce) {
     .constellations-intro,
     .tool-panel {
-      transition-duration: 160ms, 0s;
+      transition-duration: 160ms, 0s, 0s;
     }
 
-    .sky-name[data-shown="true"] {
+    .sky-name[data-shown] {
       transition-duration: 160ms;
     }
   }
@@ -1977,7 +2164,7 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
   }
 }
 
-/* A short phone: beside the button, not over it, or the card would reach his hat. */
+/* A short phone: beside the button, not over it, to leave the sky free. */
 @media (max-width: 37.4rem) and (max-height: 43.7rem) {
   html[data-stars="lit"]:has(.scene-stage[data-ready="true"])
     .constellations-intro {

@@ -24,12 +24,13 @@ import {
   DAWN_TIME,
   dawnAt,
   FIRST_LIGHT,
+  firmamentLight,
   GOLDEN_HOUR,
   skyStarlight,
   skyTimeOfDay,
   starlight,
   timeOfDay,
-  turningStarlight,
+  turningSky,
 } from "./timeOfDay";
 
 // The dawn at the end of the journey (#165): from the sky that turns, the light turns back
@@ -108,17 +109,20 @@ test("reduced motion: the dawn is whole at the horizon and none at the constella
   assert.equal(skyTimeOfDay(snapToWaypoint(half + 1e-6)), DAWN_TIME);
 });
 
-test("the stars that turn come out as the tool stars go, and are out before the sunrise", () => {
-  assert.equal(turningStarlight(NIGHT.at), 0);
-  assert.equal(turningStarlight(SKY.at), 1);
-  assert.equal(turningStarlight(HORIZON.at), 0);
+test("one sky from the constellations to the dawn: its stars stay, and are out before the sunrise", () => {
+  assert.equal(firmamentLight(NIGHT.at), 1);
+  assert.equal(firmamentLight(SKY.at), 1);
+  assert.equal(firmamentLight(HORIZON.at), 0);
   for (const p of along()) {
-    if (p <= NIGHT.at) assert.equal(turningStarlight(p), 0, `${p}`);
-    else if (p <= FROM)
-      assert.ok(Math.abs(skyStarlight(p) + turningStarlight(p) - 1) < 1e-9, `${p}`);
+    // The marks of the tools go as the night opens over the camera; the stars do not.
+    if (p <= NIGHT.at) assert.equal(turningSky(p), 0, `${p}`);
+    else if (p <= FROM) {
+      assert.ok(Math.abs(skyStarlight(p) + turningSky(p) - 1) < 1e-9, `${p}`);
+      assert.equal(firmamentLight(p), 1, `${p}`);
+    }
     // None over the sky of the day.
     if (skyTimeOfDay(p) < 0.8 && p > NIGHT.at)
-      assert.equal(turningStarlight(p), 0, `${p}`);
+      assert.equal(firmamentLight(p), 0, `${p}`);
   }
 });
 

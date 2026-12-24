@@ -106,7 +106,11 @@ const woods = (map: ReturnType<typeof paintTrees>) =>
         vec2 side = normalize(vec2(toward.z, -toward.x));
         // Some are painted facing the other way.
         float turned = look.z > 0.0 ? 1.0 : -1.0;
-        vec3 p = place.xyz + vec3(side.x, 0.0, side.y) * position.x * place.w
+        // No two cherries of one form are as wide, or stand as straight.
+        float cherry = step(2.5, look.x);
+        float across = position.x * (1.0 + 0.14 * cherry * sin(look.z * 23.0))
+          + position.y * position.y * 0.09 * cherry * sin(look.z * 41.0);
+        vec3 p = place.xyz + vec3(side.x, 0.0, side.y) * across * place.w
           + vec3(0.0, position.y * place.w, 0.0);
         vUv = vec2((look.x + 0.5 + position.x * turned * 0.98) / ${TREE_SHEET.across}.0,
                    1.0 - (look.y + 1.0 - position.y * 0.98 - 0.01) / ${TREE_SHEET.down}.0);
@@ -132,7 +136,11 @@ const woods = (map: ReturnType<typeof paintTrees>) =>
         else if (vLook.x > 1.5) { dark = vec3(0.018, 0.058, 0.040); light = vec3(0.13, 0.25, 0.12); }
         else if (vLook.x > 0.5) { dark = vec3(0.045, 0.085, 0.035); light = vec3(0.33, 0.37, 0.14); }
         vec3 leaves = mix(dark, light, painted.r * painted.r * (3.0 - 2.0 * painted.r));
-        if (vLook.x > 2.5) leaves = mix(vec3(0.10, 0.055, 0.05), leaves, smoothstep(0.03, 0.12, painted.r));
+        if (vLook.x > 2.5) {
+          // From the almost white of a Somei-yoshino to the pink of a Kanzan.
+          leaves *= mix(vec3(1.02, 0.80, 0.90), vec3(1.04, 1.05, 1.03), fract(abs(vLook.y) * 7.3));
+          leaves = mix(vec3(0.10, 0.055, 0.05), leaves, smoothstep(0.08, 0.16, painted.r));
+        }
         leaves *= 1.0 + 0.22 * vLook.y;
         vec3 color = leaves * (shadeColor * 0.8 + litColor * (0.25 + 1.35 * painted.r));
         float low = 0.5 * smoothstep(0.5, 0.0, vUp) * vLook.z + 0.3 * smoothstep(7.0, 0.0, vPlace.y) * vLook.z;

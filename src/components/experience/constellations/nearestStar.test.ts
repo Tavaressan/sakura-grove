@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { TOOLS, visibleDomains } from "../../../content/tools";
 import { starPlaces } from "../scene/starPlaces";
 import { nearestStar, TAP_REACH } from "./nearestStar";
-import { targetSizes } from "./skyLayout";
+import { largestTarget } from "./skyLayout";
 
 const DOMAINS = visibleDomains(TOOLS).map((domain) => ({
   domain,
@@ -27,8 +27,8 @@ for (const [width, height] of [
   [360, 640],
 ]) {
   test(`every star answers beyond its small target at ${width}x${height}`, () => {
-    const sky = starPlaces(DOMAINS, width, height, 76, targetSizes(false))!;
-    assert.ok(sky.size < 44);
+    const sky = starPlaces(DOMAINS, width, height, 76, largestTarget(false))!;
+    assert.ok(sky.stars.some((s) => s.size < 44));
     for (const star of sky.stars)
       assert.equal(nearestStar(sky.stars, star.x, star.y)?.slug, star.slug);
   });
