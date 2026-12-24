@@ -42,7 +42,7 @@ Code lives in `src/content/projects/`; it has no React or three imports, so it i
 - `Logo` is the project's own mark, optional, under the same rules as a figure (AVIF or WebP under `public/projects/<slug>/`, alt text, evidence). It is shown at the left of the name and is not a figure (#199). Every project but Delphos has one. Vetor's, Gisele's and UP Barber's files are twice their 76 px display height (152 px), so the Tanabata papers can reuse them.
 - `Highlight` is one line of the "At a glance" strip: a Lucide icon from `HIGHLIGHT_ICONS`, a lead of at most 40 characters and a sentence of at most 140. At most 4 per project. Its evidence must be evidence that a fact of the same page already cites, so a highlight only retells the page (#199).
 - A `Claim` may carry a `lead` of at most 40 characters (`lead(text, claim)`), shown in bold before its text.
-- `tanzaku.ts`: `toTanzaku(project)` derives the paper content (name, one line, up to three stack names, path) from the same record. Nothing is stored twice.
+- `tanzaku.ts`: `toTanzaku(project)` derives the paper content (name, one line, up to three stack names, path, and the back: the logo, or the name where there is none) from the same record. Nothing is stored twice.
 - `validate.ts`: runs when the module loads. The home page imports the module, so it guards the build. It rejects a bad slug, duplicate id, dangling evidence reference, a URL on unlinked evidence, a missing URL on public evidence, over-long text or leads, bad figures, a bad logo, more than 4 highlights or a highlight whose evidence no fact cites, or more than 6 projects.
 - `src/components/case-study/CaseStudy.tsx`: server-renderable semantic HTML (article, headings, lists, figures with captions, links list). Sections marked as missing are not rendered. Only the image carousel (`Carousel.tsx`) hydrates, for its arrows and dots. The look is in `DESIGN_SYSTEM.md` §10. The static routes are in `src/app/projects/[slug]/` (#42).
 
@@ -50,7 +50,7 @@ URLs: `/projects/<slug>/` (see `projectPath`). Slugs are permanent; a retired pr
 
 ## 5. Editorial rule: paper reveal versus case study
 
-**Paper reveal** (concise, 3D layer): name (max 32 characters), one line (max 100), up to 3 stack names as plain text, and the link. No metrics, no logos, no paragraphs.
+**Paper reveal** (concise, 3D layer): name (max 32 characters), one line (max 100), up to 3 stack names as plain text, and the link. The paper turns to its back, which shows the project's logo, or its name where it has none (#202). No metrics, no technology logos, no paragraphs.
 
 **Case study** (HTML): everything else, in the fixed section order. Each section is either supported by evidence or marked as not documented.
 

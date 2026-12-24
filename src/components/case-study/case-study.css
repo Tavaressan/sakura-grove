@@ -74,6 +74,12 @@ footer.editorial-bar {
   height: clamp(3rem, 8vw, 4.75rem);
 }
 
+/* Um logo de fundo opaco, com os cantos arredondados como no verso do papel
+   (BADGE_RADIUS em experience/scene/paperBacks.ts). */
+.case-study-badge {
+  border-radius: 20%;
+}
+
 .case-study h1 {
   margin: 0;
   font-family: var(--font-display);

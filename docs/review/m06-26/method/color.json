@@ -1,0 +1,602 @@
+{
+ "vetor-1440x900": {
+  "reference": [
+   6,
+   18,
+   42
+  ],
+  "ink": [
+   6,
+   18,
+   41
+  ],
+  "inkPixels": 4966,
+  "meanAbsDiff": 0.3,
+  "lumaOverReference": 1.0,
+  "paper": [
+   230,
+   223,
+   210
+  ]
+ },
+ "golden-vetor-1440x900": {
+  "reference": [
+   6,
+   18,
+   42
+  ],
+  "ink": [
+   1,
+   4,
+   13
+  ],
+  "inkPixels": 4966,
+  "meanAbsDiff": 16.0,
+  "lumaOverReference": 0.23,
+  "paper": [
+   176,
+   148,
+   118
+  ]
+ },
+ "night-vetor-1440x900": {
+  "reference": [
+   6,
+   18,
+   42
+  ],
+  "ink": [
+   1,
+   3,
+   12
+  ],
+  "inkPixels": 4966,
+  "meanAbsDiff": 16.7,
+  "lumaOverReference": 0.19,
+  "paper": [
+   147,
+   150,
+   161
+  ]
+ },
+ "dawn-vetor-1440x900": {
+  "reference": [
+   6,
+   18,
+   42
+  ],
+  "ink": [
+   3,
+   9,
+   26
+  ],
+  "inkPixels": 4966,
+  "meanAbsDiff": 9.3,
+  "lumaOverReference": 0.52,
+  "paper": [
+   225,
+   188,
+   153
+  ]
+ },
+ "vetor-390x844": {
+  "reference": [
+   6,
+   18,
+   42
+  ],
+  "ink": [
+   6,
+   18,
+   41
+  ],
+  "inkPixels": 3871,
+  "meanAbsDiff": 0.3,
+  "lumaOverReference": 1.0,
+  "paper": [
+   230,
+   223,
+   210
+  ]
+ },
+ "vetor-360x640": {
+  "reference": [
+   6,
+   18,
+   42
+  ],
+  "ink": [
+   6,
+   18,
+   42
+  ],
+  "inkPixels": 3347,
+  "meanAbsDiff": 0.0,
+  "lumaOverReference": 1.0,
+  "paper": [
+   230,
+   223,
+   210
+  ]
+ },
+ "cafey-1440x900": {
+  "reference": [
+   209,
+   120,
+   77
+  ],
+  "ink": [
+   201,
+   120,
+   81
+  ],
+  "inkPixels": 1571,
+  "meanAbsDiff": 4.0,
+  "lumaOverReference": 0.99,
+  "paper": [
+   230,
+   223,
+   210
+  ]
+ },
+ "golden-cafey-1440x900": {
+  "reference": [
+   209,
+   120,
+   77
+  ],
+  "ink": [
+   95,
+   54,
+   34
+  ],
+  "inkPixels": 1571,
+  "meanAbsDiff": 74.3,
+  "lumaOverReference": 0.45,
+  "paper": [
+   176,
+   148,
+   118
+  ]
+ },
+ "night-cafey-1440x900": {
+  "reference": [
+   209,
+   120,
+   77
+  ],
+  "ink": [
+   90,
+   53,
+   35
+  ],
+  "inkPixels": 1571,
+  "meanAbsDiff": 76.0,
+  "lumaOverReference": 0.44,
+  "paper": [
+   147,
+   150,
+   162
+  ]
+ },
+ "dawn-cafey-1440x900": {
+  "reference": [
+   209,
+   120,
+   77
+  ],
+  "ink": [
+   145,
+   85,
+   55
+  ],
+  "inkPixels": 1571,
+  "meanAbsDiff": 40.3,
+  "lumaOverReference": 0.7,
+  "paper": [
+   224,
+   188,
+   154
+  ]
+ },
+ "cafey-390x844": {
+  "reference": [
+   209,
+   120,
+   77
+  ],
+  "ink": [
+   201,
+   121,
+   83
+  ],
+  "inkPixels": 1222,
+  "meanAbsDiff": 5.0,
+  "lumaOverReference": 1.0,
+  "paper": [
+   230,
+   223,
+   210
+  ]
+ },
+ "cafey-360x640": {
+  "reference": [
+   209,
+   120,
+   77
+  ],
+  "ink": [
+   201,
+   122,
+   84
+  ],
+  "inkPixels": 1049,
+  "meanAbsDiff": 5.7,
+  "lumaOverReference": 1.0,
+  "paper": [
+   230,
+   223,
+   210
+  ]
+ },
+ "delphos-1440x900": {
+  "reference": [
+   41,
+   39,
+   35
+  ],
+  "ink": [
+   43,
+   41,
+   37
+  ],
+  "inkPixels": 1893,
+  "meanAbsDiff": 2.0,
+  "lumaOverReference": 1.05,
+  "paper": [
+   231,
+   225,
+   212
+  ]
+ },
+ "golden-delphos-1440x900": {
+  "reference": [
+   41,
+   39,
+   35
+  ],
+  "ink": [
+   15,
+   13,
+   11
+  ],
+  "inkPixels": 1893,
+  "meanAbsDiff": 25.3,
+  "lumaOverReference": 0.34,
+  "paper": [
+   179,
+   151,
+   120
+  ]
+ },
+ "night-delphos-1440x900": {
+  "reference": [
+   41,
+   39,
+   35
+  ],
+  "ink": [
+   14,
+   13,
+   11
+  ],
+  "inkPixels": 1893,
+  "meanAbsDiff": 25.7,
+  "lumaOverReference": 0.33,
+  "paper": [
+   151,
+   154,
+   165
+  ]
+ },
+ "dawn-delphos-1440x900": {
+  "reference": [
+   41,
+   39,
+   35
+  ],
+  "ink": [
+   27,
+   25,
+   22
+  ],
+  "inkPixels": 1893,
+  "meanAbsDiff": 13.7,
+  "lumaOverReference": 0.64,
+  "paper": [
+   225,
+   189,
+   154
+  ]
+ },
+ "delphos-390x844": {
+  "reference": [
+   41,
+   39,
+   35
+  ],
+  "ink": [
+   45,
+   43,
+   39
+  ],
+  "inkPixels": 1493,
+  "meanAbsDiff": 4.0,
+  "lumaOverReference": 1.1,
+  "paper": [
+   231,
+   225,
+   212
+  ]
+ },
+ "delphos-360x640": {
+  "reference": [
+   41,
+   39,
+   35
+  ],
+  "ink": [
+   44,
+   42,
+   38
+  ],
+  "inkPixels": 1274,
+  "meanAbsDiff": 3.0,
+  "lumaOverReference": 1.08,
+  "paper": [
+   231,
+   225,
+   212
+  ]
+ },
+ "up-barber-1440x900": {
+  "reference": [
+   255,
+   228,
+   28
+  ],
+  "ink": [
+   240,
+   193,
+   26
+  ],
+  "inkPixels": 1867,
+  "meanAbsDiff": 17.3,
+  "lumaOverReference": 0.87,
+  "paper": [
+   230,
+   223,
+   210
+  ]
+ },
+ "golden-up-barber-1440x900": {
+  "reference": [
+   255,
+   228,
+   28
+  ],
+  "ink": [
+   112,
+   91,
+   7
+  ],
+  "inkPixels": 1867,
+  "meanAbsDiff": 100.3,
+  "lumaOverReference": 0.41,
+  "paper": [
+   176,
+   148,
+   118
+  ]
+ },
+ "night-up-barber-1440x900": {
+  "reference": [
+   255,
+   228,
+   28
+  ],
+  "ink": [
+   107,
+   88,
+   7
+  ],
+  "inkPixels": 1867,
+  "meanAbsDiff": 103.0,
+  "lumaOverReference": 0.39,
+  "paper": [
+   147,
+   150,
+   161
+  ]
+ },
+ "dawn-up-barber-1440x900": {
+  "reference": [
+   255,
+   228,
+   28
+  ],
+  "ink": [
+   171,
+   138,
+   15
+  ],
+  "inkPixels": 1867,
+  "meanAbsDiff": 62.3,
+  "lumaOverReference": 0.62,
+  "paper": [
+   224,
+   188,
+   153
+  ]
+ },
+ "up-barber-390x844": {
+  "reference": [
+   255,
+   228,
+   28
+  ],
+  "ink": [
+   240,
+   193,
+   25
+  ],
+  "inkPixels": 1412,
+  "meanAbsDiff": 17.7,
+  "lumaOverReference": 0.87,
+  "paper": [
+   230,
+   223,
+   210
+  ]
+ },
+ "up-barber-360x640": {
+  "reference": [
+   255,
+   228,
+   28
+  ],
+  "ink": [
+   240,
+   194,
+   26
+  ],
+  "inkPixels": 1222,
+  "meanAbsDiff": 17.2,
+  "lumaOverReference": 0.87,
+  "paper": [
+   230,
+   223,
+   210
+  ]
+ },
+ "portfolio-gisele-1440x900": {
+  "reference": [
+   0,
+   0,
+   0
+  ],
+  "ink": [
+   0,
+   0,
+   0
+  ],
+  "inkPixels": 4538,
+  "meanAbsDiff": 0.0,
+  "lumaOverReference": 0.0,
+  "paper": [
+   232,
+   226,
+   214
+  ]
+ },
+ "golden-portfolio-gisele-1440x900": {
+  "reference": [
+   0,
+   0,
+   0
+  ],
+  "ink": [
+   0,
+   0,
+   0
+  ],
+  "inkPixels": 4538,
+  "meanAbsDiff": 0.0,
+  "lumaOverReference": 0.0,
+  "paper": [
+   180,
+   152,
+   121
+  ]
+ },
+ "night-portfolio-gisele-1440x900": {
+  "reference": [
+   0,
+   0,
+   0
+  ],
+  "ink": [
+   0,
+   0,
+   0
+  ],
+  "inkPixels": 4538,
+  "meanAbsDiff": 0.0,
+  "lumaOverReference": 0.0,
+  "paper": [
+   151,
+   155,
+   168
+  ]
+ },
+ "dawn-portfolio-gisele-1440x900": {
+  "reference": [
+   0,
+   0,
+   0
+  ],
+  "ink": [
+   0,
+   0,
+   0
+  ],
+  "inkPixels": 4538,
+  "meanAbsDiff": 0.0,
+  "lumaOverReference": 0.0,
+  "paper": [
+   225,
+   190,
+   156
+  ]
+ },
+ "portfolio-gisele-390x844": {
+  "reference": [
+   0,
+   0,
+   0
+  ],
+  "ink": [
+   0,
+   0,
+   0
+  ],
+  "inkPixels": 3545,
+  "meanAbsDiff": 0.0,
+  "lumaOverReference": 0.0,
+  "paper": [
+   232,
+   226,
+   214
+  ]
+ },
+ "portfolio-gisele-360x640": {
+  "reference": [
+   0,
+   0,
+   0
+  ],
+  "ink": [
+   0,
+   0,
+   0
+  ],
+  "inkPixels": 3018,
+  "meanAbsDiff": 0.0,
+  "lumaOverReference": 0.0,
+  "paper": [
+   232,
+   226,
+   214
+  ]
+ }
+}

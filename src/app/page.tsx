@@ -17,14 +17,25 @@ import { SceneStage } from "@/components/experience/runtime/SceneStage";
 import { JourneyCaptions } from "@/components/experience/scroll/JourneyCaptions";
 import { Wishes } from "@/components/experience/wishes/Wishes";
 import { CONTACT, contactLinks } from "@/content/contact";
-import { getProject, PROJECTS, projectPath } from "@/content/projects";
+import {
+  getProject,
+  PROJECTS,
+  projectPath,
+  toTanzaku,
+} from "@/content/projects";
 import { TOOLS, visibleDomains } from "@/content/tools";
 
 const RESUME = withBasePath(CONTACT.resumePath);
 
-// One paper per project. Only this much reaches the client: the case studies stay out
-// of its bundle.
-const PAPERS = PROJECTS.map((p) => p.slug);
+// One paper per project, and what its back shows. Only this much reaches the client:
+// the case studies stay out of its bundle.
+const PAPERS = PROJECTS.map((p) => {
+  const { back } = toTanzaku(p);
+  return {
+    slug: p.slug,
+    back: "src" in back ? { ...back, src: withBasePath(back.src) } : back,
+  };
+});
 // What a paper shows, where the project's name is too long for it.
 const PAPER_LABELS: Record<string, string> = {
   "portfolio-gisele": "Gisele Tavares",

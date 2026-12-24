@@ -151,6 +151,7 @@ export const portfolioGisele: Project = {
     height: 152,
     alt: "The Gisele Tavares monogram: the letters G and T in white on black.",
     evidence: ["repo", "site"],
+    opaqueBackground: true,
   },
   highlights: [
     {
