@@ -1,6 +1,8 @@
 # M06-30: an invitation to scroll, and a button to the next stop (#216)
 
-**Sample for the owner's choice.** Variant A is what the branch runs. B differs only in its texts.
+**The owner chose A** (2026-12-24). B differed only in its texts.
+
+The samples below were taken before the turning sky (#228) added a ninth stop. With it, pressing the button was checked again on the three screens, and at 390 with reduced motion: all nine stops in order ("Next: The turning sky", then "Next: The Horizon"), and nothing under the button.
 
 | | Opening | Other stops |
 |---|---|---|
