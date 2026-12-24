@@ -41,7 +41,7 @@ Exact versions are pinned in `package.json` (`.npmrc` sets `save-exact`) and rec
 
 ## Development
 
-Requires Node.js 22 or newer and npm (developed with Node 26.13.1 / npm 11.20.0).
+Requires Node.js 22.18 or newer and npm (developed with Node 26.13.1 / npm 11.20.0).
 
 | Task                                       | Command                                                                                                           |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
