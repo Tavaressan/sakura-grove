@@ -144,6 +144,14 @@ export const portfolioGisele: Project = {
       evidence: ["site"],
     },
   ],
+  // O monograma do repositório (favicon_monography.png), favicon do site.
+  logo: {
+    src: "/projects/portfolio-gisele/monogram.avif",
+    width: 152,
+    height: 152,
+    alt: "The Gisele Tavares monogram: the letters G and T in white on black.",
+    evidence: ["repo", "site"],
+  },
   highlights: [
     {
       icon: "globe",

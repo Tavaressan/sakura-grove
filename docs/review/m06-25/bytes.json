@@ -1,5 +1,5 @@
 {
-  "note": "Bytes on the wire (CDP encodedDataLength) for the first visit of /projects/<slug>/ at 1440x900, cache disabled, no scrolling, served uncompressed by python3 -m http.server from the static build. htmlGzip is the page HTML gzipped (GitHub Pages compresses text). The totals at 390x844 equal those at 1440x900 for every page.",
+  "note": "Bytes on the wire (CDP encodedDataLength) for the first visit of /projects/<slug>/ at 1440x900, cache disabled, no scrolling, served uncompressed by python3 -m http.server from the static build. htmlGzip is the page HTML gzipped (GitHub Pages compresses text). same390 says whether the total at 390x844 equals the one at 1440x900; where it does not, the difference is a 646-byte request counted at 1440x900 only.",
   "pages": {
     "cafey": {
       "before": {
@@ -46,19 +46,20 @@
         "same390": true
       },
       "after": {
-        "total": 678029,
+        "total": 672381,
         "byType": {
-          "Document": 57952,
-          "Font": 86416,
+          "Document": 57933,
+          "Image": 18672,
           "Stylesheet": 36351,
-          "Image": 24947,
-          "Script": 472363
+          "Font": 86416,
+          "Script": 472363,
+          "Other": 646
         },
-        "requests": 13,
-        "htmlGzip": 9290,
-        "same390": true
+        "requests": 14,
+        "htmlGzip": 9298,
+        "same390": false
       },
-      "change": 40792
+      "change": 35144
     },
     "delphos": {
       "before": {
@@ -104,19 +105,19 @@
         "same390": true
       },
       "after": {
-        "total": 697079,
+        "total": 702010,
         "byType": {
-          "Document": 56070,
+          "Document": 56568,
           "Stylesheet": 36351,
           "Font": 86416,
-          "Image": 45879,
+          "Image": 50312,
           "Script": 472363
         },
-        "requests": 13,
-        "htmlGzip": 8665,
+        "requests": 14,
+        "htmlGzip": 8834,
         "same390": true
       },
-      "change": 39719
+      "change": 44650
     },
     "portfolio-gisele": {
       "before": {
@@ -133,19 +134,19 @@
         "same390": true
       },
       "after": {
-        "total": 704100,
+        "total": 705754,
         "byType": {
-          "Document": 47330,
           "Stylesheet": 36351,
           "Font": 86416,
-          "Image": 61640,
+          "Image": 62763,
+          "Document": 47861,
           "Script": 472363
         },
-        "requests": 13,
-        "htmlGzip": 7783,
+        "requests": 14,
+        "htmlGzip": 7894,
         "same390": true
       },
-      "change": 39471
+      "change": 41125
     }
   }
 }

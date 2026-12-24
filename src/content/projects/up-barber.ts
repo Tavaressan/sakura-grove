@@ -156,6 +156,14 @@ export const upBarber: Project = {
       evidence: ["dash-repo"],
     },
   ],
+  // O "up" dourado do repositório do painel (assets/images/logo_upbarber.png).
+  logo: {
+    src: "/projects/up-barber/logo.avif",
+    width: 157,
+    height: 152,
+    alt: "The UP Barber logo: the letters u and p joined in one gold stroke.",
+    evidence: ["dash-repo"],
+  },
   highlights: [
     {
       icon: "users",

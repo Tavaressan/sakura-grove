@@ -4,7 +4,7 @@ The Caféy sample was approved by the owner on 2026-12-23, with three decisions:
 
 ## What changed
 
-- **Header:** the logo, when the project has one, at the left of the name (a new optional `logo` field; Caféy's symbol and Vetor's logo left the figures). The summary line became three chips with an icon each. The primary source is a filled button with an icon when it is a link (Vetor, UP Barber: repository; Gisele: website) and an outlined pill with a lock when it is private (Caféy, Delphos).
+- **Header:** the logo, when the project has one, at the left of the name (a new optional `logo` field; Caféy's symbol and Vetor's logo left the figures). See "Logos" below. The summary line became three chips with an icon each. The primary source is a filled button with an icon when it is a link (Vetor, UP Barber: repository; Gisele: website) and an outlined pill with a lock when it is private (Caféy, Delphos).
 - **At a glance:** every project has four highlights (new optional `highlights` field, at most 4), written from its own facts. The build fails if a highlight cites evidence that no fact of the page cites.
   - With a video (Caféy): the video at the left at the screen's height, the highlights at its right; on phones the video runs edge to edge and the highlights follow.
   - **Without a video (the other four): the highlights run as a band of columns under the header, the icon above the text, before the images.** On phones the band becomes a list with the icon at the left, as on Caféy. I chose the band because a single column beside nothing would leave half the screen empty, and a band keeps the four points on the first screen at 1440×900.
@@ -12,6 +12,20 @@ The Caféy sample was approved by the owner on 2026-12-23, with three decisions:
 - **Images:** two or more go in a carousel (native scroll-snap, arrows and dots, keyboard and touch, no library); each slide takes up to 62% of the strip (85% on phones), no taller than the screen minus 7rem and never wider than its file, and stops centred so every dot moves the strip. A single image (Delphos, Vetor) stands alone, centred, with no arrows or dots.
 - **Sections:** all open, an icon in each heading, every item opens with a short bold lead (at most 40 characters). No fact text changed or was removed. The stack is chips.
 - **Icons:** Lucide v1.96.0 (ISC; the icons derived from Feather are MIT, as Lucide's LICENSE says), 36 icons copied as inline SVG into `src/components/case-study/Icon.tsx`. No dependency, no icon font, no fetch.
+
+### Logos
+
+The owner chose them on 2026-12-23. Each was checked by eye before use and in the captures; the three new files are AVIF at twice the 76 px display height (152 px), without metadata, so the Tanabata papers can reuse them.
+
+| Project | Logo | Source | File |
+| --- | --- | --- | --- |
+| Caféy | The symbol (bean and star) | Brand assets (private) | `/projects/cafey/symbol.avif`, 342×468 |
+| Vetor | The symbol alone, on dark navy; the wordmark with the word "Vetor" left the page (neither logo nor figure, and its file was removed) | `assets/logo-icon-dark.png` of the public Vetor repository, commit `70b095d` | `/projects/vetor/symbol.avif`, 157×152 |
+| Gisele Tavares Portfolio | The "GT" monogram, white on black (the public site's favicon) | `assets/images/favicon_monography.png` of the private repository | `/projects/portfolio-gisele/monogram.avif`, 152×152 |
+| UP Barber | The gold "up", transparent background, cropped to its mark | `assets/images/logo_upbarber.png` of the public dashboard repository | `/projects/up-barber/logo.avif`, 157×152 |
+| Delphos | None | — | — |
+
+The source files' sizes match the repositories' (GitHub API, 2026-12-23).
 
 ### Highlights and where each comes from
 
@@ -51,14 +65,13 @@ Full-page captures are stitched from screenshots taken while scrolling, so `svh`
 | Page | Before | After | Change | HTML gzipped, before → after |
 | --- | ---: | ---: | ---: | ---: |
 | Caféy | 715,034 | 756,178 | +41,144 (+5.8%) | 6,640 → 9,924 |
-| Vetor | 637,237 | 678,029 | +40,792 (+6.4%) | 6,082 → 9,290 |
+| Vetor | 637,237 | 672,381 | +35,144 (+5.5%) | 6,082 → 9,298 |
 | Delphos | 627,205 | 669,372 | +42,167 (+6.7%) | 5,465 → 8,503 |
-| UP Barber | 657,360 | 697,079 | +39,719 (+6.0%) | 5,870 → 8,665 |
-| Gisele Tavares Portfolio | 664,629 | 704,100 | +39,471 (+5.9%) | 5,084 → 7,783 |
+| UP Barber | 657,360 | 702,010 | +44,650 (+6.8%) | 5,870 → 8,834 |
+| Gisele Tavares Portfolio | 664,629 | 705,754 | +41,125 (+6.2%) | 5,084 → 7,894 |
 
-The local server sends files uncompressed. On every page about 24 KB is HTML (the highlights, leads and inline icons, and React's payload of the same), 12 KB JavaScript (the carousel, shared by the project route) and 4 KB CSS. Images are unchanged; Caféy's video still downloads only on play. At 390×844 the totals are the same.
+The local server sends files uncompressed. On every page about 24 KB is HTML (the highlights, leads and inline icons, and React's payload of the same), 12 KB JavaScript (the carousel, shared by the project route) and 4 KB CSS. Images change only by the logos: Vetor's drop 6 KB (the symbol replaces the wordmark), UP Barber's rise 4.4 KB and Gisele's 1.1 KB; Caféy's video still downloads only on play. At 390×844 the totals are the same, apart from a 646-byte request counted at 1440×900 only on two pages.
 
 ## Left as they were
 
-- Vetor's logo is a wordmark with the word "Vetor" in it, so the header reads the name twice. A symbol-only version is not in the repository; I did not crop the brand asset.
 - The desktop carousel shows Caféy's portrait photos at about two per screen, not one and a half: one and a half would need each photo about 615 px wide, which makes it about 1,090 px tall, taller than a 900 px screen. The slides are as tall as the screen allows (788 px at 900) and the carousel now moves 377 px. UP Barber's two landscape images do show about one and a half; Gisele's pair (one landscape, one portrait) shows almost both.

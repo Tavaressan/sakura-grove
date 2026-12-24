@@ -107,18 +107,21 @@ test("every project shows three or four highlights and a lead on every item", ()
   }
 });
 
-test("Vetor's logo is its logo field, and its command line is its only figure", () => {
+test("Vetor's logo is its symbol alone; the wordmark left the page", () => {
   const v = getProject("vetor")!;
-  assert.equal(v.logo?.src, "/projects/vetor/logo.avif");
-  assert.ok(existsSync(publicFile(v.logo.src)));
+  assert.equal(v.logo?.src, "/projects/vetor/symbol.avif");
   assert.deepEqual(v.figures?.map((f) => f.src), ["/projects/vetor/cli.avif"]);
+  assert.ok(!existsSync(publicFile("/projects/vetor/logo.avif")), "the wordmark is still in public/");
 });
 
-test("only Caféy and Vetor have a logo", () => {
+test("every project but Delphos has a logo, and each file exists", () => {
   assert.deepEqual(
     PROJECTS.filter((p) => p.logo).map((p) => p.slug).sort(),
-    ["cafey", "vetor"],
+    ["cafey", "portfolio-gisele", "up-barber", "vetor"],
   );
+  for (const p of PROJECTS) {
+    if (p.logo) assert.ok(existsSync(publicFile(p.logo.src)), p.logo.src);
+  }
 });
 
 test("a single figure is shown on its own, without a carousel", () => {

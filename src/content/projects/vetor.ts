@@ -147,11 +147,12 @@ export const vetor: Project = {
       evidence: ["repo"],
     },
   ],
+  // Só o símbolo (assets/logo-icon-dark.png do repositório, commit 70b095d).
   logo: {
-    src: "/projects/vetor/logo.avif",
-    width: 922,
-    height: 374,
-    alt: "The Vetor logo: two parallel checkmark-shaped arrows in a blue to cyan gradient beside the word Vetor, on dark blue.",
+    src: "/projects/vetor/symbol.avif",
+    width: 157,
+    height: 152,
+    alt: "The Vetor symbol: two parallel checkmark-shaped arrows in a blue to cyan gradient, on dark navy.",
     evidence: ["repo"],
   },
   highlights: [
