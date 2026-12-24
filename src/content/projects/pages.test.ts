@@ -92,3 +92,36 @@ test("icons are inlined Lucide SVGs, with no icon font or runtime fetch", () => 
   const pkg = readFileSync(new URL("../../../package.json", import.meta.url), "utf8");
   assert.doesNotMatch(pkg, /lucide/);
 });
+
+// The other four projects, after the owner approved the sample (2026-12-23).
+
+test("every project shows three or four highlights and a lead on every item", () => {
+  for (const p of PROJECTS) {
+    const n = p.highlights?.length ?? 0;
+    assert.ok(n >= 3 && n <= 4, `${p.slug}: ${n} highlights`);
+    for (const key of ["context", "objective", "role", "architecture", "decisions", "implementation", "results", "limitations"] as const) {
+      const s = p[key];
+      if (s.status !== "known") continue;
+      for (const c of s.items) assert.ok(c.lead?.trim(), `${p.slug}/${key}: "${c.text.slice(0, 40)}" has no lead`);
+    }
+  }
+});
+
+test("Vetor's logo is its logo field, and its command line is its only figure", () => {
+  const v = getProject("vetor")!;
+  assert.equal(v.logo?.src, "/projects/vetor/logo.avif");
+  assert.ok(existsSync(publicFile(v.logo.src)));
+  assert.deepEqual(v.figures?.map((f) => f.src), ["/projects/vetor/cli.avif"]);
+});
+
+test("only Caféy and Vetor have a logo", () => {
+  assert.deepEqual(
+    PROJECTS.filter((p) => p.logo).map((p) => p.slug).sort(),
+    ["cafey", "vetor"],
+  );
+});
+
+test("a single figure is shown on its own, without a carousel", () => {
+  const source = readFileSync(new URL("../../components/case-study/CaseStudy.tsx", import.meta.url), "utf8");
+  assert.match(source, /figures\.length > 1 \?/);
+});

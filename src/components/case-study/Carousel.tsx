@@ -75,7 +75,9 @@ export function Carousel({ figures, label }: { figures: readonly Figure[]; label
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${figures.length}`}
-            style={{ "--ratio": f.width / f.height } as React.CSSProperties}
+            style={
+              { "--ratio": f.width / f.height, "--width": `${f.width}px` } as React.CSSProperties
+            }
           >
             <figure>
               {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,4 +1,4 @@
-import { fact, known, missing, type Project } from "./schema";
+import { fact, known, lead, missing, type Project } from "./schema";
 
 const CHECKED = "2026-12-10";
 
@@ -15,39 +15,60 @@ export const portfolioGisele: Project = {
   },
   primaryEvidence: "site",
   context: known(
-    fact(
-      "A showcase website for an independent photographer, with institutional and legal pages and a portfolio of works and categories managed in a CMS.",
-      "readme",
+    lead(
+      "A photographer's showcase",
+      fact(
+        "A showcase website for an independent photographer, with institutional and legal pages and a portfolio of works and categories managed in a CMS.",
+        "readme",
+      ),
     ),
-    fact(
-      "I rebuilt it from an existing Framer prototype, using one written design contract per page.",
-      "design-docs",
+    lead(
+      "From a Framer prototype",
+      fact(
+        "I rebuilt it from an existing Framer prototype, using one written design contract per page.",
+        "design-docs",
+      ),
     ),
   ),
   objective: known(
-    fact(
-      "I aimed to turn a visit into a direct contact by showing real work and social proof, without an aggressive sales pitch.",
-      "design-docs",
+    lead(
+      "Visits into contacts",
+      fact(
+        "I aimed to turn a visit into a direct contact by showing real work and social proof, without an aggressive sales pitch.",
+        "design-docs",
+      ),
     ),
   ),
   role: known(
-    fact(
-      "I designed and built the site on my own: the design contracts, scaffold, CMS schema, pages, accessibility and SEO.",
-      "repo",
+    lead(
+      "Designed and built alone",
+      fact(
+        "I designed and built the site on my own: the design contracts, scaffold, CMS schema, pages, accessibility and SEO.",
+        "repo",
+      ),
     ),
   ),
   architecture: known(
-    fact(
-      "It is a Next.js 16 App Router site with React 19, TypeScript and Tailwind CSS 4. Content lives in Sanity and is read through `next-sanity`.",
-      "readme",
+    lead(
+      "Next.js 16 and Sanity",
+      fact(
+        "It is a Next.js 16 App Router site with React 19, TypeScript and Tailwind CSS 4. Content lives in Sanity and is read through `next-sanity`.",
+        "readme",
+      ),
     ),
-    fact(
-      "Sanity schemas define portfolio works, categories and legal pages, and the Sanity Studio is embedded in the site.",
-      "repo",
+    lead(
+      "Studio inside the site",
+      fact(
+        "Sanity schemas define portfolio works, categories and legal pages, and the Sanity Studio is embedded in the site.",
+        "repo",
+      ),
     ),
-    fact(
-      "The portfolio is revalidated every 60 seconds, and images are served from the CMS's CDN.",
-      "readme",
+    lead(
+      "Fresh every 60 seconds",
+      fact(
+        "The portfolio is revalidated every 60 seconds, and images are served from the CMS's CDN.",
+        "readme",
+      ),
     ),
   ),
   stack: known(
@@ -58,33 +79,51 @@ export const portfolioGisele: Project = {
     { name: "Vercel", evidence: ["design-docs", "site"] },
   ),
   decisions: known(
-    fact(
-      "The visual direction is editorial and near-monochrome, with a single neutral typeface, so the photographs carry the visual weight. The design notes record this as deliberate.",
-      "design-docs",
+    lead(
+      "The photos carry the weight",
+      fact(
+        "The visual direction is editorial and near-monochrome, with a single neutral typeface, so the photographs carry the visual weight. The design notes record this as deliberate.",
+        "design-docs",
+      ),
     ),
-    fact(
-      "Works and categories live in a CMS so they can be managed without code changes. I kept a blog out of the first release.",
-      "readme",
-      "design-docs",
+    lead(
+      "Content in a CMS",
+      fact(
+        "Works and categories live in a CMS so they can be managed without code changes. I kept a blog out of the first release.",
+        "readme",
+        "design-docs",
+      ),
     ),
   ),
   implementation: known(
-    fact(
-      "Idempotent seed and verification scripts create and validate the CMS documents.",
-      "readme",
-      "repo",
+    lead(
+      "Idempotent seed scripts",
+      fact(
+        "Idempotent seed and verification scripts create and validate the CMS documents.",
+        "readme",
+        "repo",
+      ),
     ),
-    fact(
-      "I added accessibility fixes, complete SEO metadata, a sitemap and robots rules, and support for the reduced-motion preference.",
-      "repo",
+    lead(
+      "Accessibility and SEO",
+      fact(
+        "I added accessibility fixes, complete SEO metadata, a sitemap and robots rules, and support for the reduced-motion preference.",
+        "repo",
+      ),
     ),
-    fact(
-      "Smooth scrolling, a custom cursor and loading skeletons for the portfolio section round out the interface.",
-      "repo",
+    lead(
+      "Interface details",
+      fact(
+        "Smooth scrolling, a custom cursor and loading skeletons for the portfolio section round out the interface.",
+        "repo",
+      ),
     ),
   ),
   results: known(
-    fact("The site is deployed and public.", "site"),
+    lead(
+      "Deployed and public",
+      fact("The site is deployed and public.", "site"),
+    ),
   ),
   limitations: missing("Not documented."),
   figures: [
@@ -103,6 +142,32 @@ export const portfolioGisele: Project = {
       alt: "The site's home page on a phone: the same portrait in a tall frame, with the name and categories at the bottom.",
       caption: "The home page on a phone.",
       evidence: ["site"],
+    },
+  ],
+  highlights: [
+    {
+      icon: "globe",
+      lead: "Deployed and public",
+      text: "The site is live and anyone can visit it.",
+      evidence: ["site"],
+    },
+    {
+      icon: "database",
+      lead: "A gallery managed in a CMS",
+      text: "Works and categories live in Sanity, so they change without code.",
+      evidence: ["readme"],
+    },
+    {
+      icon: "accessibility",
+      lead: "Accessibility and SEO",
+      text: "Accessibility fixes, full SEO metadata, a sitemap and reduced-motion support.",
+      evidence: ["repo"],
+    },
+    {
+      icon: "layout-template",
+      lead: "From a Framer prototype",
+      text: "I rebuilt it from a Framer prototype, with one written design contract per page.",
+      evidence: ["design-docs"],
     },
   ],
   evidence: [

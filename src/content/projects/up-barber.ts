@@ -1,4 +1,4 @@
-import { fact, known, missing, type Project } from "./schema";
+import { fact, known, lead, missing, type Project } from "./schema";
 
 const DASH = "9d3ce4aae95b73b7cd5861b4e463a1db424ce4eb";
 const DASH_BLOB = `https://github.com/Tavaressan/PI-5SM-DASHBOARD/blob/${DASH}`;
@@ -16,52 +16,76 @@ export const upBarber: Project = {
   },
   primaryEvidence: "dash-repo",
   context: known(
-    fact(
-      "UP Barber is a self-service system for barbershops, inspired by fast-food kiosks: customers book and pay through a mobile app that consumes a REST API.",
-      "back-readme",
+    lead(
+      "A self-service barbershop",
+      fact(
+        "UP Barber is a self-service system for barbershops, inspired by fast-food kiosks: customers book and pay through a mobile app that consumes a REST API.",
+        "back-readme",
+      ),
     ),
-    fact(
-      "It was a team project, the fifth-semester integrative project of my software development degree. I built the manager dashboard and wrote the tests and the documentation; the API and the mobile app are the team's work.",
-      "back-readme",
-      "dash-contributors",
-      "back-commits",
-      "owner-statement",
+    lead(
+      "A team project",
+      fact(
+        "It was a team project, the fifth-semester integrative project of my software development degree. I built the manager dashboard and wrote the tests and the documentation; the API and the mobile app are the team's work.",
+        "back-readme",
+        "dash-contributors",
+        "back-commits",
+        "owner-statement",
+      ),
     ),
   ),
   objective: known(
-    fact(
-      "The aim was autonomous booking and Pix payment for customers, and a revenue view for the business.",
-      "back-readme",
-      "dash-vm",
+    lead(
+      "Booking, Pix and revenue",
+      fact(
+        "The aim was autonomous booking and Pix payment for customers, and a revenue view for the business.",
+        "back-readme",
+        "dash-vm",
+      ),
     ),
   ),
   role: known(
-    fact(
-      "I wrote the web dashboard for managers; its repository holds only my commits.",
-      "dash-contributors",
+    lead(
+      "The manager dashboard",
+      fact(
+        "I wrote the web dashboard for managers; its repository holds only my commits.",
+        "dash-contributors",
+      ),
     ),
-    fact(
-      "In the API I added unit tests for the service layer and a JaCoCo coverage setup, and I wrote the project documentation.",
-      "back-commits",
-      "back-test",
-      "owner-statement",
+    lead(
+      "Tests and documentation",
+      fact(
+        "In the API I added unit tests for the service layer and a JaCoCo coverage setup, and I wrote the project documentation.",
+        "back-commits",
+        "back-test",
+        "owner-statement",
+      ),
     ),
-    fact(
-      "The API itself and the mobile app are the team's work.",
-      "back-readme",
-      "back-commits",
+    lead(
+      "The team's API and app",
+      fact(
+        "The API itself and the mobile app are the team's work.",
+        "back-readme",
+        "back-commits",
+      ),
     ),
   ),
   architecture: known(
-    fact(
-      "The system has three pieces: a Spring Boot REST API with a relational database and Pix payments through a provider SDK, a customer mobile app, and the dashboard.",
-      "back-readme",
-      "dash-repo",
+    lead(
+      "Three pieces",
+      fact(
+        "The system has three pieces: a Spring Boot REST API with a relational database and Pix payments through a provider SDK, a customer mobile app, and the dashboard.",
+        "back-readme",
+        "dash-repo",
+      ),
     ),
-    fact(
-      "The dashboard is a Kotlin Multiplatform Compose app compiled to WebAssembly. It reads services and barbers from the API with a typed Ktor client.",
-      "dash-build",
-      "dash-vm",
+    lead(
+      "Kotlin compiled to WebAssembly",
+      fact(
+        "The dashboard is a Kotlin Multiplatform Compose app compiled to WebAssembly. It reads services and barbers from the API with a typed Ktor client.",
+        "dash-build",
+        "dash-vm",
+      ),
     ),
   ),
   stack: known(
@@ -72,29 +96,44 @@ export const upBarber: Project = {
     { name: "Ktor client (dashboard)", evidence: ["dash-build"] },
   ),
   decisions: known(
-    fact(
-      "Each dashboard screen has a view model that exposes its loading, error and data state as an immutable object over a coroutine flow.",
-      "dash-vm",
+    lead(
+      "Immutable screen state",
+      fact(
+        "Each dashboard screen has a view model that exposes its loading, error and data state as an immutable object over a coroutine flow.",
+        "dash-vm",
+      ),
     ),
-    fact(
-      "I draw the charts directly on the Compose canvas instead of using a charting library. The source comment says this renders identically on web, Android and iOS without heavy external dependencies.",
-      "dash-charts",
+    lead(
+      "Charts on the canvas",
+      fact(
+        "I draw the charts directly on the Compose canvas instead of using a charting library. The source comment says this renders identically on web, Android and iOS without heavy external dependencies.",
+        "dash-charts",
+      ),
     ),
   ),
   implementation: known(
-    fact(
-      "The dashboard shows the day's revenue, the number of services, the average ticket and a pie chart of revenue by payment method. The weekly bar chart still uses sample data.",
-      "dash-vm",
-      "dash-charts",
+    lead(
+      "Revenue and payment views",
+      fact(
+        "The dashboard shows the day's revenue, the number of services, the average ticket and a pie chart of revenue by payment method. The weekly bar chart still uses sample data.",
+        "dash-vm",
+        "dash-charts",
+      ),
     ),
-    fact(
-      "It also lists, adds and removes barbers, and shows a service history from newest to oldest with a delete action.",
-      "dash-barbers",
-      "dash-vm",
+    lead(
+      "Barbers and history",
+      fact(
+        "It also lists, adds and removes barbers, and shows a service history from newest to oldest with a delete action.",
+        "dash-barbers",
+        "dash-vm",
+      ),
     ),
-    fact(
-      "A browser-driven UI test checks that the dashboard loads its main elements and expects a locally running dashboard.",
-      "dash-test",
+    lead(
+      "A browser UI test",
+      fact(
+        "A browser-driven UI test checks that the dashboard loads its main elements and expects a locally running dashboard.",
+        "dash-test",
+      ),
     ),
   ),
   results: missing("Not documented."),
@@ -115,6 +154,32 @@ export const upBarber: Project = {
       alt: "The service history screen: a table with date, client, service, payment method, price and status for each service.",
       caption: "The service history, running with sample data.",
       evidence: ["dash-repo"],
+    },
+  ],
+  highlights: [
+    {
+      icon: "users",
+      lead: "My part of a team project",
+      text: "I built the manager dashboard and wrote the tests and the documentation.",
+      evidence: ["dash-contributors", "owner-statement"],
+    },
+    {
+      icon: "app-window",
+      lead: "Kotlin in the browser",
+      text: "A Compose Multiplatform dashboard compiled to WebAssembly, with a typed Ktor client.",
+      evidence: ["dash-build", "dash-vm"],
+    },
+    {
+      icon: "chart-pie",
+      lead: "Charts without a library",
+      text: "Drawn on the Compose canvas, so they render the same on web, Android and iOS.",
+      evidence: ["dash-charts"],
+    },
+    {
+      icon: "flask-conical",
+      lead: "Tested API services",
+      text: "Unit tests for the API's service layer, with JaCoCo coverage.",
+      evidence: ["back-test", "back-commits"],
     },
   ],
   evidence: [

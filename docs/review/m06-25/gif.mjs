@@ -1,7 +1,7 @@
-// Quadros do carrossel: setas, ponto, teclado e (no celular) toque. Uso: node gif.mjs <w> <h> <mobile 0|1> <saída-dir>
+// Quadros do carrossel: setas, ponto, teclado e (no celular) toque. Uso: node gif.mjs <w> <h> <mobile 0|1> <saída-dir> [slug]
 import { writeFileSync, mkdirSync } from "node:fs";
 
-const [w, h, mob, outDir] = process.argv.slice(2);
+const [w, h, mob, outDir, slug = "cafey"] = process.argv.slice(2);
 const width = +w, height = +h, mobile = mob === "1";
 mkdirSync(outDir, { recursive: true });
 const PORT = 9399;
@@ -21,7 +21,7 @@ await send("Page.enable");
 await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
 await send("Emulation.setScrollbarsHidden", { hidden: true });
 if (mobile) await send("Emulation.setTouchEmulationEnabled", { enabled: true });
-await send("Page.navigate", { url: "http://127.0.0.1:3199/projects/cafey/" });
+await send("Page.navigate", { url: `http://127.0.0.1:3199/projects/${slug}/` });
 await sleep(2500);
 await ev("(document.documentElement.style.scrollBehavior='auto', document.querySelector('.carousel').scrollIntoView({block:'center'}), Promise.all([...document.querySelectorAll('.carousel img')].map(i => (i.loading='eager', i.decode().catch(()=>{})))).then(()=>true))");
 await sleep(600);
@@ -46,7 +46,7 @@ log.push(["next", await state()]);
 await ev("document.querySelector('[aria-label=\"Next image\"]').click(), true");
 await frames(14);
 log.push(["next", await state()]);
-await ev("document.querySelector('[aria-label=\"Show image 1 of 3\"]').click(), true");
+await ev("document.querySelector('.carousel-dots button').click(), true");
 await frames(14);
 log.push(["dot 1", await state()]);
 // Teclado: foco na trilha e seta para a direita.

@@ -132,7 +132,8 @@ export function CaseStudy({ project }: { project: Project }) {
         ) : null}
       </header>
       {video || highlights.length ? (
-        <div className="case-study-showcase">
+        // Sem vídeo, os destaques viram uma faixa de colunas sob o cabeçalho.
+        <div className={video ? "case-study-showcase" : "case-study-showcase is-band"}>
           {video ? (
             <figure
               className="case-study-video"
@@ -183,7 +184,31 @@ export function CaseStudy({ project }: { project: Project }) {
           ) : null}
         </div>
       ) : null}
-      {figures.length ? <Carousel figures={figures} label={`Images of ${project.name}`} /> : null}
+      {/* Uma figura só fica sozinha: sem setas nem pontos. */}
+      {figures.length > 1 ? (
+        <Carousel figures={figures} label={`Images of ${project.name}`} />
+      ) : figures.length === 1 ? (
+        <figure
+          className="case-study-figure"
+          style={
+            {
+              "--ratio": figures[0].width / figures[0].height,
+              "--width": `${figures[0].width}px`,
+            } as React.CSSProperties
+          }
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={withBasePath(figures[0].src)}
+            width={figures[0].width}
+            height={figures[0].height}
+            alt={figures[0].alt}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>{figures[0].caption}</figcaption>
+        </figure>
+      ) : null}
       {CASE_STUDY_SECTIONS.map(({ key, heading }) => {
         const headingId = `${project.id}-${key}`;
         const section = project[key];

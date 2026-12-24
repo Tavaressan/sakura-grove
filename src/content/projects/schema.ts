@@ -90,6 +90,21 @@ export const HIGHLIGHT_ICONS = [
   "calendar-clock",
   "smartphone",
   "presentation",
+  "git-branch",
+  "shield-check",
+  "rotate-ccw",
+  "package",
+  "file-search",
+  "boxes",
+  "building-2",
+  "users",
+  "chart-pie",
+  "app-window",
+  "flask-conical",
+  "globe",
+  "database",
+  "accessibility",
+  "layout-template",
 ] as const;
 
 export type HighlightIcon = (typeof HIGHLIGHT_ICONS)[number];

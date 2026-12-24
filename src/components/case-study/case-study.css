@@ -195,6 +195,26 @@ footer.editorial-bar {
   gap: 1.5rem;
 }
 
+/* Without a video the highlights run as a band of columns. */
+.case-study-showcase.is-band {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.case-study .is-band .case-study-glance ul {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.5rem 2rem;
+  max-width: none;
+}
+
+/* In a column the icon sits above the text, so the text keeps its width. */
+@media (min-width: 44.01rem) {
+  .is-band .case-study-glance li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.75rem;
+  }
+}
+
 .case-study-glance li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -231,8 +251,11 @@ footer.editorial-bar {
   padding-block: 0 2.5rem;
 }
 
+/* About one and a half slides per screen: each slide takes up to 62% of the
+   strip, no taller than the screen allows and never wider than its file. */
 .case-study .carousel-track {
-  --slide-h: min(80svh - 4rem, 46rem);
+  --share: 62%;
+  --slide-h: calc(100svh - 7rem);
   position: relative;
   display: flex;
   gap: 1.25rem;
@@ -260,12 +283,25 @@ footer.editorial-bar {
 }
 
 .carousel-track > li {
-  flex: 0 0 min(85%, calc(var(--slide-h) * var(--ratio)));
+  flex: 0 0 min(var(--share), calc(var(--slide-h) * var(--ratio)), var(--width));
   scroll-snap-align: center;
 }
 
 .carousel figure {
   margin: 0;
+}
+
+/* A single image stands alone, centred, as large as the screen allows. */
+.case-study-figure {
+  width: min(100%, var(--width), calc((100svh - 7rem) * var(--ratio)));
+  margin: 0 auto 2.5rem;
+}
+
+.case-study-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
 }
 
 .carousel img {
@@ -409,6 +445,10 @@ footer.editorial-bar {
 @media (max-width: 44rem) {
   .case-study > section:not(.carousel) {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case-study .carousel-track {
+    --share: 85%;
   }
 
   /* Phones: the video takes the full width, the highlights follow. */
