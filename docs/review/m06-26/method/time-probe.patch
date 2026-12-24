@@ -1,0 +1,17 @@
+diff --git i/src/components/experience/scene/dusk.ts w/src/components/experience/scene/dusk.ts
+index fdc9773..0abac6c 100644
+--- i/src/components/experience/scene/dusk.ts
++++ w/src/components/experience/scene/dusk.ts
+@@ -334,9 +334,9 @@ export function useDusk(scene: Object3D) {
+   // render), so the lights and the haze read this frame's time.
+   useFrame((_, delta) => {
+     // Reduced motion: no change of light on the way, as the camera does not travel.
+-    const p = reduced.current
+-      ? snapToWaypoint(progress.current)
+-      : progress.current;
++    const p =
++      (globalThis as { __p?: number }).__p ??
++      (reduced.current ? snapToWaypoint(progress.current) : progress.current);
+     const time = skyTimeOfDay(p);
+     SKY.uniforms.time.value = time;
+     drawnStarlight = skyStarlight(p);

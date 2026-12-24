@@ -108,6 +108,8 @@ for (const job of JSON.parse(jobsJson)) {
       await sleep(500);
     }
     r.ready = ready;
+    // Só no build de medida (time-probe.patch): a luz de outro ponto da jornada.
+    if (job.p !== undefined) await evaluate(`globalThis.__p = ${job.p}`);
     r.readyAt = Date.now() - t0;
     await sleep(job.wait ?? 3500);
     if (job.top) {

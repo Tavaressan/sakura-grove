@@ -65,7 +65,7 @@ Props:
 Character and sakura form the main composition. Preserve open negative space for readable HTML identity and navigation.
 
 ### Tanabata
-Papers must be large enough to identify and interact with. Do not put dense technical text or tiny technology logos directly on the 3D paper. The back of each paper, which it turns to the visitor when revealed, carries its project's own logo, centred and at its own aspect, printed in the paper's light; a project with no logo has its name there, in the display face, running down the paper (#202).
+Papers must be large enough to identify and interact with. Do not put dense technical text or tiny technology logos directly on the 3D paper. The back of each paper, which it turns to the visitor when revealed, carries its project's own logo, centred and at its own aspect, in its brand colors: shaded by the light, but out of the haze and the paper's glow, never lit by itself. A logo with an opaque background has corners rounded by 20%, as at the top of its project page. A project with no logo has its name there, in the display face, running down the paper (#202).
 
 ### Katawaredoki
 Three visual planes:
@@ -125,7 +125,7 @@ Audio is off by default. Do not autoplay sound. Interaction audio must be subtle
 
 Case studies, Archive and Workbench stay on paper: `--paper` background, `--bark` text, `--forest` links, the display serif for headings and the body sans for text. The cinematic homepage does not justify turning every secondary page into a 3D environment. Since #199 a case study reads as a visual page with little running text (`src/components/case-study/`):
 
-- **Header:** the project's logo, when it has one, at the left of the name (`logo` in the content), then the one-liner. The summary is three chips with an icon each (role, technologies, status). The primary source is a filled `--forest` button with an icon (a repository, a site); a private one is a quiet outlined pill with a lock, never a link.
+- **Header:** the project's logo, when it has one, at the left of the name (`logo` in the content), with corners rounded by 20% when its file has an opaque background (`opaqueBackground`), then the one-liner. The summary is three chips with an icon each (role, technologies, status). The primary source is a filled `--forest` button with an icon (a repository, a site); a private one is a quiet outlined pill with a lock, never a link.
 - **At a glance:** three or four highlights, each an icon in a pale sakura circle, a short display-serif lead and one sentence. They retell facts the page already states, with the same evidence. With a video, the video stands at the left at the screen's height and the highlights at its right; on phones the video runs edge to edge and the highlights follow. Without a video the highlights run as a band of columns under the header, the icon above the text.
 - **Images:** two or more in a carousel of native CSS scroll-snap, about one and a half slides per screen, each no taller than the screen and never wider than its file, with arrows and 24 px dots once the script runs. Without JavaScript it stays a horizontal strip. A single image stands alone, centred.
 - **Sections:** every section open, a small icon in its heading, each item a short bold lead and its sentence, with the evidence links after it. The stack is chips.

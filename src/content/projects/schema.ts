@@ -82,6 +82,8 @@ export interface Logo {
   readonly height: number;
   readonly alt: string;
   readonly evidence: readonly [EvidenceId, ...EvidenceId[]];
+  /** O arquivo tem fundo opaco (um selo): onde aparece, os cantos são arredondados. */
+  readonly opaqueBackground?: boolean;
 }
 
 /** Lucide icons a highlight may use (src/components/case-study/Icon.tsx draws them). */

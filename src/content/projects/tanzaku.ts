@@ -3,7 +3,13 @@ import { MAX_TANZAKU_STACK } from "./validate";
 
 /** What the back of a paper shows: the project's logo, or its name where it has none. */
 export type TanzakuBack =
-  | { readonly src: string; readonly width: number; readonly height: number }
+  | {
+      readonly src: string;
+      readonly width: number;
+      readonly height: number;
+      /** Um selo de fundo opaco: impresso com os cantos arredondados. */
+      readonly opaqueBackground: boolean;
+    }
   | { readonly name: string };
 
 /** Everything a paper may show. Derived, never stored, so facts live once. */
@@ -32,7 +38,12 @@ export function toTanzaku(project: Project): TanzakuContent {
         : [],
     path: projectPath(project.slug),
     back: logo
-      ? { src: logo.src, width: logo.width, height: logo.height }
+      ? {
+          src: logo.src,
+          width: logo.width,
+          height: logo.height,
+          opaqueBackground: logo.opaqueBackground === true,
+        }
       : { name: project.name },
   };
 }

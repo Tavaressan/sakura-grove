@@ -7,7 +7,8 @@ import { getProject, PROJECTS, toTanzaku } from "./index";
 test("a paper's back is its project's logo, at the logo's own size", () => {
   for (const p of PROJECTS.filter((p) => p.logo)) {
     const { src, width, height } = p.logo!;
-    assert.deepEqual(toTanzaku(p).back, { src, width, height }, p.slug);
+    const opaqueBackground = p.logo!.opaqueBackground === true;
+    assert.deepEqual(toTanzaku(p).back, { src, width, height, opaqueBackground }, p.slug);
   }
 });
 

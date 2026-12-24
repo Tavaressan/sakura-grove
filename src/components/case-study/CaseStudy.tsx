@@ -90,7 +90,11 @@ export function CaseStudy({ project }: { project: Project }) {
           {project.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              className="case-study-logo"
+              className={
+                project.logo.opaqueBackground
+                  ? "case-study-logo case-study-badge"
+                  : "case-study-logo"
+              }
               src={withBasePath(project.logo.src)}
               width={project.logo.width}
               height={project.logo.height}

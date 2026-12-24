@@ -9,7 +9,12 @@ import {
 /** What the back of a paper shows: the project's logo (a file in public/, with the
     base path), or its name where it has none. */
 export type PaperBack =
-  | { readonly src: string; readonly width: number; readonly height: number }
+  | {
+      readonly src: string;
+      readonly width: number;
+      readonly height: number;
+      readonly opaqueBackground: boolean;
+    }
   | { readonly name: string };
 
 /** One paper on the branch: its project, and what its back shows. */
@@ -43,6 +48,10 @@ export function fit(box: { width: number; height: number }, aspect: number): Rec
   return { x: (box.width - width) / 2, y: (box.height - height) / 2, width, height };
 }
 
+/** Raio dos cantos de um selo de fundo opaco, em fração da largura e da altura (o mesmo
+    `border-radius: 20%` do topo das páginas de projeto, case-study.css). */
+export const BADGE_RADIUS = 0.2;
+
 // Transparent around what is printed, so that its edge does not smear when sampled.
 const MARGIN = 3;
 
@@ -60,6 +69,17 @@ async function drawBack(back: PaperBack): Promise<CanvasTexture> {
     await image.decode();
     const r = fit(box, back.width / back.height);
     context.drawImage(image, MARGIN + r.x, MARGIN + r.y, r.width, r.height);
+    if (back.opaqueBackground) {
+      // Recorta os cantos: o retângulo arredondado guarda o que já foi desenhado, com borda
+      // suavizada.
+      context.globalCompositeOperation = "destination-in";
+      context.beginPath();
+      context.roundRect(MARGIN + r.x, MARGIN + r.y, r.width, r.height, {
+        x: r.width * BADGE_RADIUS,
+        y: r.height * BADGE_RADIUS,
+      });
+      context.fill();
+    }
   } else {
     const style = getComputedStyle(document.body);
     const face = style.getPropertyValue("--font-display");
@@ -90,11 +110,11 @@ async function drawBack(back: PaperBack): Promise<CanvasTexture> {
 }
 
 /**
- * Prints the back on the paper's own surface, in its own material: the ink takes the
- * place of the paper's color before the light, so it is lit as the paper is (with its
- * faint glow, not one of its own). No mesh or draw call is added. The back faces are the
- * side a revealed paper turns to the visitor. `bottom` is the lower edge of the sheet
- * in the node's space; the cord hangs at x = 0.
+ * Imprime o verso na superfície do próprio papel, num material só dele, sem mesh nem draw
+ * call a mais. A tinta guarda as cores da marca (#202): fica fora da névoa, do tone mapping
+ * e do brilho do papel, e da luz só leva a sombra difusa, sem cor, no máximo a cor do
+ * arquivo; não brilha sozinha. As faces de trás são o lado que o papel revelado vira para
+ * o visitante. `bottom` é a borda de baixo da folha no espaço do nó; o cordão pende em x = 0.
  */
 function printBack(mesh: Mesh, bottom: number, map: CanvasTexture) {
   const paper = mesh.material as Material;
@@ -125,13 +145,22 @@ function printBack(mesh: Mesh, bottom: number, map: CanvasTexture) {
         "#include <common>\nuniform sampler2D backMap;\nvarying vec2 vBack;",
       )
       .replace(
-        "#include <color_fragment>",
-        `#include <color_fragment>
+        "vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;",
+        // A sombra da luz difusa no papel, de 0 (escuro) a 1 (luz plena), sem cor.
+        `vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+        const vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+        float backShade = clamp(dot(totalDiffuse, luma) / max(dot(material.diffuseColor, luma), 1e-4), 0.0, 1.0);`,
+      )
+      .replace(
+        "#include <fog_fragment>",
+        // Depois da névoa e do tone mapping, e sem o brilho do papel: a cor da marca
+        // como é, só sombreada pela luz.
+        `#include <fog_fragment>
         vec4 backInk = texture2D(backMap, clamp(vBack, 0.0, 1.0));
         vec2 inside = step(0.0, vBack) * step(vBack, vec2(1.0));
-        float printed = inside.x * inside.y * (gl_FrontFacing ? 0.0 : 1.0);
-        // Premultiplied; ink on paper takes the paper's tint.
-        diffuseColor.rgb *= mix(vec3(1.0), 1.0 - backInk.a + backInk.rgb, printed);`,
+        float printed = backInk.a * inside.x * inside.y * (gl_FrontFacing ? 0.0 : 1.0);
+        vec3 backColor = backInk.rgb / max(backInk.a, 1e-4) * backShade;
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, linearToOutputTexel(vec4(backColor, 1.0)).rgb, printed);`,
       );
   };
   mesh.material = ink;

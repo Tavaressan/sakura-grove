@@ -3,14 +3,14 @@
   "site": "after",
   "vp": "desktop",
   "ready": true,
-  "readyAt": 2066,
+  "readyAt": 2061,
   "atTop": [],
   "inView": "true",
   "inViewRequests": [
-   "/after/projects/vetor/symbol.avif",
    "/after/projects/cafey/symbol.avif",
-   "/after/projects/portfolio-gisele/monogram.avif",
-   "/after/projects/up-barber/logo.avif"
+   "/after/projects/vetor/symbol.avif",
+   "/after/projects/up-barber/logo.avif",
+   "/after/projects/portfolio-gisele/monogram.avif"
   ],
   "box": {
    "x": 831.96875,
@@ -24,48 +24,48 @@
   "requests": [
    {
     "url": "/after/models/environment/grove-environment.glb",
-    "bytes": 0,
-    "ms": 464
+    "bytes": 105,
+    "ms": 488
    },
    {
     "url": "/after/models/environment/ume.glb",
-    "bytes": 0,
-    "ms": 494
+    "bytes": 105,
+    "ms": 489
    },
    {
     "url": "/after/models/character/vitor-character.glb",
-    "bytes": 0,
-    "ms": 494
+    "bytes": 105,
+    "ms": 489
    },
    {
     "url": "/after/models/environment/tanabata.glb",
-    "bytes": 0,
-    "ms": 494
+    "bytes": 105,
+    "ms": 489
    },
    {
     "url": "/after/models/companion/bird.glb",
-    "bytes": 0,
-    "ms": 767
-   },
-   {
-    "url": "/after/projects/vetor/symbol.avif",
     "bytes": 105,
-    "ms": 8091
+    "ms": 831
    },
    {
     "url": "/after/projects/cafey/symbol.avif",
     "bytes": 105,
-    "ms": 8091
+    "ms": 8088
    },
    {
-    "url": "/after/projects/portfolio-gisele/monogram.avif",
+    "url": "/after/projects/vetor/symbol.avif",
     "bytes": 105,
-    "ms": 8091
+    "ms": 8089
    },
    {
     "url": "/after/projects/up-barber/logo.avif",
     "bytes": 105,
-    "ms": 8091
+    "ms": 8089
+   },
+   {
+    "url": "/after/projects/portfolio-gisele/monogram.avif",
+    "bytes": 105,
+    "ms": 8089
    }
   ]
  },
@@ -73,7 +73,7 @@
   "site": "before",
   "vp": "desktop",
   "ready": true,
-  "readyAt": 521,
+  "readyAt": 530,
   "inView": null,
   "inViewRequests": [],
   "requests": []
@@ -82,7 +82,7 @@
   "site": "after",
   "vp": "desktop",
   "ready": true,
-  "readyAt": 520,
+  "readyAt": 514,
   "inView": null,
   "inViewRequests": [],
   "requests": []
@@ -100,7 +100,7 @@
   "site": "after",
   "vp": "phone",
   "ready": true,
-  "readyAt": 521,
+  "readyAt": 518,
   "inView": null,
   "inViewRequests": [],
   "requests": []

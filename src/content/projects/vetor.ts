@@ -154,6 +154,7 @@ export const vetor: Project = {
     height: 152,
     alt: "The Vetor symbol: two parallel checkmark-shaped arrows in a blue to cyan gradient, on dark navy.",
     evidence: ["repo"],
+    opaqueBackground: true,
   },
   highlights: [
     {
