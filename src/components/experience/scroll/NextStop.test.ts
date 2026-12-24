@@ -116,6 +116,19 @@ const css = readFileSync(
   "utf8",
 );
 
+test("past the opening it is folded to its petal, and opens for the pointer and the focus", () => {
+  assert.match(css, /\n\.next-stop-label \{[^}]*grid-template-columns: 0fr;/);
+  assert.match(
+    css,
+    /\.next-stop:is\(\[data-opening="true"\], :focus-visible\) \.next-stop-label \{[^}]*1fr;/,
+  );
+  // Not on a touch screen, where a tap would leave it open.
+  assert.match(
+    css,
+    /@media \(hover: hover\) \{\s*\.next-stop:hover \.next-stop-label \{[^}]*1fr;/,
+  );
+});
+
 test("without the scene or without script, only the plain link shows", () => {
   for (const [name, start] of [
     ["no scene", 'html[data-scene="static"] .next-stop'],
