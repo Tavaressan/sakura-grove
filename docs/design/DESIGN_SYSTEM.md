@@ -65,7 +65,7 @@ Props:
 Character and sakura form the main composition. Preserve open negative space for readable HTML identity and navigation.
 
 ### Tanabata
-Papers must be large enough to identify and interact with. Do not put dense technical text or tiny logos directly on the 3D paper.
+Papers must be large enough to identify and interact with. Do not put dense technical text or tiny technology logos directly on the 3D paper. The back of each paper, which it turns to the visitor when revealed, carries its project's own logo, centred and at its own aspect, printed in the paper's light; a project with no logo has its name there, in the display face, running down the paper (#202).
 
 ### Katawaredoki
 Three visual planes:

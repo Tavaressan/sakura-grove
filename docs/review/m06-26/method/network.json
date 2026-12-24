@@ -1,0 +1,108 @@
+{
+ "net-top-desktop": {
+  "site": "after",
+  "vp": "desktop",
+  "ready": true,
+  "readyAt": 2066,
+  "atTop": [],
+  "inView": "true",
+  "inViewRequests": [
+   "/after/projects/vetor/symbol.avif",
+   "/after/projects/cafey/symbol.avif",
+   "/after/projects/portfolio-gisele/monogram.avif",
+   "/after/projects/up-barber/logo.avif"
+  ],
+  "box": {
+   "x": 831.96875,
+   "y": 309.0625,
+   "w": 96.4375,
+   "h": 347.1875,
+   "sy": 2700
+  },
+  "revealed": "paper-up-barber",
+  "href": "http://127.0.0.1:3197/after/",
+  "requests": [
+   {
+    "url": "/after/models/environment/grove-environment.glb",
+    "bytes": 0,
+    "ms": 464
+   },
+   {
+    "url": "/after/models/environment/ume.glb",
+    "bytes": 0,
+    "ms": 494
+   },
+   {
+    "url": "/after/models/character/vitor-character.glb",
+    "bytes": 0,
+    "ms": 494
+   },
+   {
+    "url": "/after/models/environment/tanabata.glb",
+    "bytes": 0,
+    "ms": 494
+   },
+   {
+    "url": "/after/models/companion/bird.glb",
+    "bytes": 0,
+    "ms": 767
+   },
+   {
+    "url": "/after/projects/vetor/symbol.avif",
+    "bytes": 105,
+    "ms": 8091
+   },
+   {
+    "url": "/after/projects/cafey/symbol.avif",
+    "bytes": 105,
+    "ms": 8091
+   },
+   {
+    "url": "/after/projects/portfolio-gisele/monogram.avif",
+    "bytes": 105,
+    "ms": 8091
+   },
+   {
+    "url": "/after/projects/up-barber/logo.avif",
+    "bytes": 105,
+    "ms": 8091
+   }
+  ]
+ },
+ "nogl-before": {
+  "site": "before",
+  "vp": "desktop",
+  "ready": true,
+  "readyAt": 521,
+  "inView": null,
+  "inViewRequests": [],
+  "requests": []
+ },
+ "nogl-after": {
+  "site": "after",
+  "vp": "desktop",
+  "ready": true,
+  "readyAt": 520,
+  "inView": null,
+  "inViewRequests": [],
+  "requests": []
+ },
+ "nogl-before-p": {
+  "site": "before",
+  "vp": "phone",
+  "ready": true,
+  "readyAt": 517,
+  "inView": null,
+  "inViewRequests": [],
+  "requests": []
+ },
+ "nogl-after-p": {
+  "site": "after",
+  "vp": "phone",
+  "ready": true,
+  "readyAt": 521,
+  "inView": null,
+  "inViewRequests": [],
+  "requests": []
+ }
+}

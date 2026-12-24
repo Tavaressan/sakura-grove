@@ -12,7 +12,8 @@ as a finger, flowers of 4 cm and papers of 7.5 x 27 cm.
 
 Nodes: `Tanabata_Wood`, `Tanabata_Blossoms` and `Tanabata_Buds` (instanced), and
 `Tanzaku_1` to `Tanzaku_6`, left to right. Each paper has its origin where its cord
-leaves the branch, so rotating the node swings it. The papers are blank: text is HTML.
+leaves the branch, so rotating the node swings it. The papers are blank: text is HTML,
+and each back, the logo or name of its project, is printed at runtime (scene/paperBacks.ts).
 It prints where the bird stands, for `BIRD_POSITION` (scene/layout.ts).
 """
 
@@ -69,7 +70,7 @@ BIRD_ROOM = 0.085  # nothing grows this close to it
 # One per paper, as many as MAX_PROJECTS (src/content/projects/validate.ts); the
 # scene hangs the first PROJECT_COUNT. x, cord length, yaw in degrees.
 PAPERS = [(5.05, 0.06, 14), (5.175, 0.105, -6), (5.3, 0.048, 9), (5.425, 0.088, -12), (5.55, 0.055, 5), (5.675, 0.09, -15)]
-WIDTH, HEIGHT = 0.075, 0.27  # SHEET_WIDTH and SHEET_HEIGHT (scene/Tanabata.tsx)
+WIDTH, HEIGHT = 0.075, 0.27  # SHEET_WIDTH and SHEET_HEIGHT (scene/paperBacks.ts)
 PAPER = rgb("#fff9ee")
 BAND = rgb("#dba3ae")
 CORD = rgb("#a4505c")

@@ -7,6 +7,7 @@ import { Daylight } from "./Daylight";
 import { Environment } from "./Environment";
 import { Haze } from "./Haze";
 import { ModelBoundary } from "./ModelBoundary";
+import type { HungPaper } from "./paperBacks";
 import { Petals } from "./Petals";
 import { Stars } from "./Stars";
 import { Tanabata } from "./Tanabata";
@@ -14,8 +15,8 @@ import { Ume } from "./Ume";
 import { WindClock } from "./wind";
 
 type Props = {
-  /** Slugs of the projects that hang as papers, in order. */
-  papers: readonly string[];
+  /** The projects that hang as papers, in order. */
+  papers: readonly HungPaper[];
   /** The tools that shine as stars, by constellation, in order. */
   constellations: readonly NamedDomain[];
   quality: QualityProfile;

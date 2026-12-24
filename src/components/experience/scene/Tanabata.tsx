@@ -14,6 +14,12 @@ import { motionPaused } from "../runtime/motion";
 import type { QualityProfile } from "../runtime/quality";
 import { TANABATA_MODEL_URL } from "./layout";
 import { ModelLoader } from "./ModelLoader";
+import {
+  printBacks,
+  SHEET_HEIGHT,
+  SHEET_WIDTH,
+  type HungPaper,
+} from "./paperBacks";
 import { revealedPaper } from "./revealedPaper";
 import { thinInstances } from "./thinInstances";
 import { paperSway, WIND } from "./wind";
@@ -25,13 +31,8 @@ const TURN = 0.12;
 // Focus: seconds a paper takes to turn its other side to the visitor.
 const REVEAL_TIME = 0.9;
 
-// The sheet at the end of the cord, in meters (WIDTH and HEIGHT in
-// assets/blender/environment/build_tanabata.py).
-const SHEET_WIDTH = 0.075;
-const SHEET_HEIGHT = 0.27;
-
 type Paper = {
-  node: Object3D;
+  node: Mesh;
   /** The turn it was given on the branch. */
   yaw: number;
   /** Lower edge of the sheet, from the node. */
@@ -119,21 +120,22 @@ function placeLink(
 }
 
 /**
- * The branch of the Wishes: one blank paper per project, left to right, in the order
- * of `papers`. Each paper node carries its project in `userData.slug`, and turns when
- * the page reveals it.
+ * The branch of the Wishes: one paper per project, left to right, in the order of
+ * `papers`. Each paper node carries its project in `userData.slug`, and turns when the
+ * page reveals it, to its back, where its logo or name is printed once the camera first
+ * reaches the papers (no request before).
  */
 export function Tanabata({
   papers,
   quality,
 }: {
-  /** Project slugs. */
-  papers: readonly string[];
+  papers: readonly HungPaper[];
   quality: QualityProfile;
 }) {
   const { scene } = useLoader(ModelLoader, TANABATA_MODEL_URL);
   const hung = useRef<Paper[]>([]);
   const lowest = useRef(0);
+  const print = useRef<(() => void) | null>(null);
 
   useLayoutEffect(
     () => thinInstances(scene, quality.environment),
@@ -157,13 +159,26 @@ export function Tanabata({
       });
     all.forEach(({ node }, i) => {
       node.visible = i < papers.length;
-      node.userData.slug = papers[i];
+      node.userData.slug = papers[i]?.slug;
     });
     hung.current = all.slice(0, papers.length);
+    let unprint = () => {};
+    print.current = () => {
+      print.current = null;
+      unprint = printBacks(
+        hung.current.map(({ node, bottom }, i) => ({
+          mesh: node,
+          bottom,
+          back: papers[i].back,
+        })),
+      );
+    };
     // Their links may lie over them now.
     const root = document.documentElement;
     root.dataset.papers = "hung";
     return () => {
+      print.current = null;
+      unprint();
       delete root.dataset.papers;
       // The model is cached: leave the papers as they were loaded.
       all.forEach(({ node, yaw }) => {
@@ -188,6 +203,7 @@ export function Tanabata({
       inView &&= edge > 0;
       bottom = Math.max(bottom, edge);
     });
+    if (inView) print.current?.();
     bottom = inView ? Math.round(bottom) : 0;
     if (bottom === lowest.current) return;
     lowest.current = bottom;

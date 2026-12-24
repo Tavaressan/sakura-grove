@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { NamedDomain } from "../constellations/skyNames";
+import type { HungPaper } from "../scene/paperBacks";
 import { readLoading, setLoading } from "./loading";
 import { detectQuality, type QualityProfile } from "./quality";
 
@@ -98,8 +99,8 @@ export function SceneStage({
   papers,
   constellations,
 }: {
-  /** Slugs of the projects that hang as papers, in order. */
-  papers: readonly string[];
+  /** The projects that hang as papers, in order. */
+  papers: readonly HungPaper[];
   /** The tools that shine as stars, by constellation, in order. */
   constellations: readonly NamedDomain[];
 }) {
