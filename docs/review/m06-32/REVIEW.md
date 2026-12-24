@@ -22,6 +22,8 @@ All of it is made when the scene starts, in `src/components/experience/scene/bac
 
 The three opening stills were redone by the method of [the scene still](../m03/scene-still/REVIEW.md). The scrim under the Horizon's text is darker, for the pale flowers behind it.
 
+**Corrected on 2026-12-24:** the trunks around the lake were thin, and on a phone their upper half was missing. The material that hides leaf cards seen from the side, and reads holes from the sheet of tufts, was applied to the wood too. Wood is now solid; trunks are also thicker, wider at the roots, and limbs rise from the right height. The three stills were redone. GPU time did not change beyond the noise of the measurement.
+
 ## Checked
 
 - Lint, types, 295 tests and the build pass. New tests: the land never covers the setting or the rising sun, on both screens; no cloud does; every visit builds the same land.
