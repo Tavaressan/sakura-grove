@@ -159,6 +159,15 @@ export function CaseStudy({ project }: { project: Project }) {
                 playsInline
                 aria-describedby={`${project.id}-video-description`}
               >
+                {video.captions ? (
+                  <track
+                    kind="captions"
+                    src={withBasePath(video.captions)}
+                    srcLang="en"
+                    label="English"
+                    default
+                  />
+                ) : null}
                 <a href={withBasePath(video.src)}>Download the video</a>
               </video>
               <p id={`${project.id}-video-description`} className="visually-hidden">
