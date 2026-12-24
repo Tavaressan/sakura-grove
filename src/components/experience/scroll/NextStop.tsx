@@ -38,7 +38,8 @@ const Petal = () => (
 
 /**
  * The way on, one at a time: at the opening, an invitation to scroll; at every other
- * stop but the last, the name of the next one. Pressed, it goes there. It is a link to
+ * stop but the last, a petal alone, which opens under the pointer or the focus to name
+ * the next one. Pressed, it goes there. It is a link to
  * the stop, and the page never moves by itself. Without the scene there is no walk to
  * invite to: a plain link to the first section takes its place (globals.css).
  */
@@ -89,14 +90,18 @@ export function NextStop() {
         onClick={go}
       >
         <Petal />
-        {opening ? (
+        <span className="next-stop-label">
           <span>
-            {TEXTS.invitation}
-            <span className="visually-hidden">. {TEXTS.next(label)}</span>
+            {opening ? (
+              <>
+                {TEXTS.invitation}
+                <span className="visually-hidden">. {TEXTS.next(label)}</span>
+              </>
+            ) : (
+              TEXTS.next(label)
+            )}
           </span>
-        ) : (
-          TEXTS.next(label)
-        )}
+        </span>
       </a>
       <a className="next-stop" data-plain href={`#${FIRST_SECTION}`}>
         {TEXTS.next(DESTINATION_LABELS[FIRST_SECTION])}
