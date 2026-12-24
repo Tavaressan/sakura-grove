@@ -18,9 +18,10 @@
 
 .editorial-bar,
 .editorial main {
+  --gutter: clamp(1rem, 4vw, 3rem);
   max-width: 68rem;
   margin: 0 auto;
-  padding-inline: clamp(1rem, 4vw, 3rem);
+  padding-inline: var(--gutter);
 }
 
 .editorial-bar {
@@ -41,8 +42,36 @@ footer.editorial-bar {
   padding-block: 0.4rem;
 }
 
-.case-study > header {
-  padding-block: clamp(1.5rem, 6vw, 4rem) 2rem;
+.case-study {
+  /* Chips: sage over the paper, bark text at 11:1 (docs/review/m06-25/). */
+  --chip: rgb(169 185 155 / 0.28);
+  --chip-line: rgb(82 107 72 / 0.35);
+}
+
+.case-study .icon {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--moss);
+}
+
+/* Header: logo at the left of the name, the line, chips and the main link. */
+.case-study-head {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding-block: clamp(1.5rem, 5vw, 3.5rem) 2rem;
+}
+
+.case-study-title {
+  display: flex;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  align-items: center;
+}
+
+.case-study-logo {
+  width: auto;
+  height: clamp(3rem, 8vw, 4.75rem);
 }
 
 .case-study h1 {
@@ -55,13 +84,65 @@ footer.editorial-bar {
 
 .case-study .one-liner {
   max-width: 38rem;
-  margin: 0.75rem 0;
+  margin: 0;
   font-size: 1.2rem;
 }
 
-.case-study > header p:last-child {
+.case-study .case-study-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: none;
   margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: 0.9rem;
+}
+
+.case-study-facts li,
+.case-study-stack li {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 1.1rem;
+  background: var(--chip);
+}
+
+.case-study-primary {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.25rem 0 0;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--forest);
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+.case-study a.case-study-primary {
+  background: var(--forest);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.case-study a.case-study-primary .icon {
+  color: inherit;
+}
+
+.case-study a.case-study-primary:hover {
+  background: var(--bark);
+}
+
+.case-study a.case-study-primary:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
+/* A private repository is not a link: a quiet pill with a lock. */
+.case-study-primary.is-private {
+  border-color: var(--chip-line);
 }
 
 .case-study a {
@@ -69,27 +150,31 @@ footer.editorial-bar {
   overflow-wrap: anywhere;
 }
 
-/* Images of the same row get the same height, up to 24rem or their own size. */
-.case-study-figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  align-items: flex-start;
+/* The video at the screen's height, the highlights beside it. */
+.case-study-showcase {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
   padding-block: 0.5rem 2.5rem;
 }
 
-.case-study figure {
-  flex: var(--ratio) 1 calc(var(--ratio) * 16rem);
-  min-width: 0;
-  max-width: min(100%, var(--width), var(--ratio) * 24rem);
+.case-study-video {
+  width: calc(min(100svh - 5rem, var(--height)) * var(--ratio));
   margin: 0;
 }
 
-.case-study img,
-.case-study video {
+.case-study video,
+.case-study-logo,
+.carousel img {
   display: block;
+}
+
+.case-study video {
   width: 100%;
   height: auto;
+  border-radius: 0.5rem;
+  background: var(--bark);
 }
 
 .case-study figcaption {
@@ -97,20 +182,190 @@ footer.editorial-bar {
   font-size: 0.85rem;
 }
 
-.case-study > section {
+.case-study .case-study-glance h2 {
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.case-study .case-study-glance ul {
+  gap: 1.5rem;
+}
+
+.case-study-glance li {
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr);
-  gap: 0.5rem 2rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.case-study-glance strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.glance-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgb(240 196 207 / 0.55);
+}
+
+.case-study .glance-icon .icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  color: var(--forest);
+}
+
+/* The images: a scroll-snap strip; arrows and dots once the script runs. */
+.carousel {
+  padding-block: 0 2.5rem;
+}
+
+.case-study .carousel-track {
+  --slide-h: min(80svh - 4rem, 46rem);
+  position: relative;
+  display: flex;
+  gap: 1.25rem;
+  max-width: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+/* With the arrows and dots on screen, the strip's own scrollbar is redundant. */
+.carousel:has(.carousel-controls) .carousel-track {
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.carousel-track:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 4px;
+}
+
+.carousel-track > li {
+  flex: 0 0 min(85%, calc(var(--slide-h) * var(--ratio)));
+  scroll-snap-align: center;
+}
+
+.carousel figure {
+  margin: 0;
+}
+
+.carousel img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.carousel-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.carousel-controls > button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--forest);
+  cursor: pointer;
+}
+
+.case-study .carousel-controls .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: inherit;
+}
+
+.carousel-controls > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.carousel-dots {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* Each dot is a 24 px target with a small mark inside. */
+.carousel-dots button {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel-dots button::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid var(--moss);
+  border-radius: 50%;
+}
+
+.carousel-dots button[aria-current="true"]::after {
+  background: var(--moss);
+}
+
+.carousel-controls button:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+/* Sections: a small icon in each heading, items with a bold lead. */
+.case-study > section:not(.carousel) {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 0.75rem 2rem;
   padding-block: 1.5rem;
   border-top: 1px solid var(--rule);
 }
 
 .case-study h2 {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.6rem;
   font-weight: 600;
   line-height: 1.3;
+}
+
+.case-study > section:not(.carousel) > h2 {
+  align-self: start;
+}
+
+.case-study h2 .icon {
+  width: 1.15rem;
+  height: 1.15rem;
 }
 
 .case-study ul {
@@ -120,6 +375,18 @@ footer.editorial-bar {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.case-study .claim-lead {
+  font-weight: 600;
+}
+
+.case-study .case-study-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-content: start;
+  font-size: 0.95rem;
 }
 
 .case-study li {
@@ -140,16 +407,27 @@ footer.editorial-bar {
 }
 
 @media (max-width: 44rem) {
-  .case-study > section {
+  .case-study > section:not(.carousel) {
     grid-template-columns: minmax(0, 1fr);
   }
-}
 
-/* Under the title: role, technologies and status. */
-.case-study .case-study-facts {
-  margin: 0.75rem 0 0;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
+  /* Phones: the video takes the full width, the highlights follow. */
+  .case-study-showcase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case-study-video {
+    width: auto;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  .case-study video {
+    border-radius: 0;
+  }
+
+  .case-study-video figcaption {
+    padding-inline: var(--gutter);
+  }
 }
 
 /* After the case study: the next paper and the way to write. */

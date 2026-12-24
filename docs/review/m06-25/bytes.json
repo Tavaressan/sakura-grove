@@ -1,0 +1,73 @@
+{
+  "before": {
+    "1440x900": {
+      "total": 714388,
+      "byType": {
+        "Document": 31748,
+        "Font": 86416,
+        "Stylesheet": 31922,
+        "Image": 104085,
+        "Script": 460217
+      },
+      "requests": 19
+    },
+    "390x844": {
+      "total": 714388,
+      "byType": {
+        "Document": 31748,
+        "Font": 86416,
+        "Image": 104085,
+        "Stylesheet": 31922,
+        "Script": 460217
+      },
+      "requests": 21
+    },
+    "360x640": {
+      "total": 714388,
+      "byType": {
+        "Document": 31748,
+        "Stylesheet": 31922,
+        "Image": 104085,
+        "Font": 86416,
+        "Script": 460217
+      },
+      "requests": 21
+    }
+  },
+  "after": {
+    "1440x900": {
+      "total": 751221,
+      "byType": {
+        "Document": 56921,
+        "Font": 86416,
+        "Stylesheet": 35734,
+        "Image": 104085,
+        "Script": 468065
+      },
+      "requests": 22
+    },
+    "390x844": {
+      "total": 751221,
+      "byType": {
+        "Document": 56921,
+        "Stylesheet": 35734,
+        "Font": 86416,
+        "Image": 104085,
+        "Script": 468065
+      },
+      "requests": 22
+    },
+    "360x640": {
+      "total": 751221,
+      "byType": {
+        "Document": 56921,
+        "Stylesheet": 35734,
+        "Image": 104085,
+        "Font": 86416,
+        "Script": 468065
+      },
+      "requests": 22
+    }
+  },
+  "note": "Bytes on the wire (CDP encodedDataLength) for the first visit of /projects/cafey/, cache disabled, no scrolling, served uncompressed by python3 -m http.server from the static build (GitHub Pages compresses text, so the deployed cost of HTML, CSS and JS is lower)."
+}

@@ -75,6 +75,36 @@ export interface Video {
   readonly evidence: readonly [EvidenceId, ...EvidenceId[]];
 }
 
+/** The project's own mark, shown at the left of its name. Same rules as a figure. */
+export interface Logo {
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+  readonly evidence: readonly [EvidenceId, ...EvidenceId[]];
+}
+
+/** Lucide icons a highlight may use (src/components/case-study/Icon.tsx draws them). */
+export const HIGHLIGHT_ICONS = [
+  "plug-zap",
+  "calendar-clock",
+  "smartphone",
+  "presentation",
+] as const;
+
+export type HighlightIcon = (typeof HIGHLIGHT_ICONS)[number];
+
+/**
+ * One line of the "At a glance" strip: a fact the page already states
+ * elsewhere, retold in a lead and one sentence, with the same evidence.
+ */
+export interface Highlight {
+  readonly icon: HighlightIcon;
+  readonly lead: string;
+  readonly text: string;
+  readonly evidence: readonly [EvidenceId, ...EvidenceId[]];
+}
+
 /**
  * A verified fact must name at least one evidence entry; an interpretation is
  * the author's reading and is shown as such. The types make an unsourced fact
@@ -85,11 +115,14 @@ export type Claim =
       readonly kind: "fact";
       readonly text: string;
       readonly evidence: readonly [EvidenceId, ...EvidenceId[]];
+      /** Short bold lead shown before the text (#199). */
+      readonly lead?: string;
     }
   | {
       readonly kind: "interpretation";
       readonly text: string;
       readonly evidence?: readonly EvidenceId[];
+      readonly lead?: string;
     };
 
 /** Explicit marker for something that could not be verified. */
@@ -157,8 +190,12 @@ export interface Project {
   readonly evidence: readonly Evidence[];
   /** Optional images for the case study. At most MAX_FIGURES. */
   readonly figures?: readonly Figure[];
-  /** Optional video for the case study, shown after the figures. */
+  /** Optional video for the case study, shown beside the highlights. */
   readonly video?: Video;
+  /** Optional logo, at the left of the name. */
+  readonly logo?: Logo;
+  /** Optional "At a glance" strip. At most MAX_HIGHLIGHTS. */
+  readonly highlights?: readonly Highlight[];
 }
 
 // Authoring helpers keep the data files short and uniform.
@@ -172,6 +209,9 @@ export const interpretation = (
   text: string,
   ...evidence: readonly EvidenceId[]
 ): Claim => ({ kind: "interpretation", text, evidence });
+
+/** Gives a claim its short bold lead. */
+export const lead = (text: string, claim: Claim): Claim => ({ ...claim, lead: text });
 
 export const known = <T>(...items: readonly T[]): Section<T> => ({
   status: "known",
