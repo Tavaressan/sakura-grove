@@ -29,6 +29,21 @@ export type QualityProfile = {
   reflection: "wobbling" | "still" | "off";
   /** Falling petals around the camera (scene/Petals.tsx), in one draw call. */
   petals: number;
+  /**
+   * The land beyond the grove (scene/backdrop/): how fine its meshes are and the share of
+   * its trees (1 is all), the size of a painted tree and the width of the clouds (px),
+   * how many tufts of grass stand on the field,
+   * and the size of the lake's mirror as a share of the screen's, with its samples.
+   */
+  backdrop: {
+    detail: number;
+    trees: number;
+    cell: number;
+    clouds: number;
+    grass: number;
+    mirror: number;
+    mirrorSamples: number;
+  };
 };
 
 export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
@@ -41,6 +56,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     decorativeStars: 900,
     reflection: "wobbling",
     petals: 700,
+    backdrop: { detail: 1, trees: 1.4, cell: 512, clouds: 4096, grass: 3200, mirror: 0.8, mirrorSamples: 4 },
   },
   mobile: {
     id: "mobile",
@@ -67,6 +83,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     decorativeStars: 300,
     reflection: "still",
     petals: 300,
+    backdrop: { detail: 0.6, trees: 0.8, cell: 256, clouds: 2048, grass: 1200, mirror: 0.5, mirrorSamples: 0 },
   },
 };
 

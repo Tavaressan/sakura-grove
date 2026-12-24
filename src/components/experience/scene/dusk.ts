@@ -9,6 +9,7 @@ import {
   Vector3,
   type Material,
   type Object3D,
+  type Texture,
 } from "three";
 import { snapToWaypoint } from "../camera/interpolate";
 import { motionPaused } from "../runtime/motion";
@@ -16,80 +17,91 @@ import {
   readJourneyProgress,
   subscribeJourneyProgress,
 } from "../scroll/journeyProgress";
+import { AIR_UNIFORMS, paintAir } from "./backdrop/air";
+import { mirroring, WATER } from "./backdrop/water";
+import { dayColors, mixDay } from "./daytime";
+import { WIND } from "./wind";
 import { dawnSunAt, duskShaders, sunAt, type Sun } from "./sunset";
 import { dawnAt, GOLDEN_HOUR, skyStarlight, skyTimeOfDay } from "./timeOfDay";
 
-/** A color at the afternoon, at the golden hour and at night. */
-export type DayColors = readonly [Color, Color, Color];
+export { atTimeOfDay, dayColors, mixDay, type DayColors } from "./daytime";
 
-export const dayColors = (afternoon: string, golden: string, night: string) =>
-  [new Color(afternoon), new Color(golden), new Color(night)] as const;
-
-/** A value keyed at the afternoon, the golden hour and the night, at a time of day. */
-export const atTimeOfDay = (
-  time: number,
-  afternoon: number,
-  golden: number,
-  night: number,
-) =>
-  time <= GOLDEN_HOUR
-    ? afternoon + (golden - afternoon) * (time / GOLDEN_HOUR)
-    : golden + (night - golden) * ((time - GOLDEN_HOUR) / (1 - GOLDEN_HOUR));
-
-/** Writes into `out` the color of `colors` at a time of day. */
-export function mixDay(out: Color, colors: DayColors, time: number) {
-  const [a, g, n] = colors;
-  return out.setRGB(
-    atTimeOfDay(time, a.r, g.r, n.r),
-    atTimeOfDay(time, a.g, g.g, n.g),
-    atTimeOfDay(time, a.b, g.b, n.b),
-  );
-}
-
-// The sky: as painted in the afternoon (its vertex colors); a warm gradient at the
-// golden hour, with the painted clouds still in it; a dark gradient at night. The
-// low colors meet the haze (Haze.tsx), so the far trees blend into the sky.
+// The sky: a gradient for each time of day, and the clouds (backdrop/clouds.ts) in the
+// light of that time. The low colors meet the air of the far land (backdrop/air.ts).
 const SKY_SHADER = {
-  vertexColors: true,
   uniforms: {
-    diffuse: { value: new Color(1, 1, 1) },
     time: { value: 0 },
     golden: { value: GOLDEN_HOUR },
-    goldenLow: { value: new Color("#f4a46c") },
-    goldenHigh: { value: new Color("#7a7aa8") },
-    nightLow: { value: new Color("#18213a") },
-    nightHigh: { value: new Color("#03060f") },
+    dawn: { value: 0 },
+    clouds: { value: null as Texture | null },
+    drift: { value: 0 },
+    airClose: AIR_UNIFORMS.airClose,
+    airColor: AIR_UNIFORMS.airColor,
   },
   vertexShader: /* glsl */ `
-    varying vec3 vColor;
-    varying float vHeight;
+    varying vec3 vDir;
     void main() {
-      vColor = vec3(color);
-      vHeight = normalize(position).y;
+      vDir = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
   `,
   fragmentShader: /* glsl */ `
-    uniform vec3 diffuse;
     uniform float time;
     uniform float golden;
-    uniform vec3 goldenLow;
-    uniform vec3 goldenHigh;
-    uniform vec3 nightLow;
-    uniform vec3 nightHigh;
-    varying vec3 vColor;
-    varying float vHeight;
+    uniform float dawn;
+    uniform sampler2D clouds;
+    uniform float drift;
+    uniform float airClose;
+    uniform vec3 airColor;
+    varying vec3 vDir;
+    // Three colors up the sky: at the horizon, a third of the way up, overhead.
+    vec3 ramp(vec3 low, vec3 mid, vec3 high, float h) {
+      return mix(mix(low, mid, smoothstep(0.0, 0.2, h)), high, smoothstep(0.14, 0.72, h));
+    }
+    float milkHash(vec2 p) {
+      p = fract(p * vec2(0.1031, 0.1030));
+      p += dot(p, p.yx + 33.33);
+      return fract((p.x + p.y) * p.x * 7.13);
+    }
+    float milk(vec2 p) {
+      p += 40.0;
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(milkHash(i), milkHash(i + vec2(1.0, 0.0)), f.x),
+                 mix(milkHash(i + vec2(0.0, 1.0)), milkHash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
     void main() {
-      float h = clamp(vHeight, 0.0, 1.0);
-      vec3 painted = diffuse * vColor;
-      // The clouds are the bright parts of the painted sky: they keep their light.
-      float cloud = smoothstep(0.35, 0.8, dot(painted, vec3(0.2126, 0.7152, 0.0722)));
-      vec3 warm = mix(goldenLow, goldenHigh, smoothstep(0.0, 0.5, h));
-      warm = mix(warm, goldenLow * 1.15, cloud * 0.6);
-      vec3 dark = mix(nightLow, nightHigh, smoothstep(0.0, 0.45, h));
-      vec3 sky = time < golden
-        ? mix(painted, warm, time / golden)
-        : mix(warm, dark, (time - golden) / (1.0 - golden));
+      vec3 d = normalize(vDir);
+      float h = clamp(d.y, 0.0, 1.0);
+      vec3 day = ramp(vec3(0.80, 0.90, 0.93), vec3(0.36, 0.63, 0.86), vec3(0.075, 0.27, 0.66), h);
+      vec3 dusk = ramp(vec3(0.86, 0.36, 0.12), vec3(0.60, 0.27, 0.22), vec3(0.11, 0.12, 0.33), h);
+      vec3 sunrise = ramp(vec3(0.84, 0.40, 0.19), vec3(0.52, 0.33, 0.33), vec3(0.13, 0.22, 0.44), h);
+      vec3 night = ramp(vec3(0.016, 0.028, 0.075), vec3(0.006, 0.012, 0.038), vec3(0.0012, 0.0024, 0.009), h);
+      dusk = mix(dusk, sunrise, dawn);
+      float toGolden = clamp(time / golden, 0.0, 1.0);
+      float toNight = clamp((time - golden) / (1.0 - golden), 0.0, 1.0) * (1.0 - dawn);
+      vec3 sky = mix(mix(day, dusk, toGolden), night, toNight);
+      // The Milky Way, faint, rising from the lake to the right.
+      if (toNight > 0.0) {
+        float across = dot(d, vec3(0.70, -0.42, 0.58));
+        vec2 m = vec2(dot(d, vec3(0.32, 0.90, 0.28)), across) * vec2(5.0, 9.0);
+        float dust = milk(m) * 0.55 + milk(m * 2.3 + 7.0) * 0.3 + milk(m * 5.1) * 0.15;
+        float band = exp(-across * across * 26.0) * (0.35 + 1.1 * dust);
+        band *= 1.0 - 0.7 * exp(-pow((across + 0.03 + 0.12 * (dust - 0.5)) * 16.0, 2.0));
+        sky += vec3(0.0085, 0.0095, 0.0165) * band * toNight * toNight * smoothstep(0.02, 0.35, h);
+      }
+      float az = atan(d.z, d.x) * 0.15915494 + drift;
+      vec2 at = vec2(az, sqrt(asin(h) / 1.5707963));
+      vec4 cloud = textureLod(clouds, at, 0.0);
+      vec3 litTint = mix(mix(vec3(1.0, 0.985, 0.95), mix(vec3(1.0, 0.66, 0.38), vec3(1.0, 0.76, 0.58), dawn), toGolden), vec3(0.035, 0.05, 0.10), toNight);
+      vec3 darkTint = mix(mix(vec3(0.50, 0.64, 0.80), mix(vec3(0.52, 0.27, 0.33), vec3(0.56, 0.45, 0.57), dawn), toGolden), vec3(0.010, 0.016, 0.040), toNight);
+      //SUN
+      vec3 heap = mix(darkTint, litTint, cloud.g);
+      // Far clouds sink into the air of the horizon.
+      float sunk = smoothstep(0.0, 0.16, h);
+      sky = mix(sky, mix(sky, litTint, 0.75), cloud.b * 0.5 * (1.0 - 0.85 * toNight));
+      sky = mix(sky, heap, cloud.r * mix(0.35, 0.96, sunk) * (1.0 - 0.85 * toNight));
+      sky = mix(sky, mix(sky, airColor, 0.45), airClose * (1.0 - smoothstep(0.0, 0.5, h)));
       gl_FragColor = vec4(sky, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -99,8 +111,9 @@ const SKY_SHADER = {
 
 const SKY = new ShaderMaterial(SKY_SHADER);
 
-// The sky of the sunset (sunset.ts), drawn only at the dusk: today's shader, sharing its
-// uniforms, with the sun's disc and the glow around it added before the tone mapping.
+// The sky of the sunset (sunset.ts), drawn only at the dusk and the dawn: the same
+// shader, sharing its uniforms, with the sun's disc, the glow around it and its light on
+// the clouds, added before the tone mapping.
 const SKY_SUNSET = new ShaderMaterial({
   ...SKY_SHADER,
   uniforms: {
@@ -109,31 +122,26 @@ const SKY_SUNSET = new ShaderMaterial({
     sunDisc: { value: 0 },
     sunGlow: { value: 0 },
   },
-  vertexShader: SKY_SHADER.vertexShader
-    .replace(
-      "varying float vHeight;",
-      "varying float vHeight;\n    varying vec3 vDir;",
-    )
-    .replace(
-      "gl_Position =",
-      "vDir = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;\n      gl_Position =",
-    ),
   fragmentShader: SKY_SHADER.fragmentShader
     .replace(
-      "varying float vHeight;",
-      `varying float vHeight;
-    varying vec3 vDir;
+      "varying vec3 vDir;",
+      `varying vec3 vDir;
     uniform vec3 sunDir;
     uniform float sunDisc;
     uniform float sunGlow;`,
     )
     .replace(
-      "gl_FragColor = vec4(sky, 1.0);",
-      `vec3 d = normalize(vDir);
-      float c = dot(d, sunDir);
-      // A disc of 1.3 degrees, brighter than white before the tone mapping.
-      float disc = smoothstep(0.99970, 0.99978, c);
+      "//SUN",
+      `float c = dot(d, sunDir);
       float g = max(c, 0.0);
+      // The clouds near the sun burn at their edges.
+      litTint += vec3(0.9, 0.42, 0.14) * pow(g, 10.0) * sunGlow;
+      darkTint += vec3(0.42, 0.16, 0.05) * pow(g, 5.0) * sunGlow;`,
+    )
+    .replace(
+      "gl_FragColor = vec4(sky, 1.0);",
+      `// A disc of 1.3 degrees, brighter than white before the tone mapping.
+      float disc = smoothstep(0.99970, 0.99978, c) * (1.0 - 0.8 * cloud.r);
       vec3 halo = vec3(1.0, 0.72, 0.42) * (pow(g, 900.0) * 0.8 + pow(g, 90.0) * 0.55)
         + vec3(1.0, 0.55, 0.3) * pow(g, 8.0) * 0.35;
       // Along the horizon on the sun's side, warmer and brighter.
@@ -144,10 +152,13 @@ const SKY_SUNSET = new ShaderMaterial({
     ),
 });
 
-// The far hills are painted with their own haze; the lake is lit, and takes the color
-// of the sky over it.
-const HILLS = dayColors("#ffffff", "#e9a988", "#1f2944");
-const WATER = dayColors("#ffffff", "#d8c4e0", "#2c3c6a");
+/** The clouds the sky draws (backdrop/Backdrop.tsx paints them). */
+export function setClouds(texture: Texture | null) {
+  SKY_SHADER.uniforms.clouds.value = texture;
+}
+
+// The lake is lit, and takes the color of the sky over it.
+const WATER_TINT = dayColors("#ffffff", "#d8c4e0", "#2c3c6a");
 
 /** The light of the grove (Daylight.tsx): afternoon (ENV-003), golden hour and moonlight. */
 export const LIGHT = {
@@ -157,6 +168,9 @@ export const LIGHT = {
   skyIntensity: [2.3, 1.9, 1.1],
   sunIntensity: [2.7, 2.4, 1.2],
 } as const;
+
+/** Turns of the sky per second the clouds drift, with the wind. */
+const CLOUD_DRIFT = 0.00003;
 
 let drawnStarlight = 0;
 let drawnDawnLight = 0;
@@ -174,66 +188,6 @@ const SUN: Sun = {
 
 /** Where the sun was when the sky was last drawn (sunset.ts). */
 export const drawnSun = (): Sun => SUN;
-
-// The sun's path on the lake, for the copy of the water drawn at the dusk. Ripples tilt
-// the surface, so the reflection breaks up into a column of glints under the sun.
-const WATER_SUN = {
-  sunDir: { value: new Vector3(0, 1, 0) },
-  sunWater: { value: 0 },
-  sunColor: { value: new Color("#ffb36b") },
-  sunTime: { value: 0 },
-  directSpecular: { value: 1 },
-};
-
-/** A copy of the lit water with the sun's path on it; the loaded material is left as it is. */
-function withSunPath(water: MeshStandardMaterial) {
-  const material = water.clone();
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, WATER_SUN);
-    shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "varying vec3 vSunWorld;\nvoid main() {")
-      .replace(
-        "#include <project_vertex>",
-        "#include <project_vertex>\n  vSunWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;",
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        "void main() {",
-        `varying vec3 vSunWorld;
-uniform vec3 sunDir;
-uniform float sunWater;
-uniform vec3 sunColor;
-uniform float sunTime;
-uniform float directSpecular;
-void main() {`,
-      )
-      .replace(
-        "#include <aomap_fragment>",
-        "#include <aomap_fragment>\n  reflectedLight.directSpecular *= directSpecular;",
-      )
-      .replace(
-        "#include <opaque_fragment>",
-        `{
-    vec3 V = normalize(cameraPosition - vSunWorld);
-    vec2 q = vSunWorld.xz;
-    float t = sunTime;
-    vec2 slope = vec2(
-      sin(q.x * 1.7 + q.y * 0.4 + t * 1.1) * 0.5 + sin(q.x * 4.3 - q.y * 1.3 + t * 1.9) * 0.3
-        + sin(q.x * 9.1 + q.y * 2.7 - t * 2.6) * 0.2,
-      sin(q.y * 2.9 + q.x * 0.7 + t * 0.9) * 0.5 + sin(q.y * 6.1 - q.x * 1.9 - t * 1.7) * 0.3
-        + sin(q.y * 12.3 + q.x * 3.1 + t * 2.3) * 0.2);
-    vec3 n = normalize(vec3(slope.x * 0.07, 1.0, slope.y * 0.07));
-    float s = max(dot(reflect(-V, n), sunDir), 0.0);
-    float level = max(dot(reflect(-V, vec3(0.0, 1.0, 0.0)), sunDir), 0.0);
-    float glints = pow(s, 700.0) * 2.2 + pow(s, 90.0) * 0.25;
-    float column = pow(level, 40.0) * 0.18;
-    outgoingLight += sunColor * (glints + column) * sunWater;
-  }
-  #include <opaque_fragment>`,
-      );
-  };
-  return material;
-}
 
 type Swapped = { mesh: Mesh; today: Material; sunset: Material };
 
@@ -267,49 +221,40 @@ function materialOf<T>(
 /**
  * Gives the environment the time of day of the journey: the sky, the far hills and the
  * lake. Lights and haze read it from `drawnTimeOfDay` (Daylight.tsx, Haze.tsx). At 0
- * everything looks as painted.
+ * it is the afternoon.
  */
 export function useDusk(scene: Object3D) {
   const progress = useRef(0);
   const reduced = useRef(false);
-  const tinted = useRef<{
-    hills: Color | null;
-    water: Color | null;
-    sunWater: Color | null;
-  }>({ hills: null, water: null, sunWater: null });
+  const water = useRef<Color | null>(null);
   // The meshes whose material is swapped for the sunset's at the dusk, and back.
   const swapped = useRef<Swapped[]>([]);
 
   useLayoutEffect(() => {
     const sky = scene.getObjectByName("Horizon_Sky");
     const painted = materialOf(scene, "Horizon_Sky", MeshBasicMaterial);
-    // The hills share the painted material of the sky, which the sky leaves to them.
-    const hills = materialOf(scene, "Horizon_Hills", MeshBasicMaterial);
+    // The land beyond the grove is drawn apart (backdrop/Backdrop.tsx).
+    const hills = scene.getObjectByName("Horizon_Hills");
+    if (hills) hills.visible = false;
     const lake = scene.getObjectByName("Lake_Water");
-    const water = materialOf(scene, "Lake_Water", MeshStandardMaterial);
-    const colors = { hills: hills?.color.clone(), water: water?.color.clone() };
-    const sunPath = water ? withSunPath(water) : null;
+    const still = materialOf(scene, "Lake_Water", MeshStandardMaterial);
+    const mirror = still ? mirroring(still) : null;
     if (sky instanceof Mesh && painted) {
-      SKY.uniforms.diffuse.value.copy(painted.color);
       sky.material = SKY;
       swapped.current.push({ mesh: sky, today: SKY, sunset: SKY_SUNSET });
     }
-    if (lake instanceof Mesh && water && sunPath)
-      swapped.current.push({ mesh: lake, today: water, sunset: sunPath });
-    tinted.current = {
-      hills: hills?.color ?? null,
-      water: water?.color ?? null,
-      sunWater: sunPath?.color ?? null,
-    };
+    if (lake instanceof Mesh && mirror) {
+      lake.material = mirror;
+      water.current = mirror.color;
+    }
     // The model is cached: leave it as it was loaded.
     return () => {
       if (sky instanceof Mesh && painted) sky.material = painted;
-      if (lake instanceof Mesh && water) lake.material = water;
-      sunPath?.dispose();
+      if (lake instanceof Mesh && still) lake.material = still;
+      mirror?.dispose();
+      water.current = null;
       swapped.current = [];
-      if (colors.hills) hills?.color.copy(colors.hills);
-      if (colors.water) water?.color.copy(colors.water);
-      tinted.current = { hills: null, water: null, sunWater: null };
+      if (hills) hills.visible = true;
     };
   }, [scene]);
 
@@ -339,28 +284,27 @@ export function useDusk(scene: Object3D) {
       : progress.current;
     const time = skyTimeOfDay(p);
     SKY.uniforms.time.value = time;
+    SKY.uniforms.dawn.value = dawnAt(p);
+    SKY.uniforms.drift.value = WIND.windTime.value * CLOUD_DRIFT;
     drawnStarlight = skyStarlight(p);
     drawnDawnLight = dawnAt(p);
-    const { hills, water, sunWater } = tinted.current;
-    if (hills) mixDay(hills, HILLS, time);
-    if (water) mixDay(water, WATER, time);
-    if (sunWater) mixDay(sunWater, WATER, time);
+    if (water.current) mixDay(water.current, WATER_TINT, time);
 
     dawnSunAt(p, sunAt(p, SUN));
+    paintAir(time, dawnAt(p), SUN);
     // Only the dusk and the dawn draw the sun: every other view keeps today's shaders
     // and cost.
     const dusk = duskShaders(SUN);
     swap(swapped.current, dusk);
+    WATER.sunWater.value = SUN.disc;
+    WATER.directSpecular.value = 1 - 0.9 * SUN.toSun;
     if (!dusk) return;
     SKY_SUNSET.uniforms.sunDir.value.set(SUN.x, SUN.y, SUN.z);
     SKY_SUNSET.uniforms.sunDisc.value = SUN.disc;
     SKY_SUNSET.uniforms.sunGlow.value = SUN.glow;
-    WATER_SUN.sunDir.value.set(SUN.x, SUN.y, SUN.z);
-    WATER_SUN.sunWater.value = SUN.disc;
-    // The light's own highlight on the water is a blot at this angle: the path replaces it.
-    WATER_SUN.directSpecular.value = 1 - 0.9 * SUN.toSun;
+    WATER.sunDir.value.set(SUN.x, SUN.y, SUN.z);
     // Paused (MotionToggle, or reduced motion), the glitter holds where it is, so a held
     // view draws the same frame.
-    if (!motionPaused()) WATER_SUN.sunTime.value += Math.min(delta, 0.1);
+    if (!motionPaused()) WATER.sunTime.value += Math.min(delta, 0.1);
   }, -1);
 }
