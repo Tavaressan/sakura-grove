@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { TEXTS } from "../../../i18n/texts";
 import {
   initialPaused,
   motionPaused,
@@ -48,7 +49,7 @@ test("the store tells its listeners", () => {
 });
 
 test("one button, twice: near the opening and at the foot of the Horizon", () => {
-  const page = read("../../../app/page.tsx");
+  const page = read("../../../app/Home.tsx");
   const hero = page.match(/<section className="hero-copy"[\s\S]*?<\/section>/);
   assert.ok(hero);
   assert.match(hero[0], /<MotionToggle \/>/);
@@ -56,8 +57,11 @@ test("one button, twice: near the opening and at the foot of the Horizon", () =>
   assert.ok(horizon);
   assert.match(horizon[0], /<MotionToggle \/>/);
   const toggle = read("../../MotionToggle.tsx");
-  assert.match(toggle, /Pause motion/);
-  assert.match(toggle, /Play motion/);
+  assert.match(toggle, /paused \? motion\.play : motion\.pause/);
+  assert.deepEqual(TEXTS.en.motion, {
+    play: "Play motion",
+    pause: "Pause motion",
+  });
   // The label says what it does; a pressed state on top of it would say it twice.
   assert.doesNotMatch(toggle, /aria-pressed/);
 });

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { captionAt, hasArrived } from "./arrival";
+import { TEXTS } from "../../../i18n/texts";
+import { captionAt, hasArrived, restsAt } from "./arrival";
 import { snapToWaypoint } from "./interpolate";
 import { WAYPOINTS } from "./waypoints";
 
@@ -23,11 +23,22 @@ test("the camera has not reached the papers on its way from the profile", () => 
 });
 
 test("it has, at the papers and from there on", () => {
-  for (const p of [WISHES.at, WISHES.at + WISHES.hold, waypoint("companion").at]) {
+  for (const p of [
+    WISHES.at,
+    WISHES.at + WISHES.hold,
+    waypoint("companion").at,
+  ]) {
     assert.equal(hasArrived("wishes", p), true);
   }
   // Reduced motion: the camera jumps to the papers.
   assert.equal(hasArrived("wishes", snapToWaypoint(WISHES.at - 0.01)), true);
+});
+
+test("the camera has left the papers before it reaches the bird, and does not return", () => {
+  const bird = WAYPOINTS.find((w) => w.id === "companion")!;
+  assert.equal(restsAt("wishes", WISHES.at + WISHES.hold), true);
+  for (let p = bird.at; p <= 1; p += 0.01)
+    assert.equal(restsAt("wishes", p), false, `at ${p}`);
 });
 
 test("the captions show while the camera rests on the grove and the profile", () => {
@@ -38,17 +49,22 @@ test("the captions show while the camera rests on the grove and the profile", ()
     assert.equal(captionAt(w.at + w.hold + 0.01, false), null);
     assert.equal(captionAt(snapToWaypoint(w.at + 0.02), true), id);
   }
-  for (const id of ["arrival", "wishes", "companion", "katawaredoki", "horizon"]) {
+  for (const id of [
+    "arrival",
+    "wishes",
+    "companion",
+    "katawaredoki",
+    "horizon",
+  ]) {
     assert.equal(captionAt(waypoint(id).at, false), null, id);
   }
 });
 
-const page = readFileSync(
-  new URL("../../../app/page.tsx", import.meta.url),
-  "utf8",
-).replaceAll("\\u00a0", " ");
-
 test("the captions say what the content says", () => {
-  assert.match(page, /Rust services, Java APIs, ESP32 firmware\./);
-  assert.match(page, /Every project starts with something worth noticing\./);
+  const { grove, profile } = TEXTS.en.captions;
+  assert.equal(
+    grove.replaceAll("\u00a0", " "),
+    "Rust services, Java APIs, ESP32 firmware.",
+  );
+  assert.equal(profile, "Every project starts with something worth noticing.");
 });

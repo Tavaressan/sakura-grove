@@ -30,13 +30,6 @@ const VIEWPORTS = [
   ["small phone", 360, 640],
 ] as const;
 
-/** The top of the introduction's card at #constellations, a share of the height. */
-const CARD_TOP: Record<(typeof VIEWPORTS)[number][0], number> = {
-  desktop: 0.832,
-  phone: 0.821,
-  "small phone": 0.764,
-};
-
 /** A point in a place's own axes (x: his left, z: ahead), in the world. */
 function inPlace(place: keyof typeof PLACES, x: number, y: number, z: number) {
   const { position, facingY } = PLACES[place];

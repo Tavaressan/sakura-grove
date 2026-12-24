@@ -12,6 +12,7 @@ import { MUSIC } from "./credits";
 import type { SoundEngine } from "./engine";
 import { loadOnce } from "./loadOnce";
 import { DEFAULT_SOUND, type SoundSettings } from "./settings";
+import { useTexts } from "@/i18n/LocaleProvider";
 import { setSoundSettings, soundSettings, subscribeSound } from "./store";
 
 const PANEL = "sound-panel";
@@ -20,11 +21,7 @@ const SAKAMOTO = "https://www.youtube.com/watch?v=1OZDaRhHHyM";
 // The server does not know the visitor's volumes; the sound is off either way.
 const defaults = () => DEFAULT_SOUND;
 
-const VOLUMES = [
-  ["ambience", "Ambience"],
-  ["effects", "Effects"],
-  ["music", "Music"],
-] as const;
+const VOLUMES = ["ambience", "effects", "music"] as const;
 
 function Speaker({ on }: { on: boolean }) {
   return (
@@ -45,6 +42,7 @@ function Speaker({ on }: { on: boolean }) {
  * (settings.ts). The sound itself (engine.ts) loads on that first turn.
  */
 export function SoundControl() {
+  const { sound } = useTexts();
   const settings = useSyncExternalStore(
     subscribeSound,
     soundSettings,
@@ -127,7 +125,7 @@ export function SoundControl() {
         aria-controls={PANEL}
         onClick={toggleOpen}
       >
-        <span className="visually-hidden">Sound</span>
+        <span className="visually-hidden">{sound.name}</span>
         <Speaker on={settings.on} />
       </button>
       <div id={PANEL} className="sound-panel" hidden={!open}>
@@ -137,12 +135,12 @@ export function SoundControl() {
           aria-pressed={settings.on}
           onClick={toggleSound}
         >
-          Sound
-          <span aria-hidden="true">{settings.on ? "On" : "Off"}</span>
+          {sound.name}
+          <span aria-hidden="true">{settings.on ? sound.on : sound.off}</span>
         </button>
-        {VOLUMES.map(([key, label]) => (
+        {VOLUMES.map((key) => (
           <label key={key} className="sound-volume">
-            <span>{label}</span>
+            <span>{sound[key]}</span>
             <input
               type="range"
               min={0}
@@ -157,7 +155,7 @@ export function SoundControl() {
           <a href={SAKAMOTO} target="_blank" rel="noopener">
             Merry Christmas Mr. Lawrence
           </a>{" "}
-          by Ryuichi Sakamoto, on YouTube
+          {sound.sakamoto}
         </p>
       </div>
     </div>

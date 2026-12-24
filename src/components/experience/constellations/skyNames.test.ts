@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { domainName } from "../../../content/localized";
 import { TOOLS, visibleDomains } from "../../../content/tools";
 import { skyRect, starPlaces } from "../scene/starPlaces";
 import { largestTarget } from "./skyLayout";
@@ -11,34 +12,44 @@ import {
   type SkyName,
 } from "./skyNames";
 
-const DOMAINS: NamedDomain[] = visibleDomains(TOOLS).map((domain) => ({
-  domain,
-  tools: TOOLS.filter((t) => t.domain === domain).map(
-    ({ slug, role, name }) => ({ slug, role, name }),
-  ),
-}));
+type Locale = Parameters<typeof domainName>[1];
+const domainsIn = (locale: Locale): NamedDomain[] =>
+  visibleDomains(TOOLS).map((domain) => ({
+    domain,
+    label: domainName(domain, locale),
+    tools: TOOLS.filter((t) => t.domain === domain).map(
+      ({ slug, role, name }) => ({ slug, role, name }),
+    ),
+  }));
+const DOMAINS = domainsIn("en");
 const MAIN = TOOLS.filter((t) => t.role === "main").map((t) => t.slug);
 
 // The bottom of the folded menu (76 px, measured in Chromium), a mouse or not.
+// The last: how many of the eleven constellations have room for their name.
 const VIEWPORTS = [
-  ["desktop", 1440, 900, 76, true],
-  ["laptop", 1280, 720, 76, true],
-  ["tablet", 820, 1180, 76, false],
-  ["phone", 390, 844, 76, false],
-  ["small phone", 360, 640, 76, false],
+  ["desktop", 1440, 900, 76, true, 11],
+  ["laptop", 1280, 720, 76, true, 11],
+  ["tablet", 820, 1180, 76, false, 11],
+  ["phone", 390, 844, 76, false, 11],
+  ["small phone", 360, 640, 76, false, 8],
 ] as const;
+const SCREENS = VIEWPORTS.flatMap((v) => [
+  [...v, "en"] as const,
+  [...v, "pt"] as const,
+]);
 
 function namesAt(
   width: number,
   height: number,
   header: number,
   mouse: boolean,
+  locale: Locale = "en",
 ) {
   const sky = starPlaces(DOMAINS, width, height, header, largestTarget(mouse));
   assert.ok(sky, "no layout");
   const region = nameRegion(skyRect(width, height, header), width, height);
   const names = skyNames(
-    DOMAINS,
+    domainsIn(locale),
     sky.stars,
     sky.figures,
     region,
@@ -65,34 +76,44 @@ test("the main tools are the ones two or more projects back", () => {
     assert.equal(t.role === "main", t.projects.length >= 2, t.slug);
 });
 
-for (const [label, width, height, header, mouse] of VIEWPORTS) {
-  test(`every constellation is named, near its middle (${label})`, () => {
-    const { sky, names, box } = namesAt(width, height, header, mouse);
+for (const [label, width, height, header, mouse, room, locale] of SCREENS) {
+  test(`each constellation's name is beside it, and beside no other (${label}, ${locale})`, () => {
+    const { sky, names, box } = namesAt(width, height, header, mouse, locale);
     const domains = names.filter((n) => n.kind === "domain");
-    assert.deepEqual(
-      domains.map((n) => n.key),
-      DOMAINS.map((d) => `domain:${d.domain}`),
-    );
+    assert.ok(domains.length >= room, `${domains.length} named`);
     for (const n of domains) {
       assert.equal(n.shown, "always");
       const { x, y, w, h } = box(n);
-      const figure = sky.figures.find((f) => `domain:${f.domain}` === n.key)!;
-      // A distância da caixa do nome à estrela mais próxima da figura.
-      const nearest = Math.min(
-        ...figure.spots.map((s) =>
-          Math.hypot(
-            Math.max(0, Math.abs(s.x - x) - w / 2),
-            Math.max(0, Math.abs(s.y - y) - h / 2),
+      // Da caixa do nome à estrela mais próxima de uma figura.
+      const away = (figure: (typeof sky.figures)[number]) =>
+        Math.min(
+          ...figure.spots.map((s) =>
+            Math.hypot(
+              Math.max(0, Math.abs(s.x - x) - w / 2),
+              Math.max(0, Math.abs(s.y - y) - h / 2),
+            ),
           ),
-        ),
+        );
+      const own = away(
+        sky.figures.find((f) => `domain:${f.domain}` === n.key)!,
       );
-      // Num celular de 360 px o céu é cheio: um nome pode ficar um pouco mais longe.
-      assert.ok(nearest < (width < 375 ? 60 : 40), `${n.key} ${nearest.toFixed(0)} px away`);
+      assert.ok(own < 40, `${n.key} ${own.toFixed(0)} px away`);
+      for (const figure of sky.figures)
+        assert.ok(
+          own <= away(figure) + 3,
+          `${n.key} is nearer ${figure.constellation}`,
+        );
     }
   });
 
-  test(`names that show together never overlap, nor cover a star (${label})`, () => {
-    const { sky, region, names, box } = namesAt(width, height, header, mouse);
+  test(`names that show together never overlap, nor cover a star (${label}, ${locale})`, () => {
+    const { sky, region, names, box } = namesAt(
+      width,
+      height,
+      header,
+      mouse,
+      locale,
+    );
     const domainOf = new Map(TOOLS.map((t) => [t.slug, t.domain]));
     const always = names.filter((n) => n.shown === "always").map(box);
     const groups = DOMAINS.map(({ domain }) =>

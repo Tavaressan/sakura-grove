@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Vector3 } from "three";
 import { TOOLS, visibleDomains } from "../../../content/tools";
 import { largestTarget, TARGET_MIN } from "../constellations/skyLayout";
+import { NARROW_ASPECT } from "../camera/waypoints";
 import { QUALITY_PROFILES } from "../runtime/quality";
 import { nightCamera, placeOnScreen, skyRect, starPlaces } from "./starPlaces";
 
@@ -77,3 +79,58 @@ test("a phone keeps every tool star; the sky and the lake have fewer of the othe
   assert.ok(mobile.stars < desktop.stars);
   assert.ok(mobile.mirroredStars < desktop.mirroredStars);
 });
+
+// The top of what stands in front of the sky at #constellations, as each camera sees it, in
+// degrees: how far to the side of the view, and how high (measured on the scene).
+const TREE_TOPS = {
+  // prettier-ignore
+  wide: [
+    [-52, 18.5], [-48, 25.5], [-44, 25.5], [-40, 24.5], [-36, 24.5], [-32, 22], [-28, 18.5],
+    [-24, 13.5], [-20, 13.5], [-16, 13.5], [-12, 10], [-8, 10], [-4, 8], [0, 8],
+    [4, 8], [8, 8], [12, 11], [16, 13], [20, 13], [24, 19.5], [28, 23.5],
+    [32, 23.5], [36, 23.5], [40, 22.5], [44, 17.5], [48, 12.5], [52, 11],
+  ],
+  // prettier-ignore
+  narrow: [
+    [-52, 6.5], [-48, 10.5], [-44, 10.5], [-40, 10.5], [-36, 10], [-32, 10], [-28, 7],
+    [-24, 17.5], [-20, 17.5], [-16, 17.5], [-12, 15.5], [-8, 15.5], [-4, 11], [0, 8],
+    [4, 7.5], [8, 6.5], [12, 6.5], [16, 5], [20, 5], [24, 4], [28, 4.5],
+    [32, 8.5], [36, 8.5], [40, 14], [44, 17.5], [48, 18], [52, 18],
+  ],
+} satisfies Record<string, [side: number, up: number][]>;
+
+function treeTop(tops: readonly [number, number][], side: number) {
+  const i = tops.findIndex(([at]) => at >= side);
+  assert.ok(i > 0, `${side} degrees is off the measured sky`);
+  const [from, low] = tops[i - 1];
+  const [to, high] = tops[i];
+  return low + ((high - low) * (side - from)) / (to - from);
+}
+
+for (const [width, height] of [
+  [1440, 900],
+  [1287, 927],
+  [1024, 768],
+  [1000, 900],
+  [820, 1180],
+  [768, 1024],
+  [700, 600],
+  [430, 932],
+  [390, 844],
+  [360, 640],
+  [320, 568],
+]) {
+  test(`no star is behind a tree at ${width}x${height}`, () => {
+    const sky = starPlaces(DOMAINS, width, height, 76, largestTarget(false));
+    assert.ok(sky, "no layout");
+    const tops = TREE_TOPS[width / height < NARROW_ASPECT ? "narrow" : "wide"];
+    const ahead = nightCamera(width, height).getWorldDirection(new Vector3());
+    const yaw = Math.atan2(ahead.x, -ahead.z);
+    for (const { slug, direction } of sky.stars) {
+      const { x, y, z } = direction;
+      const side = ((Math.atan2(x, -z) - yaw) * 180) / Math.PI;
+      const up = (Math.asin(y) * 180) / Math.PI;
+      assert.ok(up > treeTop(tops, side), `${slug}: ${up} at ${side}`);
+    }
+  });
+}

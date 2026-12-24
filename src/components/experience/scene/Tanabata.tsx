@@ -8,7 +8,7 @@ import {
   type Camera,
   type Object3D,
 } from "three";
-import { hasArrived } from "../camera/arrival";
+import { hasArrived, restsAt } from "../camera/arrival";
 import { drawnJourney } from "../camera/drawnJourney";
 import { motionPaused } from "../runtime/motion";
 import type { QualityProfile } from "../runtime/quality";
@@ -193,7 +193,9 @@ export function Tanabata({
       all.forEach(({ node, yaw }) => {
         node.rotation.set(0, yaw, 0);
         node.visible = true;
-        const knot = scene.getObjectByName(node.name.replace("Tanzaku", "Knot"));
+        const knot = scene.getObjectByName(
+          node.name.replace("Tanzaku", "Knot"),
+        );
         if (knot) knot.visible = true;
         delete node.userData.slug;
       });
@@ -203,8 +205,10 @@ export function Tanabata({
   useFrame(({ camera, size }, delta) => {
     camera.updateMatrixWorld(); // it may have just moved
     let bottom = 0;
-    // The card waits for the camera to reach the papers, not only to see them.
-    let inView = hasArrived("wishes", drawnJourney());
+    // The card waits for the camera to reach the papers, not only to see them, and goes
+    // when it leaves: on the way up from the bird they are all on screen again, far off.
+    const progress = drawnJourney();
+    let inView = hasArrived("wishes", progress) && restsAt("wishes", progress);
     const still = motionPaused();
     // Nobody has touched a paper: the middle one turns by itself, once (revealedPaper.ts).
     const cued = paperCue.step(lowest.current > 0 && !still, delta);

@@ -1,3 +1,4 @@
+import { TEXTS, type Locale } from "@/i18n/texts";
 import "./case-study.css";
 import { withBasePath } from "@/basePath";
 import { prose } from "@/components/prose";
@@ -59,7 +60,14 @@ function EvidenceLinks({
 
 const isClaim = (item: object): item is Claim => "kind" in item;
 
-export function CaseStudy({ project }: { project: Project }) {
+export function CaseStudy({
+  project,
+  locale,
+}: {
+  project: Project;
+  locale: Locale;
+}) {
+  const texts = TEXTS[locale].caseStudy;
   const evidence = new Map(project.evidence.map((e) => [e.id, e]));
   const primary = evidence.get(project.primaryEvidence);
   const titleId = `${project.id}-title`;
@@ -69,7 +77,7 @@ export function CaseStudy({ project }: { project: Project }) {
     <li key={i} data-claim={c.kind}>
       {c.lead ? <strong className="claim-lead">{c.lead}. </strong> : null}
       {c.kind === "interpretation" ? (
-        <em className="claim-label">Interpretation: </em>
+        <em className="claim-label">{texts.interpretation}</em>
       ) : null}
       {prose(c.text)}
       <EvidenceLinks
@@ -104,20 +112,20 @@ export function CaseStudy({ project }: { project: Project }) {
           <h1 id={titleId}>{project.name}</h1>
         </div>
         <p className="one-liner">{project.oneLiner}</p>
-        <ul className="case-study-facts" aria-label="Summary">
+        <ul className="case-study-facts" aria-label={texts.summary}>
           <li>
             <Icon name="user" />
-            <span className="visually-hidden">Role: </span>
+            <span className="visually-hidden">{texts.role}</span>
             {project.summary.role}
           </li>
           <li>
             <Icon name="code" />
-            <span className="visually-hidden">Technologies: </span>
+            <span className="visually-hidden">{texts.technologies}</span>
             {project.summary.technologies}
           </li>
           <li>
             <Icon name="flag" />
-            <span className="visually-hidden">Status: </span>
+            <span className="visually-hidden">{texts.status}</span>
             {project.summary.status}
           </li>
         </ul>
@@ -168,7 +176,7 @@ export function CaseStudy({ project }: { project: Project }) {
                     default
                   />
                 ) : null}
-                <a href={withBasePath(video.src)}>Download the video</a>
+                <a href={withBasePath(video.src)}>{texts.downloadVideo}</a>
               </video>
               <p id={`${project.id}-video-description`} className="visually-hidden">
                 {video.description}
@@ -178,7 +186,7 @@ export function CaseStudy({ project }: { project: Project }) {
           ) : null}
           {highlights.length ? (
             <section className="case-study-glance" aria-labelledby={glanceId}>
-              <h2 id={glanceId}>At a glance</h2>
+              <h2 id={glanceId}>{texts.glance}</h2>
               <ul>
                 {highlights.map((h) => (
                   <li key={h.lead}>
@@ -199,7 +207,7 @@ export function CaseStudy({ project }: { project: Project }) {
       ) : null}
       {/* Uma figura só fica sozinha: sem setas nem pontos. */}
       {figures.length > 1 ? (
-        <Carousel figures={figures} label={`Images of ${project.name}`} />
+        <Carousel figures={figures} label={texts.imagesOf(project.name)} />
       ) : figures.length === 1 ? (
         <figure
           className="case-study-figure"
@@ -222,7 +230,7 @@ export function CaseStudy({ project }: { project: Project }) {
           <figcaption>{figures[0].caption}</figcaption>
         </figure>
       ) : null}
-      {CASE_STUDY_SECTIONS.map(({ key, heading }) => {
+      {CASE_STUDY_SECTIONS.map(({ key }) => {
         const headingId = `${project.id}-${key}`;
         const section = project[key];
         // A missing section is simply not shown.
@@ -231,7 +239,7 @@ export function CaseStudy({ project }: { project: Project }) {
           <section key={key} aria-labelledby={headingId}>
             <h2 id={headingId}>
               <Icon name={SECTION_ICONS[key]} />
-              {heading}
+              {texts.sections[key]}
             </h2>
             {key === "stack" ? (
               <ul className="case-study-stack">
@@ -259,7 +267,7 @@ export function CaseStudy({ project }: { project: Project }) {
         <section aria-labelledby={`${project.id}-evidence`}>
           <h2 id={`${project.id}-evidence`}>
             <Icon name="link" />
-            Links
+            {texts.links}
           </h2>
           <ul>
             {linkable.map((e) => (

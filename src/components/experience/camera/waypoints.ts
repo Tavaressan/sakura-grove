@@ -244,19 +244,6 @@ const NARROW_WAYPOINTS: readonly Waypoint[] = WAYPOINTS.map((w) => ({
 export const waypointsFor = (aspect: number) =>
   aspect < NARROW_ASPECT ? NARROW_WAYPOINTS : WAYPOINTS;
 
-/** Human-readable names of the destinations (anchor labels for assistive tech). */
-export const DESTINATION_LABELS: Record<string, string> = {
-  arrival: "Arrival",
-  grove: "The grove",
-  profile: "Profile view",
-  wishes: "The wishes",
-  companion: "Columbina",
-  katawaredoki: "Katawaredoki",
-  constellations: "Constellations",
-  "night-sky": "The turning sky",
-  horizon: "The Horizon",
-};
-
 /**
  * Scroll destinations for direct navigation: each id is an element in the page
  * whose position matches the waypoint progress (see `.journey-anchor`).

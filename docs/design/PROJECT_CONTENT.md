@@ -63,5 +63,5 @@ Rules:
 5. Do not publish endpoints, hosts, account or project identifiers, names of customers or users, open security weaknesses, or other detail that would help attack a running system. Do not publish personal contact data or other people's names.
 6. Prefer permalinks (commit-pinned file URLs) for public sources; mark links that can change with `checkedOn`.
 7. Images are used only with the owner's release, are checked for personal data, and are web-sized with metadata removed.
-8. Site copy is in English and in the first person: the site is my portfolio. At most 2 sentences per item and 3 items per section; behind-the-scenes details (consultation dates, commit counts, "no figures were found") stay out of the page.
+8. Site copy is written in English, translated to Portuguese in `src/content/content.pt.ts`, and in the first person: the site is my portfolio. At most 2 sentences per item and 3 items per section; behind-the-scenes details (consultation dates, commit counts, "no figures were found") stay out of the page.
 9. Every item of a section opens with a short lead that names its point; the lead adds no fact the text does not state. Highlights retell facts of the page, with the same evidence, and nothing else.

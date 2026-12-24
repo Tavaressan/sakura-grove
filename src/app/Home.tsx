@@ -1,10 +1,8 @@
 import { statSync } from "node:fs";
 import { withBasePath } from "@/basePath";
 import { BirdCredit, Companion } from "@/components/companion/Companion";
-import {
-  DESTINATIONS,
-  DESTINATION_LABELS,
-} from "@/components/experience/camera/waypoints";
+import { DESTINATIONS } from "@/components/experience/camera/waypoints";
+import { LanguageLink } from "@/components/LanguageLink";
 import { MotionToggle } from "@/components/MotionToggle";
 import { HeaderVisibility } from "@/components/HeaderVisibility";
 import { SiteMenu } from "@/components/SiteMenu";
@@ -17,16 +15,16 @@ import { SceneStage } from "@/components/experience/runtime/SceneStage";
 import { JourneyCaptions } from "@/components/experience/scroll/JourneyCaptions";
 import { NextStop } from "@/components/experience/scroll/NextStop";
 import { Wishes } from "@/components/experience/wishes/Wishes";
-import { CONTACT, contactLinks } from "@/content/contact";
+import { contactLinks, resumePath } from "@/content/contact";
 import {
   getProject,
   PROJECTS,
   projectPath,
   toTanzaku,
 } from "@/content/projects";
+import { domainName, projectsIn, toolsIn } from "@/content/localized";
 import { TOOLS, visibleDomains } from "@/content/tools";
-
-const RESUME = withBasePath(CONTACT.resumePath);
+import { localePath, TEXTS, type Locale } from "@/i18n/texts";
 
 // One paper per project, and what its back shows. Only this much reaches the client:
 // the case studies stay out of its bundle.
@@ -41,66 +39,57 @@ const PAPERS = PROJECTS.map((p) => {
 const PAPER_LABELS: Record<string, string> = {
   "portfolio-gisele": "Gisele Tavares",
 };
-const WISHES = PROJECTS.map(({ slug, name, oneLiner }) => ({
-  slug,
-  name,
-  label: PAPER_LABELS[slug] ?? name,
-  oneLiner,
-  href: withBasePath(projectPath(slug)),
-}));
-
-const COUNT_WORDS = [
-  "No",
-  "One",
-  "Two",
-  "Three",
-  "Four",
-  "Five",
-  "Six",
-  "Seven",
-];
-/** The number of projects in words: the list decides it, never a literal. */
-const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
+const wishesIn = (locale: Locale) =>
+  projectsIn(locale).map(({ slug, name, oneLiner }) => ({
+    slug,
+    name,
+    label: PAPER_LABELS[slug] ?? name,
+    oneLiner,
+    href: withBasePath(localePath(locale, projectPath(slug))),
+  }));
 
 // Over the quiet views, a line each, like a title card. From the résumé
 // (public/resume-portfolio-en.pdf) and the case studies: Delphos' Rust services,
 // the Java APIs of Delphos and UP Barber, Caféy's ESP32 firmware; and the summary,
 // "requirements, REST APIs, automated tests and technical documentation".
-const CAPTIONS = [
-  // No-break spaces keep each phrase whole when the line wraps.
-  { id: "grove", text: "Rust services, Java\u00a0APIs, ESP32\u00a0firmware." },
-  { id: "profile", text: "Every project starts with something worth noticing." },
-];
+const CAPTIONS = ["grove", "profile"] as const;
 
 // At the Horizon, these two are buttons; the others, plain links.
 const BUTTONS: readonly string[] = ["email", "resume"];
-const CONTACT_LINKS = contactLinks().sort(
-  (a, b) => Number(BUTTONS.includes(b.id)) - Number(BUTTONS.includes(a.id)),
-);
+const contactsIn = (locale: Locale) =>
+  contactLinks(locale).sort(
+    (a, b) => Number(BUTTONS.includes(b.id)) - Number(BUTTONS.includes(a.id)),
+  );
 
 // One constellation per domain, one star per tool. The list reads the same records,
 // with the links to the section of each case study the usage comes from.
-const CONSTELLATIONS = visibleDomains(TOOLS).map((domain) => ({
-  domain,
-  tools: TOOLS.filter((t) => t.domain === domain),
-}));
-const STARS = CONSTELLATIONS.map(({ domain, tools }) => ({
-  domain,
-  tools: tools.map(({ slug, role, name }) => ({ slug, role, name })),
-}));
-const TOOL_ENTRIES = CONSTELLATIONS.map(({ domain, tools }) => ({
-  domain,
-  tools: tools.map(({ slug, name, role, usage, source, projects }) => ({
-    slug,
-    name,
-    main: role === "main",
-    usage,
-    projects: projects.map((p) => ({
-      name: getProject(p)?.name ?? p,
-      href: withBasePath(`${projectPath(p)}#${p}-${source}`),
+const constellationsIn = (locale: Locale) =>
+  visibleDomains(TOOLS).map((domain) => ({
+    domain,
+    label: domainName(domain, locale),
+    tools: toolsIn(locale).filter((t) => t.domain === domain),
+  }));
+const starsIn = (locale: Locale) =>
+  constellationsIn(locale).map(({ tools, ...domain }) => ({
+    ...domain,
+    tools: tools.map(({ slug, role, name }) => ({ slug, role, name })),
+  }));
+const toolEntriesIn = (locale: Locale) =>
+  constellationsIn(locale).map(({ tools, ...domain }) => ({
+    ...domain,
+    tools: tools.map(({ slug, name, role, usage, source, projects }) => ({
+      slug,
+      name,
+      main: role === "main",
+      usage,
+      projects: projects.map((p) => ({
+        name: getProject(p)?.name ?? p,
+        href: withBasePath(
+          localePath(locale, `${projectPath(p)}#${p}-${source}`),
+        ),
+      })),
     })),
-  })),
-}));
+  }));
 
 // The host compresses the models, so the browser is not told their real size.
 const MODEL_BYTES = [
@@ -121,13 +110,15 @@ const ANCHORS = DESTINATIONS.filter((d) => !SECTIONS.includes(d.id));
 
 // Server Component: all essential identity and navigation is plain HTML.
 // The 3D scene is a purely decorative layer mounted by a client boundary.
-export default function Home() {
+export function Home({ locale }: { locale: Locale }) {
+  const { skip, menu, stops, hero, captions, wishes, horizon } = TEXTS[locale];
+  const papers = wishesIn(locale);
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: LOADING_SCRIPT }} />
       <LoadingScreen modelBytes={MODEL_BYTES} />
       <a className="skip-link" href="#main">
-        Skip to content
+        {skip}
       </a>
       <HeaderVisibility />
       <header className="site-header">
@@ -135,36 +126,39 @@ export default function Home() {
           Vitor Tavares
         </a>
         <div className="header-tools">
+          <LanguageLink locale={locale} path="/" />
           <SoundControl />
           <SiteMenu>
-            <nav aria-label="Primary">
+            <nav aria-label={menu.nav}>
               <ul>
                 <li>
-                  <a href="#arrival">Arrival</a>
+                  <a href="#arrival">{menu.arrival}</a>
                 </li>
                 <li className="scene-only">
-                  <a href="#grove">The grove</a>
+                  <a href="#grove">{menu.grove}</a>
                 </li>
                 <li className="scene-only">
-                  <a href="#profile">Profile view</a>
+                  <a href="#profile">{menu.profile}</a>
                 </li>
                 <li>
-                  <a href="#wishes">The wishes</a>
+                  <a href="#wishes">{menu.wishes}</a>
                 </li>
                 <li>
-                  <a href="#companion">Companion</a>
+                  <a href="#companion">{menu.companion}</a>
                 </li>
                 <li className="scene-only">
-                  <a href="#katawaredoki">Katawaredoki</a>
+                  <a href="#katawaredoki">{menu.katawaredoki}</a>
                 </li>
                 <li>
-                  <a href="#constellations">Constellations</a>
+                  <a href="#constellations">{menu.constellations}</a>
                 </li>
                 <li>
-                  <a href="#horizon">Contact</a>
+                  <a href="#horizon">{menu.contact}</a>
                 </li>
                 <li>
-                  <a href="https://github.com/Tavaressan/sakura-grove">Source</a>
+                  <a href="https://github.com/Tavaressan/sakura-grove">
+                    {menu.source}
+                  </a>
                 </li>
               </ul>
             </nav>
@@ -178,25 +172,22 @@ export default function Home() {
             direct navigation needs no scripting. */}
         <div id="arrival" className="journey">
           <div className="hero" data-journey-stage aria-hidden="true">
-            <SceneStage papers={PAPERS} constellations={STARS} />
+            <SceneStage papers={PAPERS} constellations={starsIn(locale)} />
           </div>
           <section className="hero-copy" aria-labelledby="hero-title">
             <h1 id="hero-title">Vitor Tavares</h1>
-            <p className="lede">
-              I build backend services, connected devices and applied{"\u00a0"}
-              AI. Software engineer in São Paulo.
-            </p>
+            <p className="lede">{hero.lede}</p>
             <div className="hero-actions">
               <a className="button" href="#wishes">
-                See the work
+                {hero.work}
               </a>
-              <a href={RESUME}>Résumé (PDF)</a>
+              <a href={withBasePath(resumePath(locale))}>{hero.resume}</a>
               <MotionToggle />
             </div>
           </section>
-          {CAPTIONS.map((c) => (
-            <p key={c.id} className="journey-caption" data-caption={c.id}>
-              {c.text}
+          {CAPTIONS.map((id) => (
+            <p key={id} className="journey-caption" data-caption={id}>
+              {captions[id]}
             </p>
           ))}
           <JourneyCaptions />
@@ -212,21 +203,16 @@ export default function Home() {
               tabIndex={-1}
               style={{ "--at": d.at } as React.CSSProperties}
             >
-              <h2 className="visually-hidden">
-                {DESTINATION_LABELS[d.id] ?? d.id}
-              </h2>
+              <h2 className="visually-hidden">{stops[d.id] ?? d.id}</h2>
             </div>
           ))}
         </div>
         {/* These lie over the end of the track (globals.css, companion.module.css). */}
-        <Wishes
-          title={`${countWord(PROJECTS.length)} projects`}
-          wishes={WISHES}
-        />
-        <Companion title={DESTINATION_LABELS.companion} projects={WISHES} />
+        <Wishes title={wishes.title(PROJECTS.length)} wishes={papers} />
+        <Companion locale={locale} title={stops.companion} projects={papers} />
         <Constellations
-          title={DESTINATION_LABELS.constellations}
-          constellations={TOOL_ENTRIES}
+          title={stops.constellations}
+          constellations={toolEntriesIn(locale)}
         />
         <section
           id="horizon"
@@ -238,11 +224,9 @@ export default function Home() {
             <div className="horizon-content">
               {/* The old anchor, so that the links to #about still land here. */}
               <span id="about" />
-              <h2 id="horizon-title">
-                If something here caught your eye, write to me.
-              </h2>
-              <ul className="contact-links" aria-label="Contact">
-                {CONTACT_LINKS.map((l) => (
+              <h2 id="horizon-title">{horizon.title}</h2>
+              <ul className="contact-links" aria-label={horizon.contact}>
+                {contactsIn(locale).map((l) => (
                   <li key={l.id}>
                     <a
                       className={BUTTONS.includes(l.id) ? "button" : undefined}
@@ -255,9 +239,9 @@ export default function Home() {
               </ul>
               <div className="horizon-foot">
                 <p className="horizon-credit">
-                  <BirdCredit /> <SoundCredit />{" "}
+                  <BirdCredit locale={locale} /> <SoundCredit locale={locale} />{" "}
                   <a href="https://github.com/Tavaressan/sakura-grove">
-                    Source
+                    {horizon.source}
                   </a>
                 </p>
                 <MotionToggle />

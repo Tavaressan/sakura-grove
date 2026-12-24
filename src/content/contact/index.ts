@@ -1,4 +1,5 @@
 import { withBasePath } from "../../basePath";
+import { TEXTS, type Locale } from "../../i18n/texts";
 
 // Contact facts, all supplied by the owner. A fact that was not supplied is not
 // here: nothing is stubbed. Plain data, no scene code, so the page, Columbina's
@@ -17,12 +18,17 @@ export interface ContactLink {
   readonly href: string;
 }
 
+/** The résumé in the language of a page. */
+export const resumePath = (locale: Locale) =>
+  locale === "pt" ? "/resume-portfolio-pt.pdf" : CONTACT.resumePath;
+
 /** The four links as ordinary addresses. The résumé needs the base path of GitHub Pages. */
-export function contactLinks(): ContactLink[] {
+export function contactLinks(locale: Locale = "en"): ContactLink[] {
+  const { email, resume } = TEXTS[locale].horizon;
   return [
     { id: "github", label: "GitHub", href: CONTACT.github },
     { id: "linkedin", label: "LinkedIn", href: CONTACT.linkedin },
-    { id: "email", label: "Email", href: `mailto:${CONTACT.email}` },
-    { id: "resume", label: "Résumé (PDF)", href: withBasePath(CONTACT.resumePath) },
+    { id: "email", label: email, href: `mailto:${CONTACT.email}` },
+    { id: "resume", label: resume, href: withBasePath(resumePath(locale)) },
   ];
 }

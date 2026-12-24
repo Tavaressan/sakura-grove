@@ -8,6 +8,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
+import { useTexts } from "@/i18n/LocaleProvider";
 import { WAYPOINTS } from "../camera/waypoints";
 import { Invitation } from "../runtime/Invitation";
 import { setRevealedPaper } from "../scene/revealedPaper";
@@ -20,12 +21,6 @@ export type Wish = {
   label: string;
   oneLiner: string;
   href: string;
-};
-
-const INVITATION = {
-  plain: "Pick a paper to see how it was built.",
-  touch: "Tap a paper to see how it was built.",
-  mouse: "Click a paper to see how it was built.",
 };
 
 const progressOf = (id: string) => WAYPOINTS.find((w) => w.id === id);
@@ -65,6 +60,7 @@ export function Wishes({
   title: string;
   wishes: readonly Wish[];
 }) {
+  const texts = useTexts().wishes;
   const section = useRef<HTMLElement>(null);
   const [revealed, setRevealed] = useState<string | null>(null);
   const opens = useRef(true);
@@ -122,7 +118,7 @@ export function Wishes({
       <div className="wishes-stage">
         <div className="wishes-intro">
           <h2 id="wishes-title">{title}</h2>
-          <Invitation text={INVITATION} />
+          <Invitation text={texts.invitation} />
         </div>
         <ul>
           {wishes.map(({ slug, name, label, oneLiner, href }) => (
@@ -159,10 +155,10 @@ export function Wishes({
                 <a
                   className="wish-open"
                   href={href}
-                  aria-label={`Read the case study: ${name}`}
+                  aria-label={texts.openNamed(name)}
                   onClick={() => remember(slug)}
                 >
-                  Read the case study
+                  {texts.open}
                 </a>
               </div>
             </li>

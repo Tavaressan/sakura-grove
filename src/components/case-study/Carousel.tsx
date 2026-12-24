@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { withBasePath } from "@/basePath";
+import { useTexts } from "@/i18n/LocaleProvider";
 import type { Figure } from "@/content/projects";
 import { carouselState, snapPositions, stepTarget, type CarouselState } from "./carousel";
 import { Icon } from "./Icon";
@@ -61,6 +62,8 @@ export function Carousel({ figures, label }: { figures: readonly Figure[]; label
     el.scrollTo({ left: positionsOf(el)[i] ?? 0, behavior: reduce ? "auto" : "smooth" });
   }, []);
 
+  const { caseStudy: texts } = useTexts();
+
   const step = (dir: 1 | -1) => {
     const el = track.current;
     if (el) go(stepTarget(positionsOf(el), el.scrollLeft, dir));
@@ -68,13 +71,13 @@ export function Carousel({ figures, label }: { figures: readonly Figure[]; label
 
   return (
     <section className="carousel" aria-roledescription="carousel" aria-label={label}>
-      <ul ref={track} className="carousel-track" tabIndex={0} aria-label="Images">
+      <ul ref={track} className="carousel-track" tabIndex={0} aria-label={texts.images}>
         {figures.map((f, i) => (
           <li
             key={f.src}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${figures.length}`}
+            aria-label={texts.slide(i + 1, figures.length)}
             style={
               { "--ratio": f.width / f.height, "--width": `${f.width}px` } as React.CSSProperties
             }
@@ -98,7 +101,7 @@ export function Carousel({ figures, label }: { figures: readonly Figure[]; label
         <div className="carousel-controls">
           <button
             type="button"
-            aria-label="Previous image"
+            aria-label={texts.previous}
             disabled={state.atStart}
             onClick={() => step(-1)}
           >
@@ -109,7 +112,7 @@ export function Carousel({ figures, label }: { figures: readonly Figure[]; label
               <button
                 key={f.src}
                 type="button"
-                aria-label={`Show image ${i + 1} of ${figures.length}`}
+                aria-label={texts.showImage(i + 1, figures.length)}
                 aria-current={state.index === i ? "true" : undefined}
                 onClick={() => go(i)}
               />
@@ -117,7 +120,7 @@ export function Carousel({ figures, label }: { figures: readonly Figure[]; label
           </div>
           <button
             type="button"
-            aria-label="Next image"
+            aria-label={texts.nextImage}
             disabled={state.atEnd}
             onClick={() => step(1)}
           >

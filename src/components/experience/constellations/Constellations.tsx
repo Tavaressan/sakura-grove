@@ -6,7 +6,9 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type RefObject,
 } from "react";
+import { useTexts } from "@/i18n/LocaleProvider";
 import { Invitation } from "../runtime/Invitation";
 import {
   pointedTool,
@@ -19,6 +21,7 @@ import {
 } from "../scroll/journeyProgress";
 import { CONSTELLATIONS_ID, toolStarId } from "./ids";
 import { starsHaveLeft } from "./leaving";
+import { nearestStar } from "./nearestStar";
 import { FIGURES, starOf } from "./skyMap";
 
 /** What the list shows of a tool: its record, with the links resolved. */
@@ -34,13 +37,9 @@ export type ToolEntry = {
 /** A constellation: a domain and its tools, in drawing order. */
 export type ConstellationEntry = {
   domain: string;
+  /** Its name in the language of the page. */
+  label: string;
   tools: readonly ToolEntry[];
-};
-
-const INVITATION = {
-  plain: "Each star is a tool I have used in my projects.",
-  touch: "Each circled star is a tool. Tap one to see where I used it.",
-  mouse: "Each circled star is a tool. Click one to see where I used it.",
 };
 
 const panelId = (slug: string) => `tool-${slug}`;
@@ -52,6 +51,10 @@ const overStars = () =>
   );
 
 const haveLeft = () => starsHaveLeft(readJourneyProgress());
+
+/** Whether the buttons lie over their stars now (scene/Stars.tsx sets the attribute). */
+const starsShow = (section: RefObject<HTMLElement | null>) =>
+  overStars() && section.current?.dataset.inView === "true" && !haveLeft();
 
 /** The star of a tool stops shining when the pointer or the focus leaves its button. */
 const unpoint = (slug: string) => {
@@ -72,6 +75,7 @@ export function Constellations({
   title: string;
   constellations: readonly ConstellationEntry[];
 }) {
+  const { stars } = useTexts();
   const section = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const left = useSyncExternalStore(
@@ -105,6 +109,33 @@ export function Constellations({
         ?.focus({ preventScroll: true });
   }, [selected]);
 
+  // A finger is wider than a star: a tap in the sky beside them picks the nearest. The
+  // listener is on the scene, which such a tap reaches, and not on the document: Safari
+  // on a phone only makes a click of a tap on an element that listens to it.
+  useEffect(() => {
+    const scene = document.querySelector<HTMLElement>(".scene-stage");
+    let byFinger = false;
+    const onPointerDown = (e: PointerEvent) => {
+      byFinger = e.pointerType === "touch";
+    };
+    const onTap = (e: MouseEvent) => {
+      if (!byFinger || !starsShow(section)) return;
+      const buttons = section.current!.querySelectorAll(".tool-star");
+      const places = Array.from(buttons, (button) => {
+        const { left, top, width, height } = button.getBoundingClientRect();
+        return { button, x: left + width / 2, y: top + height / 2 };
+      });
+      const star = nearestStar(places, e.clientX, e.clientY);
+      if (star) setSelected(star.button.id.slice(toolStarId("").length));
+    };
+    scene?.addEventListener("pointerdown", onPointerDown);
+    scene?.addEventListener("click", onTap);
+    return () => {
+      scene?.removeEventListener("pointerdown", onPointerDown);
+      scene?.removeEventListener("click", onTap);
+    };
+  }, []);
+
   // Back to the star: the focus may be in the panel that is about to be hidden.
   const close = () => {
     if (!selected) return;
@@ -127,12 +158,12 @@ export function Constellations({
       <div className="constellations-screen">
         <div className="constellations-intro">
           <h2 id="constellations-title">{title}</h2>
-          <Invitation text={INVITATION} />
+          <Invitation text={stars.invitation} />
         </div>
         <ul className="constellation-list">
-          {constellations.map(({ domain, tools }) => (
+          {constellations.map(({ domain, label, tools }) => (
             <li key={domain} className="constellation">
-              <h3 className="constellation-name">{domain}</h3>
+              <h3 className="constellation-name">{label}</h3>
               {/* The names written in the sky (scene/Stars.tsx): the headings and the
                   buttons already name them for assistive tech. */}
               <span
@@ -140,7 +171,7 @@ export function Constellations({
                 data-sky-name={`domain:${domain}`}
                 aria-hidden="true"
               >
-                {domain}
+                {label}
                 <small>{FIGURES[domain]?.constellation}</small>
               </span>
               <ul>
@@ -195,7 +226,7 @@ export function Constellations({
                       tabIndex={-1}
                     >
                       <p className="tool-domain" aria-hidden="true">
-                        {domain}
+                        {label}
                       </p>
                       <p className="tool-place">
                         <span aria-hidden="true">★</span> {starOf(domain, slug)}
@@ -203,11 +234,11 @@ export function Constellations({
                       <h4 id={`${panelId(slug)}-name`}>{name}</h4>
                       <p>{usage}</p>
                       <p>
-                        Used in{" "}
+                        {stars.usedIn}{" "}
                         {projects.map(({ name, href }, i) => (
                           <span key={href}>
                             {i > 0 &&
-                              (i === projects.length - 1 ? " and " : ", ")}
+                              (i === projects.length - 1 ? stars.and : ", ")}
                             <a href={href}>{name}</a>
                           </span>
                         ))}
@@ -218,7 +249,7 @@ export function Constellations({
                       {tools.length > 1 && (
                         <ul
                           className="tool-siblings"
-                          aria-label={`Also in ${domain}`}
+                          aria-label={stars.alsoIn(label)}
                         >
                           {tools.map((t) => (
                             <li key={t.slug}>
@@ -236,7 +267,7 @@ export function Constellations({
                       <button
                         type="button"
                         className="tool-close"
-                        aria-label="Close"
+                        aria-label={stars.close}
                         onClick={close}
                       >
                         <svg viewBox="0 0 16 16" aria-hidden="true">

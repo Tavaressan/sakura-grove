@@ -1,11 +1,13 @@
+import { TEXTS, type Locale } from "@/i18n/texts";
 import { MUSIC } from "./credits";
 
 /** The music's credit, beside the bird's at the horizon. */
-export function SoundCredit() {
+export function SoundCredit({ locale }: { locale: Locale }) {
+  const { horizon } = TEXTS[locale];
   return (
     <>
-      Music: <a href={MUSIC.link}>{MUSIC.title}</a>, played by {MUSIC.author},{" "}
-      {MUSIC.licence.toLowerCase()}.
+      {horizon.music} <a href={MUSIC.link}>{MUSIC.title}</a>, {horizon.musicBy}{" "}
+      {MUSIC.author}, {horizon.musicFor}, {horizon.musicLicence}.
     </>
   );
 }

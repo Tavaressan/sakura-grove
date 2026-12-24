@@ -13,7 +13,7 @@ const css = readFileSync(
   new URL("../app/globals.css", import.meta.url),
   "utf8",
 );
-const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+const page = readFileSync(new URL("../app/Home.tsx", import.meta.url), "utf8");
 const step = (hidden: boolean, y: number, lastY: number, atEnd = false) =>
   nextHeaderHidden({ hidden, y, lastY, atEnd });
 

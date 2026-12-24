@@ -60,6 +60,8 @@ export type SkyName = {
 
 export type NamedDomain = {
   domain: string;
+  /** Its name in the language of the page, if it is not `domain`. */
+  label?: string;
   tools: readonly {
     slug: string;
     role: "main" | "supporting";
@@ -148,8 +150,11 @@ const PLACES: readonly { dx: number; dy: number; away: number }[] = (() => {
 /** Quanto custa um traço passar por baixo de um nome, em px de distância do centro. */
 const OWN_LINE = 14;
 const OTHER_LINE = 45;
-/** E ficar mais perto da estrela de outra figura que das suas: de quem é o nome, então? */
-const NEARER_OTHER = 130;
+/**
+ * Um nome mais perto da estrela de outra figura que das suas diria a constelação errada: ali
+ * ele não entra, a não ser por esta folga, px. Sem outro lugar, só o painel o diz.
+ */
+const NEARER_OTHER = 3;
 /** Dois nomes lado a lado se leem como um: a folga entre eles, px, onde ela cabe. */
 const BETWEEN = 16;
 /** Um nome sem lugar custa mais que qualquer lugar ruim. */
@@ -187,7 +192,7 @@ export function skyNames(
   const font = tools ? NAME_FONT.domain : NAME_FONT.phoneDomain;
   const small = tools ? NAME_FONT.constellation : NAME_FONT.phoneConstellation;
   /** A figura de cada domínio, o centro dela e o tamanho do nome. */
-  const wanted = domains.flatMap(({ domain, tools: own }) => {
+  const wanted = domains.flatMap(({ domain, label = domain, tools: own }) => {
     const figure = figures.find((f) => f.domain === domain);
     if (!figure) return [];
     const drawn = own.flatMap((t) => at.get(t.slug) ?? []);
@@ -203,8 +208,8 @@ export function skyNames(
         ? drawn.map((s) => ({ x: s.sx, y: s.sy }))
         : seen;
     const name = tools
-      ? { letters: domain.length, lines: 1 }
-      : wrapped(domain, font);
+      ? { letters: label.length, lines: 1 }
+      : wrapped(label, font);
     return {
       figure,
       others: figures.filter((f) => f !== figure).flatMap((f) => f.spots),
@@ -236,8 +241,8 @@ export function skyNames(
         [...labels].some(([d, l]) => d !== figure.domain && overlaps(l, wide))
       )
         continue;
+      if (nearest(b, figure.spots) > nearest(b, others) + NEARER_OTHER) continue;
       let cost = away;
-      if (nearest(b, others) < nearest(b, figure.spots)) cost += NEARER_OTHER;
       for (const f of figures)
         for (const { px } of f.lines)
           if (runsUnder(px, b)) cost += f === figure ? OWN_LINE : OTHER_LINE;

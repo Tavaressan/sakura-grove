@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { useTexts } from "@/i18n/LocaleProvider";
 import {
   motionPaused,
   setMotionPaused,
@@ -18,6 +19,8 @@ export function MotionToggle() {
     playingOnServer,
   );
 
+  const { motion } = useTexts();
+
   // For the CSS animations (the flower of the loading screen).
   useEffect(() => {
     document.documentElement.dataset.motion = paused ? "paused" : "playing";
@@ -29,7 +32,7 @@ export function MotionToggle() {
       className="motion-toggle"
       onClick={() => setMotionPaused(!paused)}
     >
-      {paused ? "Play motion" : "Pause motion"}
+      {paused ? motion.play : motion.pause}
     </button>
   );
 }

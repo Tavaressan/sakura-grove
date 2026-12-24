@@ -97,7 +97,7 @@ test("the end of the journey: the dusk, the stars, the sky that turns and the da
 
 test("#katawaredoki is in the navigation", () => {
   const page = readFileSync(
-    new URL("../../../app/page.tsx", import.meta.url),
+    new URL("../../../app/Home.tsx", import.meta.url),
     "utf8",
   );
   assert.match(page, /href="#katawaredoki"/);
@@ -111,7 +111,7 @@ test("the horizon ends the journey", () => {
 test("#horizon is a destination, and the menu reaches it", () => {
   assert.ok(DESTINATIONS.some((d) => d.id === "horizon"));
   const page = readFileSync(
-    new URL("../../../app/page.tsx", import.meta.url),
+    new URL("../../../app/Home.tsx", import.meta.url),
     "utf8",
   );
   assert.match(page, /href="#horizon"/);
@@ -119,7 +119,7 @@ test("#horizon is a destination, and the menu reaches it", () => {
 
 test("#about is an alias inside the #horizon section", () => {
   const page = readFileSync(
-    new URL("../../../app/page.tsx", import.meta.url),
+    new URL("../../../app/Home.tsx", import.meta.url),
     "utf8",
   );
   const section = page.match(/<section[^>]*id="horizon"[\s\S]*?<\/section>/);

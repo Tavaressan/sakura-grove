@@ -3,12 +3,13 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { CORPUS } from "../../src/content/companion";
+import { CORPUS as CORPUS_PT } from "../../src/content/companion/pt";
 
 const print = (line: string) => process.stdout.write(`${line}\n`);
 
 const root = resolve(import.meta.dirname, "../..");
 let missing = 0;
-for (const entry of CORPUS) {
+for (const entry of [...CORPUS, ...CORPUS_PT]) {
   for (const s of entry.sources) {
     if (s.repoPath && !existsSync(resolve(root, s.repoPath))) {
       console.error(`${entry.id}: source file not found: ${s.repoPath}`);

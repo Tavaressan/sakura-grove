@@ -27,10 +27,15 @@
 .editorial-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 2rem;
+  gap: 0.25rem 1rem;
   align-items: baseline;
   justify-content: space-between;
   padding-block: 1rem;
+}
+
+/* At the right, beside the way back. */
+.editorial-bar .language-link {
+  margin-left: auto;
 }
 
 footer.editorial-bar {

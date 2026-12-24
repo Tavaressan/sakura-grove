@@ -21,7 +21,7 @@ The companion is a search over written passages. It is not a language model and 
 
 ## 2. Sources allowed in the corpus
 
-Only what is published on `main`: `src/content/projects/`, `docs/`, `src/app/page.tsx`, the README and the public résumé (`public/resume-portfolio-en.pdf`: employer, job title and dates; education, with institution and dates; spoken languages; certifications; the city; owner's decision of 2026-12-23, #178). An answer taken from the résumé cites it as its source. Planning documents are not a source of professional facts. Personal facts are never deduced from file names, package names or history. New facts need the owner's approval and a source; then they become an entry with a `reviewedOn` date.
+Only what is published on `main`: `src/content/projects/`, `docs/`, `src/app/Home.tsx`, the README and the public résumé (`public/resume-portfolio-en.pdf`, and its translation `resume-portfolio-pt.pdf`: employer, job title and dates; education, with institution and dates; spoken languages; certifications; the city; owner's decision of 2026-12-23, #178). An answer taken from the résumé cites it as its source. Planning documents are not a source of professional facts. Personal facts are never deduced from file names, package names or history. New facts need the owner's approval and a source; then they become an entry with a `reviewedOn` date.
 
 ## 3. Result shape
 

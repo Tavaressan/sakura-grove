@@ -20,7 +20,8 @@ test("education comes from the résumé: institution, degree and dates", () => {
   assert.match(a, /FATEC Itaquera/);
   assert.match(a, /Associate Degree in Multiplatform Software Development/);
   assert.match(a, /February 2024/);
-  assert.match(a, /December 2026, expected/);
+  assert.match(a, /to December 2026\./);
+  assert.doesNotMatch(a, /studies for/);
 });
 
 test("certifications come from the résumé, with what is still in progress", () => {

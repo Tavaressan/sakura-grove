@@ -1,7 +1,7 @@
 import { withBasePath } from "../../basePath";
 import { CONTACT, contactLinks } from "../contact";
 import type { Project } from "../projects/schema";
-import { REVIEWED_ON, toSource } from "./projects";
+import { REVIEWED_ON, toSource, type Wording } from "./projects";
 import type { Entry, Source } from "./schema";
 
 // Hand-written entries. Allowed sources: what is published on main (the home
@@ -16,7 +16,7 @@ const repoFile = (path: string, label: string): Source => ({
   repoPath: path,
 });
 
-const HOME = repoFile("src/app/page.tsx", "Home page source");
+const HOME = repoFile("src/app/Home.tsx", "Home page source");
 const README = repoFile("README.md", "Sakura Grove README");
 const CONTENT_RULES = repoFile("docs/design/PROJECT_CONTENT.md", "Project content and editorial rule");
 const POLICY = repoFile("docs/design/COMPANION_ANSWER_POLICY.md", "Companion answer policy");
@@ -37,11 +37,14 @@ const reviewed = { reviewedOn: "2026-12-23" } as const;
 const nothing = (what: string) =>
   `That is not documented in the sources I am allowed to use, so I cannot say ${what}. I would rather tell you that than guess. `;
 
-export function curatedEntries(projects: readonly Project[]): Entry[] {
+export function curatedEntries(
+  projects: readonly Project[],
+  wording?: Wording,
+): Entry[] {
   const all = projects.map((p) => p.slug);
   const evidenceOf = (slug: string, ...ids: string[]): Source[] => {
     const p = projects.find((x) => x.slug === slug);
-    return (p?.evidence ?? []).filter((e) => ids.includes(e.id)).map(toSource);
+    return (p?.evidence ?? []).filter((e) => ids.includes(e.id)).map((e) => toSource(e, wording));
   };
 
   const stackLines = projects
@@ -58,7 +61,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
     p.stack.status === "known"
       ? p.evidence
           .filter((e) => p.stack.status === "known" && p.stack.items.some((s) => s.evidence.includes(e.id)))
-          .map(toSource)
+          .map((e) => toSource(e, wording))
       : [],
   );
 
@@ -143,13 +146,13 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       state: "known",
       basis: "fact",
       answer:
-        "According to his résumé, Vitor studies for an Associate Degree in Multiplatform Software Development at FATEC Itaquera, from February 2024 to December 2026, expected.\n\n" +
+        "According to his résumé, Vitor has an Associate Degree in Multiplatform Software Development from FATEC Itaquera, where he studied from February 2024 to December 2026.\n\n" +
         "Two of the projects here come from that course: Caféy, his individual capstone project in the sixth semester, and UP Barber, the integrative project of the fifth.",
       sources: [RESUME, ...evidenceOf("cafey", "readme"), ...evidenceOf("up-barber", "back-readme")],
       projects: ["cafey", "up-barber"],
     },
     {
-      ...reviewed,
+      reviewedOn: "2026-12-24",
       id: "education-details",
       topic: "education",
       questions: ["Which university did Vitor attend?", "Which university did he attend?", "When did he graduate?", "Does he have any certifications?"],
@@ -157,7 +160,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       state: "known",
       basis: "fact",
       answer:
-        "According to his résumé, Vitor studies for an Associate Degree in Multiplatform Software Development at FATEC Itaquera, from February 2024 to December 2026, expected.\n\n" +
+        "According to his résumé, Vitor has an Associate Degree in Multiplatform Software Development from FATEC Itaquera, where he studied from February 2024 to December 2026.\n\n" +
         "Certifications listed there: Cisco Networking Basics; AWS Academy ML Foundations; Java bootcamps by Santander (80 h) and GFT (70 h); AWS re/Start (300 h, in progress); AWS Certified Cloud Practitioner (expected March 2027).",
       sources: [RESUME],
     },

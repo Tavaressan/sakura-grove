@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { TEXTS } from "../../../i18n/texts";
 import { setLoading } from "../runtime/loading";
 import {
   setPointedTool,
@@ -21,18 +22,12 @@ const LIT = '\nhtml[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {';
 const lit = css.split(LIT)[1].split("\n}\n")[0];
 
 test("over the stars, the text says what to do by the pointer; without them, nothing to tap", () => {
-  assert.match(
-    list,
-    /touch: "Each circled star is a tool\. Tap one to see where I used it\."/,
-  );
-  assert.match(
-    list,
-    /mouse: "Each circled star is a tool\. Click one to see where I used it\."/,
-  );
-  assert.match(
-    list,
-    /plain: "Each star is a tool I have used in my projects\."/,
-  );
+  assert.match(list, /<Invitation text=\{stars\.invitation\} \/>/);
+  assert.deepEqual(TEXTS.en.stars.invitation, {
+    plain: "Each star is a tool I have used in my projects.",
+    touch: "Each circled star is a tool. Tap one to see where I used it.",
+    mouse: "Each circled star is a tool. Click one to see where I used it.",
+  });
   assert.match(lit, /\.constellations \.without-scene \{\s*display: none;/);
   assert.match(lit, /\.constellations \.over-scene \{\s*display: inline;/);
 });

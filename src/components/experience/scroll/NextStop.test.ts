@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
+import { TEXTS } from "../../../i18n/texts";
 import { createElement, type FunctionComponent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
@@ -62,6 +63,7 @@ const modules: Record<string, unknown> = {
   "../camera/arrival": arrival,
   "../camera/waypoints": waypoints,
   "./journeyProgress": journeyProgress,
+  "@/i18n/LocaleProvider": { useTexts: () => TEXTS.en },
 };
 const load = createRequire(import.meta.url);
 const { outputText } = ts.transpileModule(
