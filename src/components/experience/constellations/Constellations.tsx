@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type RefObject,
 } from "react";
 import { Invitation } from "../runtime/Invitation";
 import {
@@ -19,6 +20,7 @@ import {
 } from "../scroll/journeyProgress";
 import { CONSTELLATIONS_ID, toolStarId } from "./ids";
 import { starsHaveLeft } from "./leaving";
+import { nearestStar } from "./nearestStar";
 
 /** What the list shows of a tool: its record, with the links resolved. */
 export type ToolEntry = {
@@ -51,6 +53,10 @@ const overStars = () =>
   );
 
 const haveLeft = () => starsHaveLeft(readJourneyProgress());
+
+/** Whether the buttons lie over their stars now (scene/Stars.tsx sets the attribute). */
+const starsShow = (section: RefObject<HTMLElement | null>) =>
+  overStars() && section.current?.dataset.inView === "true" && !haveLeft();
 
 /** The star of a tool stops shining when the pointer or the focus leaves its button. */
 const unpoint = (slug: string) => {
@@ -103,6 +109,33 @@ export function Constellations({
         .getElementById(panelId(selected))
         ?.focus({ preventScroll: true });
   }, [selected]);
+
+  // A finger is wider than a star: a tap in the sky beside them picks the nearest. The
+  // listener is on the scene, which such a tap reaches, and not on the document: Safari
+  // on a phone only makes a click of a tap on an element that listens to it.
+  useEffect(() => {
+    const scene = document.querySelector<HTMLElement>(".scene-stage");
+    let byFinger = false;
+    const onPointerDown = (e: PointerEvent) => {
+      byFinger = e.pointerType === "touch";
+    };
+    const onTap = (e: MouseEvent) => {
+      if (!byFinger || !starsShow(section)) return;
+      const buttons = section.current!.querySelectorAll(".tool-star");
+      const stars = Array.from(buttons, (button) => {
+        const { left, top, width, height } = button.getBoundingClientRect();
+        return { button, x: left + width / 2, y: top + height / 2 };
+      });
+      const star = nearestStar(stars, e.clientX, e.clientY);
+      if (star) setSelected(star.button.id.slice(toolStarId("").length));
+    };
+    scene?.addEventListener("pointerdown", onPointerDown);
+    scene?.addEventListener("click", onTap);
+    return () => {
+      scene?.removeEventListener("pointerdown", onPointerDown);
+      scene?.removeEventListener("click", onTap);
+    };
+  }, []);
 
   // Back to the star: the focus may be in the panel that is about to be hidden.
   const close = () => {
