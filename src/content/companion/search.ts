@@ -25,7 +25,6 @@ const STOPWORDS = new Set(
 /** Lowercase, strip accents and punctuation. */
 const words = (text: string): string[] =>
   text
-    .slice(0, MAX_QUERY_LENGTH)
     .normalize("NFD")
     .replace(/\p{M}+/gu, "")
     .toLowerCase()
@@ -125,7 +124,9 @@ export function search(
   minConfidence: number = MIN_CONFIDENCE,
 ): SearchResult {
   const ix = indexOf(entries);
-  const q = tokenize(query);
+  // Só a pergunta é limitada: os termos do corpus entram inteiros no índice.
+  const question = query.slice(0, MAX_QUERY_LENGTH);
+  const q = tokenize(question);
   const noMatch: SearchResult = {
     kind: "unknown",
     reason: "no-match",
@@ -135,9 +136,9 @@ export function search(
     suggestions: starterQuestions(entries),
   };
   // A written question always finds its entry, even one made of filler words only.
-  const asked = words(query).join(" ");
+  const asked = words(question).join(" ");
   const isWritten = (e: Entry) =>
-    e.questions.some((question) => words(question).join(" ") === asked);
+    e.questions.some((written) => words(written).join(" ") === asked);
   if (q.length === 0 && !entries.some(isWritten)) return noMatch;
 
   const ranked = entries
