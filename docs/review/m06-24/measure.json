@@ -1,0 +1,1042 @@
+{
+ "today": {
+  "desktop": {
+   "position": [
+    4.013,
+    1.47,
+    3.118
+   ],
+   "target": [
+    2.024,
+    1.42,
+    -1.077
+   ],
+   "fov": 40,
+   "toHim": 4.42,
+   "screen": {
+    "hat": [
+     495,
+     319
+    ],
+    "eye": [
+     517,
+     377
+    ],
+    "chin": [
+     515,
+     422
+    ],
+    "tip": [
+     567,
+     403
+    ],
+    "tipReach": [
+     577,
+     392
+    ],
+    "flower": [
+     578,
+     390
+    ],
+    "elbow": [
+     524,
+     518
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    320,
+    739,
+    785,
+    81
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 2.95,
+    "sakura do herói (madeira e galho baixo)": 2.99,
+    "sakura do bosque em (15.5, -2.2)": 11.16,
+    "sakura do bosque em (-4.6, -7.4)": 12,
+    "sakura do bosque em (9.6, 5.2)": 3.48,
+    "sakura do bosque em (-8.4, 3.6)": 11.07,
+    "sakura do bosque em (-9.8, -5.2)": 14.74,
+    "sakura do bosque em (7.6, -4.4)": 6.78,
+    "árvore de folhas em (25.0, 4.5)": 16.9,
+    "árvore de folhas em (19.2, -11.6)": 17.72,
+    "árvore de folhas em (20.5, -5.5)": 16.31,
+    "árvore de folhas em (-7.4, -7.0)": 11.46
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 2.95,
+     "at": 0.27,
+     "him": 4.39
+    },
+    "profile->wishes": {
+     "leaves": 0.07,
+     "at": 0.3526,
+     "him": 2.73
+    }
+   }
+  },
+  "phone": {
+   "position": [
+    3.761,
+    1.47,
+    3.837
+   ],
+   "target": [
+    1.99,
+    1.42,
+    -1.04
+   ],
+   "fov": 61.9,
+   "toHim": 4.9,
+   "screen": {
+    "hat": [
+     91,
+     355
+    ],
+    "eye": [
+     103,
+     385
+    ],
+    "chin": [
+     101,
+     408
+    ],
+    "tip": [
+     126,
+     398
+    ],
+    "tipReach": [
+     131,
+     392
+    ],
+    "flower": [
+     132,
+     391
+    ],
+    "elbow": [
+     102,
+     457
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    16,
+    678,
+    358,
+    90
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 3.7,
+    "sakura do herói (madeira e galho baixo)": 3.74,
+    "sakura do bosque em (15.5, -2.2)": 11.67,
+    "sakura do bosque em (-4.6, -7.4)": 12.45,
+    "sakura do bosque em (9.6, 5.2)": 3.65,
+    "sakura do bosque em (-8.4, 3.6)": 10.75,
+    "sakura do bosque em (-9.8, -5.2)": 14.9,
+    "sakura do bosque em (7.6, -4.4)": 7.53,
+    "árvore de folhas em (25.0, 4.5)": 17.1,
+    "árvore de folhas em (19.2, -11.6)": 18.39,
+    "árvore de folhas em (20.5, -5.5)": 16.82,
+    "árvore de folhas em (-7.4, -7.0)": 11.85
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 3.65,
+     "at": 0.27,
+     "him": 4.87
+    },
+    "profile->wishes": {
+     "leaves": 0.07,
+     "at": 0.3526,
+     "him": 2.73
+    }
+   }
+  },
+  "small": {
+   "position": [
+    3.761,
+    1.47,
+    3.837
+   ],
+   "target": [
+    1.99,
+    1.42,
+    -1.04
+   ],
+   "fov": 52.5,
+   "toHim": 4.9,
+   "screen": {
+    "hat": [
+     84,
+     258
+    ],
+    "eye": [
+     95,
+     286
+    ],
+    "chin": [
+     93,
+     307
+    ],
+    "tip": [
+     117,
+     298
+    ],
+    "tipReach": [
+     121,
+     293
+    ],
+    "flower": [
+     121,
+     292
+    ],
+    "elbow": [
+     94,
+     352
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    16,
+    493,
+    328,
+    90
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 3.7,
+    "sakura do herói (madeira e galho baixo)": 3.74,
+    "sakura do bosque em (15.5, -2.2)": 11.67,
+    "sakura do bosque em (-4.6, -7.4)": 12.45,
+    "sakura do bosque em (9.6, 5.2)": 3.65,
+    "sakura do bosque em (-8.4, 3.6)": 10.75,
+    "sakura do bosque em (-9.8, -5.2)": 14.9,
+    "sakura do bosque em (7.6, -4.4)": 7.53,
+    "árvore de folhas em (25.0, 4.5)": 17.1,
+    "árvore de folhas em (19.2, -11.6)": 18.39,
+    "árvore de folhas em (20.5, -5.5)": 16.82,
+    "árvore de folhas em (-7.4, -7.0)": 11.85
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 3.65,
+     "at": 0.27,
+     "him": 4.87
+    },
+    "profile->wishes": {
+     "leaves": 0.07,
+     "at": 0.3526,
+     "him": 2.73
+    }
+   }
+  }
+ },
+ "c1": {
+  "desktop": {
+   "position": [
+    2.799,
+    1.64,
+    0.446
+   ],
+   "target": [
+    1.822,
+    1.54,
+    -0.856
+   ],
+   "fov": 40,
+   "toHim": 1.61,
+   "screen": {
+    "hat": [
+     277,
+     177
+    ],
+    "eye": [
+     348,
+     342
+    ],
+    "chin": [
+     342,
+     470
+    ],
+    "tip": [
+     504,
+     411
+    ],
+    "tipReach": [
+     533,
+     380
+    ],
+    "flower": [
+     537,
+     374
+    ],
+    "elbow": [
+     421,
+     702
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    320,
+    739,
+    785,
+    81
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 1.08,
+    "sakura do herói (madeira e galho baixo)": 1.15,
+    "sakura do bosque em (15.5, -2.2)": 11.46,
+    "sakura do bosque em (-4.6, -7.4)": 9.14,
+    "sakura do bosque em (9.6, 5.2)": 5.73,
+    "sakura do bosque em (-8.4, 3.6)": 10.16,
+    "sakura do bosque em (-9.8, -5.2)": 12.39,
+    "sakura do bosque em (7.6, -4.4)": 5.29,
+    "árvore de folhas em (25.0, 4.5)": 18.43,
+    "árvore de folhas em (19.2, -11.6)": 16.82,
+    "árvore de folhas em (20.5, -5.5)": 16.19,
+    "árvore de folhas em (-7.4, -7.0)": 8.7
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 1.08,
+     "at": 0.27,
+     "him": 1.62
+    },
+    "profile->wishes": {
+     "leaves": 0.07,
+     "at": 0.3523,
+     "him": 1.62
+    }
+   }
+  },
+  "phone": {
+   "position": [
+    2.587,
+    1.62,
+    0.456
+   ],
+   "target": [
+    1.551,
+    1.49,
+    -0.561
+   ],
+   "fov": 67,
+   "toHim": 1.45,
+   "screen": {
+    "hat": [
+     128,
+     247
+    ],
+    "eye": [
+     164,
+     338
+    ],
+    "chin": [
+     160,
+     409
+    ],
+    "tip": [
+     246,
+     377
+    ],
+    "tipReach": [
+     262,
+     360
+    ],
+    "flower": [
+     264,
+     356
+    ],
+    "elbow": [
+     192,
+     536
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    16,
+    678,
+    358,
+    90
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 1,
+    "sakura do herói (madeira e galho baixo)": 1.07,
+    "sakura do bosque em (15.5, -2.2)": 11.67,
+    "sakura do bosque em (-4.6, -7.4)": 9.02,
+    "sakura do bosque em (9.6, 5.2)": 5.9,
+    "sakura do bosque em (-8.4, 3.6)": 9.95,
+    "sakura do bosque em (-9.8, -5.2)": 12.2,
+    "sakura do bosque em (7.6, -4.4)": 5.46,
+    "árvore de folhas em (25.0, 4.5)": 18.63,
+    "árvore de folhas em (19.2, -11.6)": 16.99,
+    "árvore de folhas em (20.5, -5.5)": 16.39,
+    "árvore de folhas em (-7.4, -7.0)": 8.57
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 1,
+     "at": 0.27,
+     "him": 1.45
+    },
+    "profile->wishes": {
+     "leaves": 0.06,
+     "at": 0.3523,
+     "him": 1.45
+    }
+   }
+  },
+  "small": {
+   "position": [
+    2.587,
+    1.62,
+    0.456
+   ],
+   "target": [
+    1.551,
+    1.49,
+    -0.561
+   ],
+   "fov": 57.1,
+   "toHim": 1.45,
+   "screen": {
+    "hat": [
+     118,
+     159
+    ],
+    "eye": [
+     151,
+     243
+    ],
+    "chin": [
+     148,
+     308
+    ],
+    "tip": [
+     227,
+     278
+    ],
+    "tipReach": [
+     242,
+     262
+    ],
+    "flower": [
+     244,
+     259
+    ],
+    "elbow": [
+     178,
+     425
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    16,
+    493,
+    328,
+    90
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 1,
+    "sakura do herói (madeira e galho baixo)": 1.07,
+    "sakura do bosque em (15.5, -2.2)": 11.67,
+    "sakura do bosque em (-4.6, -7.4)": 9.02,
+    "sakura do bosque em (9.6, 5.2)": 5.9,
+    "sakura do bosque em (-8.4, 3.6)": 9.95,
+    "sakura do bosque em (-9.8, -5.2)": 12.2,
+    "sakura do bosque em (7.6, -4.4)": 5.46,
+    "árvore de folhas em (25.0, 4.5)": 18.63,
+    "árvore de folhas em (19.2, -11.6)": 16.99,
+    "árvore de folhas em (20.5, -5.5)": 16.39,
+    "árvore de folhas em (-7.4, -7.0)": 8.57
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 1,
+     "at": 0.27,
+     "him": 1.45
+    },
+    "profile->wishes": {
+     "leaves": 0.06,
+     "at": 0.3523,
+     "him": 1.45
+    }
+   }
+  }
+ },
+ "c2": {
+  "desktop": {
+   "position": [
+    2.501,
+    1.66,
+    0.106
+   ],
+   "target": [
+    1.707,
+    1.58,
+    -0.73
+   ],
+   "fov": 40,
+   "toHim": 1.17,
+   "screen": {
+    "hat": [
+     297,
+     118
+    ],
+    "eye": [
+     392,
+     342
+    ],
+    "chin": [
+     384,
+     517
+    ],
+    "tip": [
+     603,
+     436
+    ],
+    "tipReach": [
+     642,
+     393
+    ],
+    "flower": [
+     648,
+     385
+    ],
+    "elbow": [
+     500,
+     808
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "sob a legenda"
+   },
+   "caption": [
+    320,
+    739,
+    785,
+    81
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 0.67,
+    "sakura do herói (madeira e galho baixo)": 0.74,
+    "sakura do bosque em (15.5, -2.2)": 11.65,
+    "sakura do bosque em (-4.6, -7.4)": 8.69,
+    "sakura do bosque em (9.6, 5.2)": 6.17,
+    "sakura do bosque em (-8.4, 3.6)": 9.95,
+    "sakura do bosque em (-9.8, -5.2)": 11.98,
+    "sakura do bosque em (7.6, -4.4)": 5.3,
+    "árvore de folhas em (25.0, 4.5)": 18.78,
+    "árvore de folhas em (19.2, -11.6)": 16.84,
+    "árvore de folhas em (20.5, -5.5)": 16.33,
+    "árvore de folhas em (-7.4, -7.0)": 8.26
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 0.67,
+     "at": 0.27,
+     "him": 1.19
+    },
+    "profile->wishes": {
+     "leaves": 0.06,
+     "at": 0.3523,
+     "him": 1.19
+    }
+   }
+  },
+  "phone": {
+   "position": [
+    2.326,
+    1.64,
+    0.149
+   ],
+   "target": [
+    1.551,
+    1.52,
+    -0.561
+   ],
+   "fov": 70.2,
+   "toHim": 1.05,
+   "screen": {
+    "hat": [
+     106,
+     211
+    ],
+    "eye": [
+     155,
+     330
+    ],
+    "chin": [
+     150,
+     422
+    ],
+    "tip": [
+     262,
+     380
+    ],
+    "tipReach": [
+     283,
+     358
+    ],
+    "flower": [
+     285,
+     353
+    ],
+    "elbow": [
+     195,
+     573
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    16,
+    678,
+    358,
+    90
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 0.67,
+    "sakura do herói (madeira e galho baixo)": 0.73,
+    "sakura do bosque em (15.5, -2.2)": 11.83,
+    "sakura do bosque em (-4.6, -7.4)": 8.61,
+    "sakura do bosque em (9.6, 5.2)": 6.29,
+    "sakura do bosque em (-8.4, 3.6)": 9.77,
+    "sakura do bosque em (-9.8, -5.2)": 11.83,
+    "sakura do bosque em (7.6, -4.4)": 5.47,
+    "árvore de folhas em (25.0, 4.5)": 18.94,
+    "árvore de folhas em (19.2, -11.6)": 17.01,
+    "árvore de folhas em (20.5, -5.5)": 16.51,
+    "árvore de folhas em (-7.4, -7.0)": 8.17
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 0.67,
+     "at": 0.27,
+     "him": 1.06
+    },
+    "profile->wishes": {
+     "leaves": 0.06,
+     "at": 0.3523,
+     "him": 1.06
+    }
+   }
+  },
+  "small": {
+   "position": [
+    2.326,
+    1.64,
+    0.149
+   ],
+   "target": [
+    1.551,
+    1.52,
+    -0.561
+   ],
+   "fov": 60,
+   "toHim": 1.05,
+   "screen": {
+    "hat": [
+     98,
+     125
+    ],
+    "eye": [
+     143,
+     235
+    ],
+    "chin": [
+     138,
+     320
+    ],
+    "tip": [
+     242,
+     281
+    ],
+    "tipReach": [
+     261,
+     261
+    ],
+    "flower": [
+     263,
+     257
+    ],
+    "elbow": [
+     180,
+     459
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    16,
+    493,
+    328,
+    90
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 0.67,
+    "sakura do herói (madeira e galho baixo)": 0.73,
+    "sakura do bosque em (15.5, -2.2)": 11.83,
+    "sakura do bosque em (-4.6, -7.4)": 8.61,
+    "sakura do bosque em (9.6, 5.2)": 6.29,
+    "sakura do bosque em (-8.4, 3.6)": 9.77,
+    "sakura do bosque em (-9.8, -5.2)": 11.83,
+    "sakura do bosque em (7.6, -4.4)": 5.47,
+    "árvore de folhas em (25.0, 4.5)": 18.94,
+    "árvore de folhas em (19.2, -11.6)": 17.01,
+    "árvore de folhas em (20.5, -5.5)": 16.51,
+    "árvore de folhas em (-7.4, -7.0)": 8.17
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 0.67,
+     "at": 0.27,
+     "him": 1.06
+    },
+    "profile->wishes": {
+     "leaves": 0.06,
+     "at": 0.3523,
+     "him": 1.06
+    }
+   }
+  }
+ },
+ "c3": {
+  "desktop": {
+   "position": [
+    3.158,
+    1.57,
+    1.386
+   ],
+   "target": [
+    1.957,
+    1.37,
+    -1.003
+   ],
+   "fov": 40,
+   "toHim": 2.52,
+   "screen": {
+    "hat": [
+     356,
+     196
+    ],
+    "eye": [
+     400,
+     301
+    ],
+    "chin": [
+     397,
+     383
+    ],
+    "tip": [
+     495,
+     347
+    ],
+    "tipReach": [
+     512,
+     327
+    ],
+    "flower": [
+     514,
+     323
+    ],
+    "elbow": [
+     427,
+     543
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    320,
+    739,
+    785,
+    81
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 1.64,
+    "sakura do herói (madeira e galho baixo)": 1.71,
+    "sakura do bosque em (15.5, -2.2)": 11.43,
+    "sakura do bosque em (-4.6, -7.4)": 10.1,
+    "sakura do bosque em (9.6, 5.2)": 4.92,
+    "sakura do bosque em (-8.4, 3.6)": 10.36,
+    "sakura do bosque em (-9.8, -5.2)": 13.14,
+    "sakura do bosque em (7.6, -4.4)": 5.74,
+    "árvore de folhas em (25.0, 4.5)": 17.92,
+    "árvore de folhas em (19.2, -11.6)": 17.15,
+    "árvore de folhas em (20.5, -5.5)": 16.27,
+    "árvore de folhas em (-7.4, -7.0)": 9.62
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 1.64,
+     "at": 0.27,
+     "him": 2.51
+    },
+    "profile->wishes": {
+     "leaves": 0.07,
+     "at": 0.3526,
+     "him": 2.51
+    }
+   }
+  },
+  "phone": {
+   "position": [
+    3.011,
+    1.52,
+    1.251
+   ],
+   "target": [
+    1.653,
+    1.27,
+    -0.671
+   ],
+   "fov": 63.6,
+   "toHim": 2.32,
+   "screen": {
+    "hat": [
+     106,
+     240
+    ],
+    "eye": [
+     131,
+     302
+    ],
+    "chin": [
+     128,
+     350
+    ],
+    "tip": [
+     185,
+     329
+    ],
+    "tipReach": [
+     195,
+     317
+    ],
+    "flower": [
+     196,
+     315
+    ],
+    "elbow": [
+     144,
+     444
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    16,
+    678,
+    358,
+    90
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 1.62,
+    "sakura do herói (madeira e galho baixo)": 1.69,
+    "sakura do bosque em (15.5, -2.2)": 11.53,
+    "sakura do bosque em (-4.6, -7.4)": 9.91,
+    "sakura do bosque em (9.6, 5.2)": 5.11,
+    "sakura do bosque em (-8.4, 3.6)": 10.23,
+    "sakura do bosque em (-9.8, -5.2)": 12.95,
+    "sakura do bosque em (7.6, -4.4)": 5.74,
+    "árvore de folhas em (25.0, 4.5)": 18.09,
+    "árvore de folhas em (19.2, -11.6)": 17.18,
+    "árvore de folhas em (20.5, -5.5)": 16.36,
+    "árvore de folhas em (-7.4, -7.0)": 9.44
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 1.62,
+     "at": 0.27,
+     "him": 2.31
+    },
+    "profile->wishes": {
+     "leaves": 0.07,
+     "at": 0.3526,
+     "him": 2.31
+    }
+   }
+  },
+  "small": {
+   "position": [
+    3.011,
+    1.52,
+    1.251
+   ],
+   "target": [
+    1.653,
+    1.27,
+    -0.671
+   ],
+   "fov": 54,
+   "toHim": 2.32,
+   "screen": {
+    "hat": [
+     98,
+     152
+    ],
+    "eye": [
+     121,
+     209
+    ],
+    "chin": [
+     118,
+     253
+    ],
+    "tip": [
+     170,
+     234
+    ],
+    "tipReach": [
+     180,
+     223
+    ],
+    "flower": [
+     181,
+     221
+    ],
+    "elbow": [
+     133,
+     340
+    ]
+   },
+   "covered": {
+    "hat": "livre",
+    "eye": "livre",
+    "chin": "livre",
+    "tip": "livre",
+    "tipReach": "livre",
+    "flower": "livre",
+    "elbow": "livre"
+   },
+   "caption": [
+    16,
+    493,
+    328,
+    90
+   ],
+   "header": 60,
+   "crownDist": {
+    "sakura do herói (flores)": 1.62,
+    "sakura do herói (madeira e galho baixo)": 1.69,
+    "sakura do bosque em (15.5, -2.2)": 11.53,
+    "sakura do bosque em (-4.6, -7.4)": 9.91,
+    "sakura do bosque em (9.6, 5.2)": 5.11,
+    "sakura do bosque em (-8.4, 3.6)": 10.23,
+    "sakura do bosque em (-9.8, -5.2)": 12.95,
+    "sakura do bosque em (7.6, -4.4)": 5.74,
+    "árvore de folhas em (25.0, 4.5)": 18.09,
+    "árvore de folhas em (19.2, -11.6)": 17.18,
+    "árvore de folhas em (20.5, -5.5)": 16.36,
+    "árvore de folhas em (-7.4, -7.0)": 9.44
+   },
+   "legs": {
+    "grove->profile": {
+     "leaves": 1.62,
+     "at": 0.27,
+     "him": 2.31
+    },
+    "profile->wishes": {
+     "leaves": 0.07,
+     "at": 0.3526,
+     "him": 2.31
+    }
+   }
+  }
+ }
+}

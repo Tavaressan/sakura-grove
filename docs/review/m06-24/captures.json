@@ -1,0 +1,530 @@
+{
+ "today-d": {
+  "url": "http://127.0.0.1:3198/proto/#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 48,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 1294.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 319.9375,
+    "y": 739.203125,
+    "w": 785.125,
+    "h": 80.796875
+   }
+  ],
+  "file": "today-d.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "today-p": {
+  "url": "http://127.0.0.1:3198/proto/#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 16,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 291.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 16,
+    "y": 678.453125,
+    "w": 358,
+    "h": 89.59375
+   }
+  ],
+  "file": "today-p.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "today-s": {
+  "url": "http://127.0.0.1:3198/proto/#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 16,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 261.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 16,
+    "y": 492.8125,
+    "w": 328,
+    "h": 89.59375
+   }
+  ],
+  "file": "today-s.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "c1-d": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.25,1.6,1.62,0.55,0,1.52,40&nprof=0.1,1.45,1.6,0.15,0,1.47,40,34&glb=reach#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 48,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 1294.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 319.9375,
+    "y": 739.203125,
+    "w": 785.125,
+    "h": 80.796875
+   }
+  ],
+  "file": "c1-d.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "c1-p": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.25,1.6,1.62,0.55,0,1.52,40&nprof=0.1,1.45,1.6,0.15,0,1.47,40,34&glb=reach#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 16,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 291.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 16,
+    "y": 678.453125,
+    "w": 358,
+    "h": 89.59375
+   }
+  ],
+  "file": "c1-p.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "c1-s": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.25,1.6,1.62,0.55,0,1.52,40&nprof=0.1,1.45,1.6,0.15,0,1.47,40,34&glb=reach#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 16,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 261.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 16,
+    "y": 492.8125,
+    "w": 328,
+    "h": 89.59375
+   }
+  ],
+  "file": "c1-s.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "c2-d": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.3,1.15,1.64,0.38,0,1.56,40&nprof=0.15,1.05,1.62,0.15,0,1.5,40,36&glb=reach#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 48,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 1294.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 319.9375,
+    "y": 739.203125,
+    "w": 785.125,
+    "h": 80.796875
+   }
+  ],
+  "file": "c2-d.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "c2-p": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.3,1.15,1.64,0.38,0,1.56,40&nprof=0.15,1.05,1.62,0.15,0,1.5,40,36&glb=reach#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 16,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 291.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 16,
+    "y": 678.453125,
+    "w": 358,
+    "h": 89.59375
+   }
+  ],
+  "file": "c2-p.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "c2-s": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.3,1.15,1.64,0.38,0,1.56,40&nprof=0.15,1.05,1.62,0.15,0,1.5,40,36&glb=reach#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 16,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 261.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 16,
+    "y": 492.8125,
+    "w": 328,
+    "h": 89.59375
+   }
+  ],
+  "file": "c2-s.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "c3-d": {
+  "url": "http://127.0.0.1:3198/proto/?prof=-0.2,2.5,1.55,0.75,0,1.35,40&nprof=-0.2,2.3,1.5,0.3,0,1.25,40,32&glb=reach#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 48,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 1294.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 319.9375,
+    "y": 739.203125,
+    "w": 785.125,
+    "h": 80.796875
+   }
+  ],
+  "file": "c3-d.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "c3-p": {
+  "url": "http://127.0.0.1:3198/proto/?prof=-0.2,2.5,1.55,0.75,0,1.35,40&nprof=-0.2,2.3,1.5,0.3,0,1.25,40,32&glb=reach#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 16,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 291.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 16,
+    "y": 678.453125,
+    "w": 358,
+    "h": 89.59375
+   }
+  ],
+  "file": "c3-p.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "c3-s": {
+  "url": "http://127.0.0.1:3198/proto/?prof=-0.2,2.5,1.55,0.75,0,1.35,40&nprof=-0.2,2.3,1.5,0.3,0,1.25,40,32&glb=reach#profile",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 16,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 261.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   },
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 16,
+    "y": 492.8125,
+    "w": 328,
+    "h": 89.59375
+   }
+  ],
+  "file": "c3-s.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c1-d-today": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.25,1.6,1.62,0.55,0,1.52,40&nprof=0.1,1.45,1.6,0.15,0,1.47,40,34#profile",
+  "rects": [],
+  "file": "crop-c1-d-today.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c1-p-today": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.25,1.6,1.62,0.55,0,1.52,40&nprof=0.1,1.45,1.6,0.15,0,1.47,40,34#profile",
+  "rects": [],
+  "file": "crop-c1-p-today.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c1-d-reach": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.25,1.6,1.62,0.55,0,1.52,40&nprof=0.1,1.45,1.6,0.15,0,1.47,40,34&glb=reach#profile",
+  "rects": [],
+  "file": "crop-c1-d-reach.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c1-p-reach": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.25,1.6,1.62,0.55,0,1.52,40&nprof=0.1,1.45,1.6,0.15,0,1.47,40,34&glb=reach#profile",
+  "rects": [],
+  "file": "crop-c1-p-reach.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c2-d-today": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.3,1.15,1.64,0.38,0,1.56,40&nprof=0.15,1.05,1.62,0.15,0,1.5,40,36#profile",
+  "rects": [],
+  "file": "crop-c2-d-today.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c2-p-today": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.3,1.15,1.64,0.38,0,1.56,40&nprof=0.15,1.05,1.62,0.15,0,1.5,40,36#profile",
+  "rects": [],
+  "file": "crop-c2-p-today.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c2-d-reach": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.3,1.15,1.64,0.38,0,1.56,40&nprof=0.15,1.05,1.62,0.15,0,1.5,40,36&glb=reach#profile",
+  "rects": [],
+  "file": "crop-c2-d-reach.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c2-p-reach": {
+  "url": "http://127.0.0.1:3198/proto/?prof=0.3,1.15,1.64,0.38,0,1.56,40&nprof=0.15,1.05,1.62,0.15,0,1.5,40,36&glb=reach#profile",
+  "rects": [],
+  "file": "crop-c2-p-reach.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c3-d-today": {
+  "url": "http://127.0.0.1:3198/proto/?prof=-0.2,2.5,1.55,0.75,0,1.35,40&nprof=-0.2,2.3,1.5,0.3,0,1.25,40,32#profile",
+  "rects": [],
+  "file": "crop-c3-d-today.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c3-p-today": {
+  "url": "http://127.0.0.1:3198/proto/?prof=-0.2,2.5,1.55,0.75,0,1.35,40&nprof=-0.2,2.3,1.5,0.3,0,1.25,40,32#profile",
+  "rects": [],
+  "file": "crop-c3-p-today.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c3-d-reach": {
+  "url": "http://127.0.0.1:3198/proto/?prof=-0.2,2.5,1.55,0.75,0,1.35,40&nprof=-0.2,2.3,1.5,0.3,0,1.25,40,32&glb=reach#profile",
+  "rects": [],
+  "file": "crop-c3-d-reach.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ },
+ "crop-c3-p-reach": {
+  "url": "http://127.0.0.1:3198/proto/?prof=-0.2,2.5,1.55,0.75,0,1.35,40&nprof=-0.2,2.3,1.5,0.3,0,1.25,40,32&glb=reach#profile",
+  "rects": [],
+  "file": "crop-c3-p-reach.png",
+  "logs": [
+   "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ]
+ }
+}
