@@ -4,6 +4,7 @@ import {
   InstancedMesh,
   Mesh,
   MeshBasicMaterial,
+  type Group,
   type Material,
   type Object3D,
 } from "three";
@@ -14,20 +15,18 @@ import { ModelLoader } from "./ModelLoader";
 import { dressBark } from "./backdrop/bark";
 import { growField } from "./backdrop/field";
 import { dressPlants } from "./backdrop/foliage";
+import { thinLawn } from "./backdrop/grass";
 import { useDusk } from "./dusk";
 import { thinInstances } from "./thinInstances";
 import { GUST_GLSL, WIND } from "./wind";
 
 // Nodes, instances and budget: docs/review/m02/environment/README.md.
 
-// The grass, the reeds and the far crowns in the wind (wind.ts): meters the top of each
+// The reeds and the far crowns in the wind (wind.ts): meters the top of each
 // instance moves in a strong gust, bending by height². The near trees stay still, as the
-// hero sakura (Sakura.tsx).
+// hero sakura (Sakura.tsx), and the grass bends in its own material (backdrop/grass.ts).
 const SWAY: Readonly<Record<string, number>> = {
-  Grass_Short: 0.05,
-  Grass_Tall: 0.08,
   Shore_Reeds: 0.1,
-  Field_Grass: 0.08,
   TreeLine_Spreading: 0.12,
   TreeLine_Round: 0.12,
   TreeLine_Tall: 0.15,
@@ -110,6 +109,7 @@ export function Environment({
   );
 
   const foliage = useRef<Swaying[]>([]);
+  const lawn = useRef<Group>(null);
   useLayoutEffect(() => {
     scene.traverse((node) => {
       if (!(node instanceof Mesh)) return;
@@ -119,7 +119,8 @@ export function Environment({
     });
     onLoaded();
     const thinned = thinInstances(scene, quality.environment);
-    const cleared = growField(scene, quality.backdrop.grass);
+    const grown = growField(scene, quality);
+    lawn.current = grown.lawn;
     const undressed = dressPlants(scene, quality.backdrop.cell);
     const barked = dressBark(scene, "Sakura_Grove_Wood", quality.bark, 1.9);
     const swaying = windyFoliage(scene);
@@ -131,12 +132,16 @@ export function Environment({
       foliage.current = [];
       barked();
       undressed();
-      cleared();
+      lawn.current = null;
+      grown.undo();
       thinned();
     };
   }, [scene, quality, onLoaded]);
 
-  useFrame(() => blow(foliage.current, WIND.windStrength.value > 0));
+  useFrame(({ camera }) => {
+    blow(foliage.current, WIND.windStrength.value > 0);
+    if (lawn.current) thinLawn(lawn.current, camera);
+  });
 
   useDusk(scene);
 

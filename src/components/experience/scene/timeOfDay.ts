@@ -109,17 +109,25 @@ const leftTools = (progress: number, waypoints: readonly Waypoint[]) => {
   return ease(progress, at + scrolled(TOOLS_LEAVE.from), at + scrolled(TOOLS_LEAVE.to));
 };
 
-/** The tool stars and those around them: `starlight`, going out as the camera leaves. */
+/** The marks of the tools on their stars: `starlight`, going out as the camera leaves. */
 export const skyStarlight = (
   progress: number,
   waypoints: readonly Waypoint[] = WAYPOINTS,
 ) => starlight(progress, waypoints) * (1 - leftTools(progress, waypoints));
 
 /**
- * The stars that turn (Firmament.tsx): they come out as those of the constellations go,
- * and go out themselves in the first third of the dawn.
+ * As estrelas do firmamento (Firmament.tsx): saem à noite, são as mesmas das constelações ao
+ * céu que gira, e se apagam no primeiro terço do amanhecer.
  */
-export const turningStarlight = (
+export const firmamentLight = (
+  progress: number,
+  waypoints: readonly Waypoint[] = WAYPOINTS,
+) =>
+  starlight(progress, waypoints) *
+  Math.max(0, 1 - dawnAt(progress, waypoints) / 0.34);
+
+/** O quanto o céu já se voltou para o giro (0..1): a noite clareia para o olho acostumado. */
+export const turningSky = (
   progress: number,
   waypoints: readonly Waypoint[] = WAYPOINTS,
 ) =>

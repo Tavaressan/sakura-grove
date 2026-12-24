@@ -79,6 +79,9 @@ export function Sakura({
         const cast = new InstancedMesh(shadow, unseen, node.count);
         cast.instanceMatrix = node.instanceMatrix;
         cast.castShadow = true;
+        // Só o mapa de sombra a desenha: na passada da câmera ela não teria nenhuma instância.
+        cast.onBeforeRender = () => (cast.count = 0);
+        cast.onAfterRender = () => (cast.count = node.count);
         shadows.push(cast);
       }
       node.receiveShadow = quality.shadows;

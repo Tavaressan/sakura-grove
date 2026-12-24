@@ -1,59 +1,61 @@
-// The names written in the sky at #constellations: each constellation's domain, and the
-// main tools beside their stars. Pure: Stars.tsx puts each name in the page, over its
-// star, and the list (Constellations.tsx) holds the same text for assistive tech.
+// Os nomes escritos no céu em #constellations: o de cada domínio, com o da constelação que ele
+// ocupa, perto do centro da figura; e os das ferramentas, ao lado das estrelas. Puro: Stars.tsx
+// põe cada nome na página, sobre a sua estrela, e a lista (Constellations.tsx) tem o mesmo
+// texto para as tecnologias assistivas.
 
-import type { Rect, SkyLayout } from "./skyLayout";
+import type { Rect, Target } from "./skyLayout";
 
-/** Type sizes, px; the same as `.sky-name` in globals.css. */
-export const NAME_FONT = { tool: 12, domain: 16, phoneDomain: 14 } as const;
-/** Width of a letter in em, a little over the widest of Inter and Cormorant Garamond. */
-const EM = { tool: 0.6, domain: 0.56 } as const;
-const LINE = 1.25;
-/** Room round a name, px: the padding of its halo. */
+/** Tamanhos da letra, px; os mesmos de `.sky-name` em globals.css. */
+export const NAME_FONT = {
+  tool: 13,
+  domain: 18,
+  phoneDomain: 14,
+  constellation: 12,
+  phoneConstellation: 10.5,
+} as const;
+/** Largura média de uma letra, em em: Inter, e a Cormorant Garamond itálica dos domínios. */
+const EM = { plain: 0.56, display: 0.44 } as const;
+const LINE = 1.2;
+/** Folga em volta de um nome, px. */
 const PAD = 3;
-/** Room between a name and what it names, px. */
-const GAP = 5;
-/** Step of a domain's name along its group, px. */
-const SLIDE = 6;
-/** The star's own glow, px: a name never lies over it. */
-const STAR = 12;
+/** Largura (px) em que o nome de um domínio quebra no celular: `max-width` em globals.css. */
+export const PHONE_WRAP = 88;
+/** O lugar de uma estrela, px: nenhum nome fica sobre ela. */
+const STAR = 14;
+/** Do centro de uma estrela ao nome dela, px. */
+const GAP = 13;
 
 const SCREEN_MARGIN = 8;
-/** How far past the stars' sky a name may reach, sideways and down, px. */
-const REACH = 120;
-const REACH_DOWN = 80;
-/** The most the card of the introduction takes from the bottom, px. */
-const CARD = 190;
+/** O mais que o cartão da introdução toma da parte de baixo da tela, px. */
+const CARD = 170;
 
-/**
- * Where the names may lie: the open sky of the stars, a little wider and lower, where the
- * far trees and the near ones are dark. Under the menu, above the card of the
- * introduction at the bottom, and inside the screen.
- */
-export function nameRegion(sky: Rect, width: number, height: number): Rect {
-  return {
-    left: Math.max(SCREEN_MARGIN, sky.left - REACH),
-    right: Math.min(width - SCREEN_MARGIN, sky.right + REACH),
-    top: sky.top,
-    bottom: Math.min(sky.bottom + REACH_DOWN, height - CARD),
-  };
-}
+/** Onde os nomes podem ficar: sob o menu, acima do cartão da introdução e dentro da tela. */
+export const nameRegion = (sky: Rect, width: number, height: number): Rect => ({
+  left: SCREEN_MARGIN,
+  right: width - SCREEN_MARGIN,
+  top: sky.top,
+  bottom: height - CARD,
+});
 
-/** A phone's sky is too small for the tools' names beside the domains': from this width on. */
+/** No celular, o céu não tem lugar para os nomes das ferramentas: o painel os mostra. */
 export const showsToolNames = (width: number) => width >= 640;
 
 export type SkyName = {
-  /** `slug` of a tool, or `domain:<name>` of a constellation. */
+  /** `slug` de uma ferramenta, ou `domain:<nome>`. */
   key: string;
   kind: "tool" | "domain";
-  text: string;
-  /** The star whose place the name follows. */
+  /** A estrela que o nome acompanha. */
   anchor: string;
-  /** Center of the name from its anchor star, px. */
+  /** Do centro da estrela ao do nome, px. */
   dx: number;
   dy: number;
   width: number;
   height: number;
+  /**
+   * Quando aparece: sempre; quando uma estrela da sua constelação está apontada; ou só
+   * quando a sua está, porque os das vizinhas não deixam lugar para ele.
+   */
+  shown: "always" | "constellation" | "alone";
 };
 
 export type NamedDomain = {
@@ -63,6 +65,14 @@ export type NamedDomain = {
     role: "main" | "supporting";
     name?: string;
   }[];
+};
+
+/** A figura de um domínio na tela (scene/starPlaces.ts). */
+export type FigureOnScreen = {
+  domain: string;
+  constellation: string;
+  lines: readonly { px: readonly [number, number, number, number] }[];
+  spots: readonly { x: number; y: number }[];
 };
 
 type Box = { cx: number; cy: number; w: number; h: number };
@@ -77,118 +87,284 @@ const inside = (b: Box, region: Rect) =>
   b.cy - b.h / 2 >= region.top &&
   b.cy + b.h / 2 <= region.bottom;
 
+/** Se um traço passa por uma caixa (recorte de Liang e Barsky). */
+function runsUnder(
+  [x1, y1, x2, y2]: readonly [number, number, number, number],
+  b: Box,
+) {
+  const left = b.cx - b.w / 2;
+  const top = b.cy - b.h / 2;
+  // Quase todos os traços ficam de um lado só da caixa.
+  if (Math.max(x1, x2) <= left || Math.min(x1, x2) >= left + b.w) return false;
+  if (Math.max(y1, y2) <= top || Math.min(y1, y2) >= top + b.h) return false;
+  let from = 0;
+  let to = 1;
+  if (x1 !== x2) {
+    const enter = (left - x1) / (x2 - x1);
+    const leave = (left + b.w - x1) / (x2 - x1);
+    from = Math.max(from, Math.min(enter, leave));
+    to = Math.min(to, Math.max(enter, leave));
+  }
+  if (y1 !== y2) {
+    const enter = (top - y1) / (y2 - y1);
+    const leave = (top + b.h - y1) / (y2 - y1);
+    from = Math.max(from, Math.min(enter, leave));
+    to = Math.min(to, Math.max(enter, leave));
+  }
+  return from < to;
+}
+
+const mean = (values: readonly number[]) =>
+  values.reduce((sum, v) => sum + v, 0) / values.length;
+
+/** O nome de um domínio quebrado como o celular o mostra: a maior linha, e quantas. */
+function wrapped(text: string, font: number) {
+  const lines = [""];
+  for (const word of text.split(" ")) {
+    const longer = `${lines.at(-1)} ${word}`.trim();
+    if (longer.length * font * EM.display <= PHONE_WRAP || lines.at(-1) === "")
+      lines[lines.length - 1] = longer;
+    else lines.push(word);
+  }
+  return {
+    letters: Math.max(...lines.map((l) => l.length)),
+    lines: lines.length,
+  };
+}
+
+/** Passo e alcance da busca do lugar de um nome em volta do centro da figura, px. */
+const STEP = 5;
+const REACH = 170;
+/** Os lugares da busca, do mais perto do centro ao mais longe. */
+const PLACES: readonly { dx: number; dy: number; away: number }[] = (() => {
+  const places = [];
+  for (let dx = -REACH; dx <= REACH; dx += STEP)
+    for (let dy = -REACH; dy <= REACH; dy += STEP) {
+      const away = Math.hypot(dx, dy);
+      if (away <= REACH) places.push({ dx, dy, away });
+    }
+  return places.sort((a, b) => a.away - b.away);
+})();
+/** Quanto custa um traço passar por baixo de um nome, em px de distância do centro. */
+const OWN_LINE = 14;
+const OTHER_LINE = 45;
+/** E ficar mais perto da estrela de outra figura que das suas: de quem é o nome, então? */
+const NEARER_OTHER = 130;
+/** Dois nomes lado a lado se leem como um: a folga entre eles, px, onde ela cabe. */
+const BETWEEN = 16;
+/** Um nome sem lugar custa mais que qualquer lugar ruim. */
+const UNPLACED = 1000;
+const ATTEMPTS = 12;
+
+/** De uma caixa a um ponto, px. */
+const distance = (b: Box, { x, y }: { x: number; y: number }) =>
+  Math.hypot(
+    Math.max(0, Math.abs(x - b.cx) - b.w / 2),
+    Math.max(0, Math.abs(y - b.cy) - b.h / 2),
+  );
+const nearest = (b: Box, spots: FigureOnScreen["spots"]) =>
+  spots.reduce((least, s) => Math.min(least, distance(b, s)), Infinity);
+
 /**
- * The names that fit. Each domain is named on one side of its group, touching it, the
- * same side for every domain of a screen (under the groups or over them, whichever
- * names more): centered on the group, or slid along its edge where something is in the
- * way, and left out when there is no place on that side, so a name is never in doubt.
- * Each main tool (two or more projects back it, D13) is named to the right of its
- * star, or to the left, if `tools` is on (a phone's sky is too small for them). A name
- * takes a place only inside `region`, clear of every star and of the names already
- * placed (the lines of a constellation are faint, and may run under one). `region` is
- * the open sky above the card at the bottom. The stars are taken where they are drawn.
+ * Os nomes do céu. O de cada domínio fica no lugar livre mais perto do centro da sua figura:
+ * nunca sobre uma estrela nem sobre outro nome, e de preferência fora dos traços. Depois os
+ * das ferramentas, se `tools`: os das principais (dois ou mais projetos, D13) aparecem sempre
+ * que têm lugar; os outros, quando a constelação é apontada.
  */
 export function skyNames(
   domains: readonly NamedDomain[],
-  layout: SkyLayout,
+  stars: readonly Target[],
+  figures: readonly FigureOnScreen[],
   region: Rect,
   tools = true,
 ): SkyName[] {
-  const below = namesOn("below", domains, layout, region, tools);
-  const above = namesOn("above", domains, layout, region, tools);
-  // The same side for every domain of a screen: the one that names more of them.
-  const count = (names: SkyName[]) =>
-    names.filter((n) => n.kind === "domain").length;
-  return count(above) > count(below) ? above : below;
-}
+  const at = new Map(stars.map((s) => [s.slug, s]));
+  const spots: Box[] = figures.flatMap((f) =>
+    f.spots.map(({ x, y }) => ({ cx: x, cy: y, w: STAR, h: STAR })),
+  );
+  const onStar = (b: Box) => spots.some((s) => overlaps(s, b));
 
-function namesOn(
-  side: "above" | "below",
-  domains: readonly NamedDomain[],
-  layout: SkyLayout,
-  region: Rect,
-  tools: boolean,
-): SkyName[] {
-  const at = new Map(layout.stars.map((s) => [s.slug, s]));
-  const stars: Box[] = layout.stars.map((s) => ({
-    cx: s.sx,
-    cy: s.sy,
-    w: STAR,
-    h: STAR,
-  }));
-  const placed: Box[] = [];
-  const names: SkyName[] = [];
-
-  const free = (b: Box) =>
-    inside(b, region) &&
-    !stars.some((s) => overlaps(s, b)) &&
-    !placed.some((p) => overlaps(p, b));
-  // On a phone the domains are written smaller (globals.css).
-  const font = (kind: SkyName["kind"]) =>
-    kind === "domain" && !tools ? NAME_FONT.phoneDomain : NAME_FONT[kind];
-  const size = (text: string, kind: SkyName["kind"]) => ({
-    w: text.length * font(kind) * EM[kind] + 2 * PAD,
-    h: font(kind) * LINE + 2 * PAD,
+  const font = tools ? NAME_FONT.domain : NAME_FONT.phoneDomain;
+  const small = tools ? NAME_FONT.constellation : NAME_FONT.phoneConstellation;
+  /** A figura de cada domínio, o centro dela e o tamanho do nome. */
+  const wanted = domains.flatMap(({ domain, tools: own }) => {
+    const figure = figures.find((f) => f.domain === domain);
+    if (!figure) return [];
+    const drawn = own.flatMap((t) => at.get(t.slug) ?? []);
+    const seen = figure.spots.filter(
+      ({ x, y }) =>
+        x > region.left &&
+        x < region.right &&
+        y > region.top &&
+        y < region.bottom,
+    );
+    const middle =
+      drawn.length > 2 || seen.length === 0
+        ? drawn.map((s) => ({ x: s.sx, y: s.sy }))
+        : seen;
+    const name = tools
+      ? { letters: domain.length, lines: 1 }
+      : wrapped(domain, font);
+    return {
+      figure,
+      others: figures.filter((f) => f !== figure).flatMap((f) => f.spots),
+      x0: mean(middle.map((p) => p.x)),
+      y0: mean(middle.map((p) => p.y)),
+      w:
+        Math.max(
+          name.letters * font * EM.display,
+          figure.constellation.length * small * EM.plain,
+        ) +
+        2 * PAD,
+      h: (name.lines * font + small) * LINE + 2 * PAD,
+    };
   });
+  let labels = new Map<string, Box>();
+  /** Põe um nome no melhor lugar livre, e diz quanto ele custa; sem lugar, `Infinity`. */
   const place = (
+    { figure, others, x0, y0, w, h }: (typeof wanted)[number],
+    between: number,
+  ) => {
+    let best: Box | null = null;
+    let least = Infinity;
+    for (const { dx, dy, away } of PLACES) {
+      if (away >= least) break;
+      const b = { cx: x0 + dx, cy: y0 + dy, w, h };
+      if (!inside(b, region) || onStar(b)) continue;
+      const wide = { ...b, w: w + 2 * between };
+      if (
+        [...labels].some(([d, l]) => d !== figure.domain && overlaps(l, wide))
+      )
+        continue;
+      let cost = away;
+      if (nearest(b, others) < nearest(b, figure.spots)) cost += NEARER_OTHER;
+      for (const f of figures)
+        for (const { px } of f.lines)
+          if (runsUnder(px, b)) cost += f === figure ? OWN_LINE : OTHER_LINE;
+      if (cost < least) {
+        least = cost;
+        best = b;
+      }
+    }
+    if (best) labels.set(figure.domain, best);
+    else labels.delete(figure.domain);
+    return least;
+  };
+  const settle = (label: (typeof wanted)[number]) => {
+    const cost = place(label, BETWEEN);
+    if (cost < Infinity) return cost;
+    // Encostado num vizinho, só onde não há outro jeito.
+    return Math.min(place(label, 0) + 20, UNPLACED);
+  };
+  // Os maiores primeiro, que têm menos onde caber. Depois, o que ficou pior passa à frente
+  // e todos se acomodam de novo: fica a disposição que custou menos no total.
+  wanted.sort((a, b) => b.w * b.h - a.w * a.h);
+  let kept = labels;
+  let total = Infinity;
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    labels = new Map();
+    wanted.forEach(settle);
+    const costs = wanted.map(settle);
+    const sum = costs.reduce((a, c) => a + c, 0);
+    if (sum < total) {
+      total = sum;
+      kept = labels;
+    }
+    const worst = costs.indexOf(Math.max(...costs));
+    wanted.unshift(...wanted.splice(worst || 1, 1));
+  }
+  labels = kept;
+
+  const names: SkyName[] = [];
+  const add = (
     key: string,
     kind: SkyName["kind"],
-    text: string,
     anchor: string,
-    candidates: (w: number, h: number) => [number, number][],
+    b: Box,
+    shown: SkyName["shown"],
   ) => {
-    const star = at.get(anchor);
-    if (!star) return;
-    const { w, h } = size(text, kind);
-    for (const [cx, cy] of candidates(w, h)) {
-      const b = { cx, cy, w, h };
-      if (!free(b)) continue;
-      placed.push(b);
-      names.push({
-        key,
-        kind,
-        text,
-        anchor,
-        dx: cx - star.x,
-        dy: cy - star.y,
-        width: w,
-        height: h,
-      });
-      return;
-    }
+    const star = at.get(anchor)!;
+    names.push({
+      key,
+      kind,
+      anchor,
+      dx: b.cx - star.sx,
+      dy: b.cy - star.sy,
+      width: b.w,
+      height: b.h,
+      shown,
+    });
+  };
+  for (const { domain, tools: own } of domains) {
+    const b = labels.get(domain);
+    if (b) add(`domain:${domain}`, "domain", own[0].slug, b, "always");
+  }
+  if (!tools) return names;
+
+  /** Os lugares em volta de uma estrela, do preferido ao último. */
+  const around = (star: Target, w: number, h: number): Box[] => {
+    const side = GAP + w / 2;
+    const over = GAP + h / 2 - 2;
+    return [
+      [side, 0],
+      [-side, 0],
+      [0, over],
+      [0, -over],
+      [side - 5, over - 4],
+      [side - 5, 4 - over],
+      [5 - side, over - 4],
+      [5 - side, 4 - over],
+    ].map(([dx, dy]) => ({ cx: star.sx + dx, cy: star.sy + dy, w, h }));
+  };
+  const box = (name: string) => ({
+    w: name.length * NAME_FONT.tool * EM.plain + 2 * PAD,
+    h: NAME_FONT.tool * LINE + 2 * PAD,
+  });
+  const taken: Box[] = [...labels.values()];
+  const free = (b: Box, others: readonly Box[]) =>
+    inside(b, region) && !onStar(b) && !others.some((o) => overlaps(o, b));
+  const lines = figures.flatMap((f) => f.lines);
+  const choose = (candidates: readonly Box[]) => {
+    const under = (b: Box) => lines.filter(({ px }) => runsUnder(px, b)).length;
+    return candidates.reduce<Box | null>(
+      (best, b) => (best === null || under(b) < under(best) ? b : best),
+      null,
+    );
   };
 
-  for (const { domain, tools: own } of domains) {
-    const drawn = own.flatMap((t) => at.get(t.slug) ?? []);
-    if (drawn.length === 0) continue;
-    const left = Math.min(...drawn.map((s) => s.sx));
-    const right = Math.max(...drawn.map((s) => s.sx));
-    const edge =
-      side === "below"
-        ? Math.max(...drawn.map((s) => s.sy)) + STAR / 2
-        : Math.min(...drawn.map((s) => s.sy)) - STAR / 2;
-    place(`domain:${domain}`, "domain", domain, own[0].slug, (w, h) => {
-      const y = side === "below" ? edge + GAP + h / 2 : edge - GAP - h / 2;
-      const mid = (left + right) / 2;
-      // Over the group's width: the name may overhang it by half its own.
-      const reach = (right - left) / 2 + w / 2 + 6;
-      const spots: [number, number][] = [[mid, y]];
-      for (let d = SLIDE; d <= reach; d += SLIDE)
-        spots.push([mid - d, y], [mid + d, y]);
-      return spots;
-    });
-  }
-
-  if (!tools) return names;
-  const gap = STAR / 2 + GAP;
-  for (const { tools: own } of domains)
+  const waiting: { domain: string; star: Target; name: string }[] = [];
+  for (const { domain, tools: own } of domains)
     for (const { slug, role, name } of own) {
       const star = at.get(slug);
-      if (role !== "main" || !name || !star) continue;
-      place(slug, "tool", name, slug, (w) => [
-        [star.sx + gap + w / 2, star.sy],
-        [star.sx - gap - w / 2, star.sy],
-      ]);
+      if (!star || !name) continue;
+      const { w, h } = box(name);
+      const spot =
+        role === "main"
+          ? choose(around(star, w, h).filter((b) => free(b, taken)))
+          : null;
+      if (spot) {
+        taken.push(spot);
+        add(slug, "tool", slug, spot, "always");
+      } else waiting.push({ domain, star, name });
     }
+  const beside = new Map<string, Box[]>();
+  for (const { domain, star, name } of waiting) {
+    const { w, h } = box(name);
+    const own = beside.get(domain) ?? [];
+    const candidates = around(star, w, h);
+    const spot = choose(
+      candidates.filter((b) => free(b, [...taken, ...own])),
+    );
+    if (spot) {
+      beside.set(domain, [...own, spot]);
+      add(star.slug, "tool", star.slug, spot, "constellation");
+    } else {
+      const last =
+        candidates.find((b) => inside(b, region) && !onStar(b)) ??
+        candidates.find((b) => inside(b, region)) ??
+        candidates[0];
+      add(star.slug, "tool", star.slug, last, "alone");
+    }
+  }
   return names;
 }

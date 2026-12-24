@@ -10,7 +10,7 @@ import {
   OneFactor,
   ZeroFactor,
 } from "three";
-import { seeded } from "./relief";
+import { noise, seeded } from "./relief";
 
 type Random = () => number;
 type Brush = CanvasRenderingContext2D;
@@ -28,9 +28,9 @@ export const SOFT_EDGES = {
   blendDstAlpha: OneFactor,
 } as const;
 
-/** Cells across and down the sheet of far trees: three of each kind. */
-export const TREE_SHEET = { across: 4, down: 3 } as const;
-export const TREE_KINDS = ["broad", "tall", "conifer", "sakura"] as const;
+/** Cells across and down the sheet of far trees: three of each kind, and six cherries. */
+export const TREE_SHEET = { across: 5, down: 3 } as const;
+export const TREE_KINDS = ["broad", "tall", "conifer", "sakura", "sakura"] as const;
 
 const gray = (v: number, a = 1) => {
   const c = Math.round(Math.min(1, Math.max(0, v)) * 255);
@@ -41,7 +41,8 @@ const gray = (v: number, a = 1) => {
 function dab(g: Brush, next: Random, x: number, y: number, r: number, v: number) {
   g.fillStyle = gray(v);
   g.beginPath();
-  const n = 7;
+  // Uma mancha de poucos pixels não mostra mais que cinco lados.
+  const n = r < 6 ? 5 : 7;
   const turn = next() * Math.PI * 2;
   for (let i = 0; i <= n; i++) {
     const a = turn + (i / n) * Math.PI * 2;
@@ -145,24 +146,144 @@ const conifer: Paint = (g, next, s) => {
   dab(g, next, s * (0.5 + lean), s * 0.065, s * 0.012, 0.6);
 };
 
-const sakura: Paint = (g, next, s) => {
-  g.strokeStyle = gray(0.02);
-  for (let i = 0; i < 6; i++) {
-    g.lineWidth = s * 0.018;
-    g.beginPath();
-    g.moveTo(s * 0.5, s * 0.82);
-    g.quadraticCurveTo(s * (0.5 + (i - 2.5) * 0.05), s * 0.6, s * (0.5 + (i - 2.5) * 0.12), s * 0.45);
-    g.stroke();
-  }
-  trunk(g, s * 0.5, s * 0.72, s, s * 0.035, 0.02);
-  for (let i = 0; i < 9; i++) {
-    const a = Math.PI * (1.05 + (0.9 * i) / 8);
-    mass(g, next, s * (0.5 + Math.cos(a) * 0.3), s * (0.6 + Math.sin(a) * 0.2 + 0.05 * next()), s * 0.15, s * 0.11, 0.62, -0.12);
-  }
-  mass(g, next, s * 0.5, s * 0.46, s * 0.26, s * 0.17, 0.62, -0.14);
+/**
+ * A maneira de crescer de uma cerejeira, em partes da altura da célula: seis árvores que se
+ * veem de longe pela silhueta, e não uma copa só repetida.
+ */
+type Cherry = {
+  /** Onde o tronco se abre, sua largura, e quanto ele se inclina. */
+  fork: number;
+  trunk: number;
+  lean: number;
+  /** Os galhos: quantos, a abertura do leque (rad), o comprimento e para onde ele pende (rad). */
+  limbs: number;
+  fan: number;
+  reach: number;
+  tilt: number;
+  /** Quanto cada galho se curva: para baixo (> 0) ou para o alto. */
+  sag: number;
+  /** Ramos pendentes, partes da altura: a cerejeira-chorona. */
+  weep: number;
+  /** Flores: o tamanho de uma mancha, o quanto se espalham em volta do ramo, e quantas. */
+  bloom: number;
+  loose: number;
+  full: number;
+  /** A parte da copa por onde se vê o céu (0..1). */
+  airy: number;
 };
 
-const PAINT: Record<(typeof TREE_KINDS)[number], Paint> = { broad, tall, conifer, sakura };
+const CHERRIES: readonly Cherry[] = [
+  // Somei-yoshino: baixa e larga, de galhos longos quase deitados.
+  { fork: 0.74, trunk: 0.036, lean: 0.03, limbs: 7, fan: 2.5, reach: 0.27, tilt: 0, sag: 0.35, weep: 0, bloom: 0.015, loose: 0.03, full: 5, airy: 0.4 },
+  // Shidare-zakura: a chorona, uma fonte de ramos que descem quase até o chão.
+  { fork: 0.5, trunk: 0.028, lean: -0.03, limbs: 7, fan: 2.6, reach: 0.17, tilt: 0, sag: 0.75, weep: 0.3, bloom: 0.0095, loose: 0.009, full: 3, airy: 0.36 },
+  // Yamazakura: alta e esguia, rala, com o céu entre os galhos.
+  { fork: 0.68, trunk: 0.022, lean: 0.02, limbs: 6, fan: 1.15, reach: 0.32, tilt: 0.05, sag: -0.15, weep: 0, bloom: 0.012, loose: 0.022, full: 4, airy: 0.5 },
+  // Kanzan: um vaso aberto em V, de flores dobradas em cachos cheios.
+  { fork: 0.78, trunk: 0.034, lean: 0, limbs: 6, fan: 1.7, reach: 0.29, tilt: -0.04, sag: -0.25, weep: 0, bloom: 0.019, loose: 0.03, full: 5, airy: 0.38 },
+  // Uma velha, que o vento do lago inclinou: a copa toda para um lado.
+  { fork: 0.7, trunk: 0.04, lean: 0.13, limbs: 6, fan: 1.9, reach: 0.27, tilt: 0.55, sag: 0.4, weep: 0, bloom: 0.014, loose: 0.026, full: 5, airy: 0.42 },
+  // Uma nova: tronco fino e poucas flores.
+  { fork: 0.7, trunk: 0.017, lean: -0.02, limbs: 5, fan: 1.7, reach: 0.21, tilt: -0.1, sag: 0, weep: 0, bloom: 0.012, loose: 0.02, full: 3, airy: 0.48 },
+];
+
+type Twig = readonly [x: number, y: number];
+
+const sakura = (form: Cherry): Paint => (g, next, s) => {
+  const wood: { line: Twig[]; from: number; to: number; order: number }[] = [];
+  const blooms: Twig[] = [];
+  const grow = (x: number, y: number, angle: number, long: number, wide: number, order: number) => {
+    const line: Twig[] = [[x, y]];
+    const steps = 7;
+    const bend = (next() - 0.5) * 0.5;
+    let a = angle;
+    for (let i = 1; i <= steps; i++) {
+      // Para baixo pela carga das flores, mais para a ponta; o ângulo zero é o alto.
+      a += (bend + form.sag * Math.sign(Math.sin(a) || 1) * (i / steps) + (next() - 0.5) * 0.5) / steps;
+      x += (Math.sin(a) * long) / steps;
+      y -= (Math.cos(a) * long) / steps;
+      line.push([x, y]);
+      if (order > 0 || i > 4) blooms.push([x, y]);
+      if (order < 2 && i >= 2 && next() < (order === 0 ? 0.95 : 0.6)) {
+        const side = (i % 2 ? 1 : -1) * (0.5 + 0.55 * next());
+        grow(x, y, a + side, long * (0.62 - 0.05 * i) * (0.75 + 0.5 * next()), wide * 0.5 * (1 - i / 12), order + 1);
+      }
+    }
+    if (form.weep > 0 && order > 0)
+      for (let k = 0; k < 2; k++) {
+        const [hx, hy] = line[steps - k * 3];
+        const drop = Math.min(form.weep * (0.35 + next()), (0.95 - hy) * (0.7 + 0.3 * next()));
+        const strand: Twig[] = [];
+        for (let i = 0; i <= 12; i++) {
+          const t = i / 12;
+          strand.push([hx + Math.sin(a) * 0.03 * Math.sqrt(t) + Math.sin(t * 5 + hx * 40) * 0.004, hy + drop * t]);
+        }
+        wood.push({ line: strand, from: wide * 0.3, to: 0.0012, order: 2 });
+        for (let i = 1; i <= 12; i++) blooms.push(strand[i]);
+      }
+    wood.push({ line, from: wide, to: wide * 0.3, order });
+  };
+
+  const foot = 0.5 - form.lean * 0.6;
+  const top = foot + form.lean;
+  for (let i = 0; i < form.limbs; i++) {
+    const t = form.limbs === 1 ? 0 : i / (form.limbs - 1) - 0.5;
+    // Os do meio saem mais alto e vão mais longe que os das bordas.
+    const y = form.fork - 0.06 * (1 - Math.abs(t) * 2) + 0.02 * next();
+    grow(top, y, form.tilt + t * form.fan + (next() - 0.5) * 0.16, form.reach * (1.1 - 0.35 * Math.abs(t)) * (0.85 + 0.3 * next()), form.trunk * 0.5, 0);
+  }
+
+  const stroke = ({ line, from, to }: (typeof wood)[number], level: number) => {
+    g.strokeStyle = gray(level);
+    g.lineCap = "round";
+    for (let i = 1; i < line.length; i++) {
+      g.lineWidth = Math.max(0.8, s * (from + ((to - from) * i) / line.length));
+      g.beginPath();
+      g.moveTo(line[i - 1][0] * s, line[i - 1][1] * s);
+      g.lineTo(line[i][0] * s, line[i][1] * s);
+      g.stroke();
+    }
+  };
+
+  // De trás para a frente: a sombra das flores, a madeira, e as flores cada vez mais claras.
+  const mid = blooms.reduce((sum, [x, y]) => [sum[0] + x / blooms.length, sum[1] + y / blooms.length], [0, 0]);
+  const patch = next() * 100;
+  // Os cachos se juntam em massas, com o céu e os galhos entre elas.
+  const open = blooms.filter(([x, y]) => noise(x * 19 + patch, y * 19) > form.airy);
+  const bunch = (share: number, light: number, dx: number, dy: number, size: number) => {
+    for (const [x, y] of open) {
+      // O alto e o lado de onde vem o sol, mais claros: a copa tem volume, e cada cacho também.
+      const lit = light - (y - mid[1]) * 0.9 - (x - mid[0]) * 0.4 + (noise(x * 34 + patch, y * 34 + 7) - 0.5) * 0.5;
+      const many = Math.floor(form.full * share + next());
+      for (let k = 0; k < many; k++) {
+        const a = next() * Math.PI * 2;
+        const d = Math.sqrt(next());
+        const v = lit - Math.sin(a) * d * 0.16 - Math.cos(a) * d * 0.07 + (next() - 0.5) * 0.12;
+        dab(
+          g,
+          next,
+          (x + Math.cos(a) * d * form.loose + dx) * s,
+          (y + Math.sin(a) * d * form.loose * 0.8 + dy) * s,
+          form.bloom * s * size * (0.7 + 0.6 * next()),
+          Math.min(0.97, Math.max(0.17, v)),
+        );
+      }
+    }
+  };
+  bunch(0.6, 0.26, 0.007, 0.011, 1.15);
+  g.fillStyle = gray(0.03);
+  g.beginPath();
+  g.moveTo((top - form.trunk * 0.42) * s, (form.fork - 0.03) * s);
+  g.quadraticCurveTo((foot - form.trunk * 0.4) * s, (form.fork + 0.1) * s, (foot - form.trunk * 0.95) * s, s);
+  g.lineTo((foot + form.trunk * 0.95) * s, s);
+  g.quadraticCurveTo((foot + form.trunk * 0.5) * s, (form.fork + 0.1) * s, (top + form.trunk * 0.42) * s, (form.fork - 0.03) * s);
+  g.fill();
+  for (const w of wood) stroke(w, 0.03 + 0.02 * w.order);
+  bunch(0.55, 0.47, 0, 0, 0.95);
+  bunch(0.45, 0.68, -0.006, -0.01, 0.75);
+};
+
+const PAINT: Record<Exclude<(typeof TREE_KINDS)[number], "sakura">, Paint> = { broad, tall, conifer };
 
 /** Empty places take the light of a leaf, so no dark fringe shows at the edges. */
 function bleed(g: Brush, w: number, h: number, level: number) {
@@ -204,7 +325,8 @@ export function paintTrees(cell: number) {
         g.beginPath();
         g.rect(1, 1, cell - 2, cell - 2);
         g.clip();
-        PAINT[kind](g, next, cell);
+        const paint = kind === "sakura" ? sakura(CHERRIES[(i - 3) * TREE_SHEET.down + j]) : PAINT[kind];
+        paint(g, next, cell);
         g.restore();
       }
     });

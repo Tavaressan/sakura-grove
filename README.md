@@ -90,9 +90,13 @@ The app is a static export (`output: "export"`), so any static host can serve `o
 | antialiasing | on | on |
 | shadows | character and sakura | none |
 | vegetation | all | thinned per node; some nodes hidden |
+| ground and grass (`scene/backdrop/turf.ts`, `grass.ts`) | 1024 px tile, dense | 512 px tile, fewer and wider blades |
+| stars in the sky | 3,600 | 1,700 |
 | stars in the lake | swaying | still |
 
 The composition and camera journey are identical; only cost changes. There is no post-processing in either profile; new effects must be gated by a profile field. Vegetation is instanced in the environment model, stored in shuffled order, so the mobile profile just draws fewer instances. Measured cost: [M02 review](docs/review/m02/REVIEW.md).
+
+**The night sky** is the real one over São Paulo (23.5° S), looking south, at a local sidereal time of 10 h (about 20:00 on 23 April). Each domain of tools takes a real constellation and each tool one of its stars (`constellations/skyMap.ts`). Positions, magnitudes and colors come from the [Bright Star Catalogue, 5th revised edition](http://tdc-www.harvard.edu/catalogs/bsc5.html), packed by `scripts/sky/build-catalog.mjs`; the lines are those of [d3-celestial](https://github.com/ofrohn/d3-celestial) ([license](scripts/sky/LICENSE-d3-celestial.txt)). On screens too short for the figures (such as a phone on its side) the tools are a plain list.
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): there is no scroll-linked camera travel and no smoothing. The camera jumps to the waypoint nearest to the scroll position (`snapToWaypoint`), so `#arrival`, `#grove`, `#profile` and `#wishes` each show their composed view, and an in-place change of the preference applies immediately. Smooth scrolling and the stage fade-in are also disabled, and the stars in the lake hold still. Identity, content and navigation are plain HTML and unaffected.
 

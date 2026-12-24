@@ -9,83 +9,31 @@ import {
   MathUtils,
   ShaderMaterial,
   Vector2,
-  Vector3,
   type Mesh,
 } from "three";
-import { seeded } from "./backdrop/relief";
 import { drawnTurn } from "./dusk";
-import { POLE, TRAIL } from "./skyTurn";
+import { aroundPole, POLE, TO_WEST, TO_ZENITH, TRAIL } from "./skyTurn";
+import { catalogStars, prominence, starColor } from "./starCatalog";
 import { SKY_RADIUS } from "./starPlaces";
 
 /** Pieces of a trail: enough for an arc of `TRAIL` degrees to look round. */
 const PIECES = 10;
 
-// The brightest stars around the south pole, by right ascension (hours), declination
-// (degrees) and magnitude (J2000): the Southern Cross, its pointers and their neighbors.
-// All the others are scattered.
-const KNOWN = [
-  [12.443, -63.1, 0.8], // Acrux
-  [12.795, -59.69, 1.25], // Mimosa
-  [12.519, -57.11, 1.6], // Gacrux
-  [12.252, -58.75, 2.8], // Imai
-  [12.356, -60.4, 3.6], // Ginan
-  [14.66, -60.83, -0.3], // Alpha Centauri
-  [14.064, -60.37, 0.6], // Hadar
-  [6.399, -52.7, -0.7], // Canopus
-  [1.629, -57.24, 0.5], // Achernar
-  [9.22, -69.72, 1.7], // Miaplacidus
-  [16.811, -69.03, 1.9], // Atria
-  [20.427, -56.74, 1.9], // Peacock
-  [22.137, -46.96, 1.7], // Alnair
-] as const;
-/** Right ascension (hours) that stands over the pole before the sky turns. */
-const OVER_POLE = 7.4;
-
-// Two axes around the pole: over it (toward the zenith), and to its west. `E1 x E2` is
-// the pole, so the stars turn toward growing angles (skyTurn.ts).
-const E1 = new Vector3(0, 1, 0)
-  .addScaledVector(POLE, -POLE.y)
-  .normalize();
-const E2 = POLE.clone().cross(E1);
-
-/** The middle plane of the Milky Way the sky paints (dusk.ts), before the turn. */
-const MILKY = new Vector3(0.7, -0.42, 0.58).normalize();
-const TINTS = [
-  [0.80, 0.88, 1.0],
-  [0.92, 0.95, 1.0],
-  [1.0, 0.97, 0.90],
-  [1.0, 0.86, 0.70],
-] as const;
-
+/** Uma estrela do catálogo por instância: as `count` mais brilhantes. */
 function starTrails(count: number) {
-  const next = seeded(47);
-  /** Distance from the pole and angle around it (radians), light (0..1), width. */
+  /** Distance from the pole and angle around it (radians), light, half its width (px). */
   const star: number[] = [];
   const tint: number[] = [];
-  for (const [ascension, declination, magnitude] of KNOWN) {
-    // Seen from the south, the right ascension grows against the turn.
-    const around = -((ascension - OVER_POLE) / 24) * Math.PI * 2;
-    const light = MathUtils.clamp(1.05 - 0.13 * magnitude, 0.55, 1);
-    star.push((90 + declination) * MathUtils.DEG2RAD, around, light, 1.5 + light);
-    tint.push(...TINTS[1]);
-  }
-  const at = new Vector3();
-  while (star.length < count * 4) {
-    const up = next() * 2 - 1;
-    const a = next() * Math.PI * 2;
-    const r = Math.sqrt(1 - up * up);
-    at.set(Math.cos(a) * r, up, Math.sin(a) * r);
-    // Denser toward the Milky Way.
-    if (next() > 0.35 + 0.65 * Math.exp(-((at.dot(MILKY) * 4) ** 2))) continue;
-    // Many faint ones, few bright ones.
-    const light = 0.2 + 0.7 * next() ** 5;
+  for (const { ra, dec, magnitude, color } of catalogStars().slice(0, count)) {
+    const shows = prominence(magnitude);
     star.push(
-      Math.acos(MathUtils.clamp(at.dot(POLE), -1, 1)),
-      Math.atan2(at.dot(E2), at.dot(E1)),
-      light,
-      0.75 + 1.1 * light,
+      (90 + dec) * MathUtils.DEG2RAD,
+      aroundPole(ra),
+      0.14 + 1.25 * shows ** 1.2,
+      // Nunca menos de 3,6 px de ponta a ponta: menor que isso o ponto serrilha.
+      1.8 + 2 * shows ** 1.3,
     );
-    tint.push(...TINTS[Math.floor(next() * TINTS.length)]);
+    tint.push(...starColor(color));
   }
   const geometry = new InstancedBufferGeometry();
   // x: along the trail, from the star back; y: the side; z: the round ends.
@@ -107,8 +55,8 @@ const trailMaterial = () =>
   new ShaderMaterial({
     uniforms: {
       pole: { value: POLE },
-      e1: { value: E1 },
-      e2: { value: E2 },
+      e1: { value: TO_ZENITH },
+      e2: { value: TO_WEST },
       angle: { value: 0 },
       trail: { value: 0 },
       light: { value: 0 },
@@ -138,13 +86,17 @@ const trailMaterial = () =>
         vec4 step_ = toClip * vec4(on, 0.0);
         vec2 way = (step_.xy * gl_Position.w - gl_Position.xy * step_.w) * screen;
         way = length(way) > 1e-6 ? normalize(way) : vec2(1.0, 0.0);
-        float wide = star.w * dpr * mix(1.0, 0.7, position.x);
+        // A still star is a whole point, both its ends lit alike: only a trail longer than
+        // the point tapers and fades.
+        float moved = smoothstep(0.0, 0.008, trail * sin(star.x));
+        float wide = star.w * dpr * mix(1.0, 0.7, position.x * moved);
         vec2 off = (vec2(-way.y, way.x) * position.y + way * position.z) * wide;
         gl_Position.xy += off / screen * 2.0 * gl_Position.w;
         vAcross = position.yz;
         // The trail is what the star was: it fades behind it. Low stars sink in the air.
         float tail = (1.0 - position.x) * (1.0 - position.x);
-        vLight = tint * star.z * light * mix(tail, 1.0, 0.12 * (1.0 - position.x))
+        float faded = mix(tail, 1.0, 0.12 * (1.0 - position.x));
+        vLight = tint * star.z * light * mix(1.0, faded, moved)
           * smoothstep(0.02, 0.22, dir.y);
       }
     `,
@@ -152,17 +104,19 @@ const trailMaterial = () =>
       varying vec2 vAcross;
       varying vec3 vLight;
       void main() {
-        float d = length(vAcross);
-        gl_FragColor = vec4(vLight * smoothstep(1.0, 0.25, d), 1.0);
+        // A round, soft point: a Gaussian that ends at the edge of the quad.
+        float d = min(dot(vAcross, vAcross), 1.0);
+        gl_FragColor = vec4(vLight * exp(-2.4 * d) * (1.0 - d), 1.0);
         #include <colorspace_fragment>
       }
     `,
   });
 
 /**
- * The stars of the time-lapse between the constellations and the sunrise: they turn
- * around the south celestial pole with the scroll (skyTurn.ts), drawing trails as long
- * as the sky is fast, as in a photograph of the whole night.
+ * O firmamento de São Paulo: as estrelas do Bright Star Catalogue onde estão no céu
+ * (skyTurn.ts), com o brilho da sua magnitude e a sua cor. Paradas em #constellations, entre
+ * a noite e o amanhecer elas giram em volta do polo sul celeste com o scroll, com rastros tão
+ * longos quanto o céu é rápido, como numa fotografia da noite inteira.
  */
 export function Firmament({ stars }: { stars: number }) {
   const geometry = useMemo(() => starTrails(stars), [stars]);

@@ -23,11 +23,11 @@ const lit = css.split(LIT)[1].split("\n}\n")[0];
 test("over the stars, the text says what to do by the pointer; without them, nothing to tap", () => {
   assert.match(
     list,
-    /touch: "Each star is a tool\. Tap one to see where I used it\."/,
+    /touch: "Each circled star is a tool\. Tap one to see where I used it\."/,
   );
   assert.match(
     list,
-    /mouse: "Each star is a tool\. Click one to see where I used it\."/,
+    /mouse: "Each circled star is a tool\. Click one to see where I used it\."/,
   );
   assert.match(
     list,
@@ -83,5 +83,5 @@ test("opening a panel ends the pulse for the visit; a finger passing over a star
 });
 
 test("the pulse waits for the stars to be out", () => {
-  assert.match(stars, /starCue\.step\(inView && out > STARS_OUT, delta\)/);
+  assert.match(stars, /starCue\.step\(inView && drawn > STARS_OUT, delta\)/);
 });

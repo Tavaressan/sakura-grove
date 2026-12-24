@@ -19,12 +19,13 @@ import {
 } from "../scroll/journeyProgress";
 import { CONSTELLATIONS_ID, toolStarId } from "./ids";
 import { starsHaveLeft } from "./leaving";
+import { FIGURES, starOf } from "./skyMap";
 
 /** What the list shows of a tool: its record, with the links resolved. */
 export type ToolEntry = {
   slug: string;
   name: string;
-  /** A main tool: its name is written beside its star. */
+  /** A main tool: two or more projects used it. */
   main: boolean;
   usage: string;
   projects: readonly { name: string; href: string }[];
@@ -38,8 +39,8 @@ export type ConstellationEntry = {
 
 const INVITATION = {
   plain: "Each star is a tool I have used in my projects.",
-  touch: "Each star is a tool. Tap one to see where I used it.",
-  mouse: "Each star is a tool. Click one to see where I used it.",
+  touch: "Each circled star is a tool. Tap one to see where I used it.",
+  mouse: "Each circled star is a tool. Click one to see where I used it.",
 };
 
 const panelId = (slug: string) => `tool-${slug}`;
@@ -140,6 +141,7 @@ export function Constellations({
                 aria-hidden="true"
               >
                 {domain}
+                <small>{FIGURES[domain]?.constellation}</small>
               </span>
               <ul>
                 {tools.map(({ slug, name, main, usage, projects }) => (
@@ -174,15 +176,13 @@ export function Constellations({
                     >
                       {name}
                     </button>
-                    {main && (
-                      <span
-                        className="sky-name sky-tool"
-                        data-sky-name={slug}
-                        aria-hidden="true"
-                      >
-                        {name}
-                      </span>
-                    )}
+                    <span
+                      className="sky-name sky-tool"
+                      data-sky-name={slug}
+                      aria-hidden="true"
+                    >
+                      {name}
+                    </span>
                     {/* Without the stars every panel shows, as plain content: only
                         the open one is a dialog. */}
                     <div
@@ -197,6 +197,9 @@ export function Constellations({
                       <p className="tool-domain" aria-hidden="true">
                         {domain}
                       </p>
+                      <p className="tool-place">
+                        <span aria-hidden="true">★</span> {starOf(domain, slug)}
+                      </p>
                       <h4 id={`${panelId(slug)}-name`}>{name}</h4>
                       <p>{usage}</p>
                       <p>
@@ -210,12 +213,35 @@ export function Constellations({
                         ))}
                         .
                       </p>
+                      {/* As outras ferramentas da constelação: no celular as estrelas delas ficam
+                          perto demais para o dedo escolher bem. */}
+                      {tools.length > 1 && (
+                        <ul
+                          className="tool-siblings"
+                          aria-label={`Also in ${domain}`}
+                        >
+                          {tools.map((t) => (
+                            <li key={t.slug}>
+                              <button
+                                type="button"
+                                aria-current={t.slug === slug || undefined}
+                                onClick={() => setSelected(t.slug)}
+                              >
+                                {t.name}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       <button
                         type="button"
                         className="tool-close"
+                        aria-label="Close"
                         onClick={close}
                       >
-                        Close
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="m3.5 3.5 9 9m0-9-9 9" />
+                        </svg>
                       </button>
                     </div>
                   </li>

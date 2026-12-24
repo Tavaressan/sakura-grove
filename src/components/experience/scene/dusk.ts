@@ -23,16 +23,31 @@ import { mirroring, WATER } from "./backdrop/water";
 import { dayColors, mixDay } from "./daytime";
 import { WIND } from "./wind";
 import { dawnSunAt, duskShaders, sunAt, type Sun } from "./sunset";
-import { TURN, turned, turnSpeed, unturn } from "./skyTurn";
+import { skyDirection, TURN, turned, turnSpeed, unturn } from "./skyTurn";
 import {
   dawnAt,
+  firmamentLight,
   GOLDEN_HOUR,
   skyStarlight,
   skyTimeOfDay,
-  turningStarlight,
+  turningSky,
 } from "./timeOfDay";
 
 export { atTimeOfDay, dayColors, mixDay, type DayColors } from "./daytime";
+
+// O que há de verdade no céu profundo do sul (J2000), antes do giro. O polo norte galáctico é
+// perpendicular ao plano da Via Láctea, e o centro galáctico fica em Sagitário; o Saco de
+// Carvão é a nebulosa escura ao lado do Cruzeiro; e as Nuvens de Magalhães, as duas galáxias
+// vizinhas que se veem a olho nu do hemisfério sul.
+const glsl = (v: Vector3) =>
+  `vec3(${v.toArray().map((n) => n.toFixed(4)).join(", ")})`;
+const GALAXY = {
+  pole: skyDirection(12.857, 27.13),
+  center: skyDirection(17.761, -28.94),
+};
+const COALSACK = skyDirection(12.85, -63.3);
+const LARGE_CLOUD = skyDirection(5.393, -69.76);
+const SMALL_CLOUD = skyDirection(0.877, -72.8);
 
 // The sky: a gradient for each time of day, and the clouds (backdrop/clouds.ts) in the
 // light of that time. The low colors meet the air of the far land (backdrop/air.ts).
@@ -95,16 +110,23 @@ const SKY_SHADER = {
       float toGolden = clamp(time / golden, 0.0, 1.0);
       float toNight = clamp((time - golden) / (1.0 - golden), 0.0, 1.0) * (1.0 - dawn);
       vec3 sky = mix(mix(day, dusk, toGolden), night, toNight);
-      // The Milky Way, faint, rising from the lake to the right. It turns with the stars,
-      // and the eye gets used to the dark: over the turning sky it is brighter.
+      // A Via Láctea, tênue, e as Nuvens de Magalhães, onde estão de verdade. Giram com as
+      // estrelas, e o olho se acostuma ao escuro: no céu que gira, ela é mais clara.
       if (toNight > 0.0) {
         vec3 s = unturn * d;
-        float across = dot(s, vec3(0.70, -0.42, 0.58));
-        vec2 m = vec2(dot(s, vec3(0.32, 0.90, 0.28)), across) * vec2(5.0, 9.0);
+        float across = dot(s, ${glsl(GALAXY.pole)});
+        float inward = dot(s, ${glsl(GALAXY.center)});
+        float along = atan(dot(s, ${glsl(GALAXY.pole.clone().cross(GALAXY.center))}), inward);
+        vec2 m = vec2(along * 5.0, across * 9.0);
         float dust = milk(m) * 0.55 + milk(m * 2.3 + 7.0) * 0.3 + milk(m * 5.1) * 0.15;
-        float band = exp(-across * across * 26.0) * (0.35 + 1.1 * dust);
-        band *= 1.0 - 0.7 * exp(-pow((across + 0.03 + 0.12 * (dust - 0.5)) * 16.0, 2.0));
-        sky += vec3(0.0085, 0.0095, 0.0165) * (1.0 + 3.2 * turning) * band * toNight * toNight * smoothstep(0.02, 0.35, h);
+        // Mais larga e clara para o centro da galáxia, em Sagitário.
+        float bulge = smoothstep(-0.2, 1.0, inward);
+        float band = exp(-across * across * mix(46.0, 22.0, bulge)) * (0.35 + 1.1 * dust) * mix(0.8, 1.35, bulge);
+        band *= 1.0 - 0.7 * exp(-pow((across + 0.03 + 0.12 * (dust - 0.5)) * 16.0, 2.0)) * smoothstep(0.1, 0.7, inward + 0.35);
+        band *= 1.0 - 0.75 * exp(-(1.0 - dot(s, ${glsl(COALSACK)})) * 900.0);
+        band += 0.8 * exp(-(1.0 - dot(s, ${glsl(LARGE_CLOUD)})) * 640.0) * (0.55 + 0.7 * dust);
+        band += 0.5 * exp(-(1.0 - dot(s, ${glsl(SMALL_CLOUD)})) * 1700.0) * (0.6 + 0.6 * dust);
+        sky += vec3(0.0085, 0.0095, 0.0165) * (1.5 + 2.7 * turning) * band * toNight * toNight * smoothstep(0.02, 0.35, h);
       }
       float az = atan(d.z, d.x) * 0.15915494 + drift;
       vec2 at = vec2(az, sqrt(asin(h) / 1.5707963));
@@ -197,7 +219,7 @@ const TURNING = { angle: 0, speed: 0, light: 0 };
 /** What the sky has turned by itself, on top of the scroll. */
 let idled = 0;
 
-/** The turning sky as last drawn: its angle (radians), its speed and its stars (0..1). */
+/** The firmament as last drawn: how far it turned (radians), its speed and its light (0..1). */
 export const drawnTurn = (): Readonly<typeof TURNING> => TURNING;
 
 const SUN: Sun = {
@@ -311,16 +333,19 @@ export function useDusk(scene: Object3D) {
     SKY.uniforms.time.value = time;
     SKY.uniforms.dawn.value = dawnAt(p);
     TURNING.speed = turnSpeed(p);
-    TURNING.light = turningStarlight(p);
+    TURNING.light = firmamentLight(p);
     if (!motionPaused())
       idled += Math.min(delta, 0.1) * IDLE_TURN * TURNING.speed;
-    if (TURNING.light === 0 && time < 1) idled = 0;
-    TURNING.angle = turned(p) * TURN * (Math.PI / 180) + idled;
+    const share = turned(p);
+    if (share === 0) idled = 0;
+    // De volta às constelações, o céu retorna ao lugar: as marcas das ferramentas estão nele.
+    TURNING.angle =
+      share * TURN * (Math.PI / 180) + idled * Math.min(1, share * 8);
     unturn(SKY.uniforms.unturn.value, TURNING.angle);
-    SKY.uniforms.turning.value = TURNING.light;
+    SKY.uniforms.turning.value = turningSky(p);
     // The clouds go once around in the time-lapse, so the sun rises where none covers it.
     SKY.uniforms.drift.value =
-      WIND.windTime.value * CLOUD_DRIFT + turned(p);
+      WIND.windTime.value * CLOUD_DRIFT + share;
     drawnStarlight = skyStarlight(p);
     drawnDawnLight = dawnAt(p);
     if (water.current) mixDay(water.current, WATER_TINT, time);
