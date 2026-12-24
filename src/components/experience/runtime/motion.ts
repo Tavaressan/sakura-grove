@@ -2,7 +2,7 @@
 // the reflections) is paused. The buttons (MotionToggle.tsx) write it; the scene reads
 // it every frame. The camera and the length of the scroll never depend on it.
 
-type Store = Pick<Storage, "getItem" | "setItem">;
+export type Store = Pick<Storage, "getItem" | "setItem">;
 export type MotionEnv = { storage: Store | null; reduced: boolean };
 
 const KEY = "groveMotion";
@@ -28,7 +28,8 @@ export function saveChoice(storage: Store | null, paused: boolean) {
   } catch {}
 }
 
-const session = () => {
+/** The storage of this visit, where the browser allows it. */
+export const session = (): Store | null => {
   try {
     return window.sessionStorage;
   } catch {

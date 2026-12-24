@@ -9,6 +9,7 @@ import {
   type PointerEvent,
 } from "react";
 import { WAYPOINTS } from "../camera/waypoints";
+import { Invitation } from "../runtime/Invitation";
 import { setRevealedPaper } from "../scene/revealedPaper";
 
 /** All the home page knows about a project; the rest is in its case study. */
@@ -19,6 +20,12 @@ export type Wish = {
   label: string;
   oneLiner: string;
   href: string;
+};
+
+const INVITATION = {
+  plain: "Pick a paper to see how it was built.",
+  touch: "Tap a paper to see how it was built.",
+  mouse: "Click a paper to see how it was built.",
 };
 
 const progressOf = (id: string) => WAYPOINTS.find((w) => w.id === id);
@@ -115,7 +122,7 @@ export function Wishes({
       <div className="wishes-stage">
         <div className="wishes-intro">
           <h2 id="wishes-title">{title}</h2>
-          <p>Pick a paper to see how it was built.</p>
+          <Invitation text={INVITATION} />
         </div>
         <ul>
           {wishes.map(({ slug, name, label, oneLiner, href }) => (

@@ -1,0 +1,254 @@
+{
+ "papers": {
+  "360": {
+   "waiting": null,
+   "before": {
+    "text": "Tap a paper to see how it was built.",
+    "bottom": 76,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 2688
+   },
+   "after": {
+    "text": "Tap a paper to see how it was built.",
+    "bottom": 76,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 2688
+   },
+   "tapped": {
+    "text": "Tap a paper to turn it over.",
+    "bottom": 93,
+    "focus": "paper-delphos",
+    "revealed": "paper-delphos",
+    "y": 2688,
+    "url": "/sakura-grove/",
+    "open": {
+     "x": 134.3671875,
+     "y": 588.421875,
+     "w": 196.734375,
+     "h": 44
+    }
+   },
+   "escape": null,
+   "opened": "/sakura-grove/projects/delphos/",
+   "errors": []
+  },
+  "390": {
+   "waiting": null,
+   "before": {
+    "text": "Tap a paper to see how it was built.",
+    "bottom": 171,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 3545
+   },
+   "after": {
+    "text": "Tap a paper to see how it was built.",
+    "bottom": 171,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 3545
+   },
+   "tapped": {
+    "text": "Tap a paper to turn it over.",
+    "bottom": 188,
+    "focus": "paper-delphos",
+    "revealed": "paper-delphos",
+    "y": 3545,
+    "url": "/sakura-grove/",
+    "open": {
+     "x": 137.3671875,
+     "y": 711.953125,
+     "w": 196.734375,
+     "h": 44
+    }
+   },
+   "escape": null,
+   "opened": "/sakura-grove/projects/delphos/",
+   "errors": []
+  },
+  "1440": {
+   "waiting": null,
+   "before": {
+    "text": "Click a paper to see how it was built.",
+    "bottom": 71,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 3780
+   },
+   "after": {
+    "text": "Click a paper to see how it was built.",
+    "bottom": 71,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 3780
+   },
+   "hovered": {
+    "text": "Click a paper to open its project.",
+    "bottom": 88,
+    "focus": "BODY",
+    "revealed": "paper-delphos",
+    "y": 3780,
+    "open": {
+     "x": 654.8671875,
+     "y": 848.421875,
+     "w": 196.734375,
+     "h": 44
+    }
+   },
+   "opened": "/sakura-grove/projects/delphos/",
+   "errors": []
+  }
+ },
+ "stars": {
+  "360": {
+   "says": {
+    "text": "Tap a star to see where I used it.",
+    "bottom": 32,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 6272
+   },
+   "cueAfter": "false",
+   "target": {
+    "x": 48,
+    "y": 144,
+    "w": 28,
+    "h": 28
+   },
+   "panel": "TypeScript",
+   "escape": true,
+   "errors": []
+  },
+  "390": {
+   "says": {
+    "text": "Tap a star to see where I used it.",
+    "bottom": 32,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 8271
+   },
+   "cueAfter": "false",
+   "target": {
+    "x": 58,
+    "y": 104,
+    "w": 40,
+    "h": 40
+   },
+   "panel": "TypeScript",
+   "escape": true,
+   "errors": []
+  },
+  "1440": {
+   "says": {
+    "text": "Click a star to see where I used it.",
+    "bottom": 32,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 8820
+   },
+   "cueAfter": "false",
+   "target": {
+    "x": 466,
+    "y": 169,
+    "w": 24,
+    "h": 24
+   },
+   "panel": "TypeScript",
+   "escape": true,
+   "errors": []
+  }
+ },
+ "still": {
+  "390": {
+   "says": {
+    "text": "Tap a paper to see how it was built.",
+    "bottom": 171,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 2532
+   },
+   "turned": null,
+   "rings": [
+    "none,rgba(246, 237, 226, 0.45)"
+   ],
+   "stars": {
+    "text": "Tap a star to see where I used it.",
+    "bottom": 32,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 5908
+   },
+   "ringsAfter": [
+    "none,rgba(0, 0, 0, 0)"
+   ]
+  },
+  "1440": {
+   "says": {
+    "text": "Click a paper to see how it was built.",
+    "bottom": 71,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 2700
+   },
+   "turned": null,
+   "rings": [
+    "none,rgba(246, 237, 226, 0.45)"
+   ],
+   "stars": {
+    "text": "Click a star to see where I used it.",
+    "bottom": 32,
+    "focus": "BODY",
+    "revealed": null,
+    "y": 6300
+   },
+   "ringsAfter": [
+    "none,rgba(0, 0, 0, 0)"
+   ]
+  }
+ },
+ "fallback": {
+  "noWebGL": [
+   "Pick a paper to see how it was built.",
+   "Each star is a tool I have used in my projects."
+  ],
+  "noJs": [
+   "Pick a paper to see how it was built.",
+   "Each star is a tool I have used in my projects."
+  ]
+ },
+ "keyboard": {
+  "focused": {
+   "text": "Click a paper to see how it was built.",
+   "bottom": 63,
+   "focus": "paper-vetor",
+   "revealed": "paper-vetor",
+   "y": 3780
+  },
+  "cue": "1",
+  "escape": {
+   "text": "Click a paper to see how it was built.",
+   "bottom": 71,
+   "focus": "paper-vetor",
+   "revealed": null,
+   "y": 3780
+  },
+  "opened": "/sakura-grove/projects/vetor/"
+ },
+ "hybrid": {
+  "mouse": "Click a paper to see how it was built.",
+  "touch": "Tap a paper to see how it was built.",
+  "paused": {
+   "cue": null,
+   "text": "Click a paper to see how it was built."
+  },
+  "atCompanion": {
+   "cue": null,
+   "inView": false
+  }
+ },
+ "visit": {
+  "frames": 13
+ }
+}

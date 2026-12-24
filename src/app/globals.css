@@ -489,6 +489,12 @@ html[data-scene="static"] {
   }
 }
 
+/* What to do with the papers and the stars (runtime/Invitation.tsx): the page alone has
+   nothing to tap, so the sentence that says so shows only over them (below). */
+.over-scene {
+  display: none;
+}
+
 /* The projects (wishes/Wishes.tsx) lie over the track, from the end of the rest on the
    profile to the screen of the bird (--to): all along, their content sticks to the
    screen, as the scene does, so that the links stay over the papers. Only the links
@@ -679,6 +685,14 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     text-wrap: balance;
   }
 
+  .wishes .without-scene {
+    display: none;
+  }
+
+  .wishes .over-scene {
+    display: inline;
+  }
+
   /* The card is the introduction's: pointing at a paper swaps "Five projects" for
      its name and its line, in the same place. The revealed paper turns in the scene. */
   .wish-card {
@@ -694,9 +708,18 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     line-height: 1.2;
   }
 
+  /* A button: after the first tap, it says how to open the case study. */
   .wish-open {
-    display: inline-block;
-    padding-block: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: 0.6rem 0.4rem;
+    padding-inline: 1.25rem;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--paper);
+    font-weight: 600;
+    text-decoration: none;
   }
 
   /* A project takes the place of the introduction. */
