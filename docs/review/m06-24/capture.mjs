@@ -85,7 +85,7 @@ const RECTS = `[...document.querySelectorAll('.journey-caption, .site-header a, 
 }).filter((b, i, a) => b.w > 0 && b.h > 0 && b.op > 0.05)`;
 for (const j of JSON.parse(fs.readFileSync(jobsFile))) {
   const page = await open(j.vp ?? "desktop", j.motion);
-  const url = `http://127.0.0.1:${PORT}/${SITE}/${j.query ? "?" + j.query : ""}${j.hash ? "#" + j.hash : ""}`;
+  const url = `http://127.0.0.1:${PORT}/${j.site ?? SITE}/${j.query ? "?" + j.query : ""}${j.hash ? "#" + j.hash : ""}`;
   await page.send("Page.navigate", { url });
   let start = Date.now(), reloaded = false;
   while (!(await page.evaluate(READY).catch(() => false))) {

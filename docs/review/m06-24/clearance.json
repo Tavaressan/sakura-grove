@@ -1,0 +1,763 @@
+{
+ "note": "folga mínima em mm (negativo = dentro da roupa), por clipe ou transição, com o quadro (24 qps); 30 = nada a menos de 30 mm. thumbs.py, passo 1.",
+ "before": {
+  "Idle": {
+   "Left thumb vs body": {
+    "mm": -2.4,
+    "frame": 52,
+    "at": [
+     15794,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Left digits vs body": {
+    "mm": -2.4,
+    "frame": 52,
+    "at": [
+     15794,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": -8.2,
+    "frame": 89,
+    "at": [
+     16671,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Right digits vs body": {
+    "mm": -12.2,
+    "frame": 161,
+    "at": [
+     16321,
+     "RightMiddle3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  },
+  "Walk": {
+   "Left thumb vs body": {
+    "mm": -18.8,
+    "frame": 6,
+    "at": [
+     15781,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Left digits vs body": {
+    "mm": -18.8,
+    "frame": 6,
+    "at": [
+     15781,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": -22.8,
+    "frame": 21,
+    "at": [
+     16671,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Right digits vs body": {
+    "mm": -22.8,
+    "frame": 21,
+    "at": [
+     16671,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  },
+  "LookAtSakura": {
+   "Left thumb vs body": {
+    "mm": 20.1,
+    "frame": 0,
+    "at": [
+     15792,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Left digits vs body": {
+    "mm": 16.0,
+    "frame": 0,
+    "at": [
+     15650,
+     "LeftLittle3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": -2.6,
+    "frame": 36,
+    "at": [
+     16680,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Right digits vs body": {
+    "mm": -2.6,
+    "frame": 36,
+    "at": [
+     16680,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 27.5,
+    "frame": 56,
+    "at": [
+     15655,
+     "LeftThumb1",
+     "LeftLowerArm"
+    ]
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 27.5,
+    "frame": 56,
+    "at": [
+     15655,
+     "LeftThumb1",
+     "LeftLowerArm"
+    ]
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  },
+  "LyingDown": {
+   "Left thumb vs body": {
+    "mm": 22.2,
+    "frame": 0,
+    "at": [
+     15792,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Left digits vs body": {
+    "mm": 17.0,
+    "frame": 0,
+    "at": [
+     15649,
+     "LeftLittle3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": -19.4,
+    "frame": 68,
+    "at": [
+     16671,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Right digits vs body": {
+    "mm": -19.4,
+    "frame": 68,
+    "at": [
+     16671,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 14.6,
+    "frame": 36,
+    "at": [
+     15654,
+     "LeftThumb1",
+     "LeftLowerArm"
+    ]
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 14.6,
+    "frame": 36,
+    "at": [
+     15654,
+     "LeftThumb1",
+     "LeftLowerArm"
+    ]
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 20.5,
+    "frame": 211,
+    "at": [
+     16547,
+     "RightThumb1",
+     "RightLowerArm"
+    ]
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 20.5,
+    "frame": 211,
+    "at": [
+     16547,
+     "RightThumb1",
+     "RightLowerArm"
+    ]
+   }
+  },
+  "Idle>LookAtSakura": {
+   "Left thumb vs body": {
+    "mm": 3.2,
+    "frame": 15,
+    "at": [
+     15793,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Left digits vs body": {
+    "mm": 3.2,
+    "frame": 15,
+    "at": [
+     15793,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": -5.6,
+    "frame": 24,
+    "at": [
+     16670,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Right digits vs body": {
+    "mm": -8.4,
+    "frame": 39,
+    "at": [
+     16321,
+     "RightMiddle3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  },
+  "LookAtSakura>Idle": {
+   "Left thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs body": {
+    "mm": -6.7,
+    "frame": 20,
+    "at": [
+     16670,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Right digits vs body": {
+    "mm": -8.6,
+    "frame": 38,
+    "at": [
+     16321,
+     "RightMiddle3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 28.9,
+    "frame": 0,
+    "at": [
+     15655,
+     "LeftThumb1",
+     "LeftLowerArm"
+    ]
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 28.9,
+    "frame": 0,
+    "at": [
+     15655,
+     "LeftThumb1",
+     "LeftLowerArm"
+    ]
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  },
+  "LyingDown>Idle": {
+   "Left thumb vs body": {
+    "mm": 2.4,
+    "frame": 11,
+    "at": [
+     15793,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Left digits vs body": {
+    "mm": 2.4,
+    "frame": 11,
+    "at": [
+     15793,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": -5.5,
+    "frame": 20,
+    "at": [
+     16670,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Right digits vs body": {
+    "mm": -8.1,
+    "frame": 38,
+    "at": [
+     16321,
+     "RightMiddle3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  }
+ },
+ "after": {
+  "Idle": {
+   "Left thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs body": {
+    "mm": 9.5,
+    "frame": 2,
+    "at": [
+     15542,
+     "LeftRing3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs body": {
+    "mm": 11.1,
+    "frame": 168,
+    "at": [
+     16319,
+     "RightMiddle3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  },
+  "Walk": {
+   "Left thumb vs body": {
+    "mm": 8.7,
+    "frame": 6,
+    "at": [
+     15766,
+     "LeftThumb3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Left digits vs body": {
+    "mm": 8.3,
+    "frame": 7,
+    "at": [
+     15431,
+     "LeftMiddle3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": 18.9,
+    "frame": 20,
+    "at": [
+     16656,
+     "RightThumb3",
+     "RightUpperLeg"
+    ]
+   },
+   "Right digits vs body": {
+    "mm": 13.3,
+    "frame": 9,
+    "at": [
+     16320,
+     "RightMiddle3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  },
+  "LookAtSakura": {
+   "Left thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs body": {
+    "mm": 16.0,
+    "frame": 0,
+    "at": [
+     15650,
+     "LeftLittle3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs body": {
+    "mm": 16.1,
+    "frame": 40,
+    "at": [
+     16432,
+     "RightRing3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 28.2,
+    "frame": 78,
+    "at": [
+     15655,
+     "LeftThumb1",
+     "LeftLowerArm"
+    ]
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 28.2,
+    "frame": 78,
+    "at": [
+     15655,
+     "LeftThumb1",
+     "LeftLowerArm"
+    ]
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  },
+  "LyingDown": {
+   "Left thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs body": {
+    "mm": 17.0,
+    "frame": 0,
+    "at": [
+     15649,
+     "LeftLittle3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": 4.1,
+    "frame": 213,
+    "at": [
+     16614,
+     "RightThumb2",
+     "Spine"
+    ]
+   },
+   "Right digits vs body": {
+    "mm": 4.1,
+    "frame": 213,
+    "at": [
+     16614,
+     "RightThumb2",
+     "Spine"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 14.6,
+    "frame": 36,
+    "at": [
+     15654,
+     "LeftThumb1",
+     "LeftLowerArm"
+    ]
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 14.6,
+    "frame": 36,
+    "at": [
+     15654,
+     "LeftThumb1",
+     "LeftLowerArm"
+    ]
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 20.1,
+    "frame": 189,
+    "at": [
+     16547,
+     "RightThumb1",
+     "RightLowerArm"
+    ]
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 20.1,
+    "frame": 189,
+    "at": [
+     16547,
+     "RightThumb1",
+     "RightLowerArm"
+    ]
+   }
+  },
+  "Idle>LookAtSakura": {
+   "Left thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs body": {
+    "mm": 11.7,
+    "frame": 0,
+    "at": [
+     15542,
+     "LeftRing3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs body": {
+    "mm": 11.8,
+    "frame": 42,
+    "at": [
+     16432,
+     "RightRing3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  },
+  "LookAtSakura>Idle": {
+   "Left thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs body": {
+    "mm": 12.5,
+    "frame": 41,
+    "at": [
+     16432,
+     "RightRing3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  },
+  "LyingDown>Idle": {
+   "Left thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs body": {
+    "mm": 13.5,
+    "frame": 59,
+    "at": [
+     15542,
+     "LeftRing3",
+     "LeftUpperLeg"
+    ]
+   },
+   "Right thumb vs body": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs body": {
+    "mm": 12.5,
+    "frame": 41,
+    "at": [
+     16432,
+     "RightRing3",
+     "RightUpperLeg"
+    ]
+   },
+   "Left thumb vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Left digits vs Left sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right thumb vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   },
+   "Right digits vs Right sleeve": {
+    "mm": 30.0,
+    "frame": 0
+   }
+  }
+ }
+}

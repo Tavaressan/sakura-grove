@@ -1,0 +1,272 @@
+{
+ "gpu-today-arrival-d": {
+  "url": "http://127.0.0.1:3198/today/",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 48,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 1294.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "windows": [
+   4.01232,
+   4.00072,
+   4.0042
+  ],
+  "calls": [
+   57
+  ],
+  "tris": [
+   1564728
+  ],
+  "frames": 721,
+  "gpuMs": 4.0042
+ },
+ "gpu-today-grove-d": {
+  "url": "http://127.0.0.1:3198/today/#grove",
+  "rects": [
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Rust services, Java\u00a0APIs, ESP32\u00a0firmware",
+    "x": 390.1796875,
+    "y": 739.203125,
+    "w": 644.640625,
+    "h": 80.796875
+   }
+  ],
+  "windows": [
+   4.29128,
+   4.28144,
+   4.26176
+  ],
+  "calls": [
+   57
+  ],
+  "tris": [
+   1564728
+  ],
+  "frames": 719,
+  "gpuMs": 4.28144
+ },
+ "gpu-today-profile-d": {
+  "url": "http://127.0.0.1:3198/today/#profile",
+  "rects": [
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 319.9375,
+    "y": 739.203125,
+    "w": 785.125,
+    "h": 80.796875
+   }
+  ],
+  "windows": [
+   4.08756,
+   4.16862,
+   4.11684
+  ],
+  "calls": [
+   48,
+   49
+  ],
+  "tris": [
+   1431041,
+   1431613
+  ],
+  "frames": 720,
+  "gpuMs": 4.11684
+ },
+ "gpu-today-wishes-d": {
+  "url": "http://127.0.0.1:3198/today/#wishes",
+  "rects": [],
+  "windows": [
+   3.35288,
+   3.3002,
+   3.30308
+  ],
+  "calls": [
+   50
+  ],
+  "tris": [
+   1552000
+  ],
+  "frames": 720,
+  "gpuMs": 3.30308
+ },
+ "gpu-today-profile-p": {
+  "url": "http://127.0.0.1:3198/today/#profile",
+  "rects": [
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 16,
+    "y": 678.453125,
+    "w": 358,
+    "h": 89.59375
+   }
+  ],
+  "windows": [
+   2.87738,
+   2.94284,
+   2.9546
+  ],
+  "calls": [
+   28
+  ],
+  "tris": [
+   628002
+  ],
+  "frames": 720,
+  "gpuMs": 2.94284
+ },
+ "gpu-after-arrival-d": {
+  "url": "http://127.0.0.1:3198/after/",
+  "rects": [
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Vitor Tavares",
+    "x": 48,
+    "y": 20.40625,
+    "w": 115.84375,
+    "h": 35.1875
+   },
+   {
+    "kind": "header",
+    "op": 1,
+    "text": "Sound",
+    "x": 1294.59375,
+    "y": 16,
+    "w": 44,
+    "h": 44
+   }
+  ],
+  "windows": [
+   4.22772,
+   4.22568,
+   4.21548
+  ],
+  "calls": [
+   57
+  ],
+  "tris": [
+   1615112
+  ],
+  "frames": 720,
+  "gpuMs": 4.22568
+ },
+ "gpu-after-grove-d": {
+  "url": "http://127.0.0.1:3198/after/#grove",
+  "rects": [
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Rust services, Java\u00a0APIs, ESP32\u00a0firmware",
+    "x": 390.1796875,
+    "y": 739.203125,
+    "w": 644.640625,
+    "h": 80.796875
+   }
+  ],
+  "windows": [
+   4.50124,
+   4.51884,
+   4.49336
+  ],
+  "calls": [
+   57
+  ],
+  "tris": [
+   1615112
+  ],
+  "frames": 720,
+  "gpuMs": 4.50124
+ },
+ "gpu-after-profile-d": {
+  "url": "http://127.0.0.1:3198/after/#profile",
+  "rects": [
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 319.9375,
+    "y": 739.203125,
+    "w": 785.125,
+    "h": 80.796875
+   }
+  ],
+  "windows": [
+   4.14452,
+   4.13124,
+   4.00664
+  ],
+  "calls": [
+   43
+  ],
+  "tris": [
+   1444363
+  ],
+  "frames": 720,
+  "gpuMs": 4.13124
+ },
+ "gpu-after-wishes-d": {
+  "url": "http://127.0.0.1:3198/after/#wishes",
+  "rects": [],
+  "windows": [
+   3.21189,
+   3.2286,
+   3.26404
+  ],
+  "calls": [
+   50
+  ],
+  "tris": [
+   1602384
+  ],
+  "frames": 719,
+  "gpuMs": 3.2286
+ },
+ "gpu-after-profile-p": {
+  "url": "http://127.0.0.1:3198/after/#profile",
+  "rects": [
+   {
+    "kind": "caption",
+    "op": 1,
+    "text": "Every project starts with something wort",
+    "x": 16,
+    "y": 678.453125,
+    "w": 358,
+    "h": 89.59375
+   }
+  ],
+  "windows": [
+   2.73612,
+   2.76504,
+   2.8042
+  ],
+  "calls": [
+   28
+  ],
+  "tris": [
+   653194
+  ],
+  "frames": 720,
+  "gpuMs": 2.76504
+ }
+}
