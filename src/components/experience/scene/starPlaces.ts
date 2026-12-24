@@ -4,7 +4,7 @@ import {
   sampleJourney,
   type CameraPose,
 } from "../camera/interpolate";
-import { WAYPOINTS, waypointsFor } from "../camera/waypoints";
+import { NARROW_ASPECT, WAYPOINTS, waypointsFor } from "../camera/waypoints";
 import {
   layoutSky,
   type Rect,
@@ -14,19 +14,33 @@ import {
 
 /** Degrees above the horizon where the open sky starts, over the far trees and hills. */
 export const SKY_FLOOR = 6;
+type OpenSky = {
+  /** Degrees above the horizon where it starts. */
+  floor: number;
+  /** Degrees from the middle of the view, to the left and to the right. */
+  sides: readonly [number, number];
+};
+/** On a wide screen the ume's crown takes the left. */
+const WIDE_SKY: OpenSky = { floor: SKY_FLOOR, sides: [-12, 24] };
 /**
- * On an upright screen the night camera stands higher and farther back (#196): the
- * tree line and the ume's crown reach higher in its view, so the sky starts higher.
+ * Below NARROW_ASPECT the night camera stands higher and farther back (#196): the ume
+ * ends at 24 degrees to the left, and from 6 degrees to the right on a near tree rises
+ * to 23. The stars keep to the gap between them.
  */
-const skyFloor = (width: number, height: number) =>
-  width < height ? 12 : SKY_FLOOR;
-/**
- * Degrees from the middle of the view, to the left and to the right, where the near trees
- * leave the sky open: on a wide screen the ume's crown takes the left. An upright screen is
- * narrow: its stars need all of it but the corners.
- */
-const skySides = (width: number, height: number): readonly [number, number] =>
-  width < height ? [-22, 22] : [-12, 24];
+const GAP_SKY: OpenSky = { floor: 9, sides: [-20, 5] };
+/** A phone is too narrow for the gap: on a tall one the stars go over the tree too. */
+const TALL_PHONE_SKY: OpenSky = { floor: 14, sides: [-24, 18] };
+/** A short one has no height for that: they come down in the gap. */
+const SHORT_PHONE_SKY: OpenSky = { floor: 8, sides: [-26, 10] };
+const PHONE_WIDTH = 600;
+const TALL_PHONE = 700;
+
+function openSky(width: number, height: number): OpenSky {
+  if (width / height >= NARROW_ASPECT) return WIDE_SKY;
+  if (width >= PHONE_WIDTH) return GAP_SKY;
+  return height < TALL_PHONE ? SHORT_PHONE_SKY : TALL_PHONE_SKY;
+}
+
 /** Room kept from the screen edges and the menu, px. */
 const MARGIN = 8;
 /** The stars lie on a sphere around the camera, beyond the hills and inside the sky (230 m). */
@@ -100,10 +114,12 @@ export function skyRect(
   headerBottom: number,
 ): Rect {
   const view = nightCamera(width, height);
-  const [from, to] = skySides(width, height);
+  const {
+    floor,
+    sides: [from, to],
+  } = openSky(width, height);
   const top = Math.max(headerBottom, 0) + MARGIN;
   let bottom = height - MARGIN;
-  const floor = skyFloor(width, height);
   for (let at = from; at <= to; at += (to - from) / 8)
     bottom = Math.min(bottom, onScreen(view, width, height, at, floor).y);
   let left = MARGIN;

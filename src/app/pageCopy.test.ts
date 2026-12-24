@@ -42,7 +42,10 @@ test("the opening's links take the pointer, and leave with the copy", () => {
 
 test("the faces are served by the site itself, Latin only", () => {
   assert.match(layout, /from "next\/font\/google"/);
-  assert.match(layout, /Cormorant_Garamond\(\{[^}]*subsets: \["latin"\][^}]*\}/);
+  assert.match(
+    layout,
+    /Cormorant_Garamond\(\{[^}]*subsets: \["latin"\][^}]*\}/,
+  );
   assert.match(layout, /weight: \["500", "600"\]/);
   assert.match(layout, /Inter\(\{[^}]*subsets: \["latin"\][^}]*\}/);
   assert.match(css, /--font-display: var\(--font-cormorant\)/);
@@ -61,11 +64,17 @@ test("each paper's name is for screen readers; the card shows it when a paper is
 });
 
 test("the card names the projects and says what to do", () => {
-  assert.match(page, /title=\{`\$\{countWord\(PROJECTS\.length\)\} projects`\}/);
+  assert.match(
+    page,
+    /title=\{`\$\{countWord\(PROJECTS\.length\)\} projects`\}/,
+  );
   assert.match(wishes, /Pick a paper to see how it was built\./);
   assert.doesNotMatch(wishes, /Each paper is one of my projects/);
   // Not before the camera reaches the papers.
-  assert.match(tanabata, /hasArrived\("wishes", drawnJourney\(\)\)/);
+  assert.match(
+    tanabata,
+    /hasArrived\("wishes", progress\) && restsAt\("wishes", progress\)/,
+  );
 });
 
 test("the Horizon: an invitation, two buttons, two links, the credit apart", () => {

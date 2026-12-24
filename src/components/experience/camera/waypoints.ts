@@ -176,7 +176,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
     // edge, and the stars above the trees (the sky starts higher, scene/starPlaces.ts).
     narrow: {
       position: [15, 5.5, 2],
-      target: [13.89, 5.95, -10.74],
+      target: [13.89, 7.4, -10.74],
       minHfov: 52,
     },
   },
