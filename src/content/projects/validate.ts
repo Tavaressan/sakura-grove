@@ -98,6 +98,9 @@ export function validateProjects(projects: readonly Project[]): void {
       if (!v.poster.startsWith(dir) || !/\.(avif|webp)$/.test(v.poster)) {
         fail(`${p.id}: video poster ${v.poster} must be an avif/webp under ${dir}`);
       }
+      if (v.captions && !(v.captions.startsWith(dir) && v.captions.endsWith(".vtt"))) {
+        fail(`${p.id}: video captions ${v.captions} must be a vtt under ${dir}`);
+      }
       if (!(v.width > 0 && v.height > 0)) fail(`${p.id}: video ${v.src} size`);
       if (v.description.trim() === "" || v.caption.trim() === "") {
         fail(`${p.id}: video ${v.src} needs a description and a caption`);

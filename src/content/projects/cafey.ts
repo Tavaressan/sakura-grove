@@ -268,11 +268,12 @@ export const cafey: Project = {
   video: {
     src: "/projects/cafey/brew-from-app.mp4",
     poster: "/projects/cafey/brew-from-app-poster.avif",
+    captions: "/projects/cafey/brew-from-app.en.vtt",
     width: 478,
     height: 850,
     description:
-      "A silent 33-second phone video. A hand presses the brew button in the Caféy app, the coffee maker on the red base switches on and the app starts counting down the brew.",
-    caption: "A brew started from the app, without sound.",
+      "A 33-second phone video, narrated in Portuguese with English captions. A hand presses the brew button in the Caféy app, the coffee maker on the red base switches on and the app starts counting down the brew.",
+    caption: "A brew started from the app. Narrated in Portuguese, with English captions.",
     evidence: ["lab-videos"],
   },
   evidence: [

@@ -67,6 +67,8 @@ export interface Video {
   readonly src: string;
   /** Site-relative AVIF or WebP frame of the video, without faces. */
   readonly poster: string;
+  /** Site-relative WebVTT with English captions, if someone speaks in the video. */
+  readonly captions?: string;
   readonly width: number;
   readonly height: number;
   /** English description of what the video shows, for those who cannot watch it. */
