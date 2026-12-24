@@ -102,7 +102,7 @@ for _n, _s in SIDES:
         for _i, _p in enumerate(finger_joints(_d)[:3]):
             _parent = f"{_n}{_d}{_i}" if _i else f"{_n}Hand"
             BONES[f"{_n}{_d}{_i + 1}"] = (_parent, tuple(hand_point(_s, _p)))
-LID_CLOSED = 44  # degrees about X that bring an upper lid down onto the lower one
+LID_CLOSED = 50  # degrees about X that bring an upper lid down onto the lower one
 NAMES = list(BONES)
 COLUMN = {n: i for i, n in enumerate(NAMES)}
 

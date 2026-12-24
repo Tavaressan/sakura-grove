@@ -32,22 +32,23 @@ import rig  # noqa: E402
 
 # --- palette (sRGB). Section 5 of the matrix: plan wording, not a photo pick. ---
 SKIN = "#d3a17d"
-LIP_UPPER = "#b4735f"
-LIP_LOWER = "#bf8270"
+LIP_UPPER = "#b5745f"
+LIP_LOWER = "#c4846d"
 MOUTH = "#7f4a3d"
 HAIR = "#1d1714"
 HAIR_LIGHT = "#362a24"
-BLAZER = "#5a4b3f"  # owner decision on C-01: neutral dark brown
-BLAZER_TRIM = "#645447"
+BLAZER = "#62564f"  # owner decision on C-01: neutral dark brown, greyed toward his own jacket
+BLAZER_TRIM = "#645851"
 SHIRT = "#f3f0e8"
 TIE = "#2a2e31"
 TROUSERS = "#76797f"  # a little cool: the afternoon light warms it
-LEATHER = "#1a1715"
-STRAW = "#ece2c8"
+LEATHER = "#261d18"
+WELT = "#5a4636"  # vira da sola: separa o sapato do chão, também à noite
+STRAW = "#e0d3b4"
 BAND = "#211d1b"
-BUTTON = "#8a5f42"
+BUTTON = "#b07550"
 EYE_WHITE = "#e9e2d6"
-IRIS = "#3a2417"
+IRIS = "#8c6140"  # castanho-claro, pedido do dono
 PUPIL = "#120c0a"
 
 
@@ -214,7 +215,7 @@ def ring(z, a, f, b, cy, n, th):
     return np.stack([x, y, np.broadcast_to(z, x.shape)], -1)
 
 
-def tube(obj, path, radii, color, mat, seg=12, n=12, ref_dir=(0, 1, 0)):
+def tube(obj, path, radii, color, mat, seg=12, n=12, ref_dir=(0, 1, 0), bump=None):
     """Closed tube along a smoothed path; radii rows are (r across, r along ref_dir)."""
     path = resample(path, n)
     radii = np.asarray(radii, float)
@@ -228,12 +229,42 @@ def tube(obj, path, radii, color, mat, seg=12, n=12, ref_dir=(0, 1, 0)):
     V /= np.linalg.norm(V, axis=1, keepdims=True)
     U = np.cross(T, V)
     th = np.linspace(0, 2 * np.pi, seg, endpoint=False)
+    swell = np.ones((n, seg)) if bump is None else bump(path, th)
     P = (
         path[:, None]
-        + U[:, None] * (np.cos(th)[None] * radii[:, :1])[..., None]
-        + V[:, None] * (np.sin(th)[None] * radii[:, 1:])[..., None]
+        + U[:, None] * (np.cos(th)[None] * radii[:, :1] * swell)[..., None]
+        + V[:, None] * (np.sin(th)[None] * radii[:, 1:] * swell)[..., None]
     )
     loft(obj, P, color, mat, caps=(True, True))
+    return P
+
+
+def surface(P, ref, wrap=False):
+    """BVH do lado de fora de uma grade de pontos, para `seam` se apoiar nele."""
+    P = np.asarray(P, float)
+    faces = outward(P, grid_faces(*P.shape[:2], wrap), np.asarray(ref, float))
+    return BVHTree.FromPolygons([Vector(v) for v in P.reshape(-1, 3)], faces)
+
+
+def seam(obj, points, onto, color, mat, width=0.003, dark=0.5, n=24, lift=0.0009, close=False, soft=1.05):
+    """Costura: uma fita estreita sobre `onto`, com um sulco escuro no meio e as bordas na cor do tecido.
+    `soft` é o tom ao lado do sulco: abaixo de 1 ele alarga, para não serrilhar visto de longe."""
+    path = resample(points, n)
+    hit = [onto.find_nearest(Vector(p))[:2] for p in path]
+    P, N = np.array([h[0] for h in hit]), np.array([h[1] for h in hit])
+    T = np.gradient(P, axis=0)
+    if close:
+        T[0] = T[-1] = P[1] - P[-2]
+    S = np.cross(N, T)
+    S /= np.maximum(np.linalg.norm(S, axis=1, keepdims=True), 1e-9)
+    G, C = [], []
+    for at, up, tone in ((-1, 0.2, 1), (-0.45, 1, soft), (0, 0.6, dark), (0.45, 1, soft), (1, 0.2, 1)):
+        q = P + S * at * width
+        near = [onto.find_nearest(Vector(v))[:2] for v in q]
+        G.append([np.array(v) + np.array(m) * lift * up for v, m in near])
+        C.append(np.repeat((np.asarray(color) * tone)[None], n, 0))
+    G = np.array(G)
+    loft(obj, G, np.array(C).reshape(-1, 3), mat, wrap=False, ref=G - N[None])
 
 
 def mirrored(P):
@@ -289,22 +320,28 @@ def v_edge(z):
     return 0.072 * np.clip((z - V_BOTTOM) / (V_TOP - V_BOTTOM), 0, 1) ** 0.85
 
 
+HEM_CURVE = 0.080  # raio do canto da frente
+
+
 def skirt_edge(z):
     """Half-width of the cutaway below the fastened button, with rounded corners."""
     base = 0.022 * np.clip((1.03 - z) / 0.235, 0, 1) ** 1.2
-    return base + 0.045 * smooth(0.0, 1.0, (0.845 - z) / 0.05) ** 1.6
+    return base + HEM_CURVE * (1 - np.sqrt(1 - np.clip((0.795 + HEM_CURVE - z) / HEM_CURVE, 0, 1) ** 2))
 
 
 def build_blazer():
     bind(rig.torso)
     P = []
-    for z, a, f, b, cy, n in resample(TORSO, 42):
+    # Fileiras juntas na barra, onde o canto da frente faz a curva.
+    curve = 0.795 + HEM_CURVE * (1 - np.sin(np.linspace(np.pi / 2, 0, 11)))
+    for z in np.concatenate([curve, np.linspace(0.888, 1.478, 42)]):
+        a, f, b, cy, n = torso_at(z)[0]
         w = min(v_edge(z) if z >= V_BOTTOM else skirt_edge(z), a * 0.95)
         lap = 0.012 * smooth(0.94, 1.05, z) * (1 - smooth(1.155, 1.19, z))
         t_right = math.asin((w / a) ** (n / 2))
         t_left = math.asin((abs(w - lap) / a) ** (n / 2)) * np.sign(w - lap)
         # From the left front edge (+X), around the back, to the right front edge.
-        th = np.linspace(t_left, 2 * np.pi - t_right, 56)
+        th = np.linspace(t_left, 2 * np.pi - t_right, 66)
         R = ring(z, a, f, b, cy, n, th)
         d = R - np.array([0, cy, z])
         d /= np.linalg.norm(d, axis=1, keepdims=True)
@@ -314,52 +351,85 @@ def build_blazer():
         front = gauss(np.minimum(th, 2 * np.pi - th) - 0.75, 0.5)
         off += 0.0026 * front * gauss(z - 1.06, 0.09) * np.sin(z * 110 + 5 * np.cos(th))
         off += 0.003 * np.sin(th * 5 + 1.0) * (1 - smooth(0.80, 0.98, z))
+        # Costas: escápulas, a cava da coluna, dobras de tensão na cintura.
+        back = np.abs(th - np.pi)
+        off += 0.0045 * gauss(back - 0.60, 0.32) * gauss(z - 1.315, 0.060)
+        off -= 0.0050 * gauss(back, 0.30) * gauss(z - 1.17, 0.13)
+        off += 0.0032 * gauss(back - 0.75, 0.42) * gauss(z - 1.085, 0.060) * np.sin(z * 100 + 4.5 * back)
+        off += 0.0022 * gauss(back - 1.05, 0.30) * gauss(z - 1.27, 0.070) * np.sin(z * 90 - 9 * back)
         P.append(R + d * off[:, None])
     P = np.array(P)
-    front = np.minimum(np.arange(56), np.arange(56)[::-1])[None]
+    front = np.minimum(np.arange(66), np.arange(66)[::-1])[None]
     lining = (P[..., 2] < 0.87) | (P[..., 2] > 1.43) | (front < 6)
-    loft("Blazer", P, lin(BLAZER), "cloth", wrap=False, thick=0.005, lining=lining)
+    loft("Blazer", P, lin(BLAZER), "jacket", wrap=False, thick=0.005, lining=lining)
 
-    # Lapels: notched, rolling from the top button (OUTFIT-001, OUTFIT-003).
+    # O corte é o do paletó do dono (foto das costas): costura central até a barra, sem fenda, dois recortes que
+    # nascem na cava e entram na cintura, a costura lateral que passa pelo bolso e a pence da frente.
+    cloth = surface(P, P.mean(axis=1, keepdims=True))
+    line = lambda pts, n, **kw: seam("Blazer", pts, cloth, lin(BLAZER), "jacket", n=n, **{"width": 0.0046, "dark": 0.45, "lift": 0.0012, "soft": 0.74, **kw})
+    middle = lambda z: (0, torso_at(z)[0, 3] + torso_at(z)[0, 2], z)
+    line([middle(z) for z in np.linspace(1.435, 0.798, 12)], 46)
     for side in (1, -1):
-        t = np.linspace(0, 1, 18)
-        s = np.linspace(0, 1, 7)
-        z0 = V_BOTTOM - 0.012 + (1.392 - V_BOTTOM + 0.012) * t
-        width = pchip([0, 0.12, 0.5, 0.85, 1.0], [0.006, 0.022, 0.052, 0.074, 0.080], t)
-        x = v_edge(z0)[:, None] + width[:, None] * s[None] - 0.003
-        z = z0[:, None] + 0.003 * s[None] * t[:, None] ** 4
-        y = front_y(x, z) - (0.007 + 0.005 * np.sin(np.pi * s * 0.75)[None])
-        P = np.stack([x * side, y, z], -1)
-        loft("Blazer", P, lin(BLAZER_TRIM), "cloth", wrap=False, thick=0.004, ref=np.array([0, 0.1, 1.28]))
+        curve = [(0.171, 1.345), (0.145, 1.275), (0.116, 1.190), (0.098, 1.100), (0.093, 1.010), (0.097, 0.905), (0.103, 0.800)]
+        line([np.array(cloth.ray_cast(Vector((x * side, 0.4, z)), Vector((0, -1, 0)))[0]) for x, z in curve], 48)
+        line([around(q * side, z) for q, z in ((1.42, 1.300), (1.30, 1.200), (1.22, 1.080), (1.17, 0.960), (1.15, 0.880), (1.14, 0.800))], 40, dark=0.50)
+        line([around(q * side, z) for q, z in ((0.60, 1.225), (0.63, 1.100), (0.67, 0.978))], 20, width=0.0030, dark=0.60, lift=0.0009, soft=0.92)
+
+    # Lapels: notched, rolling from the top button (the owner's jacket). A costura da gola desce em
+    # diagonal de GORGE até NOTCH; dali a lapela segue até a ponta e a gola sobe até a dela.
+    GORGE, NOTCH, LAPEL_TIP, COLLAR_TIP = (0.0590, 1.408), (0.0950, 1.383), (0.1310, 1.358), (0.1250, 1.414)
+    t = np.linspace(0, 1, 18)
+    s = np.linspace(0, 1, 7)
+    for side in (1, -1):
+        zi = V_BOTTOM - 0.012 + (GORGE[1] - V_BOTTOM + 0.012) * t
+        zo = V_BOTTOM - 0.012 + (LAPEL_TIP[1] - V_BOTTOM + 0.012) * t
+        xi = v_edge(zi) - 0.003
+        xo = pchip([0, 0.12, 0.35, 0.65, 1.0], [0.003, 0.024, 0.062, 0.101, LAPEL_TIP[0]], t)
+        x = xi[:, None] * (1 - s) + xo[:, None] * s
+        z = zi[:, None] * (1 - s) + zo[:, None] * s
+        # Rola a partir do botão: mais cheia embaixo, assentada em cima.
+        y = front_y(x, z) - (0.007 + (0.009 - 0.004 * t[:, None]) * np.sin(np.pi * s * 0.75)[None])
+        loft("Blazer", np.stack([x * side, y, z], -1), lin(BLAZER_TRIM), "jacket", wrap=False, thick=0.004, ref=np.array([0, 0.1, 1.28]))
 
     # Collar: top edge on the neck side, outer edge resting on the shoulders.
     top = resample(
         [(0, 0.081, 1.490), (0.050, 0.063, 1.489), (0.073, 0.020, 1.480),
-         (0.074, -0.020, 1.462), (0.066, -0.054, 1.432), (0.054, -0.086, 1.384)], 18)
+         (0.074, -0.020, 1.462), (0.0665, -0.054, 1.434), (GORGE[0] - 0.002, -0.080, GORGE[1] - 0.003)], 20)
     out = resample(
         [(0, 0.103, 1.452), (0.070, 0.084, 1.452), (0.112, 0.024, 1.463),
-         (0.121, -0.026, 1.446), (0.114, -0.064, 1.430), (0.099, -0.086, 1.412)], 18)
-    out[-7:, 1] = np.minimum(out[-7:, 1], front_y(out[-7:, 0], out[-7:, 2]) - 0.012)
-    top[-5:, 1] = np.minimum(top[-5:, 1], front_y(top[-5:, 0], top[-5:, 2]) - 0.008)
-    s = np.linspace(0, 1, 6)
+         (0.126, -0.026, 1.452), (0.1285, -0.056, 1.436), (COLLAR_TIP[0], -0.080, COLLAR_TIP[1])], 20)
     half = top[:, None] * (1 - s)[None, :, None] + out[:, None] * s[None, :, None]
-    half[..., 2] += 0.010 * np.sin(np.pi * s)[None]
-    half[..., 1] -= 0.004 * np.sin(np.pi * s)[None] * smooth(6, 14, np.arange(18))[:, None]
+    along = np.arange(20)
+    half[..., 2] += 0.010 * np.sin(np.pi * s)[None] * (1 - smooth(10, 17, along))[:, None]
+    # O meio da ponta desce até o entalhe, um pouco por cima da lapela para não abrir fresta.
+    corner = np.interp(s, [0, 0.5, 1], [0, 1, 0])[None] * smooth(14, 19, along)[:, None]
+    half[..., 0] += (NOTCH[0] - (GORGE[0] + COLLAR_TIP[0]) / 2) * corner
+    half[..., 2] += (NOTCH[1] - 0.003 - (GORGE[1] + COLLAR_TIP[1]) / 2) * corner
+    rest = front_y(half[..., 0], half[..., 2]) - 0.0135 - 0.004 * np.sin(np.pi * s)[None]
+    settle = smooth(9, 14, along)[:, None]
+    half[..., 1] = half[..., 1] * (1 - settle) + np.minimum(half[..., 1], rest) * settle
+    half[-4:, :, 1] = rest[-4:]
     P = np.vstack([mirrored(half)[:0:-1], half])
-    loft("Blazer", P, lin(BLAZER_TRIM), "cloth", wrap=False, thick=0.005, ref=np.array([0, 0.0, 1.40]))
+    loft("Blazer", P, lin(BLAZER_TRIM), "jacket", wrap=False, thick=0.005, ref=np.array([0, 0.0, 1.40]))
 
     # Flap pockets, chest welt, three buttons with the middle one fastened (C-03).
     for side in (1, -1):
-        flap = np.array([(0.062, 0.955), (0.152, 0.965), (0.154, 0.922), (0.063, 0.912)]) * (side, 1)
-        patch(flap, 0.006)
-    patch(np.array([(0.078, 1.275), (0.128, 1.283), (0.129, 1.267), (0.079, 1.259)]), 0.005)
-    for z in (1.145, 1.06, 0.975):
-        x = 0.002 + (skirt_edge(z) + 0.006 if z < 1.03 else 0)
-        a = np.linspace(0, 2 * np.pi, 10, endpoint=False)
+        pocket(side, cloth)
+    welt = np.array([(0.074, 1.268), (0.140, 1.284), (0.141, 1.262), (0.075, 1.246)])
+    patch(welt, 0.005)
+    seam("Blazer", [(x, front_y(x, z), z) for x, z in (welt[0] + (0, 0.002), welt[1] + (0, 0.002))], cloth, lin(BLAZER), "jacket",
+         width=0.0032, dark=0.25, n=8)
+    for z in (1.145, 1.050, 0.955):
+        x = 0.002 + (skirt_edge(z) + 0.007 if z < 1.03 else 0)
         y = float(front_y(x, z)) - 0.004
-        rings = [np.stack([x + r * np.cos(a), np.full(10, y - d), z + r * np.sin(a)], -1)
-                 for r, d in ((0.0085, 0), (0.0085, 0.004), (0.006, 0.0055))]
+        seam("Blazer", [(x - 0.004, y, z), (x + 0.020, y, z)], cloth, lin(BLAZER), "jacket", width=0.0020, dark=0.3, n=6)
+        # Botão com aro, miolo rebaixado e quatro furos.
+        disc = lambda cx, cz, r, d, n: np.stack([cx + r * np.cos(a := np.linspace(0, 2 * np.pi, n, endpoint=False)), np.full(n, y - d), cz + r * np.sin(a)], -1)
+        rings = [disc(x, z, r, d, 16) for r, d in ((0.0108, 0), (0.0108, 0.0032), (0.0098, 0.0044), (0.0082, 0.0042), (0.0074, 0.0032))]
         loft("Blazer", rings, lin(BUTTON), "leather", caps=(False, True), ref=np.array([x, y + 0.02, z]))
+        for h, v in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            at = (x + 0.0024 * h, z + 0.0024 * v)
+            loft("Blazer", [disc(*at, 0.0012, 0.0030, 6), disc(*at, 0.0011, 0.0035, 6)], lin(BUTTON) * 0.12, "leather", caps=(False, True), ref=np.array([x, y + 0.02, z]))
 
 
 def patch(q, off):
@@ -368,7 +438,36 @@ def patch(q, off):
     v = np.linspace(0, 1, 4)[:, None, None]
     xz = (q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[3] * (1 - u) + q[2] * u) * v
     P = np.stack([xz[..., 0], front_y(xz[..., 0], xz[..., 1]) - off, xz[..., 1]], -1)
-    loft("Blazer", P, lin(BLAZER_TRIM), "cloth", wrap=False, thick=off * 0.9, ref=np.array([0, 0.1, 1.1]))
+    loft("Blazer", P, lin(BLAZER_TRIM), "jacket", wrap=False, thick=off * 0.9, ref=np.array([0, 0.1, 1.1]))
+
+
+def around(th, z):
+    """Point of the torso at angle `th` from the front, positive to the subject's left."""
+    return ring(z, *torso_at(z)[0], np.array([th]))[0]
+
+
+def pocket(side, cloth):
+    """Bolso com dois vivos e aba larga: canto de trás reto, o da frente arredondado."""
+    front, rear, height = 0.46, 1.36, 0.054
+    top = lambda u: 0.957 + 0.010 * u
+
+    def on(u, z, off):
+        at, normal, *_ = cloth.find_nearest(Vector(around((front + (rear - front) * u) * side, z)))
+        return np.array(at) + np.array(normal) * off
+
+    P = []
+    for v in np.linspace(0, 1, 6):
+        row = []
+        for u in np.concatenate([[0, 0.015, 0.045, 0.09], np.linspace(0.16, 1, 11)]):
+            corner = 0.020 * (1 - math.sqrt(1 - (1 - min(u / 0.16, 1)) ** 2))
+            row.append(on(u, top(u) - (height - corner) * v, 0.0034 + 0.0022 * v))
+        P.append(row)
+    loft("Blazer", P, lin(BLAZER_TRIM), "jacket", wrap=False, thick=0.0030, ref=np.array([0, 0.0, 0.93]))
+    for up, tone in ((0.0015, 0.22), (0.0105, 0.38)):
+        seam("Blazer", [on(u, top(u) + up, 0) for u in np.linspace(-0.01, 1.01, 9)], cloth, lin(BLAZER_TRIM), "jacket",
+             width=0.0024, dark=tone, n=24, lift=0.0007, soft=0.92)
+    for u in (-0.01, 1.01):
+        seam("Blazer", [on(u, top(u) + up, 0) for up in (0.0015, 0.0105)], cloth, lin(BLAZER_TRIM), "jacket", width=0.0018, dark=0.38, n=4, lift=0.0007, soft=0.92)
 
 
 def build_sleeves():
@@ -377,33 +476,68 @@ def build_sleeves():
         (0.207, 0.010, 1.150), (0.218, -0.006, 1.020), (0.226, -0.032, 0.905)])
     radii = np.array([(0.046, 0.056), (0.053, 0.066), (0.054, 0.068), (0.051, 0.061),
                       (0.046, 0.053), (0.042, 0.047), (0.039, 0.042)])
+    torso = surface(np.array([ring(z, *row, np.linspace(0, 2 * np.pi, 72)) for z, row in zip(TORSO[:, 0], TORSO[:, 1:])]),
+                    np.array([0, 0.005, 1.15]))
+
+    def folds(path, th):
+        """Dobras da manga (th = -90 graus é a frente, por dentro do cotovelo): fundas no lado que fecha,
+        esticadas no que abre, um arrasto em diagonal no braço e o tecido que junta no punho."""
+        z, inner = path[:, 2:3], (0.5 - 0.5 * np.sin(th))[None]
+        sway = np.cos(th)[None]
+        bump = 0.085 * np.sin(z * 105 + 1.8 * sway) * gauss(z - 1.135, 0.055) * inner
+        bump += 0.045 * gauss(z - 1.135, 0.040) * (1 - inner) ** 2
+        bump += 0.030 * np.sin(z * 95 + 2.4 * sway + 1.0) * gauss(z - 1.265, 0.055)
+        bump += 0.022 * np.sin(z * 175 - 1.4 * sway) * gauss(z - 0.962, 0.034)
+        bump += 0.045 * gauss(z - 1.352, 0.020) * np.abs(sway)  # cabeça da manga, cheia depois da costura
+        return 1 + bump
+
     for side in (1, -1):
         bind(rig.arm(side))
-        full = resample(path * (side, 1, 1), 26)
-        rad = resample(radii, 26)
-        z = full[:, 2]  # elbow and forearm creases
-        crease = 1 + 0.045 * np.sin(z * 140) * gauss(z - 1.14, 0.06) + 0.03 * np.sin(z * 150) * gauss(z - 0.95, 0.04)
-        tube("Blazer", full, rad * crease[:, None], lin(BLAZER), "cloth", seg=16, n=26)
+        P = tube("Blazer", path * (side, 1, 1), radii, lin(BLAZER), "jacket", seg=20, n=42, bump=folds)
+        sleeve = surface(P, P.mean(axis=1, keepdims=True), wrap=True)
+        # A costura da cava fica onde a manga sai do paletó. Na axila ela sairia no meio do braço: ali não há.
+        hole = []
+        for column in P.transpose(1, 0, 2):
+            out = [p for p in column[3:] if (Vector(p) - (hit := torso.find_nearest(Vector(p)))[0]).dot(hit[1]) > 0.0025]
+            hole.append(out[0] if out and out[0][2] > 1.300 else None)
+        start = next(i for i in range(len(hole)) if hole[i - 1] is None and hole[i] is not None)
+        arc = [p for p in hole[start:] + hole[:start] if p is not None]
+        seam("Blazer", arc, sleeve, lin(BLAZER), "jacket", width=0.0055, dark=0.42, n=36)
+        # Manga de duas folhas: a costura de trás desce da cava, pelo cotovelo, até os botões.
+        seam("Blazer", P[5:-1, 4 if side > 0 else 6], sleeve, lin(BLAZER), "jacket", width=0.0044, dark=0.48, n=40, lift=0.0014, soft=0.76)
         d = rig.hand_frame(side)[:, 0]
-        w = full[-1]
-        tube("Shirt", [w - d * 0.02, w + d * 0.006, w + d * 0.024], [(0.034, 0.038)] * 3, lin(SHIRT), "cloth", seg=16, n=4)
+        w = path[-1] * (side, 1, 1)
+        tube("Shirt", [w - d * 0.02, w + d * 0.004, w + d * 0.0215, w + d * 0.0245], [(0.0335, 0.0375), (0.0345, 0.0385), (0.0345, 0.0385), (0.0325, 0.0365)],
+             lin(SHIRT), "cloth", seg=20, n=8)
+        # Bainha e quatro botões em sequência na manga, do lado de fora e atrás.
+        ring_ = lambda up, q: [w - d * up + (0.05 * math.cos(a) * side, 0.05 * math.sin(a), 0) for a in q]
+        turn = np.linspace(0, 2 * np.pi, 25)
+        seam("Blazer", ring_(0.010, turn), sleeve, lin(BLAZER), "jacket", width=0.0022, dark=0.55, n=40, close=True)
+        for up in (0.020, 0.033, 0.046, 0.059):
+            at, normal, *_ = sleeve.find_nearest(Vector(ring_(up, [1.0])[0]))
+            at, normal = np.array(at), np.array(normal)
+            u = unit(np.cross(normal, d))
+            v = np.cross(normal, u)
+            a = np.linspace(0, 2 * np.pi, 12, endpoint=False)[:, None]
+            loft("Blazer", [at + normal * h + r * (np.cos(a) * u + np.sin(a) * v) for r, h in ((0.0058, 0), (0.0058, 0.0030), (0.004, 0.0040))],
+                 lin(BUTTON), "leather", caps=(False, True), ref=at - normal * 0.02)
         build_hand(side)
 
 
 #     a      center  half   back    front
 PALM = np.array([
     (-0.022, 0.000, 0.0265, 0.0190, 0.0190), (0.000, 0.000, 0.0265, 0.0180, 0.0180),
-    (0.014, 0.001, 0.0285, 0.0172, 0.0180), (0.035, 0.0015, 0.0345, 0.0165, 0.0165),
-    (0.060, 0.0005, 0.0390, 0.0155, 0.0150), (0.085, -0.001, 0.0395, 0.0140, 0.0135),
-    (0.110, -0.002, 0.0390, 0.0120, 0.0130)])
+    (0.014, 0.001, 0.0300, 0.0176, 0.0184), (0.035, 0.0010, 0.0372, 0.0172, 0.0172),
+    (0.060, 0.0000, 0.0416, 0.0162, 0.0156), (0.085, -0.001, 0.0415, 0.0144, 0.0138),
+    (0.110, -0.002, 0.0398, 0.0120, 0.0130)])
 
 # Rings along a finger: bone lengths from the knuckle (1 and 2 are its joints) plus an
 # offset in meters, then the radii across, toward the back and toward the palm.
-FINGER_RINGS = (
-    (0.76, 0, 0.0093, 0.0092, 0.0096), (1, -0.0060, 0.0091, 0.0094, 0.0090), (1, 0, 0.0094, 0.0098, 0.0078),
-    (1, 0.0060, 0.0089, 0.0090, 0.0086), (1.5, 0, 0.0084, 0.0080, 0.0090), (2, -0.0050, 0.0082, 0.0078, 0.0079),
-    (2, 0, 0.0083, 0.0079, 0.0071), (2, 0.0050, 0.0080, 0.0073, 0.0078), (2.45, 0, 0.0077, 0.0067, 0.0086),
-    (2.76, 0, 0.0068, 0.0057, 0.0074), (2.94, 0, 0.0046, 0.0037, 0.0048))
+FINGER_RINGS = (  # cheios na base, finos na ponta, com os nós marcados
+    (0.76, 0, 0.0097, 0.0098, 0.0104), (1, -0.0070, 0.0092, 0.0094, 0.0094), (1, 0, 0.0098, 0.0106, 0.0078),
+    (1, 0.0070, 0.0088, 0.0088, 0.0090), (1.5, 0, 0.0082, 0.0076, 0.0094), (2, -0.0055, 0.0077, 0.0072, 0.0076),
+    (2, 0, 0.0081, 0.0080, 0.0067), (2, 0.0055, 0.0074, 0.0067, 0.0076), (2.45, 0, 0.0072, 0.0060, 0.0082),
+    (2.76, 0, 0.0061, 0.0048, 0.0067), (2.94, 0, 0.0038, 0.0030, 0.0040))
 THUMB_RINGS = (
     (0.86, 0, 0.0136, 0.0120, 0.0124), (1, 0, 0.0124, 0.0118, 0.0104), (1, 0.0070, 0.0114, 0.0104, 0.0104),
     (1.5, 0, 0.0106, 0.0094, 0.0100), (2, -0.0055, 0.0106, 0.0090, 0.0090), (2, 0, 0.0110, 0.0092, 0.0082),
@@ -419,7 +553,7 @@ def palm_point(a, v, back):
     if back:
         return np.array((a, b, -behind * round_))
     e = front * round_
-    e += 0.0075 * gauss(a - 0.040, 0.024) * gauss(b - 0.017, 0.013)  # ball of the thumb
+    e += 0.0090 * gauss(a - 0.040, 0.024) * gauss(b - 0.017, 0.013)  # ball of the thumb
     e += 0.0035 * gauss(a - 0.046, 0.028) * gauss(b + 0.022, 0.011)  # heel of the hand
     e -= 0.0030 * gauss(a - 0.066, 0.020) * gauss(b + 0.002, 0.014)  # hollow
     return np.array((a, b, e))
@@ -488,7 +622,7 @@ def build_hand(side):
             if back:
                 k = int(np.argmin(np.abs(at[:, 1] - p[1])))
                 knuckle = float(gauss(p[0] - at[k, 0], 0.010) * gauss(p[1] - at[k, 1], 0.0065))
-                p[2] -= (1 - fit) * (0.0026 * size[k] * knuckle + 0.0009 * gauss(p[1] - at[k, 1], 0.004) * smooth(0.035, 0.07, p[0]))
+                p[2] -= (1 - fit) * (0.0040 * size[k] * knuckle + 0.0014 * gauss(p[1] - at[k, 1], 0.004) * smooth(0.035, 0.07, p[0]))
             w = {f"{n}Hand": 1.0}
             if t > 0.85:
                 share = 1.0 if t == 1 else 0.20 if back else 0.10
@@ -536,9 +670,9 @@ def build_hand(side):
             for j in order:
                 tint = (1, 1, 1)
                 if x == i and off == 0:  # redder over the joints, darker in their creases
-                    tint = (0.97, 0.90, 0.89) if s[j] > 0.3 else (0.96, 0.94, 0.94)
+                    tint = (0.95, 0.84, 0.82) if s[j] > 0.3 else (0.92, 0.86, 0.85)
                 elif x > 2.3:
-                    tint = (1.10, 1.06, 1.08) if s[j] > 0.9 else (1.02, 0.95, 0.94)  # nail, fingertip
+                    tint = (1.16, 1.12, 1.16) if s[j] > 0.75 else (1.02, 0.91, 0.89)  # nail, fingertip
                 ring.append(vert(P[j], w, tint))
             F.extend((previous[j], previous[j + 1 - count], ring[j + 1 - count], ring[j]) for j in range(count))
             previous = ring
@@ -592,33 +726,64 @@ def build_shirt_and_tie():
 
     # Standing collar with points, above the blazer collar (OUTFIT-003).
     top = resample([(0, 0.070, 1.512), (0.043, 0.053, 1.511), (0.060, 0.012, 1.504),
-                    (0.054, -0.028, 1.493), (0.033, -0.055, 1.484), (0.005, -0.069, 1.477)], 14)
+                    (0.054, -0.028, 1.494), (0.034, -0.051, 1.487), (0.007, -0.0600, 1.4810)], 14)
     out = resample([(0, 0.073, 1.484), (0.048, 0.056, 1.482), (0.068, 0.012, 1.476),
-                    (0.064, -0.034, 1.458), (0.052, -0.066, 1.440), (0.034, -0.088, 1.422)], 14)
+                    (0.065, -0.034, 1.458), (0.055, -0.060, 1.438), (0.040, -0.0720, 1.418)], 14)
     s = np.linspace(0, 1, 5)
     half = top[:, None] * (1 - s)[None, :, None] + out[:, None] * s[None, :, None]
     half[..., 1] -= 0.004 * np.sin(np.pi * s)[None] * smooth(5, 12, np.arange(14))[:, None]
     P = np.vstack([mirrored(half)[:0:-1], half])
     loft("Shirt", P, lin(SHIRT), "cloth", wrap=False, thick=0.0035, ref=np.array([0, 0, 1.47]))
+    seam("Shirt", P[:, -1] + (P[:, 0] - P[:, -1]) * 0.14, surface(P, np.array([0, 0, 1.47])), lin(SHIRT), "cloth",
+         width=0.0016, dark=0.72, n=56, lift=0.0005)
+    # O pé da gola fecha em volta do pescoço, por trás do nó.
+    th = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    band = [np.stack([0.0565 * np.sin(th), 0.0120 - np.where(np.cos(th) > 0, 0.0610, 0.0560) * np.cos(th), 1.4600 + up - 0.012 * np.cos(th)], -1)
+            for up in (0.0, 0.016, 0.0325)]
+    loft("Shirt", band, lin(SHIRT) * 0.96, "cloth")
 
-    # Tie: a four-in-hand knot, then the blade with a dimple under it (OUTFIT-001).
-    th = np.linspace(0, 2 * np.pi, 14, endpoint=False)
-    knot = resample([  # z, half-width, half-depth, y
-        (1.482, 0.0110, 0.0050, -0.0600), (1.478, 0.0165, 0.0080, -0.0640), (1.468, 0.0168, 0.0100, -0.0700),
-        (1.456, 0.0140, 0.0098, -0.0765), (1.448, 0.0115, 0.0080, -0.0810), (1.445, 0.0090, 0.0055, -0.0815)], 10)
-    P = [np.stack([w * spow(np.sin(th), 0.75) + 0.0015, y - d * spow(np.cos(th), 0.75), np.full(14, z)], -1) for z, w, d, y in knot]
-    loft("Tie", P, lin(TIE) * 1.15, "cloth", caps=(True, True))
-    keys = np.array([  # z, half-width, offset from the shirt
-        (1.449, 0.0105, 0.030), (1.436, 0.0135, 0.022), (1.40, 0.0185, 0.013), (1.32, 0.0255, 0.010),
-        (1.24, 0.0315, 0.008), (1.15, 0.0360, 0.003)])
-    zs = np.linspace(1.449, 1.15, 20)
+    build_tie()
+
+
+def build_tie():
+    """Nó simples e tira num fluxo só (OUTFIT-001): a tira nasce dentro da boca do nó, quase no plano da
+    frente dele, já com a covinha, e desce até encostar no peito."""
+    # Nó. As primeiras linhas viram para trás, sob a gola, e as últimas para dentro da boca.
+    n = 28
+    th = np.linspace(0, 2 * np.pi, n, endpoint=False)  # 0 = a frente; +X é a esquerda dele
+    front = np.maximum(np.cos(th), 0)
+    P = []
+    for z, w, d, y in resample([  # altura, meia largura, meia profundidade, centro em y
+            (1.4835, 0.0120, 0.0030, -0.0480), (1.4835, 0.0170, 0.0060, -0.0520), (1.4790, 0.0192, 0.0084, -0.0560),
+            (1.4690, 0.0180, 0.0102, -0.0605), (1.4580, 0.0150, 0.0104, -0.0650), (1.4500, 0.0128, 0.0094, -0.0680),
+            (1.4465, 0.0119, 0.0080, -0.0688), (1.4475, 0.0104, 0.0062, -0.0688), (1.4530, 0.0090, 0.0045, -0.0670)], 22):
+        down = (1.4835 - z) / 0.037
+        x = w * spow(np.sin(th), 0.85) + 0.0010
+        # A volta que cruza a frente do nó: um volume em diagonal, cheio em cima e assentado embaixo.
+        across = (x / 0.017) * 0.55 + (down - 0.52) * 1.5
+        wrap = 0.0016 * (1 - smooth(-0.10, 0.16, across)) - 0.0007 * gauss(across - 0.20, 0.13)
+        dip = 0.0034 * gauss(x - 0.0012, 0.0042) * smooth(0.45, 1.0, down)  # a covinha já começa na boca
+        yy = y - d * spow(np.cos(th), 0.85) - front * (wrap - dip)
+        P.append(np.stack([x, yy, z - 0.0020 * np.sin(th) * down], -1))
+    loft("Tie", P, lin(TIE), "satin")
+
+    # Tira: altura, meia largura e a frente em y. O começo fica dentro do nó.
+    keys = np.array([(1.4560, 0.0086, -0.0700), (1.4470, 0.0104, -0.0742), (1.4330, 0.0142, -0.0787), (1.4000, 0.0204, -0.0880),
+                     (1.3600, 0.0246, -0.1005), (1.3200, 0.0277, -0.1090), (1.2400, 0.0326, -0.1095), (1.1500, 0.0360, -0.0945)])
+    zs = np.concatenate([np.linspace(1.456, 1.385, 15), np.linspace(1.372, 1.15, 14)])
     k = pchip(-keys[:, 0], keys, -zs)
-    s = np.linspace(-1, 1, 9)
-    x = k[:, 1:2] * s[None]
-    dimple = 0.0035 * gauss(s[None], 0.25) * gauss(k[:, 0:1] - 1.43, 0.028)
-    y = front_y(0.0, k[:, 0], 0.013)[:, None] - k[:, 2:3] * (1 - 0.45 * np.abs(s[None]) ** 2.5) + dimple
-    P = np.stack([x, y, np.broadcast_to(k[:, 0:1], x.shape)], -1)
-    loft("Tie", P, lin(TIE), "cloth", wrap=False, thick=0.004, ref=np.array([0, 0.1, 1.3]))
+    s = np.linspace(-1, 1, 17)
+    x = k[:, 1:2] * s[None] + 0.0010
+    high = smooth(1.355, 1.440, k[:, 0:1])  # 1 junto ao nó, 0 onde a tira já está assentada
+    chest = front_y(0.0, k[:, 0], 0.013)[:, None]
+    # Junto ao nó a tira sai franzida e arredondada, com as bordas voltando para a camisa.
+    back = (chest - 0.002 - k[:, 2:3]) * (0.42 + 0.34 * high) * np.abs(s[None]) ** (2.6 - 0.6 * high)
+    pleat = 0.0042 * gauss(s[None], 0.20 + 0.10 * (1 - high)) * high ** 0.7
+    pleat = pleat - 0.0013 * high * (gauss(np.abs(s[None]) - 0.42, 0.16))
+    pleat = pleat + 0.0010 * high * gauss(s[None] - 0.74, 0.10)  # uma prega só de um lado
+    P = np.stack([x, k[:, 2:3] + back + pleat, np.broadcast_to(k[:, 0:1], x.shape)], -1)
+    ref = np.array([0, 0.1, 1.3])
+    loft("Tie", P, lin(TIE), "satin", wrap=False, thick=0.0035, ref=ref)
 
 
 # --- trousers and shoes ------------------------------------------------------
@@ -714,9 +879,26 @@ def build_shoe(side):
         x = spow(np.cos(A), 0.8)
         upper.append(np.stack([w * x + xs, np.full(len(A), y), 0.012 + spring + (h - 0.012) * up**0.75], -1))
         sole.append(np.stack([(w + 0.004) * x + xs, np.full(len(A), y * 1.02), spring + 0.015 * (up > 0)], -1))
-    for G in (upper, sole):
-        G = np.array(G) @ rot.T * (side, 1, 1) + (0.097 * side, 0, 0)
-        loft("Shoes", G, lin(LEATHER), "leather", caps=(True, True))
+    place = lambda G: np.array(G) @ rot.T * (side, 1, 1) + (0.097 * side, 0, 0)
+    upper, sole = place(upper), place(sole)
+    loft("Shoes", upper, lin(LEATHER), "leather", caps=(True, True))
+    edge = np.where((up > 0)[None, :, None], lin(WELT), lin(LEATHER) * 0.6) * np.ones((len(sole), 1, 1))
+    loft("Shoes", sole, edge.reshape(-1, 3), "leather", caps=(True, True))
+    # Biqueira, o corte da gáspea e quatro cadarços sobre o peito do pé.
+    skin = surface(upper, upper.mean(axis=1, keepdims=True), wrap=True)
+
+    def on_top(points):
+        """Pontos (x, y) vistos de cima, no espaço de um sapato reto, pousados no couro."""
+        return [np.array(skin.ray_cast(Vector(p), Vector((0, 0, -1)))[0]) for p in place([(x, y, 0.2) for x, y in points])]
+
+    seam("Shoes", on_top([(x, -0.150 + 0.018 * (x / 0.036) ** 2) for x in np.linspace(-0.036, 0.030, 9)]), skin, lin(LEATHER), "leather",
+         width=0.0032, dark=0.2, n=18, lift=0.0012)
+    for x in (1, -1):
+        seam("Shoes", on_top([(0.012 * x - 0.002, -0.112), (0.016 * x - 0.002, -0.085), (0.018 * x, -0.055)]), skin, lin(LEATHER), "leather",
+             width=0.0028, dark=0.2, n=9, lift=0.0012)
+    for i, y in enumerate((-0.104, -0.092, -0.080, -0.068)):
+        lace = [p + (0, 0, 0.0012) for p in on_top([(x - 0.002, y + 0.0030 * (-1) ** i * x / 0.013) for x in (-0.014, 0, 0.014)])]
+        tube("Shoes", lace, [0.0022] * 3, lin(WELT), "cloth", seg=5, n=5, ref_dir=(0, 0, 1))
     tube("Shoes", [(0.096 * side, 0.016, 0.05), (0.096 * side, 0.012, 0.13)], [(0.034, 0.040)] * 2,
          lin(LEATHER), "cloth", seg=14, n=3)
 
@@ -728,11 +910,11 @@ HEAD = np.array([
     (-0.022, 0.066, 0.0560, 1.420, 1.440, 2.0),
     (-0.034, 0.064, 0.0510, 1.465, 1.490, 2.0),
     (-0.045, 0.064, 0.0500, 1.490, 1.533, 2.0),
-    (-0.065, 0.067, 0.0495, 1.5030, 1.552, 2.0),
-    (-0.086, 0.070, 0.0510, 1.5075, 1.560, 1.9),
-    (-0.0960, 0.074, 0.0525, 1.517, 1.566, 1.85),
-    (-0.0960, 0.084, 0.0575, 1.541, 1.580, 1.9),
-    (-0.0945, 0.096, 0.0640, 1.570, 1.600, 2.05),
+    (-0.064, 0.067, 0.0497, 1.4985, 1.548, 2.0),
+    (-0.082, 0.070, 0.0502, 1.5060, 1.558, 1.93),
+    (-0.0962, 0.074, 0.0568, 1.5155, 1.567, 1.86),
+    (-0.0960, 0.084, 0.0638, 1.541, 1.580, 2.02),
+    (-0.0945, 0.096, 0.0676, 1.570, 1.600, 2.08),
     (-0.0935, 0.104, 0.0700, 1.600, 1.622, 2.1),
     (-0.0920, 0.108, 0.0728, 1.630, 1.642, 2.2),
     (-0.0945, 0.108, 0.0740, 1.655, 1.662, 2.25),
@@ -752,15 +934,16 @@ def face_offset(x, z):
     """Forward displacement of the face (meters), in front view."""
     ax = np.abs(x)
     f = np.zeros_like(x)
-    # Nose: a narrow ridge over a wide base, so the bridge melts into the cheeks
-    # instead of reading as a column; rounded tip and wings (CHAR-002).
-    prof = pchip([1.571, 1.5755, 1.5795, 1.585, 1.590, 1.597, 1.611, 1.626, 1.640, 1.652],
-                 [0.0, 0.0050, 0.0160, 0.0240, 0.0256, 0.0228, 0.0155, 0.0085, 0.0040, 0.0], z)
-    ridge = pchip([1.571, 1.587, 1.600, 1.625, 1.650], [0.0100, 0.0098, 0.0078, 0.0064, 0.0090], z)
+    # Nose: a wide base, a flat front plane that opens toward a round tip, and wings (CHAR-002).
+    # O plano no lugar da aresta evita que a luz corte a ponte ao meio, como uma coluna.
+    prof = pchip([1.570, 1.5745, 1.5790, 1.585, 1.591, 1.599, 1.612, 1.626, 1.640, 1.652],
+                 [0.0, 0.0082, 0.0196, 0.0262, 0.0270, 0.0236, 0.0160, 0.0084, 0.0040, 0.0], z)
+    ridge = pchip([1.571, 1.587, 1.600, 1.625, 1.650], [0.0105, 0.0112, 0.0092, 0.0080, 0.0095], z)
     base = pchip([1.571, 1.587, 1.610, 1.650], [0.0150, 0.0165, 0.0155, 0.0180], z)
-    f += prof * (0.62 * gauss(x, ridge) + 0.38 * gauss(x, base))
-    f += 0.0075 * gauss(ax - 0.0135, 0.0052) * gauss(z - 1.5845, 0.0062)
-    f -= 0.0018 * gauss(ax - 0.0215, 0.0040) * gauss(z - 1.5850, 0.0080)
+    f += prof * (0.40 * np.exp(-((x / ridge) ** 4)) + 0.60 * gauss(x, base))
+    f += 0.0016 * gauss(x, 0.0075) * gauss(z - 1.5885, 0.0065)
+    f += 0.0100 * gauss(ax - 0.0142, 0.0050) * gauss(z - 1.5840, 0.0066)
+    f -= 0.0024 * gauss(ax - 0.0224, 0.0036) * gauss(z - 1.5850, 0.0080)
     # Eye sockets, brow ridge, eyeball.
     f -= 0.0070 * gauss(ax - 0.029, 0.0175) * gauss(z - 1.6320, 0.0120)
     f += 0.0022 * gauss(ax - 0.029, 0.021) * gauss(z - 1.6510, 0.0080)
@@ -769,13 +952,13 @@ def face_offset(x, z):
     f += 0.0034 * gauss(ax - 0.041, 0.016) * gauss(z - 1.597, 0.014)
     f -= 0.0016 * gauss(ax - 0.046, 0.014) * gauss(z - 1.556, 0.018)
     f += 0.0070 * gauss(x, 0.027) * gauss(z - 1.558, 0.021)
-    f += 0.0066 * gauss(x, 0.0175) * gauss(z - 1.5628, 0.0062)
+    f += 0.0078 * gauss(x, 0.0200) * gauss(z - 1.5628, 0.0062)
     f -= 0.0014 * gauss(x, 0.0035) * gauss(z - 1.5700, 0.0050)
-    f += 0.0062 * gauss(x, 0.0160) * gauss(z - 1.5490, 0.0066)
+    f += 0.0080 * gauss(x, 0.0190) * gauss(z - 1.5486, 0.0074)
     f -= 0.0024 * gauss(x, 0.0230) * gauss(z - MOUTH_Z, 0.0021)
-    f -= 0.0022 * gauss(ax - 0.0275, 0.0042) * gauss(z - MOUTH_Z - 0.001, 0.0050)
+    f -= 0.0022 * gauss(ax - 0.0305, 0.0042) * gauss(z - MOUTH_Z - 0.001, 0.0050)
     f -= 0.0026 * gauss(x, 0.019) * gauss(z - 1.5380, 0.0055)
-    f += 0.0066 * gauss(x, 0.0190) * gauss(z - 1.5210, 0.0105)
+    f += 0.0056 * gauss(x, 0.0205) * gauss(z - 1.5210, 0.0105)
     return f
 
 
@@ -788,7 +971,13 @@ def head_points(k, th):
     cy = np.where(kr < 13, np.clip(0.012, F + 0.02, np.maximum(B - 0.02, F + 0.02)), (F + B) / 2)
     x = A * spow(s, 2 / n)
     y = cy - np.where(c >= 0, cy - F, B - cy) * spow(c, 2 / n)
-    z = zf + (zb - zf) * np.clip((y - F) / (B - F), 0, 1)
+    # Junto ao maxilar a linha corre quase na horizontal desde o queixo e só sobe no ângulo.
+    bend = 1 + 0.55 * smooth(0.5, 3.6, kr) * smooth(8.0, 6.0, kr)
+    z = zf + (zb - zf) * np.clip((y - F) / (B - F), 0, 1) ** bend
+    # O maxilar termina no ângulo abaixo da orelha e dali sobe até o lóbulo: atrás dele a pele
+    # recua para o pescoço, em vez de a linha seguir reta até a nuca.
+    behind = smooth(-0.002, 0.026, y) * smooth(1.592, 1.556, z) * smooth(2.5, 3.5, kr)
+    x = x * (1 - behind) + 0.0505 * spow(s, 1.0) * behind
     y = y - face_offset(x, z) * smooth(0.0, 0.5, c) * smooth(3.2, 4.0, kr)
     return np.stack([x, y, z], -1).reshape(k.shape + (3,))
 
@@ -802,7 +991,7 @@ def row_at(z):
 def hairline(th):
     """Ring key where hair starts: straight front, temple corner, side fade, nape."""
     return pchip([0, 0.62, 0.80, 1.05, 1.35, 1.75, 2.2, np.pi],
-                 [11.48, 11.42, 10.95, 9.5, 8.2, 7.2, 6.2, 5.0], np.abs(th))
+                 [11.48, 11.42, 10.95, 9.4, 8.0, 6.5, 5.2, 4.0], np.abs(th))
 
 
 def build_head():
@@ -824,6 +1013,9 @@ def build_head():
     # Nostrils and the shadow under the nose.
     under = face * gauss(np.abs(x) - 0.0075, 0.0055) * gauss(z - 1.5765, 0.0028)
     col = col * (1 - 0.5 * under[..., None])
+    # Sombra sob o maxilar, pintada: separa o rosto do pescoço em qualquer luz.
+    jaw = smooth(4.95, 4.05, K) * (0.45 + 0.55 * smooth(0.8, 3.4, K)) * smooth(1.75, 1.10, np.abs(TH))
+    col = col * (1 - jaw[..., None] * np.array([0.26, 0.36, 0.40]))
     # Side fade: skin to hair over the temple and nape (CHAR-002).
     span = 0.25 + 1.7 * smooth(0.75, 1.3, np.abs(TH)) + 0.8 * smooth(1.6, 2.6, np.abs(TH))
     dens = smooth(0, 1, (K - hairline(TH)) / span)[..., None]
@@ -855,29 +1047,29 @@ def build_head():
         build_ear(side)
 
     # Lips: full, closed, with the corners just above the center line.
-    s = np.linspace(-1, 1, 19)
-    mx = 0.0245 * s
-    mid = MOUTH_Z - 0.0012 + 0.0034 * np.abs(s) ** 2.2 + 0.0007 * gauss(s, 0.30)
-    top = mid + 0.0094 * (1 - np.abs(s) ** 1.7) - 0.0015 * gauss(s, 0.15)
-    bot = mid - 0.0116 * (1 - np.abs(s) ** 2.1)
-    strip(list(zip(mx, top)), list(zip(mx, mid)), (0.0002, 0.0008, 0.0010, 0.0004), LIP_UPPER, "skin", cols=4, tint=(1.06, 1, 0.95, 0.85))
-    strip(list(zip(mx, mid)), list(zip(mx, bot)), (0.0004, 0.0012, 0.0012, 0.0002), LIP_LOWER, "skin", cols=4, tint=(0.88, 1.04, 1.04, 0.98))
+    s = np.linspace(-1, 1, 23)
+    mx = 0.0278 * s
+    mid = MOUTH_Z - 0.0012 + 0.0024 * np.abs(s) ** 2.2 + 0.0007 * gauss(s, 0.30)
+    top = mid + 0.0080 * (1 - np.abs(s) ** 1.6) - 0.0012 * gauss(s, 0.15)
+    bot = mid - 0.0106 * (1 - np.abs(s) ** 2.0)
+    strip(list(zip(mx, top)), list(zip(mx, mid)), (0.0002, 0.0006, 0.0009, 0.0010, 0.0008, 0.0004), LIP_UPPER, "satin", cols=6, tint=(1.26, 1.10, 1, 0.97, 0.92, 0.80))
+    strip(list(zip(mx, mid)), list(zip(mx, bot)), (0.0004, 0.0010, 0.0013, 0.0013, 0.0009, 0.0002), LIP_LOWER, "satin", cols=6, tint=(0.84, 0.97, 1.05, 1.08, 1.10, 1.18))
     line = 0.0008 * (1 - 0.6 * np.abs(s))
-    strip(list(zip(mx, mid + line)), list(zip(mx, mid - line)), 0.0011, MOUTH, "skin", cols=2)
+    strip(list(zip(mx, mid + line)), list(zip(mx, mid - line)), 0.0011, MOUTH, "satin", cols=2)
 
 
 def build_eye(side, strip, project):
     """Open, relaxed eye: the lids cover the top of the iris and touch its bottom."""
     s = np.linspace(0, 1, 15)
-    ex = (0.0160 + 0.0320 * s) * side
-    base = EYE_Z - 0.0010 + 0.0020 * s
-    lid = base + 0.0074 * np.sin(np.pi * s**0.92) ** 0.8
-    low = base - 0.0050 * np.sin(np.pi * s**1.08) ** 0.9
-    strip(list(zip(ex, lid)), list(zip(ex, low)), 0.0005, EYE_WHITE, "skin", cols=4, tint=(0.72, 0.97, 1.0, 0.9))
+    ex = (0.0152 + 0.0340 * s) * side
+    base = EYE_Z - 0.0014 + 0.0028 * s
+    lid = base + 0.0086 * np.sin(np.pi * s**0.88) ** 0.85
+    low = base - 0.0052 * np.sin(np.pi * s**1.10) ** 0.9
+    strip(list(zip(ex, lid)), list(zip(ex, low)), 0.0005, EYE_WHITE, "eye", cols=6, tint=(0.42, 0.66, 0.92, 1.0, 1.0, 0.90))
 
     # Iris rings (dark rim, brown, pupil) clipped to the lids, and a small glint.
-    cx, cz, r0 = EYE_X, EYE_Z + 0.0008, 0.0077
-    a = np.linspace(0, 2 * np.pi, 20, endpoint=False)
+    cx, cz, r0 = EYE_X, EYE_Z + 0.0011, 0.0093
+    a = np.linspace(0, 2 * np.pi, 28, endpoint=False)
 
     def disc(radii, colors, off, dx=0.0, dz=0.0):
         G = []
@@ -885,11 +1077,21 @@ def build_eye(side, strip, project):
             px, pz = cx + dx + r * np.cos(a), cz + dz + r * np.sin(a)
             pz = np.clip(pz, np.interp(px, np.abs(ex), low) + 0.0003, np.interp(px, np.abs(ex), lid) - 0.0002)
             G.append([project(q * side, w, off) for q, w in zip(px, pz)])
-        loft("Face", np.array(G), np.repeat(colors, len(a), axis=0), "skin", caps=(False, True), ref=np.array([cx * side, 0.1, cz]))
+        loft("Face", np.array(G), np.asarray(colors).reshape(-1, 3), "eye", caps=(False, True), ref=np.array([cx * side, 0.1, cz]))
 
+    # Olho pintado, não envernizado: a sombra da pálpebra em cima, a luz que atravessa a íris
+    # embaixo e os pontos de luz são cor, e não reflexo.
     iris, pupil = lin(IRIS), lin(PUPIL)
-    disc((r0, r0 * 0.86, r0 * 0.60, r0 * 0.46, r0 * 0.2), [pupil * 1.6, iris, iris * 1.25, pupil, pupil], 0.0009)
-    disc((0.0014, 0.0007), [lin("#f4efe6")] * 2, 0.0013, dx=-0.0026 * side, dz=0.0030)
+    even = np.ones((len(a), 1))
+    low_light = smooth(0.35, -0.85, np.sin(a))[:, None]
+    lid_shade = 1 - 0.62 * smooth(0.05, 0.80, np.sin(a))[:, None]
+    warm = np.array([1.0, 0.94, 0.78])
+    ring = lambda base, light: iris * lid_shade * (base + light * low_light * warm)
+    disc((r0, r0 * 0.93, r0 * 0.86, r0 * 0.74, r0 * 0.60, r0 * 0.49, r0 * 0.44, r0 * 0.2),
+         [iris * 0.16 * even, iris * 0.24 * even, ring(0.62, 0.75), ring(0.85, 1.75), ring(0.80, 1.25), ring(0.50, 0.45),
+          pupil * even, pupil * even], 0.0009)
+    disc((0.0022, 0.0013), [lin("#fffaf0") * even] * 2, 0.0014, dx=-0.0031 * side, dz=0.0026)
+    disc((0.0010, 0.0005), [lin("#f3dcc0") * even] * 2, 0.0014, dx=0.0034 * side, dz=-0.0030)
 
     # Upper lid and lash line. Both follow the lid bone: the fold above the eye holds the
     # skin that unrolls over it, so its rows spread out as the bone turns down.
@@ -915,54 +1117,82 @@ def build_eye(side, strip, project):
         return project(x, z, off)
 
     G = [[clear(ex[i], lid[i] + 0.0048 * fold[i] * (1 - t) - 0.0002 * t, W[i, j],
-                float(np.interp(t, [0, 0.33, 0.66, 1], [0.0001, 0.0011, 0.0019, 0.0019])), 0.0017 * min(1, 3 * t))
+                float(np.interp(t, [0, 0.33, 0.66, 1], [0.0001, 0.0011, 0.0019, 0.0019])), 0.0026 * min(1, 3 * t))
           for j, t in enumerate(rows)] for i in range(len(s))]
-    shade = np.interp(rows, [0, 0.33, 0.66, 1], [0.86, 0.97, 0.96, 0.82])
+    shade = np.interp(rows, [0, 0.33, 0.66, 1], [0.80, 0.96, 0.92, 0.66])
     bind(rig.lid(side, W.ravel()))
     loft("Face", np.array(G), (lin(SKIN) * shade[None, :, None] * np.ones((len(s), 1, 1))).reshape(-1, 3), "skin",
          wrap=False, ref=np.array([0, 0.05, 1.6]))
-    lash = 0.0020 * np.sin(np.pi * (0.10 + 0.78 * s)) + 0.0006 * s
-    bind(rig.lid(side, np.repeat(edge, 2)))
-    G = [[clear(ex[i], lid[i] + k * lash[i], edge[i], 0.0024, 0.0024) for k in (0.55, -0.45)] for i in range(len(s))]
-    loft("Face", np.array(G), lin(HAIR), "hair", wrap=False, ref=np.array([0, 0.05, 1.6]))
+    # O cílio engrossa para fora e morre logo depois do canto, sem virar delineador.
+    lash = 0.0012 + 0.0021 * smooth(0, 0.60, s) - 0.0012 * smooth(0.80, 1, s)
+    tip = np.array([(0.0006, -0.0001, 0.0015), (0.0012, -0.0001, 0.0009), (0.0019, 0.0000, 0.0002)])  # x, z, espessura
+    lx, lz = np.append(ex, ex[-1] + tip[:, 0] * side), np.append(lid, lid[-1] + tip[:, 1])
+    lash, close = np.append(lash, tip[:, 2]), np.append(edge, [0, 0, 0])
+    bind(rig.lid(side, np.repeat(close, 2)))
+    G = [[clear(lx[i], lz[i] + k * lash[i], close[i], 0.0024, 0.0031) for k in (0.60, -0.40)] for i in range(len(lx))]
+    loft("Face", np.array(G), lin(HAIR), "eye", wrap=False, ref=np.array([0, 0.05, 1.6]))
     bind(rig.skull)
     strip(list(zip(ex, low + 0.0003)), list(zip(ex, low - 0.0026 * fold)), (0.0012, 0.0010, 0.0001), SKIN, "skin", tint=(0.88, 0.98, 0.95))
 
-    # Straight dark brow (CHAR-001) with a relaxed, slightly raised inner end.
-    s = np.linspace(0, 1, 14)
-    bx = (0.0125 + 0.0395 * s) * side
-    bz = 1.6488 + 0.0024 * np.sin(np.pi * np.minimum(s / 1.35, 1)) - 0.0030 * smooth(0.66, 1, s)
-    bt = 0.0041 * (1 - 0.72 * smooth(0.45, 1, s)) * (0.40 + 0.60 * smooth(0, 0.20, s))
-    strip(list(zip(bx, bz + bt)), list(zip(bx, bz - bt)), (0.0007, 0.0024, 0.0024, 0.0007), HAIR, "hair", cols=4, tint=(1.5, 1.1, 1.1, 1.3))
+    # Sobrancelha cheia e quase reta (CHAR-001): sobe até dois terços e cai na ponta.
+    s = np.linspace(0, 1, 18) ** 1.15
+    bx = (0.0118 + 0.0410 * s) * side
+    bz = 1.6484 + 0.0022 * smooth(0, 0.60, s) - 0.0044 * smooth(0.60, 1, s) ** 1.2
+    bt = 0.0042 * (1 - 0.86 * smooth(0.50, 1, s)) * np.sqrt(np.clip(s / 0.16, 0.04, 1))
+    strip(list(zip(bx, bz + bt)), list(zip(bx, bz - bt)), (0.0004, 0.0014, 0.0014, 0.0004), HAIR, "eye", cols=4, tint=(2.4, 1.5, 1.5, 2.0))
+
+
+def ear_relief(s, t, r, a):
+    """Relevo da orelha em metros, para fora. `s` vai da frente (-1) a trás (1), `t` do lóbulo (-1) ao topo (1);
+    `r` e `a` são os mesmos pontos em polar, com r = 1 no contorno."""
+    blob = lambda s0, t0, ws, wt: np.exp(-(((s - s0) / ws) ** 2 + ((t - t0) / wt) ** 2))
+    deg = np.degrees(a)
+    # Hélice: o rolo do contorno, da raiz na frente, por cima, até morrer no lóbulo.
+    along = smooth(-62, -20, deg) * (1 - smooth(172, 196, deg))
+    out = 0.0034 * gauss(r - 0.90, 0.100) * along
+    out = out - 0.0026 * gauss(r - 0.755, 0.075) * smooth(-45, -10, deg) * (1 - smooth(120, 160, deg))  # escafa
+    # Anti-hélice: a crista de dentro, que se abre em dois ramos para cima.
+    ridge = gauss(r - 0.575, 0.125) * smooth(-75, -40, deg) * (1 - smooth(48, 80, deg))
+    fork = blob(-0.16, 0.50, 0.30, 0.110)
+    out = out + 0.0034 * np.maximum(ridge, 0.75 * fork)
+    # Concha, cortada pela raiz da hélice, e a cavidade mais funda atrás do trago.
+    out = out - 0.0066 * np.exp(-(((s + 0.10) / 0.40) ** 2 + ((t + 0.02) / 0.36) ** 2) ** 1.6)
+    out = out + 0.0032 * blob(-0.52, 0.12, 0.34, 0.100)
+    out = out - 0.0014 * blob(-0.36, -0.14, 0.16, 0.13)
+    out = out + 0.0056 * blob(-0.74, -0.14, 0.19, 0.18)  # trago
+    out = out + 0.0028 * blob(-0.02, -0.46, 0.26, 0.13)  # antitrago
+    out = out - 0.0012 * blob(-0.46, -0.44, 0.16, 0.13)  # incisura entre os dois
+    return out + 0.0022 * blob(-0.18, -0.78, 0.40, 0.17)  # lóbulo cheio
 
 
 def build_ear(side):
-    """Helix rim, inner fold, bowl, tragus and lobe; the back stands off the head."""
-    n = 28
-    a = np.linspace(0, 2 * np.pi, n, endpoint=False)  # 0 = toward the back, counter-clockwise up
-    top, low = np.maximum(np.sin(a), 0), np.maximum(-np.sin(a), 0)
-    front = smooth(0.25, 0.95, -np.cos(a))
-    lobe = smooth(0.55, 0.95, low)
-    tilt = math.radians(-13)
+    """Hélice, anti-hélice, concha, trago e lóbulo; a parte de trás se afasta da cabeça."""
+    n = 40
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)  # 0 = para trás, subindo no sentido anti-horário
+    turn = np.where(a > np.pi * 1.25, a - 2 * np.pi, a)  # -135 a 225 graus: a emenda fica no lóbulo, à frente
+    c, sn = np.cos(a), np.sin(a)
+    # Contorno: largo em cima e atrás, quase reto na frente, lóbulo redondo e mais estreito.
+    wide = 1 + 0.10 * np.maximum(sn, 0) - 0.30 * np.maximum(-sn, 0) ** 1.5
+    S = spow(c, 0.92) * wide * np.where(c < 0, 0.80, 1.0) - 0.16 * np.maximum(-sn, 0) ** 2
+    T = spow(sn, 0.96)
+    tilt = math.radians(-18)
+    ahead = smooth(0.45, 0.95, -c)
     G, shade = [], []
-    #            r    out     shade
-    for r, out, dark in ((0.94, -0.004, 1.0), (1.00, 0.003, 1.0), (1.04, 0.0085, 1.0), (1.00, 0.0120, 1.02), (0.90, 0.0122, 1.0),
-                         (0.81, 0.0085, 0.80), (0.69, 0.0100, 0.94), (0.57, 0.0090, 0.90), (0.44, 0.0055, 0.74), (0.20, 0.0045, 0.64)):
-        inner = 1 - smooth(0.7, 0.95, r)
-        depth = out * (1 - lobe * inner) + 0.0080 * lobe * inner
-        depth = depth * (1 - 0.45 * low**1.5) * (1 - 0.15 * top)
-        depth = depth - 0.0055 * front * (r > 0.95)  # the rim sinks into the cheek
-        depth = depth + 0.0020 * front * gauss(r - 0.57, 0.12) * (1 - top)  # tragus
-        wide = 0.0172 * (1 + 0.16 * top - 0.26 * low**2)
-        ey = r * np.cos(a) * wide * (1 - 0.18 * (np.cos(a) < 0))
-        ez = r * np.sin(a) * 0.0295
+    rings = [(0.80, -0.0075), (0.92, -0.0060), (0.99, -0.0025)] + [(r, 0.0) for r in (1.0, 0.965, 0.91, 0.855, 0.80, 0.745, 0.68, 0.61, 0.54, 0.46, 0.37, 0.26, 0.13)]
+    for i, (r, behind) in enumerate(rings):
+        s, t = S * r, T * r
+        relief = ear_relief(s, t, np.full(n, r), turn) if i > 2 else ear_relief(S, T, np.ones(n), turn) + behind
+        depth = 0.0072 + 0.80 * relief - 0.0105 * ahead * smooth(0.70, 0.98, r)  # a frente entra na bochecha
+        depth = depth - 0.0040 * np.maximum(-t, 0) ** 1.5  # o lóbulo encosta mais
+        ey, ez = s * 0.0178, t * 0.0300
         yy = 0.0125 + ey * math.cos(tilt) - ez * math.sin(tilt)
-        zz = 1.6090 + ey * math.sin(tilt) + ez * math.cos(tilt)
-        G.append(np.stack([(0.0688 + 0.8 * depth + 0.22 * yy + 0.15 * (zz - 1.60)) * side, yy, zz], -1))
-        shade.append(dark + (1 - dark) * lobe * 0.9)
-    warm = lin(SKIN) * np.array([1.0, 0.90, 0.88])
-    loft("Head", np.array(G), (np.array(shade)[..., None] * warm).reshape(-1, 3), "skin", caps=(False, True),
-         ref=np.array([0.03 * side, 0.02, 1.61]))
+        zz = 1.6070 + ey * math.sin(tilt) + ez * math.cos(tilt)
+        G.append(np.stack([(0.0672 + depth + 0.24 * yy + 0.15 * (zz - 1.60)) * side, yy, zz], -1))
+        shade.append(np.clip(1.0 + 75 * np.minimum(relief if i > 2 else 0 * relief, 0), 0.46, 1.0))
+    shade = np.array(shade)[..., None]
+    # Mais quente onde a pele é fina (borda e lóbulo) e no fundo da concha.
+    warm = lin(SKIN) * np.array([1.0, 0.92, 0.90]) * shade ** np.array([0.8, 1.25, 1.35])
+    loft("Head", np.array(G), warm.reshape(-1, 3), "skin", caps=(False, True), ref=np.array([0.03 * side, 0.02, 1.61]))
 
 
 def build_hair():
@@ -970,8 +1200,8 @@ def build_hair():
     bind(rig.skull)
     th = np.linspace(-np.pi, np.pi, 80, endpoint=False)
     edge = pchip([0, 0.60, 0.82, 1.1, 1.6, 2.2, np.pi], [11.40, 11.36, 11.0, 10.6, 10.2, 9.5, 9.1], np.abs(th))
-    edge = edge + 0.05 * np.sin(th * 13) + 0.04 * np.sin(th * 23 + 1)
     side = smooth(0.7, 1.3, np.abs(th))
+    edge = edge + (1 - side) * (0.05 * np.sin(th * 13) + 0.04 * np.sin(th * 23 + 1))
     dark, light = lin(HAIR), lin(HAIR_LIGHT)
     P, C = [], []
     for si in np.linspace(0, 1, 20):
@@ -980,8 +1210,9 @@ def build_hair():
         n = np.cross(head_points(k, th + 0.02) - base, head_points(np.minimum(k + 0.08, 14), th) - base)
         n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
         n = np.where((n * (base - [0, 0.01, 1.64])).sum(1, keepdims=True) < 0, -n, n)
-        rise = smooth(0.0, 1, si / (0.16 + 0.34 * side))  # flush with the fade at the sides
-        t = 0.0004 + rise * (0.003 + 0.004 * np.cos(th) ** 2 + 0.011 * smooth(0.25, 0.9, si))
+        rise = smooth(0.0, 1, si / (0.16 + 0.74 * side))  # flush with the fade at the sides
+        # A borda nasce por baixo da pele e sai rente ao degradê: sem degrau.
+        t = -0.0012 * (1 - smooth(0, 0.16, si)) + rise * (0.003 + 0.004 * np.cos(th) ** 2 + 0.011 * smooth(0.25, 0.9, si))
         t = t + rise * 0.009 * gauss(th, 0.75) * (1 - 0.45 * smooth(0.5, 1, si))  # fuller front
         # Locks sweep back and toward the subject's left: rounded ridges, sharp grooves.
         x, y = base[:, 0], base[:, 1]
@@ -997,15 +1228,15 @@ def build_hair():
         C.append(dark * (1 - mix) + light * mix)
     loft("Hair", P, np.array(C).reshape(-1, 3), "hair", caps=(False, True), ref=np.array([0, 0.01, 1.62]))
 
-    # Short locks along the fringe: they lie on the mass and break its straight edge.
-    for j, x0 in enumerate(np.linspace(-0.048, 0.038, 9)):
-        z0 = 1.6995 - 2.0 * x0**2 + 0.0025 * math.sin(j * 2.3)
+    # Mechas da franja: poucas, desiguais, saem do volume e afinam até a testa. `x0` é a ponta.
+    for x0, drop, thick, lean, tone in ((-0.046, -0.003, 0.0080, 0.020, 0.15), (-0.033, -0.001, 0.0100, 0.026, 0.40), (-0.016, -0.004, 0.0096, 0.028, 0.15),
+                                        (0.000, 0.000, 0.0112, 0.028, 0.45), (0.019, -0.004, 0.0100, 0.024, 0.2), (0.036, -0.004, 0.0084, 0.014, 0.35)):
+        z0 = 1.7010 - 2.0 * x0**2 - drop
         y0 = float(head_points(row_at(z0), math.asin(np.clip(x0 / 0.072, -1, 1)))[1]) + 4.0 * x0**2
-        up = 0.002 * math.sin(j * 1.7 + 0.6)
-        path = [(x0 - 0.002, y0 + 0.004, z0), (x0, y0 - 0.0040, z0 + 0.008), (x0 + 0.004, y0 - 0.0050, z0 + 0.020 + up),
-                (x0 + 0.009, y0 + 0.008, z0 + 0.032 + up), (x0 + 0.014, y0 + 0.024, z0 + 0.037 + up)]
-        tube("Hair", path, [0.0020, 0.0056, 0.0072, 0.0068, 0.002], dark + (light - dark) * (0.25 + 0.45 * (j % 2)), "hair",
-             seg=8, n=9, ref_dir=(0, -0.5, 0.9))
+        path = [(x0, y0 - 0.0012, z0), (x0 + 0.10 * lean, y0 - 0.0042, z0 + 0.010), (x0 + 0.35 * lean, y0 - 0.0050, z0 + 0.022),
+                (x0 + 0.70 * lean, y0 + 0.004, 1.7270), (x0 + lean, y0 + 0.024, 1.7365)]
+        tube("Hair", path, [(0.0016, 0.0010), (0.80 * thick, 0.0036), (thick, 0.0056), (0.95 * thick, 0.0058), (0.3 * thick, 0.0020)],
+             dark + (light - dark) * tone, "hair", seg=8, n=11, ref_dir=(0, -0.5, 0.9))
 
 
 # --- hat, a separate prop (OUTFIT-003 side, OUTFIT-002 top and band) ---------
@@ -1047,26 +1278,35 @@ def build_hat():
     P = np.array(inside + rows)
     underside += len(inside)
     m, n = P.shape[:2]
-    weave = 1 + 0.018 * np.where(np.add.outer(np.arange(m), np.arange(n)) % 2 == 0, 1, -1)
+    weave = 1 + 0.030 * np.where(np.add.outer(np.arange(m), np.arange(n)) % 2 == 0, 1, -1)
     weave = weave * np.where(np.arange(m) < underside, 1.04, 1.0)[:, None]
+    rim = np.arange(m) - underside
+    weave = weave * np.where((rim >= -1) & (rim <= 1), 0.62, 1.0)[:, None]  # o viés da borda, mais escuro
     col = np.clip(lin(STRAW) * weave[..., None], 0, 1)
     loft("Hat", P, col.reshape(-1, 3), "straw", caps=(True, True), ref=np.array([0, 0, 0.02]))
     B = []
     for z, g in ((0.005, 0.0), (0.006, 0.0025), (0.019, 0.0027), (0.033, 0.0025), (0.034, 0.0)):
         a, b = pchip(crown[:10, 2], crown[:10, :2], [z])[0]
         B.append(np.stack([(a + g) * s, (b + g) * c, np.full(len(th), z)], -1))
-    loft("Hat", B, lin(BAND), "cloth", ref=np.array([0, 0, 0.017]))
+    loft("Hat", B, lin(BAND), "band", ref=np.array([0, 0, 0.017]))
+    ribbon = surface(np.array(B), np.array([0, 0, 0.017]), wrap=True)
+    for z in (0.0095, 0.0295):  # pesponto da fita
+        loop = [(0.12 * math.sin(a), -0.14 * math.cos(a), z) for a in np.linspace(0, 2 * np.pi, 33)]
+        seam("Hat", loop, ribbon, lin(BAND), "band", width=0.0014, dark=3.2, n=48, lift=0.0008, close=True)
     # Flat bow on the subject's left.
     u, v = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(-1, 1, 4), indexing="ij")
-    ty = 0.010 + 0.022 * u
-    tz = 0.019 + 0.0125 * v * (0.72 + 0.28 * np.abs(u))
-    tx = 0.0930 * np.sqrt(np.maximum(0.2, 1 - (ty / 0.112) ** 2)) + 0.0015
-    loft("Hat", np.stack([tx, ty, tz], -1), lin(BAND), "cloth", wrap=False, thick=0.004, ref=np.array([0, 0, 0.02]))
+    ty = 0.010 + 0.026 * u
+    tz = 0.019 + 0.0150 * v * (0.45 + 0.55 * np.abs(u) ** 0.8)
+    tx = 0.0930 * np.sqrt(np.maximum(0.2, 1 - (ty / 0.112) ** 2)) + 0.0025 + 0.0030 * np.abs(u)
+    loft("Hat", np.stack([tx, ty, tz], -1), lin(BAND) * 1.5, "band", wrap=False, thick=0.004, ref=np.array([0, 0, 0.02]))
 
 
 # --- assembly ----------------------------------------------------------------
 
-ROUGHNESS = {"skin": 0.72, "hair": 0.62, "cloth": 0.92, "leather": 0.38, "straw": 0.85}
+# Cada material é uma chamada de desenho a mais (duas com sombra). `satin` são os lábios e a gravata,
+# `cloth` a camisa, a calça e a meia.
+ROUGHNESS = {"skin": 0.68, "eye": 0.95, "satin": 0.48, "hair": 0.55, "jacket": 0.90, "cloth": 0.92, "leather": 0.38,
+             "straw": 0.85, "band": 0.75}
 
 
 def materials():
@@ -1139,6 +1379,11 @@ def assemble():
         # The hat is removable, so it never darkens the head and is shaded on its own.
         ao = occlusion(V, F, strength=0.4 if name == "HatMesh" else 0.58)
         col = np.ones((len(V), 4))
+        # O AO deixava a esclera cinza, borrava o pescoço (#206) e riscava o encontro do cabelo com o degradê.
+        soft = np.ones(len(V))
+        for f, m in zip(F, M):
+            soft[list(f)] = {"eye": 0.25, "skin": 0.75, "hair": 0.45}.get(slots[m], 1.0)
+        ao = 1 - soft * (1 - ao)
         col[:, :3] = np.clip(C * ao[:, None], 0, 1)
         attr = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
         attr.data.foreach_set("color", col.ravel())
@@ -1155,6 +1400,12 @@ def assemble():
         # Smooth, but keep cloth and shoe edges crisp at hard angles.
         me.shade_smooth()
         me.set_sharp_from_angle(angle=math.radians(58))
+        # Pele não tem quina: no relevo da orelha elas riscavam a luz de contorno do amanhecer.
+        if "skin" in slots:
+            skin = {tuple(sorted(e)) for q, m in zip(F, M) if slots[m] == "skin" for e in zip(q, q[1:] + q[:1])}
+            for e in me.edges:
+                if e.use_edge_sharp and tuple(sorted(e.vertices)) in skin:
+                    e.use_edge_sharp = False
     bpy.context.view_layer.update()
     return arm_ob
 

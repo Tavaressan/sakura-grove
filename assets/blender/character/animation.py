@@ -122,7 +122,7 @@ def shape(thumb, index, middle, ring, little):
 # pendentes (#198, docs/review/m06-24).
 RELAXED = shape((-8, 4, 6, 6), (-3, 17, 26, 12), (-1, 24, 33, 15), (1, 29, 38, 17), (5, 31, 40, 18))
 # POSE-001: the index reaches for the blossom, the others fall into the palm in turn.
-REACHING = shape((24, 22, 22, 24), (0, 12, 22, 10), (-2, 46, 62, 30), (0, 60, 72, 36), (5, 66, 72, 38))
+REACHING = shape((6, 16, 16, 14), (0, 10, 20, 12), (-2, 34, 48, 24), (0, 46, 58, 30), (5, 52, 60, 32))
 # The brim between the thumb, below, and the fingers, above.
 BRIM = shape((52, 20, 4, 8), (-3, 32, 38, 22), (-1, 34, 42, 24), (2, 34, 44, 25), (6, 36, 45, 26))
 # The top of the crown, pinched from above.
@@ -383,10 +383,10 @@ def walk(t):
     return p
 
 
-# A flor que ele toca (#198), no espaço dele: 1,2 cm abaixo do miolo da flor com haste na ponta do galho
+# A flor que ele toca (#198), no espaço dele: 1,1 cm abaixo do miolo da flor com haste na ponta do galho
 # baixo (BLOSSOM_FACE em build_grove.py) e 0,8 cm para o lado a que ela está voltada, com ele em
 # CHARACTER_POSITION e virado por CHARACTER_FACING_Y (scene/layout.ts). Mudou o lugar, muda o ponto.
-FLOWER_TOUCH = Vector((0.0296, 1.6065, 0.2984))
+FLOWER_TOUCH = Vector((0.0296, 1.6077, 0.2984))
 # A ponta do indicador esquerdo no espaço de LeftIndex3, medida na malha (build_character.py).
 INDEX_TIP = Vector((0.0056, -0.0147, 0.0055))
 
@@ -420,7 +420,7 @@ def raise_hand(t):
     p.close("Left", RELAXED + (REACHING - RELAXED) * finger)
     breathe(p, b)
     plant_feet(p)
-    p.lids(max(0.5 * ease(t, 0.5, 1.5), blink(t, 0.25, 5.2)))
+    p.lids(max(0.28 * ease(t, 0.5, 1.5), blink(t, 0.25, 5.2)))
     return p
 
 
@@ -467,7 +467,7 @@ def lie_back(t):
     at = [Vector((-0.25, 0.150, -0.62)),
           P["Spine"] + spine @ Vector((-0.30, -0.03, 0.0)),
           P["Spine"] + spine @ Vector((-0.25, 0.06, 0.25)),
-          P["Spine"] + spine @ Vector((-0.085, 0.075, 0.134 + 0.004 * chest))]
+          P["Spine"] + spine @ Vector((-0.085, 0.075, 0.139 + 0.004 * chest))]
     elbow = [Vector((-0.5, 0.5, -1)), Vector((-0.4, -1, 0)), Vector((-1, -0.3, 0.1)), Vector((-1, -0.2, 0.1))]
     hand = [palm("Right", (-0.49, -0.68, -0.54), (0.61, -0.71, 0.34)),
             spine @ palm("Right", (0, -1, 0.2), (0.7, 0, -0.7)),
