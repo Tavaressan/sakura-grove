@@ -144,7 +144,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
       basis: "fact",
       answer:
         "According to his résumé, Vitor studies for an Associate Degree in Multiplatform Software Development at FATEC Itaquera, from February 2024 to December 2026, expected.\n\n" +
-        "The case studies mention a software development degree: Caféy was his individual capstone project for the sixth semester, and UP Barber was the fifth-semester integrative project.",
+        "Two of the projects here come from that course: Caféy, his individual capstone project in the sixth semester, and UP Barber, the integrative project of the fifth.",
       sources: [RESUME, ...evidenceOf("cafey", "readme"), ...evidenceOf("up-barber", "back-readme")],
       projects: ["cafey", "up-barber"],
     },
