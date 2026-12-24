@@ -23,7 +23,7 @@ Blue edges can be seen; red edges are lost (a lightness difference under 5 L\*).
 | Hypothesis | Result |
 | --- | --- |
 | **1. The cloth loses contrast in the close-up and merges with the background at night** (Codex) | **Half right.** In C1 the arm-to-jacket edge is lost. At night the jacket keeps its whole outline (1.58:1, 19 L\* darker than the grass). What merges is the shoes, part of the trousers, and all the detail inside the jacket. |
-| **2. Nothing separates the hat and shoulders from the dark tree, at the opening and in C1** (Gemini) | **Not confirmed as stated.** The shoulders have 3.5:1 at the opening, with 0% lost, and 1.8:1 in C1, with 20% lost on the desktop and 5–6% on the phones. The hat has 3.6:1 in C1. At the opening the hat is weak, but against pale blossom. It is true that the rim light is zero at all three stops. |
+| **2. Nothing separates the hat and shoulders from the dark tree, at the opening and in C1** (Gemini) | **Not confirmed as stated.** The shoulders have 3.5:1 at the opening, with 0% lost, and 1.8:1 in C1, with 20% lost on the desktop and 5–6% on the phones. The hat has 3.6:1 in C1 on the desktop and 1.9:1 on the phones, with 2–5% lost. At the opening the hat is weak, but against pale blossom. It is true that the rim light is zero at all three stops. |
 | **3. The baked vertex AO (ambient occlusion) smudges the jaw, neck and collar** (Gemini) | **Right for the neck and the shirt collar, not for the face or the ear.** In C1 the AO darkens 38% of the visible neck and 34% of the shirt by more than 10%. The same is true of 1.4% of the face and 0% of the ear. On the neck it fades over about 22 mm, so it is a soft patch, not a contact line. Without it, the darkest tenth of the neck gains 5.8 L\* and the face 0.2–0.3. |
 
 Two details about the AO:
@@ -61,7 +61,7 @@ The numbers are measured; the order is my opinion.
 | How squarely the sun hits the front (0 = grazing, 1 = head-on) | 0.03 | 0.04 | 0.04 |
 | Lit side against shadow side, contrast | 1.44:1 | 1.45:1 | 1.45:1 |
 
-- **How much is missing:** matching the side of the face takes about +8 L\* at the front. A straight-line fit of brightness against sun angle puts skin with no sun at 53 L\*, and skin with the sun half head-on (0.5) at about 68 L\*. That fit is an estimate, because tone mapping is not linear.
+- **How much is missing:** matching the side of the face takes about +8 L\* at the front. A straight-line fit of brightness against sun angle (`sun_fit` in [measure.json](measure.json)) puts skin with no sun at 53 L\*, and skin with the sun half head-on (0.5) at about 68 L\*. That fit is an estimate, because tone mapping is not linear.
 - **At the opening** he is seen from behind. Only 275 px of face show, so face light does not matter there.
 - **At night** on the desktop, most of the face lies between 6 and 29 L\*. Its shadow side has too few pixels to give a ratio.
 
@@ -100,9 +100,10 @@ Share of each edge that is lost:
 | Night, 1440×900: trousers | 27% | 6% | 3% | 15% |
 | Night, 1440×900: jacket outline | 0% | 19% | 10% | 15% |
 
-- **It does not do what it was proposed for.** He is a dark figure on a bright background, so lighting his edge brings it closer to the background. The hat barely changes at any strength.
+- **It does not do what it was proposed for.** He is a dark figure on a bright background, so lighting his edge brings it closer to the background. By day the hat barely changes at any strength (1.34 to 1.42:1 at the opening and 3.49 to 3.56:1 in C1, on the desktop).
 - **It does separate the arm from the jacket in C1**, which is the worst edge there.
-- **It costs nothing measurable:** between −0.12 and +0.07 ms with the glow on, within the noise. The likely reason (inference) is that the site already runs the dawn rim's calculation in every view, multiplied by zero.
+- **At night it does lift the hat** on the desktop: from 1.80:1 to 2.33, 2.81 and 3.72:1 at 0.25, 0.5 and 1. The hat was already readable there (3% lost), and the jacket loses outline in exchange. At 390×844 the hat stays near 2.1–2.2:1.
+- **No GPU cost measured at 0.5**, the only strength timed, at the opening and in C1, at 1440×900 and 390×844: between −0.12 and +0.07 ms against the same build at 0, within the noise. The night, 360×640 and the other strengths were not timed. The likely reason (inference) is that the site already runs the dawn rim's calculation in every view, multiplied by zero.
 
 **My opinion:** do not adopt it for the opening. If the seam work in #210 is not enough for the arm, try it in C1 only, at 0.25 or less.
 
@@ -163,6 +164,23 @@ This is the baseline for #207 to #213. There is no "after", because nothing chan
 - **Contrast:** relative luminance L = 0.2126 R + 0.7152 G + 0.0722 B on linear values, and the ratio (L1 + 0.05) / (L2 + 0.05), from [WCAG 2.2](https://www.w3.org/TR/WCAG22/#dfn-relative-luminance). L\* is CIE lightness, from 0 to 100.
 - **Edges:** at each edge pixel, the mean of each side within 4 CSS px. "Lost" means a difference under 5 L\*.
 - **Too few pixels:** a region under 100 CSS px² is not reported. All values are in [measure.json](measure.json) ([measure.py](measure.py)).
+
+To rebuild the probes, from the repository root:
+
+```bash
+# <options>: regions (region codes), noao (no AO), rough=0.6 (rough60), rough=0.45 skin=0.08 (gloss)
+blender -b --factory-startup --python-exit-code 1 \
+  --python docs/review/m06-27/probe_glb.py -- <name>-src.glb <options>
+node docs/review/m06-24/optimize1.mjs <name>-src.glb <GLBS>/<name>.glb
+
+# The site, served as /base, and the rim sample, served as /rim
+BASE_PATH=/base npm run build   # copy out/ to <served folder>/base
+git apply docs/review/m06-27/rim206.patch
+BASE_PATH=/rim npm run build    # copy out/ to <served folder>/rim
+git apply -R docs/review/m06-27/rim206.patch
+```
+
+`capture.mjs` reads the probe GLBs from the folder in `GLBS`, under the names in `jobs.json`: `regions`, `noao`, `rough60` and `gloss`.
 
 Limits:
 

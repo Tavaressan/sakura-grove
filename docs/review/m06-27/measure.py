@@ -247,6 +247,12 @@ def measure(name, mask, save=None):
             f |= dict(front_px=int(front.sum()), front_no_sun=round(float((ndl[front] <= 0).mean()), 3),
                       front_ndl=round(float(np.median(ndl[front])), 2), front_L=round(float(lstar(np.median(Y[front]))), 1),
                       side_L=round(float(lstar(np.median(Y[skin & ~front]))), 1))
+        # Ajuste linear Y = ambiente + sol * max(N.L, 0). O tone mapping não é linear: só serve de estimativa.
+        sun = np.clip(ndl[skin], 0, 1)
+        slope, base = np.polyfit(sun, Y[skin], 1)
+        f["sun_fit"] = dict(ambient_Y=round(float(base), 4), sun_Y=round(float(slope), 4),
+                            ndl_p99=round(float(np.percentile(sun, 99)), 2),
+                            L_at_0=round(float(lstar(base)), 1), L_at_half=round(float(lstar(base + slope / 2)), 1))
         f["corr_ndl"] = round(float(np.corrcoef(np.clip(ndl[skin], 0, 1), Y[skin])[0, 1]), 2)
     r["face"] = f
     r["folds"] = {"jacket": folds(img, mask, ("blazer", "sleeve")), "trousers": folds(img, mask, ("trousers",))}
@@ -276,4 +282,8 @@ def frame(job):
 if __name__ == "__main__":
     with Pool(4) as pool:
         frames = pool.map(frame, [(s, v) for s in ("opening", "profile", "night") for v in DPR], 1)
-    json.dump({k: v for f in frames for k, v in f.items()}, open(OUT, "w"), indent=1)
+    # Uma linha por grupo de medidas, para o diff ficar legível.
+    rows = [json.dumps(k) + ": {\n" + ",\n".join(f"  {json.dumps(a)}: {json.dumps(b)}" for a, b in v.items()) + "\n}"
+            for f in frames for k, v in f.items()]
+    with open(OUT, "w") as file:
+        file.write("{\n" + ",\n".join(rows) + "\n}\n")
