@@ -11,6 +11,7 @@ import { reportBytes } from "../runtime/loading";
 import type { QualityProfile } from "../runtime/quality";
 import { ENVIRONMENT_MODEL_URL } from "./layout";
 import { ModelLoader } from "./ModelLoader";
+import { dressBark } from "./backdrop/bark";
 import { growField } from "./backdrop/field";
 import { dressPlants } from "./backdrop/foliage";
 import { useDusk } from "./dusk";
@@ -18,11 +19,10 @@ import { thinInstances } from "./thinInstances";
 import { GUST_GLSL, WIND } from "./wind";
 
 // Nodes, instances and budget: docs/review/m02/environment/README.md.
-const CASTS_SHADOW = /^Sakura_Hero_/;
 
 // The grass, the reeds and the far crowns in the wind (wind.ts): meters the top of each
-// instance moves in a strong gust, bending by height². The sakura, its stalked flowers
-// and the near trees stay still, so nothing moves off a branch at the close-ups.
+// instance moves in a strong gust, bending by height². The near trees stay still, as the
+// hero sakura (Sakura.tsx).
 const SWAY: Readonly<Record<string, number>> = {
   Grass_Short: 0.05,
   Grass_Tall: 0.08,
@@ -94,7 +94,7 @@ function blow(foliage: readonly Swaying[], blowing: boolean) {
     mesh.material = blowing ? windy : today;
 }
 
-/** The place: ground, lake, trees, sakura and sky. */
+/** The place: ground, lake, trees and sky. */
 export function Environment({
   quality,
   onLoaded,
@@ -113,7 +113,6 @@ export function Environment({
   useLayoutEffect(() => {
     scene.traverse((node) => {
       if (!(node instanceof Mesh)) return;
-      node.castShadow = quality.shadows && CASTS_SHADOW.test(node.name);
       node.receiveShadow = quality.shadows && node.name === "Terrain_Ground";
       // The sky and the hills are painted with their own distance haze.
       if (node.material instanceof MeshBasicMaterial) node.material.fog = false;
@@ -122,6 +121,7 @@ export function Environment({
     const thinned = thinInstances(scene, quality.environment);
     const cleared = growField(scene, quality.backdrop.grass);
     const undressed = dressPlants(scene, quality.backdrop.cell);
+    const barked = dressBark(scene, "Sakura_Grove_Wood", quality.bark, 1.9);
     const swaying = windyFoliage(scene);
     foliage.current = swaying;
     return () => {
@@ -129,6 +129,7 @@ export function Environment({
       blow(swaying, false);
       swaying.forEach(({ windy }) => windy.dispose());
       foliage.current = [];
+      barked();
       undressed();
       cleared();
       thinned();

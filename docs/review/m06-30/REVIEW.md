@@ -2,6 +2,8 @@
 
 **The owner chose A** (2026-12-24). B differed only in its texts.
 
+**Folded on 2026-12-24**, as the owner asked: "Scroll to walk" stays at the opening; at the other stops the button is only its petal, 44 px round, and opens to "Next: …" under the pointer or the keyboard's focus. A touch screen has no pointer to open it: there it stays a petal, and a tap goes on. Its name for a screen reader is the same as before. The images below show it always open.
+
 The samples below were taken before the turning sky (#228) added a ninth stop. With it, pressing the button was checked again on the three screens, and at 390 with reduced motion: all nine stops in order ("Next: The turning sky", then "Next: The Horizon"), and nothing under the button.
 
 | | Opening | Other stops |

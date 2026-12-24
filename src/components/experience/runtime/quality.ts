@@ -20,6 +20,8 @@ export type QualityProfile = {
    * lives in another node, so it would float (docs/review/m02/environment/README.md).
    */
   environment: Readonly<Record<string, number>>;
+  /** Size (px) of the painted barks of the sakura and the ume (scene/backdrop/bark.ts). */
+  bark: number;
   /** Background stars around the tool stars, which a phone always keeps all of (D12). */
   decorativeStars: number;
   /** Stars, with their trails, that turn over the time-lapse (scene/Firmament.tsx). */
@@ -55,6 +57,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     antialias: true,
     shadows: true,
     environment: {},
+    bark: 1024,
     decorativeStars: 900,
     turningStars: 3600,
     reflection: "wobbling",
@@ -70,7 +73,6 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     environment: {
       Terrain_Stones: 0,
       Sakura_FallenPetals: 0,
-      Sakura_LowBranch_Blossoms: 0.6,
       Sakura_Grove_Wood: 0,
       Sakura_Grove_Blossoms: 0,
       Trees_Near_Leaves: 0.25,
@@ -83,6 +85,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
       Shore_Reeds: 0.2,
       Undergrowth_Bushes: 0.2,
     },
+    bark: 512,
     decorativeStars: 300,
     turningStars: 1700,
     reflection: "still",

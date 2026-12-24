@@ -287,7 +287,7 @@ html[data-header-ink="dark"]:not([data-scene="static"]) .sound-button {
   color: var(--night);
 }
 
-/* A halo glued to the glyphs while the ume stands behind them under the dark ink
+/* A halo glued to the glyphs while the ume stands behind them: pale under the dark ink
    (headerHalo.ts, #196): strength 3 of the samples in docs/review/m06-22. Over the crown
    it stays under WCAG's 4.5:1 for the name and 3:1 for the icons; the owner chose it,
    knowing that (REVIEW.md there). */
@@ -299,6 +299,12 @@ html[data-header-ink="dark"]:not([data-scene="static"]) {
   --header-halo: drop-shadow(0 0 1px var(--paper))
     drop-shadow(0 0 2px var(--paper))
     drop-shadow(0 0 5px rgb(246 237 226 / 0.8));
+}
+
+/* The same under the light ink of the night, dark: the crown in bloom is pale there too. */
+html:not([data-header-ink="dark"]):not([data-scene="static"]) {
+  --header-halo: drop-shadow(0 0 1px var(--night))
+    drop-shadow(0 0 3px var(--night));
 }
 
 html[data-header-halo~="name"] .site-mark,
@@ -1744,8 +1750,8 @@ html[data-scene="static"] .hero-copy::after {
   }
 }
 
-/* The way on (scroll/NextStop.tsx): the invitation to scroll at the opening, the name of
-   the next stop at the others. In one place all along, so that pressing again goes on:
+/* The way on (scroll/NextStop.tsx): the invitation to scroll at the opening, a petal at
+   the other stops, which opens to the name of the next one. In one place all along, so that pressing again goes on:
    bottom right, where no view has anything, under the captions. Out of sight it takes no
    pointer and no focus. */
 .next-stop {
@@ -1780,7 +1786,51 @@ html[data-scene="static"] .hero-copy::after {
 
 .next-stop svg {
   flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
   fill: var(--sakura);
+}
+
+/* Folded, it is the petal in a circle. The petal stays at the right, under the pointer,
+   and the label opens to its left. Closed, the label is still the link's name. */
+.next-stop:not([data-plain]) {
+  flex-direction: row-reverse;
+  gap: 0;
+  padding: 0 calc(0.75rem - 1px);
+}
+
+.next-stop-label {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+
+.next-stop-label > span {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.next-stop:is([data-opening="true"], :focus-visible) .next-stop-label {
+  grid-template-columns: 1fr;
+  margin-inline: 0.5rem;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .next-stop:hover .next-stop-label {
+    grid-template-columns: 1fr;
+    margin-inline: 0.5rem;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .next-stop-label {
+    transition:
+      grid-template-columns 260ms ease,
+      margin 260ms ease,
+      opacity 200ms ease;
+  }
 }
 
 /* While the camera rests at a stop, once the scene is there; not beside the open
