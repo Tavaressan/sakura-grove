@@ -100,15 +100,17 @@ export const WAYPOINTS: readonly Waypoint[] = [
     id: "profile",
     at: 0.54 * M03_SHARE,
     hold: 0.0525 * M03_SHARE,
-    // His right side (POSE-001), with the tree ahead of him. A step back from square,
-    // so that no trunk stands behind his face and hand.
-    position: besideCharacter(-0.9, 4.3, 1.45),
-    target: besideCharacter(0.85, 0, 1.4),
+    // Perto, à direita dele (POSE-001, #198): perfil próximo da cabeça, dos ombros e da mão
+    // na flor no terço esquerdo, o galho enchendo a direita; na altura dos olhos e um pouco
+    // à frente dele, para o rosto virar de leve para a câmera.
+    position: besideCharacter(0.25, 1.6, 1.62),
+    target: besideCharacter(0.55, 0, 1.52),
     fov: 40,
+    // Em pé (tela vertical), a mesma vista um pouco mais perto, centrada no rosto e na flor.
     narrow: {
-      position: besideCharacter(-1.6, 4.6, 1.45),
-      target: besideCharacter(0.8, 0, 1.4),
-      minHfov: 31,
+      position: besideCharacter(0.1, 1.45, 1.6),
+      target: besideCharacter(0.15, 0, 1.47),
+      minHfov: 34,
     },
   },
   {

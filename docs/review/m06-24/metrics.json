@@ -1,0 +1,118 @@
+{
+ "today": {
+  "qL": {
+   "seam_deg": 0.0,
+   "speed_max": 9.5,
+   "speed_mean": 3.6,
+   "stopped_pct": 26,
+   "accel_max": 19,
+   "jerk_p99": 284
+  },
+  "qR": {
+   "seam_deg": 0.0,
+   "speed_max": 6.9,
+   "speed_mean": 3.1,
+   "stopped_pct": 28,
+   "accel_max": 17,
+   "jerk_p99": 225
+  },
+  "LeftIndex3": {
+   "speed_max_cm": 7.0,
+   "stopped_pct": 5,
+   "accel_max": 0.181,
+   "jerk_p99": 2.16
+  },
+  "fingers": {
+   "curl_range_deg": 12.0,
+   "curl_speed_max": 3.8,
+   "still_pct": 0
+  }
+ },
+ "v1": {
+  "qL": {
+   "seam_deg": 0.0,
+   "speed_max": 7.8,
+   "speed_mean": 3.4,
+   "stopped_pct": 18,
+   "accel_max": 10,
+   "jerk_p99": 51
+  },
+  "qR": {
+   "seam_deg": 0.0,
+   "speed_max": 5.8,
+   "speed_mean": 2.8,
+   "stopped_pct": 17,
+   "accel_max": 6,
+   "jerk_p99": 27
+  },
+  "LeftIndex3": {
+   "speed_max_cm": 5.6,
+   "stopped_pct": 1,
+   "accel_max": 0.083,
+   "jerk_p99": 0.21
+  },
+  "fingers": {
+   "curl_range_deg": 12.0,
+   "curl_speed_max": 3.8,
+   "still_pct": 0
+  }
+ },
+ "v2": {
+  "qL": {
+   "seam_deg": 0.0,
+   "speed_max": 7.8,
+   "speed_mean": 3.3,
+   "stopped_pct": 18,
+   "accel_max": 10,
+   "jerk_p99": 73
+  },
+  "qR": {
+   "seam_deg": 0.0,
+   "speed_max": 5.2,
+   "speed_mean": 2.7,
+   "stopped_pct": 18,
+   "accel_max": 5,
+   "jerk_p99": 23
+  },
+  "LeftIndex3": {
+   "speed_max_cm": 5.8,
+   "stopped_pct": 2,
+   "accel_max": 0.08,
+   "jerk_p99": 0.19
+  },
+  "fingers": {
+   "curl_range_deg": 6.9,
+   "curl_speed_max": 4.9,
+   "still_pct": 0
+  }
+ },
+ "v3": {
+  "qL": {
+   "seam_deg": 0.0,
+   "speed_max": 9.1,
+   "speed_mean": 4.1,
+   "stopped_pct": 2,
+   "accel_max": 13,
+   "jerk_p99": 133
+  },
+  "qR": {
+   "seam_deg": 0.0,
+   "speed_max": 6.2,
+   "speed_mean": 3.2,
+   "stopped_pct": 8,
+   "accel_max": 8,
+   "jerk_p99": 88
+  },
+  "LeftIndex3": {
+   "speed_max_cm": 5.0,
+   "stopped_pct": 0,
+   "accel_max": 0.081,
+   "jerk_p99": 0.19
+  },
+  "fingers": {
+   "curl_range_deg": 9.9,
+   "curl_speed_max": 8.1,
+   "still_pct": 0
+  }
+ }
+}

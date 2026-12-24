@@ -1,0 +1,116 @@
+diff --git i/src/components/experience/camera/waypoints.ts w/src/components/experience/camera/waypoints.ts
+index 9a38367..e58a11c 100644
+--- i/src/components/experience/camera/waypoints.ts
++++ w/src/components/experience/camera/waypoints.ts
+@@ -1,5 +1,6 @@
+ import type { Vector3Tuple } from "three";
+ import { CHARACTER_FACING_Y, CHARACTER_POSITION } from "../scene/layout";
++import { withCam } from "../closeup198";
+ 
+ /**
+  * A point of interest on the journey. The camera arrives at `at` and rests
+@@ -67,7 +68,7 @@ const M03_SHARE = scrolled(560);
+ 
+ // He stands facing the sakura. The journey opens behind him, sharing his view of
+ // the tree, and comes around his right side to the profile.
+-export const WAYPOINTS: readonly Waypoint[] = [
++export const WAYPOINTS: readonly Waypoint[] = withCam<Waypoint>([
+   {
+     id: "arrival",
+     at: 0,
+@@ -193,7 +194,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
+       minHfov: 24,
+     },
+   },
+-];
++]);
+ 
+ /** Width / height below which the hero copy and the character cannot sit side by side. */
+ export const NARROW_ASPECT = 1.4;
+diff --git i/src/components/experience/closeup198.ts w/src/components/experience/closeup198.ts
+new file mode 100644
+index 0000000..cba0cfa
+--- /dev/null
++++ w/src/components/experience/closeup198.ts
+@@ -0,0 +1,60 @@
++// Issue #198 (amostra, não vai para a main): câmeras mais perto no `profile` e GLBs do
++// personagem com outros clipes. Sem parâmetros a página é a de hoje.
++//   ?cam=nome     câmera do profile de CAMS abaixo
++//   ?prof=a,r,u,ta,tr,tu,fov[,minHfov]          câmera livre no desktop, nos eixos dele
++//   ?nprof=a,r,u,ta,tr,tu,fov,minHfov           idem nas telas em pé
++//   ?glb=nome     public/models/character/vitor-character-<nome>.glb no lugar do de hoje
++import type { Vector3Tuple } from "three";
++import { CHARACTER_FACING_Y, CHARACTER_POSITION } from "./scene/layout";
++
++/** Um ponto nos eixos dele: à frente, à direita, acima do chão (waypoints.ts). */
++const beside = (ahead: number, right: number, up: number): Vector3Tuple => {
++  const sin = Math.sin(CHARACTER_FACING_Y);
++  const cos = Math.cos(CHARACTER_FACING_Y);
++  return [
++    CHARACTER_POSITION[0] + ahead * sin - right * cos,
++    CHARACTER_POSITION[1] + up,
++    CHARACTER_POSITION[2] + ahead * cos + right * sin,
++  ];
++};
++
++type Pose = { position: Vector3Tuple; target: Vector3Tuple; fov: number; minHfov?: number };
++export type ProfileCam = { wide: Pose; narrow?: Partial<Pose> };
++
++const pose = (n: number[]): Pose => ({
++  position: beside(n[0], n[1], n[2]),
++  target: beside(n[3], n[4], n[5]),
++  fov: n[6],
++  ...(n[7] !== undefined ? { minHfov: n[7] } : {}),
++});
++
++// As câmeras das amostras (docs/review/m06-24/REVIEW.md), nos eixos dele.
++export const CAMS: Readonly<Record<string, ProfileCam>> = {};
++
++const query = () =>
++  typeof window === "undefined" ? new URLSearchParams() : new URLSearchParams(window.location.search);
++
++const nums = (s: string | null) => (s ? s.split(",").map(Number) : null);
++
++/** O profile das amostras, sobre os waypoints de hoje. */
++export function withCam<W extends { id: string; narrow?: object }>(waypoints: W[]): W[] {
++  const q = query();
++  const named = CAMS[q.get("cam") ?? ""];
++  const prof = nums(q.get("prof"));
++  const nprof = nums(q.get("nprof"));
++  const cam: ProfileCam | undefined = prof
++    ? { wide: pose(prof), ...(nprof ? { narrow: pose(nprof) } : {}) }
++    : named;
++  if (!cam) return waypoints;
++  return waypoints.map((w) =>
++    w.id === "profile"
++      ? { ...w, ...cam.wide, narrow: cam.narrow ?? { position: cam.wide.position, target: cam.wide.target } }
++      : w,
++  );
++}
++
++/** O GLB do personagem de uma amostra, ou o de hoje. */
++export const characterUrl = (url: string) => {
++  const name = query().get("glb");
++  return name ? url.replace(/\.glb$/, `-${name}.glb`) : url;
++};
+diff --git i/src/components/experience/scene/Character.tsx w/src/components/experience/scene/Character.tsx
+index 0a0cdd5..f4b3914 100644
+--- i/src/components/experience/scene/Character.tsx
++++ w/src/components/experience/scene/Character.tsx
+@@ -13,6 +13,7 @@ import {
+ } from "./characterPlace";
+ import { drawnDawn, drawnSun } from "./dusk";
+ import { CHARACTER_MODEL_URL } from "./layout";
++import { characterUrl } from "../closeup198";
+ import { ModelLoader } from "./ModelLoader";
+ import { RIM, withRim } from "./rimLight";
+ 
+@@ -28,7 +29,7 @@ const rimmed = new WeakSet<MeshStandardMaterial>();
+ export function Character({ onLoaded }: { onLoaded: () => void }) {
+   const { scene, animations } = useLoader(
+     ModelLoader,
+-    CHARACTER_MODEL_URL,
++    characterUrl(CHARACTER_MODEL_URL),
+     undefined,
+     reportBytes("character"),
+   );

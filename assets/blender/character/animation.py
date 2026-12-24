@@ -79,6 +79,21 @@ def breath(t, period):
     return 0.5 - 0.5 * math.cos(a + 0.35 * math.sin(a))
 
 
+def loop(f, period, harmonics=8, n=480):
+    """`f`, periódica em [0, period), como soma de harmônicos (com o fator de Lanczos, sem ondulação):
+    contínua em todas as derivadas, também na emenda do loop. Para curvas de `track` que não devem parar
+    em cada chave."""
+    k = np.arange(harmonics + 1)
+    vals = np.array([np.atleast_1d(f(t)) for t in np.arange(n) / n * period], float)
+    c = np.fft.rfft(vals, axis=0)[: harmonics + 1] / n * np.sinc(k / (harmonics + 1))[:, None]
+    c[1:] *= 2
+
+    def g(t):
+        v = np.real(np.exp(2j * math.pi * k * (t % period) / period) @ c)
+        return float(v[0]) if len(v) == 1 else v
+    return g
+
+
 # --- pose -----------------------------------------------------------------------
 
 
@@ -103,7 +118,9 @@ def shape(thumb, index, middle, ring, little):
     return np.array((thumb, index, middle, ring, little), float)
 
 
-RELAXED = shape((16, 10, 14, 16), (-3, 17, 26, 12), (-1, 24, 33, 15), (1, 29, 38, 17), (5, 31, 40, 18))
+# Polegar junto da palma e quase reto: aberto e curvo, a ponta entrava no paletó com as mãos
+# pendentes (#198, docs/review/m06-24).
+RELAXED = shape((-8, 4, 6, 6), (-3, 17, 26, 12), (-1, 24, 33, 15), (1, 29, 38, 17), (5, 31, 40, 18))
 # POSE-001: the index reaches for the blossom, the others fall into the palm in turn.
 REACHING = shape((24, 22, 22, 24), (0, 12, 22, 10), (-2, 46, 62, 30), (0, 60, 72, 36), (5, 66, 72, 38))
 # The brim between the thumb, below, and the fingers, above.
@@ -204,6 +221,13 @@ def palm(side, fingers, facing):
     return turn(*HAND[side], Vector(fingers), Vector(facing))
 
 
+def wave(a, amount):
+    """Onda lenta nos dedos: do indicador ao mínimo e, em cada um, da base para a ponta; o polegar quase parado."""
+    curl = amount * np.sin(a - 0.45 * np.arange(5)[:, None] - 0.35 * np.arange(3)) * (1, 0.8, 0.5)
+    curl[0] *= 0.4
+    return np.hstack((np.zeros((5, 1)), curl))
+
+
 def fidget(a, amount=3.0):
     """Small, staggered finger motion that returns to the same pose each loop."""
     late = 0.45 * np.arange(5)
@@ -231,7 +255,8 @@ def stand(hips=-1.0, trunk=None, head=None):
     p.turn(Hips=(0, 1.5 * hips, 2.2 * hips), Spine=(0.5, -0.5 * trunk, -1.7 * trunk), Chest=(-0.5, -0.5 * trunk, -1.7 * trunk),
            Neck=(0.5, 0, 0.4 * head), Head=(0.5, 0, 0.9 * head))
     lean = 2.2 * hips - 3.4 * trunk  # the arms hang straight down whatever the shoulders do
-    p.turn(LeftUpperArm=(2.0, 0, 3.5 - 0.8 * lean), RightUpperArm=(1.0, 0, -3.5 - 0.8 * lean),
+    # O braço direito 1,5° mais aberto que o esquerdo: mais junto, as pontas dos dedos entravam na calça (#198).
+    p.turn(LeftUpperArm=(2.0, 0, 3.5 - 0.8 * lean), RightUpperArm=(1.0, 0, -5.0 - 0.8 * lean),
            LeftLowerArm=(-11, -16, 0), RightLowerArm=(-8, 20, 0), LeftHand=(4, 0, -4), RightHand=(3, 0, 5))
     p.close("Left", RELAXED)
     p.close("Right", RELAXED + shape((0, 0, 2, 0), (0, 4, 4, 0), (0, 3, 5, 2), (0, 2, 4, 2), (0, 0, 2, 0)))
@@ -245,37 +270,70 @@ def breathe(p, b):
            LeftUpperArm=(1.2 * b, 0, -1.0 * b), RightUpperArm=(1.2 * b, 0, 1.0 * b))
 
 
+IDLE = DURATION["Idle"]
+
+
+def _glance(t, late, left, right):
+    """Os olhares do Idle: às flores à esquerda dele, depois ao lago à direita."""
+    return track(t, (0, 0), (0.7 + late, 0), (1.25 + 2 * late, left), (3.1 + late, left), (4.0 + 2 * late, 0.15 * right),
+                 (4.6 + late, 0.15 * right), (5.3 + 2 * late, right), (7.3 + late, right), (8.6 + late, 0), (IDLE, 0))
+
+
+# Which leg carries him, from -1 (right) to 1 (left); the trunk is a little late.
+# Estas curvas e as outras que movem os braços passam por `loop`: as mãos não dão tranco numa chave nem
+# param na emenda do loop (#198).
+_hips = loop(lambda t: track(t, (0, -0.85), (1.6, -0.95), (3.3, 0.80), (6.0, 0.95), (7.9, -0.75), (IDLE, -0.85)), IDLE)
+_trunk = loop(lambda t: track(t, (0, -0.85), (1.9, -0.95), (3.7, 0.80), (6.2, 0.95), (8.3, -0.75), (IDLE, -0.85)), IDLE)
+# A step of the weight dips in the middle: the knees give and take it back.
+_dip = loop(lambda t: ease(t, 1.6, 2.4) * (1 - ease(t, 2.4, 3.3)) + ease(t, 6.0, 6.9) * (1 - ease(t, 6.9, 7.9)), IDLE)
+# The arms settle after the weight.
+_settle = loop(lambda t: track(t, (0, 0), (2.2, 0), (3.8, 1), (6.6, 1), (8.4, 0), (IDLE, 0)), IDLE)
+# O peito segue o olhar e leva os ombros, e as mãos, junto.
+_chest = loop(lambda t: _glance(t, 0.45, 15, -17), IDLE)
+
+
+def _lean(t):
+    """O que os braços compensam em stand(): move as mãos quando o peso troca de perna."""
+    return 2.2 * _hips(t) - 3.4 * 0.8 * _trunk(t)
+
+
 def idle(t):
     """POSE-003, livelier (spike #109): he breathes deeper, moves his weight to the left leg
-    and back, and looks around: the head goes first, the trunk follows."""
-    a = 2 * math.pi * t / DURATION["Idle"]
-    # Which leg carries him, from -1 (right) to 1 (left).
-    hips = track(t, (0, -0.85), (1.6, -0.95), (3.3, 0.80), (6.0, 0.95), (7.9, -0.75), (DURATION["Idle"], -0.85))
-    trunk = track(t, (0, -0.85), (1.9, -0.95), (3.7, 0.80), (6.2, 0.95), (8.3, -0.75), (DURATION["Idle"], -0.85))
+    and back, and looks around: the head goes first, the trunk follows. As mãos (#198) vêm
+    atrás dos braços, e respiram."""
+    a = 2 * math.pi * t / IDLE
+    hips, trunk = _hips(t), _trunk(t)
     p = stand(hips, 0.8 * trunk, 0.4 * trunk)
-    # A step of the weight dips in the middle: the knees give and take it back.
-    shifting = ease(t, 1.6, 2.4) * (1 - ease(t, 2.4, 3.3)) + ease(t, 6.0, 6.9) * (1 - ease(t, 6.9, 7.9))
-    p.hips += Vector((0.013 * hips, -0.007 * shifting, 0.004 * math.sin(a)))
+    p.hips += Vector((0.013 * hips, -0.007 * _dip(t), 0.004 * math.sin(a)))
 
-    # Glances: up to the blossoms on his left, then over the lake on his right.
-    def glance(late, left, right):
-        return track(t, (0, 0), (0.7 + late, 0), (1.25 + 2 * late, left), (3.1 + late, left), (4.0 + 2 * late, 0.15 * right),
-                     (4.6 + late, 0.15 * right), (5.3 + 2 * late, right), (7.3 + late, right), (8.6 + late, 0), (DURATION["Idle"], 0))
+    yaw = _glance(t, 0.12, 15, -17)
+    pitch = _glance(t, 0.12, -7, 2)
+    p.turn(Neck=(0.35 * pitch, 0.35 * yaw, 0), Head=(0.65 * pitch, 0.65 * yaw, 0.16 * yaw), Chest=(0, 0.22 * _chest(t), 0))
 
-    yaw = glance(0.12, 15, -17)
-    pitch = glance(0.12, -7, 2)
-    p.turn(Neck=(0.35 * pitch, 0.35 * yaw, 0), Head=(0.65 * pitch, 0.65 * yaw, 0.16 * yaw),
-           Chest=(0, 0.22 * glance(0.45, 15, -17), 0))
-
-    b = breath(t, DURATION["Idle"] / 3)
+    b = breath(t, IDLE / 3)
     breathe(p, 1.7 * b)
     p.hips.y -= 0.0015 * b
-    # The arms settle after the weight; the hands open and close a little.
-    settle = track(t, (0, 0), (2.2, 0), (3.8, 1), (6.6, 1), (8.4, 0), (DURATION["Idle"], 0))
+    settle = _settle(t)
     p.turn(LeftUpperArm=(-2.5 * settle, 0, 1.5 * settle), LeftLowerArm=(-7 * settle, -5 * settle, 0),
            RightUpperArm=(2.0 * settle, 0, 0), RightLowerArm=(-5 * (1 - settle), 0, 0))
-    p.close("Left", RELAXED + fidget(a, 6.0))
-    p.close("Right", RELAXED + fidget(a - 0.8, 5.0))
+    # Os braços ficam para trás quando o peso troca, como um pêndulo; os antebraços um pouco depois.
+    upper, lower = _lean(t - 0.35) - _lean(t), _lean(t - 0.55) - _lean(t)
+    p.turn(LeftUpperArm=(0, 0, -0.5 * upper), RightUpperArm=(0, 0, -0.5 * upper),
+           LeftLowerArm=(0, 0, -0.4 * lower), RightLowerArm=(0, 0, -0.4 * lower))
+    # O punho vem atrás do antebraço: a mão está onde o braço estava 0,6 s antes, a 70%.
+    late = _settle(t - 0.6) - settle
+    side = -0.72 * (_lean(t - 0.6) - _lean(t))
+    p.turn(LeftHand=(-4.9 * late, 0, side), RightHand=(3.5 * late, 0, side))
+    # As mãos respiram 0,25 s depois do peito: abrem um pouco, e os punhos giram.
+    bh = breath(t - 0.25, IDLE / 3)
+    p.turn(LeftHand=(0, 2.5 * (bh - 0.5), 0), RightHand=(0, -2.5 * (bh - 0.5), 0))
+    # Os dedos vêm atrás do punho, fechando quando ele dobra para trás (como numa mão solta), e uma onda
+    # lenta passa por eles.
+    trail = _settle(t - 0.8) - _settle(t - 0.2)
+    joints = np.array((0, 1, 0.8, 0.5))
+    opening = np.array((0, 1, 0.7, 0.4)) * -4.0 * bh
+    p.close("Left", RELAXED + wave(2 * a, 3.0) + 2.94 * trail * joints + opening)
+    p.close("Right", RELAXED + wave(2 * a - 0.9, 2.5) - 2.1 * trail * joints + 0.9 * opening)
     plant_feet(p)
     p.lids(blink(t, 0.85, 3.75, 4.05, 5.0, 8.1))
     return p
@@ -325,8 +383,31 @@ def walk(t):
     return p
 
 
+# A flor que ele toca (#198), no espaço dele: 1,2 cm abaixo do miolo da flor com haste na ponta do galho
+# baixo (BLOSSOM_FACE em build_grove.py) e 0,8 cm para o lado a que ela está voltada, com ele em
+# CHARACTER_POSITION e virado por CHARACTER_FACING_Y (scene/layout.ts). Mudou o lugar, muda o ponto.
+FLOWER_TOUCH = Vector((0.0296, 1.6065, 0.2984))
+# A ponta do indicador esquerdo no espaço de LeftIndex3, medida na malha (build_character.py).
+INDEX_TIP = Vector((0.0056, -0.0147, 0.0055))
+
+
 def look_at_sakura(t):
-    """POSE-001 above the waist: the gaze settles first, then the left hand comes up."""
+    """POSE-001 above the waist: the gaze settles first, then the left hand comes up. A ponta do
+    indicador pousa na flor (#198)."""
+    p = raise_hand(t)
+    # O punho vai por IK até onde a ponta do dedo toca a flor, com a mão virada como no gesto; a correção
+    # entra junto com o braço e depois mantém o dedo na flor enquanto ele respira.
+    reach = ease(t, 0.7, 2.3)
+    if reach > 0:
+        P, G = p.forward()
+        tip = P["LeftIndex3"] + G["LeftIndex3"] @ INDEX_TIP
+        elbow = (P["LeftLowerArm"] - (P["LeftUpperArm"] + P["LeftHand"]) / 2).normalized()
+        p.arm("Left", P["LeftHand"] + (FLOWER_TOUCH - tip) * reach, elbow, G["LeftHand"].copy())
+    return p
+
+
+def raise_hand(t):
+    """O gesto de `look_at_sakura` antes de levar a ponta do dedo à flor."""
     p = stand()
     gaze, body, arm, elbow, finger = (
         ease(t, 0.1, 1.2), ease(t, 0.3, 1.9), ease(t, 0.7, 2.3), ease(t, 0.5, 2.0), ease(t, 1.1, 2.5))
