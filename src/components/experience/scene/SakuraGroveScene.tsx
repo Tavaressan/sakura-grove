@@ -1,10 +1,13 @@
 import { useCallback, useState } from "react";
 import type { NamedDomain } from "../constellations/skyNames";
 import type { QualityProfile } from "../runtime/quality";
+import { Backdrop } from "./backdrop/Backdrop";
+import { LakeMirror } from "./backdrop/LakeMirror";
 import { Bird } from "./Bird";
 import { Character } from "./Character";
 import { Daylight } from "./Daylight";
 import { Environment } from "./Environment";
+import { Firmament } from "./Firmament";
 import { Haze } from "./Haze";
 import { ModelBoundary } from "./ModelBoundary";
 import type { HungPaper } from "./paperBacks";
@@ -53,10 +56,12 @@ export function SakuraGroveScene({
       <Petals quality={quality} />
       <Haze />
       <Daylight shadows={quality.shadows} />
+      <Backdrop quality={quality} />
       <ModelBoundary name="Environment" onError={onError}>
         <Environment quality={quality} onLoaded={onEnvironment} />
         {/* Under the night sky, which the environment draws. */}
         <Stars constellations={constellations} quality={quality} />
+        <Firmament stars={quality.turningStars} />
       </ModelBoundary>
       {/* Far from the opening: the scene does not wait for it either. */}
       <ModelBoundary name="Ume">
@@ -76,6 +81,8 @@ export function SakuraGroveScene({
           </ModelBoundary>
         )}
       </ModelBoundary>
+      {/* Last: it draws the others as they are in this frame. */}
+      <LakeMirror quality={quality} />
     </>
   );
 }

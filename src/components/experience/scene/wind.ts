@@ -6,7 +6,7 @@ import { MathUtils, Vector2 } from "three";
 import { drawnJourney } from "../camera/drawnJourney";
 import { WAYPOINTS, type Waypoint } from "../camera/waypoints";
 import { motionPaused } from "../runtime/motion";
-import { atTimeOfDay } from "./dusk";
+import { atTimeOfDay } from "./daytime";
 import { skyTimeOfDay } from "./timeOfDay";
 
 // Where the wind blows, on the XZ plane: almost +X. Along the path that is ahead of him

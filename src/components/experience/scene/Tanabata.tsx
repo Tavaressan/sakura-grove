@@ -20,7 +20,7 @@ import {
   SHEET_WIDTH,
   type HungPaper,
 } from "./paperBacks";
-import { revealedPaper } from "./revealedPaper";
+import { paperCue, revealedPaper } from "./revealedPaper";
 import { thinInstances } from "./thinInstances";
 import { paperSway, WIND } from "./wind";
 
@@ -71,10 +71,10 @@ function sway(paper: Paper, index: number, time: number) {
   node.quaternion.multiplyQuaternions(tilt, twist);
 }
 
-/** Over its current pose, calms a revealed paper and turns it around its cord. */
-function turn(paper: Paper, seconds: number) {
+/** Over its current pose, calms the paper to turn and turns it around its cord. */
+function turn(paper: Paper, slug: string | null, seconds: number) {
   const { node } = paper;
-  const goal = node.userData.slug === revealedPaper() ? 1 : 0;
+  const goal = node.userData.slug === slug ? 1 : 0;
   const step = seconds / REVEAL_TIME;
   paper.reveal += MathUtils.clamp(goal - paper.reveal, -step, step);
   const eased = MathUtils.smootherstep(paper.reveal, 0, 1);
@@ -195,10 +195,14 @@ export function Tanabata({
     // The card waits for the camera to reach the papers, not only to see them.
     let inView = hasArrived("wishes", drawnJourney());
     const still = motionPaused();
+    // Nobody has touched a paper: the middle one turns by itself, once (revealedPaper.ts).
+    const cued = paperCue.step(lowest.current > 0 && !still, delta);
+    const middle = papers[papers.length >> 1]?.slug;
+    const turned = revealedPaper() ?? (cued ? middle : null);
     hung.current.forEach((paper, i) => {
       if (still) paper.node.rotation.set(0, paper.yaw, 0);
       else sway(paper, i, WIND.windTime.value);
-      turn(paper, still ? REVEAL_TIME : delta);
+      turn(paper, turned, still ? REVEAL_TIME : delta);
       const edge = placeLink(paper, camera, size);
       inView &&= edge > 0;
       bottom = Math.max(bottom, edge);

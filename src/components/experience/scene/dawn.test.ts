@@ -23,16 +23,17 @@ import {
   DAWN_MARGIN,
   DAWN_TIME,
   dawnAt,
+  FIRST_LIGHT,
   GOLDEN_HOUR,
   skyStarlight,
   skyTimeOfDay,
   starlight,
   timeOfDay,
+  turningStarlight,
 } from "./timeOfDay";
 
-// The dawn at the end of the journey (#165): from the night at the constellations, the
-// light turns back toward the golden hour by the horizon, the stars go out and the sun
-// rises behind him.
+// The dawn at the end of the journey (#165): from the sky that turns, the light turns back
+// toward the golden hour by the horizon, the stars go out and the sun rises behind him.
 
 const waypoint = (id: string) => {
   const w = WAYPOINTS.find((w) => w.id === id);
@@ -41,8 +42,9 @@ const waypoint = (id: string) => {
 };
 
 const NIGHT = waypoint("constellations");
+const SKY = waypoint("night-sky");
 const HORIZON = waypoint("horizon");
-const FROM = NIGHT.at + scrolled(DAWN_MARGIN);
+const FROM = SKY.at + scrolled(FIRST_LIGHT);
 const TO = HORIZON.at - scrolled(DAWN_MARGIN);
 
 const sun = (): Sun => ({
@@ -62,9 +64,9 @@ const drawnSunAt = (p: number) => dawnSunAt(p, sunAt(p, sun()));
 const STEPS = 2000;
 const along = () => Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS);
 
-test("no dawn up to a little past the constellations, all of it a little before the end", () => {
+test("no dawn until the sky has turned for a while, all of it a little before the end", () => {
   for (const p of along()) if (p <= FROM) assert.equal(dawnAt(p), 0, `${p}`);
-  assert.ok(FROM > NIGHT.at && TO < HORIZON.at && FROM < TO);
+  assert.ok(FROM > SKY.at && TO < HORIZON.at && FROM < TO);
   assert.equal(dawnAt(NIGHT.at), 0);
   assert.equal(dawnAt(TO), 1);
   assert.equal(dawnAt(HORIZON.at), 1);
@@ -73,10 +75,9 @@ test("no dawn up to a little past the constellations, all of it a little before 
 
 test("the sky's time of day: today's up to the dawn, back near the golden hour at the end", () => {
   for (const p of along()) {
-    if (p <= FROM) {
-      assert.equal(skyTimeOfDay(p), timeOfDay(p), `time at ${p}`);
+    if (p <= FROM) assert.equal(skyTimeOfDay(p), timeOfDay(p), `time at ${p}`);
+    if (p <= NIGHT.at)
       assert.equal(skyStarlight(p), starlight(p), `stars at ${p}`);
-    }
   }
   assert.equal(skyTimeOfDay(NIGHT.at), 1);
   assert.equal(skyStarlight(NIGHT.at), 1);
@@ -102,16 +103,30 @@ test("reduced motion: the dawn is whole at the horizon and none at the constella
   const seen = new Set<number>();
   for (const p of along()) seen.add(skyTimeOfDay(snapToWaypoint(p)));
   assert.deepEqual([...seen].sort(), [0, GOLDEN_HOUR, DAWN_TIME, 1]);
-  const half = (NIGHT.at + HORIZON.at) / 2;
+  const half = (SKY.at + HORIZON.at) / 2;
   assert.equal(skyTimeOfDay(snapToWaypoint(half - 1e-6)), 1);
   assert.equal(skyTimeOfDay(snapToWaypoint(half + 1e-6)), DAWN_TIME);
 });
 
-test("the star buttons still leave halfway, where the stars are going out", () => {
-  const half = (NIGHT.at + HORIZON.at) / 2;
+test("the stars that turn come out as the tool stars go, and are out before the sunrise", () => {
+  assert.equal(turningStarlight(NIGHT.at), 0);
+  assert.equal(turningStarlight(SKY.at), 1);
+  assert.equal(turningStarlight(HORIZON.at), 0);
+  for (const p of along()) {
+    if (p <= NIGHT.at) assert.equal(turningStarlight(p), 0, `${p}`);
+    else if (p <= FROM)
+      assert.ok(Math.abs(skyStarlight(p) + turningStarlight(p) - 1) < 1e-9, `${p}`);
+    // None over the sky of the day.
+    if (skyTimeOfDay(p) < 0.8 && p > NIGHT.at)
+      assert.equal(turningStarlight(p), 0, `${p}`);
+  }
+});
+
+test("the star buttons leave halfway to the turning sky, where their stars are going out", () => {
+  const half = (NIGHT.at + SKY.at) / 2;
   assert.equal(starsHaveLeft(half - 1e-6), false);
   assert.equal(starsHaveLeft(half + 1e-6), true);
-  assert.ok(skyStarlight(half) > 0 && skyStarlight(half) < 1);
+  assert.ok(skyStarlight(half) < 0.05);
 });
 
 test("the header's ink turns dark over the dawn, and is light at night", () => {

@@ -11,6 +11,8 @@ import { reportBytes } from "../runtime/loading";
 import type { QualityProfile } from "../runtime/quality";
 import { ENVIRONMENT_MODEL_URL } from "./layout";
 import { ModelLoader } from "./ModelLoader";
+import { growField } from "./backdrop/field";
+import { dressPlants } from "./backdrop/foliage";
 import { useDusk } from "./dusk";
 import { thinInstances } from "./thinInstances";
 import { GUST_GLSL, WIND } from "./wind";
@@ -25,6 +27,7 @@ const SWAY: Readonly<Record<string, number>> = {
   Grass_Short: 0.05,
   Grass_Tall: 0.08,
   Shore_Reeds: 0.1,
+  Field_Grass: 0.08,
   TreeLine_Spreading: 0.12,
   TreeLine_Round: 0.12,
   TreeLine_Tall: 0.15,
@@ -48,7 +51,10 @@ const SWAY_GLSL = /* glsl */ `
 /** A copy of a material whose instances sway in the wind; the loaded one is left as it is. */
 function swaying(today: Material, amp: number, height: number) {
   const material = today.clone();
-  material.onBeforeCompile = (shader) => {
+  // The painted crowns have a shader of their own (backdrop/foliage.ts): it goes first.
+  material.customProgramCacheKey = () => `sway:${today.customProgramCacheKey()}`;
+  material.onBeforeCompile = (shader, gl) => {
+    today.onBeforeCompile(shader, gl);
     Object.assign(shader.uniforms, WIND, {
       swayAmp: { value: amp },
       swayHeight: { value: height },
@@ -114,6 +120,8 @@ export function Environment({
     });
     onLoaded();
     const thinned = thinInstances(scene, quality.environment);
+    const cleared = growField(scene, quality.backdrop.grass);
+    const undressed = dressPlants(scene, quality.backdrop.cell);
     const swaying = windyFoliage(scene);
     foliage.current = swaying;
     return () => {
@@ -121,6 +129,8 @@ export function Environment({
       blow(swaying, false);
       swaying.forEach(({ windy }) => windy.dispose());
       foliage.current = [];
+      undressed();
+      cleared();
       thinned();
     };
   }, [scene, quality, onLoaded]);
