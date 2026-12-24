@@ -174,7 +174,7 @@
     "none,rgba(246, 237, 226, 0.45)"
    ],
    "stars": {
-    "text": "Tap a star to see where I used it.",
+    "text": "Each star is a tool. Tap one to see where I used it.",
     "bottom": 32,
     "focus": "BODY",
     "revealed": null,
@@ -197,7 +197,7 @@
     "none,rgba(246, 237, 226, 0.45)"
    ],
    "stars": {
-    "text": "Click a star to see where I used it.",
+    "text": "Each star is a tool. Click one to see where I used it.",
     "bottom": 32,
     "focus": "BODY",
     "revealed": null,
@@ -250,5 +250,1165 @@
  },
  "visit": {
   "frames": 13
+ },
+ "slow": {
+  "papers firstVisit": {
+   "shown": 10972,
+   "cue": 14988,
+   "seen": true,
+   "log": [
+    [
+     52,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     10187,
+     "leaving",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     10972,
+     "closed",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     14988,
+     "closed",
+     "true",
+     "1",
+     null,
+     null
+    ]
+   ]
+  },
+  "papers continue": {
+   "shown": 10204,
+   "cue": 14180,
+   "seen": true,
+   "log": [
+    [
+     28,
+     "show",
+     "none",
+     null,
+     null,
+     null
+    ],
+    [
+     36,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     2582,
+     "closed",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     10204,
+     "closed",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     14180,
+     "closed",
+     "true",
+     "1",
+     null,
+     null
+    ]
+   ]
+  },
+  "papers seenSlow": {
+   "shown": 10953,
+   "cue": 14970,
+   "seen": true,
+   "log": [
+    [
+     22,
+     "wait",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     1570,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     10184,
+     "leaving",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     10953,
+     "closed",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     14970,
+     "closed",
+     "true",
+     "1",
+     null,
+     null
+    ]
+   ]
+  },
+  "papers seenFast": {
+   "shown": 1509,
+   "cue": 5455,
+   "seen": true,
+   "log": [
+    [
+     19,
+     "wait",
+     "none",
+     null,
+     null,
+     null
+    ],
+    [
+     27,
+     "wait",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     1509,
+     "wait",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     1572,
+     "closed",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     5455,
+     "closed",
+     "true",
+     "1",
+     null,
+     null
+    ]
+   ]
+  },
+  "stars firstVisit": {
+   "shown": 11479,
+   "cue": 11997,
+   "seen": true,
+   "log": [
+    [
+     23,
+     "show",
+     "none",
+     null,
+     null,
+     null
+    ],
+    [
+     32,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     10689,
+     "leaving",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     11479,
+     "closed",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     11997,
+     "closed",
+     "true",
+     null,
+     "1",
+     "pulse"
+    ],
+    [
+     16013,
+     "closed",
+     "true",
+     null,
+     "1",
+     ""
+    ]
+   ]
+  },
+  "stars continue": {
+   "shown": 10724,
+   "cue": 11181,
+   "seen": true,
+   "log": [
+    [
+     26,
+     "show",
+     "none",
+     null,
+     null,
+     null
+    ],
+    [
+     34,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     2581,
+     "closed",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     10724,
+     "closed",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     11181,
+     "closed",
+     "true",
+     null,
+     "1",
+     "pulse"
+    ]
+   ]
+  },
+  "stars seenSlow": {
+   "shown": 11499,
+   "cue": 11999,
+   "seen": true,
+   "log": [
+    [
+     31,
+     "wait",
+     "none",
+     null,
+     null,
+     null
+    ],
+    [
+     38,
+     "wait",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     1599,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     10708,
+     "leaving",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     11499,
+     "closed",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     11999,
+     "closed",
+     "true",
+     null,
+     "1",
+     "pulse"
+    ]
+   ]
+  },
+  "stars seenFast": {
+   "shown": 2790,
+   "cue": 3306,
+   "seen": true,
+   "log": [
+    [
+     19,
+     "wait",
+     "none",
+     null,
+     null,
+     null
+    ],
+    [
+     26,
+     "wait",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     1573,
+     "show",
+     "false",
+     null,
+     null,
+     null
+    ],
+    [
+     2006,
+     "leaving",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     2790,
+     "closed",
+     "true",
+     null,
+     null,
+     null
+    ],
+    [
+     3306,
+     "closed",
+     "true",
+     null,
+     "1",
+     "pulse"
+    ]
+   ]
+  }
+ },
+ "lost": {
+  "whileLost": null,
+  "stage": "false",
+  "log": [
+   [
+    18,
+    "show",
+    "none",
+    null,
+    null,
+    null
+   ],
+   [
+    40,
+    "show",
+    "false",
+    null,
+    null,
+    null
+   ],
+   [
+    875,
+    "leaving",
+    "true",
+    null,
+    null,
+    null
+   ],
+   [
+    1662,
+    "closed",
+    "true",
+    null,
+    null,
+    null
+   ],
+   [
+    3910,
+    "closed",
+    "false",
+    null,
+    null,
+    null
+   ],
+   [
+    9909,
+    "closed",
+    "true",
+    null,
+    null,
+    null
+   ],
+   [
+    12376,
+    "closed",
+    "true",
+    "1",
+    null,
+    null
+   ]
+  ]
+ },
+ "pulse": {
+  "nothing": {
+   "starts": 1,
+   "cue": ""
+  },
+  "pause": {
+   "starts": 1,
+   "cue": ""
+  },
+  "resize": {
+   "starts": 1,
+   "cue": ""
+  }
+ },
+ "low": {
+  "1440x900": {
+   "paper-vetor": {
+    "before": {
+     "card": [
+      537,
+      710,
+      352,
+      158
+     ],
+     "bottomRoom": 32,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      537,
+      710,
+      352,
+      172
+     ],
+     "bottomRoom": 18,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-cafey": {
+    "before": {
+     "card": [
+      537,
+      704,
+      352,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      537,
+      690,
+      352,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-delphos": {
+    "before": {
+     "card": [
+      537,
+      704,
+      352,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      537,
+      690,
+      352,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-up-barber": {
+    "before": {
+     "card": [
+      537,
+      704,
+      352,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      537,
+      690,
+      352,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-portfolio-gisele": {
+    "before": {
+     "card": [
+      537,
+      704,
+      352,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      537,
+      690,
+      352,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "1024x560": {
+   "paper-vetor": {
+    "before": {
+     "card": [
+      12,
+      364,
+      307,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      7,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      12,
+      350,
+      307,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      12,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-cafey": {
+    "before": {
+     "card": [
+      12,
+      364,
+      307,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      7,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      12,
+      350,
+      307,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      12,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-delphos": {
+    "before": {
+     "card": [
+      12,
+      338,
+      307,
+      210
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      16,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      12,
+      325,
+      307,
+      223
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      21,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-up-barber": {
+    "before": {
+     "card": [
+      12,
+      364,
+      307,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      7,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      12,
+      350,
+      307,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      12,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-portfolio-gisele": {
+    "before": {
+     "card": [
+      12,
+      364,
+      307,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      7,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      12,
+      350,
+      307,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      12,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "844x390": {
+   "paper-vetor": {
+    "before": {
+     "card": [
+      12,
+      194,
+      253,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      7,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      12,
+      180,
+      253,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      8,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-cafey": {
+    "before": {
+     "card": [
+      12,
+      168,
+      253,
+      210
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      9,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      12,
+      155,
+      253,
+      223
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      10,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-delphos": {
+    "before": {
+     "card": [
+      12,
+      168,
+      253,
+      210
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      9,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      12,
+      155,
+      253,
+      223
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      10,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-up-barber": {
+    "before": {
+     "card": [
+      12,
+      168,
+      253,
+      210
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      9,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      12,
+      155,
+      253,
+      223
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      10,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-portfolio-gisele": {
+    "before": {
+     "card": [
+      12,
+      137,
+      253,
+      241
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      12,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      12,
+      124,
+      253,
+      254
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      13,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "360x640": {
+   "paper-vetor": {
+    "before": {
+     "card": [
+      16,
+      445,
+      328,
+      158
+     ],
+     "bottomRoom": 37,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      16,
+      445,
+      328,
+      172
+     ],
+     "bottomRoom": 23,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-cafey": {
+    "before": {
+     "card": [
+      16,
+      444,
+      328,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      16,
+      430,
+      328,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-delphos": {
+    "before": {
+     "card": [
+      16,
+      444,
+      328,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      16,
+      430,
+      328,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-up-barber": {
+    "before": {
+     "card": [
+      16,
+      444,
+      328,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      16,
+      430,
+      328,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "paper-portfolio-gisele": {
+    "before": {
+     "card": [
+      16,
+      444,
+      328,
+      184
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "after": {
+     "card": [
+      16,
+      430,
+      328,
+      198
+     ],
+     "bottomRoom": 12,
+     "covered": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
  }
 }

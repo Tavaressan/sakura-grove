@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { setLoading } from "../runtime/loading";
 import {
   setPointedTool,
   setSelectedTool,
   starCue,
 } from "../scene/selectedTool";
+
+// The scene is on screen, and the loading screen closed.
+setLoading({ open: false, ready: true });
 
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), "utf8");
@@ -17,8 +21,14 @@ const LIT = '\nhtml[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {';
 const lit = css.split(LIT)[1].split("\n}\n")[0];
 
 test("over the stars, the text says what to do by the pointer; without them, nothing to tap", () => {
-  assert.match(list, /touch: "Each star is a tool\. Tap one to see where I used it\."/);
-  assert.match(list, /mouse: "Each star is a tool\. Click one to see where I used it\."/);
+  assert.match(
+    list,
+    /touch: "Each star is a tool\. Tap one to see where I used it\."/,
+  );
+  assert.match(
+    list,
+    /mouse: "Each star is a tool\. Click one to see where I used it\."/,
+  );
   assert.match(
     list,
     /plain: "Each star is a tool I have used in my projects\."/,
@@ -30,7 +40,7 @@ test("over the stars, the text says what to do by the pointer; without them, not
 test("the pulse is only for the main stars, once, around the drawn star", () => {
   assert.match(list, /data-main=\{main\}/);
   const rule = lit.match(
-    /\.constellations\[data-cue="true"\]\s+\.tool\[data-main="true"\]\s+\.tool-star::before \{([^}]*)\}/,
+    /\n {2}\.constellations\[data-cue="pulse"\]\s+\.tool\[data-main="true"\]\s+\.tool-star::before \{([^}]*)\}/,
   );
   assert.ok(rule);
   // One run, and nothing that moves the ring's centre (its place is `translate`).
@@ -42,11 +52,19 @@ test("the pulse is only for the main stars, once, around the drawn star", () => 
 
 test("with motion paused, or reduced, the ring shows still", () => {
   const rule = lit.match(
-    /&\[data-motion="paused"\]\s+\.constellations\[data-cue="true"\]\s+\.tool\[data-main="true"\]\s+\.tool-star::before \{([^}]*)\}/,
+    /\n {2}\.constellations\[data-cue="still"\]\s+\.tool\[data-main="true"\]\s+\.tool-star::before \{([^}]*)\}/,
   );
   assert.ok(rule);
-  assert.match(rule[1], /animation: none/);
+  assert.doesNotMatch(rule[1], /animation/);
   assert.match(rule[1], /border-color: /);
+});
+
+test("pausing in the middle of the pulse holds it, and playing goes on: it does not start again", () => {
+  const rule = lit.match(
+    /&\[data-motion="paused"\]\s+\.constellations\[data-cue="pulse"\]\s+\.tool\[data-main="true"\]\s+\.tool-star::before \{([^}]*)\}/,
+  );
+  assert.ok(rule);
+  assert.match(rule[1], /^\s*animation-play-state: paused;\s*$/);
 });
 
 test("opening a panel ends the pulse for the visit; a finger passing over a star does not", () => {

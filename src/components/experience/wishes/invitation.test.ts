@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { setLoading } from "../runtime/loading";
 import {
   paperCue,
   revealedPaper,
   setRevealedPaper,
 } from "../scene/revealedPaper";
+
+// The scene is on screen, and the loading screen closed.
+setLoading({ open: false, ready: true });
 
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), "utf8");

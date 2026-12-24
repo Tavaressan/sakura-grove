@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCue } from "./cue";
+import { setLoading } from "./loading";
+
+// The scene is on screen, and the loading screen closed, but where a test says otherwise.
+setLoading({ open: false, ready: true });
 
 const memory = () => {
   const items = new Map<string, string>();
@@ -78,6 +82,32 @@ test("without storage it still shows once per page", () => {
   const cue = make(null);
   assert.ok(run(cue, true, 10) > 0);
   assert.equal(run(cue, true, 60), 0);
+});
+
+test("while the scene cannot be seen, the wait does not count and nothing is spent", () => {
+  const unseen = [
+    ["the loading screen covers the page", { open: true, ready: false }],
+    ["the loading screen fades out", { open: true, ready: true }],
+    ["the visitor went on without waiting", { open: false, ready: false }],
+    ["a visitor who saw the scene before", { open: null, ready: false }],
+  ] as const;
+  for (const [when, loading] of unseen) {
+    const storage = memory();
+    const cue = make(storage);
+    setLoading(loading);
+    assert.equal(run(cue, true, 20), 0, when);
+    assert.equal(storage.getItem("groveTest"), null, when);
+    // The scene shows: the whole wait, and then the cue.
+    setLoading({ open: false, ready: true });
+    assert.equal(run(cue, true, 3.9), 0, when);
+    assert.ok(run(cue, true, 4) > 0, when);
+  }
+});
+
+test("a scene that comes before the loading screen would open shows its cue", () => {
+  setLoading({ open: null, ready: true });
+  assert.ok(run(make(), true, 10) > 0);
+  setLoading({ open: false, ready: true });
 });
 
 test("a long frame, as after a hidden tab, does not spend the wait", () => {

@@ -1037,15 +1037,20 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 
   /* The stars are out: the rings of the main ones open once, and fade
      (scene/selectedTool.ts says when). */
-  .constellations[data-cue="true"] .tool[data-main="true"] .tool-star::before {
+  .constellations[data-cue="pulse"] .tool[data-main="true"] .tool-star::before {
     animation: star-pulse 1400ms ease-out;
   }
 
+  /* Paused in the middle of it, they hold; playing goes on. */
   &[data-motion="paused"]
-    .constellations[data-cue="true"]
+    .constellations[data-cue="pulse"]
     .tool[data-main="true"]
     .tool-star::before {
-    animation: none;
+    animation-play-state: paused;
+  }
+
+  /* With motion paused since before. */
+  .constellations[data-cue="still"] .tool[data-main="true"] .tool-star::before {
     border-color: rgb(246 237 226 / 0.45);
   }
 

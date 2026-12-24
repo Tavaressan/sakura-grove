@@ -1,5 +1,5 @@
 // Issues #217 and #218: captures and checks over raw CDP, in headless Brave (from docs/review/m06-29/method/probe.mjs).
-//   CDP=<port> SITE=http://127.0.0.1:<port>/sakura-grove/ node probe.mjs <out dir> [papers,stars,still,fallback,keyboard,visit,hybrid]
+//   CDP=<port> SITE=http://127.0.0.1:<port>/sakura-grove/ node probe.mjs <out dir> [papers,stars,still,fallback,keyboard,visit,hybrid,slow,lost,pulse,low]
 import fs from "node:fs";
 const { CDP, SITE } = process.env;
 const [out, only] = process.argv.slice(2);
@@ -22,7 +22,16 @@ const B = {
   constellations: { touch: "Each star is a tool. Tap one to see where I used it.", mouse: "Each star is a tool. Click one to see where I used it." },
 };
 
-async function open(view, { reduced = false, script, noJs = false, ready = READY, hash = "" } = {}) {
+// Writes, each frame, what changes: the loading screen, the stage, and the cues (null, or "1" once spent).
+const TIMELINE = `{ window.__log = []; let last = "";
+  const look = () => { const root = document.documentElement; const now = [root.dataset.loading ?? "closed", document.querySelector(".scene-stage")?.dataset.ready ?? "none",
+      sessionStorage.getItem("grovePapersCue"), sessionStorage.getItem("groveStarsCue"), document.getElementById("constellations")?.dataset.cue ?? null];
+    if (String(now) !== last) { last = String(now); __log.push([Math.round(performance.now()), ...now]); } requestAnimationFrame(look); };
+  requestAnimationFrame(look); }`;
+const LOSABLE = `{ const get = HTMLCanvasElement.prototype.getContext; window.__gl = new Set();
+  HTMLCanvasElement.prototype.getContext = function (...a) { const c = get.apply(this, a); if (c && /webgl/.test(a[0])) window.__gl.add(c); return c; }; }`;
+
+async function open(view, { reduced = false, script, noJs = false, ready = READY, hash = "", hold = 0 } = {}) {
   const target = await (await fetch(`http://127.0.0.1:${CDP}/json/new?about:blank`, { method: "PUT" })).json();
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
@@ -32,6 +41,7 @@ async function open(view, { reduced = false, script, noJs = false, ready = READY
   ws.onmessage = (m) => {
     const msg = JSON.parse(m.data);
     if (msg.id) { const p = pending.get(msg.id); pending.delete(msg.id); if (msg.error) p.reject(new Error(msg.error.message)); else p.resolve(msg.result); }
+    else if (msg.method === "Fetch.requestPaused") setTimeout(() => send("Fetch.continueRequest", { requestId: msg.params.requestId }), hold);
     else if (msg.method === "Runtime.exceptionThrown") errors.push((msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text).split("\n")[0]);
   };
   const send = (method, params = {}) => new Promise((resolve, reject) => { pending.set(++id, { resolve, reject }); ws.send(JSON.stringify({ id, method, params })); });
@@ -51,6 +61,7 @@ async function open(view, { reduced = false, script, noJs = false, ready = READY
   if (noJs) await send("Emulation.setScriptExecutionDisabled", { value: true });
   if (!VIEWS[view].mobile) await send("Page.addScriptToEvaluateOnNewDocument", { source: MOUSE });
   if (script) await send("Page.addScriptToEvaluateOnNewDocument", { source: script });
+  if (hold) await send("Fetch.enable", { patterns: [{ urlPattern: "*vitor-character*" }] });
   await send("Page.navigate", { url: SITE + hash });
   await send("Page.bringToFront");
   if (noJs) await sleep(2500); else await until(ready, 90000);
@@ -210,6 +221,94 @@ const PROBES = {
     await p.key("Enter", 13); await sleep(1500);
     r.opened = await p.run("location.pathname");
     await p.close();
+    return r;
+  },
+  // A direct link on a slow network: the character's model comes 9 s late, the rest at once.
+  async slow() {
+    const r = {};
+    for (const section of ["wishes", "constellations"]) {
+      const cue = section === "wishes" ? 3 : 4;
+      /** When the scene could be seen, and when the cue was spent. */
+      const read = async (p) => {
+        const log = await p.run("__log");
+        const first = (test) => log.find(test)?.[0] ?? null;
+        const s = { shown: first((e) => /closed|wait/.test(e[1]) && e[2] === "true"), cue: first((e) => e[cue] === "1") };
+        return { ...s, seen: s.cue !== null && s.cue >= s.shown, log };
+      };
+      const name = section === "wishes" ? "papers" : "stars";
+      const late = { hash: `#${section}`, hold: 9000, script: TIMELINE, ready: "true" };
+      const spent = cueKey(section === "wishes" ? "grovePapersCue" : "groveStarsCue") + ` === "1"`;
+      for (const [label, options, act] of [
+        ["firstVisit", late],
+        ["continue", late, async (p) => { await p.until(`document.documentElement.dataset.loading === "show"`); await sleep(2500); await p.run(`document.querySelector("[data-loading-close]").click()`); }],
+        ["seenSlow", { ...late, script: TIMELINE + `sessionStorage.groveSeen = "1";` }],
+        ["seenFast", { ...late, hold: 0, script: TIMELINE + `sessionStorage.groveSeen = "1";` }],
+      ]) {
+        const p = await open("390", options);
+        await act?.(p);
+        await p.until(READY, 30000);
+        if (label === "firstVisit") await p.film(`slow-${name}`, 8000, 400);
+        await p.until(spent, 9000).catch(() => {});
+        await sleep(200);
+        r[`${name} ${label}`] = await read(p);
+        await p.close();
+      }
+    }
+    return r;
+  },
+  // The context is lost before the paper's turn, for 6 s: it does not turn unseen.
+  async lost() {
+    const p = await open("390", { script: TIMELINE + LOSABLE });
+    await p.go("wishes"); await p.until(inView("wishes")); await sleep(1500);
+    await p.run(`(() => { for (const c of __gl) if (!c.isContextLost()) { window.__lost = c.getExtension("WEBGL_lose_context"); __lost.loseContext(); } })()`);
+    await sleep(6000);
+    const r = { whileLost: await p.run(cueKey("grovePapersCue")), stage: await p.run(`document.querySelector(".scene-stage").dataset.ready`) };
+    await p.run("__lost.restoreContext()");
+    await p.until(`${cueKey("grovePapersCue")} === "1"`, 15000).catch(() => {});
+    await sleep(200);
+    r.log = await p.run("__log");
+    await p.close();
+    return r;
+  },
+  // Pause, play, and a new layout during the pulse: how many times it starts.
+  async pulse() {
+    const COUNT = `window.__starts = 0; addEventListener("animationstart", (e) => { if (e.animationName === "star-pulse" && e.target.id === "star-typescript") __starts++; });`;
+    const r = {};
+    for (const how of ["nothing", "pause", "resize"]) {
+      const p = await open("1440", { script: COUNT });
+      await p.go("constellations");
+      await p.until("__starts > 0", 30000);
+      if (how === "pause") for (const wait of [700, 100]) { await sleep(300); await p.run(`document.querySelector(".motion-toggle").click()`); await sleep(wait); }
+      if (how === "resize") { await sleep(300); await p.send("Emulation.setDeviceMetricsOverride", { ...VIEWS[1440], width: 1400 }); }
+      await sleep(4500);
+      r[how] = { starts: await p.run("__starts"), cue: await p.run(`document.getElementById("constellations").dataset.cue ?? null`) };
+      await p.close();
+    }
+    return r;
+  },
+  // Low windows: how much of the papers the revealed card covers, with the link of before and the button.
+  async low() {
+    const OLD = `.wish-open { display: inline-block !important; min-height: 0 !important; margin: 0 !important; padding: 0.65rem 0 !important; background: none !important; color: inherit !important; font-weight: 400 !important; text-decoration: underline !important; }`;
+    const COVER = `(() => { const c = document.querySelector('[data-revealed="true"] .wish-card').getBoundingClientRect();
+      return { card: [c.x, c.y, c.width, c.height].map(Math.round), bottomRoom: Math.round(innerHeight - c.bottom), covered: [...document.querySelectorAll(".wish-paper")].map((e) => { const b = e.getBoundingClientRect();
+        const w = Math.max(0, Math.min(b.right, c.right) - Math.max(b.left, c.left)), h = Math.max(0, Math.min(b.bottom, c.bottom) - Math.max(b.top, c.top)); return Math.round((100 * w * h) / (b.width * b.height)); }) }; })()`;
+    const r = {};
+    for (const [width, height, mobile] of [[1440, 900, false], [1024, 560, false], [844, 390, true], [360, 640, true]]) {
+      VIEWS.low = { width, height, deviceScaleFactor: 1, mobile };
+      const p = await open("low");
+      await p.go("wishes"); await p.until(inView("wishes")); await sleep(500);
+      for (const slug of await p.run(`[...document.querySelectorAll(".wish-paper")].map((e) => e.id)`)) {
+        await p.run(`document.getElementById("${slug}").focus({ preventScroll: true })`); await sleep(1200);
+        const after = await p.run(COVER);
+        if (slug === "paper-delphos") await p.shot(`low-${width}x${height}-after`);
+        await p.run(`(() => { const s = document.createElement("style"); s.id = "old"; s.textContent = ${JSON.stringify(OLD)}; document.head.append(s); })()`); await sleep(100);
+        const before = await p.run(COVER);
+        if (slug === "paper-delphos") await p.shot(`low-${width}x${height}-before`);
+        await p.run(`document.getElementById("old").remove()`);
+        (r[`${width}x${height}`] ??= {})[slug] = { before, after };
+      }
+      await p.close();
+    }
     return r;
   },
   // The same tab, loaded again after the turn: no second one. The frames say it.

@@ -24,6 +24,7 @@ import {
   skyNames,
   type NamedDomain,
 } from "../constellations/skyNames";
+import { motionPaused } from "../runtime/motion";
 import { PRECISE_POINTER } from "../runtime/pointer";
 import type { QualityProfile } from "../runtime/quality";
 import { drawnStars } from "./dusk";
@@ -326,7 +327,7 @@ export function Stars({
   const lines = useRef(new Map<string, Lines>());
   const points = useRef<PointsMaterial>(null);
   const shown = useRef<boolean | null>(null);
-  const cued = useRef(false);
+  const cued = useRef("");
   const list = useRef<HTMLElement | null>(null);
   const labels = useRef(new Map<string, Label>());
   const shownOut = useRef(NaN);
@@ -408,8 +409,6 @@ export function Stars({
       section.style.removeProperty("--stars-bottom");
       // A remount (a lost context, a new layout) works it out again.
       delete section.dataset.inView;
-      delete section.dataset.cue;
-      cued.current = false;
       for (const { el } of named.values()) {
         delete el.dataset.shown;
         el.style.removeProperty("--x");
@@ -424,6 +423,13 @@ export function Stars({
         star.x = star.y = star.ringX = star.ringY = NaN;
     };
   }, [sky, names]);
+  // Not above: a new layout, during the pulse, would start it again.
+  useEffect(
+    () => () => {
+      delete document.getElementById(CONSTELLATIONS_ID)?.dataset.cue;
+    },
+    [],
+  );
 
   useFrame(({ camera, size }, delta) => {
     const out = drawnStars();
@@ -457,10 +463,13 @@ export function Stars({
       list.current.style.setProperty("--sky-out", String(faded));
     }
     if (!list.current) return;
-    const cue = starCue.step(inView && out > STARS_OUT, delta);
+    // Pulsing or still, as it starts: pausing or playing meanwhile does not start it again.
+    const cue = starCue.step(inView && out > STARS_OUT, delta)
+      ? cued.current || (motionPaused() ? "still" : "pulse")
+      : "";
     if (cue !== cued.current) {
       cued.current = cue;
-      list.current.dataset.cue = String(cue);
+      list.current.dataset.cue = cue;
     }
     if (inView === shown.current) return;
     shown.current = inView;

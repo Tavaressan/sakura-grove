@@ -50,6 +50,35 @@ With reduced motion or "Pause motion" the same rings show still for 4 seconds:
 | A star opens its panel, Escape closes it | As before |
 | Contrast: button text; card text | 10.2:1; 12.9:1, by day and by night |
 
+## After the code review
+
+**A cue spent before anyone could see it.** On a direct link with a slow network, the scene already ran under the loading screen, or behind the page after "Continue without waiting", and the paper's turn and the pulse happened there, for the only time in the visit. Both now wait, by one rule (`sceneShows` in `runtime/loading.ts`, read in `runtime/cue.ts`), for the scene's first whole frame and for the loading screen to be gone. Measured at 390×844 with the character's model held for 9 s, in seconds from the load ([before](method/results-before-fix.json), [after](method/results.json)):
+
+| Direct link | The scene shows | Cue before | Cue after |
+|---|---|---|---|
+| `#wishes`, first visit | 11.0 | **5.5, unseen** | 15.0 |
+| `#wishes`, "Continue without waiting" | 10.2 | **5.5, unseen** | 14.2 |
+| `#wishes`, scene seen before in the visit | 11.0 | **5.4, unseen** | 15.0 |
+| `#wishes`, the same, model not held | 1.5 | 5.4 | 5.5 |
+| `#constellations`, first visit | 11.5 | **2.4, unseen** | 12.0 |
+| `#constellations`, "Continue without waiting" | 10.7 | **2.4, unseen** | 11.2 |
+| `#constellations`, scene seen before in the visit | 11.5 | **2.4, unseen** | 12.0 |
+| `#constellations`, the same, model not held | 2.8 | **2.4, under the screen's fade** | 3.3 |
+
+With the WebGL context lost for 6 s before the turn, no frame runs, so nothing is spent; the turn comes after it is restored.
+
+**Pause and play during the pulse** started it again (2 starts); now it holds and goes on (1). A change of width during it gives 1 start, before and after.
+
+**The card on low windows.** The button makes the card 14 px taller. It covers a little more of the first paper, and none of the others:
+
+| Window | First paper covered, link | With the button |
+|---|---|---|
+| 1024×560 | 7 to 16% | 12 to 21% |
+| 844×390 | 7 to 12% | 8 to 13% |
+| 1440×900, 360×640 | 0 | 0 |
+
+The range is over the five projects' cards. What is covered is the lower left corner of that paper, and every link can still be tapped: left as it is.
+
 ## Notes
 
 - **Star targets are under 44 px on phones:** 40 px at 390×844 and 28 px at 360×640. That is the layout from before (`TARGET_SIZES` in `skyLayout.ts`, the most the sky has room for), not changed here.
