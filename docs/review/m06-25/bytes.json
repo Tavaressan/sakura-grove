@@ -1,0 +1,152 @@
+{
+  "note": "Bytes on the wire (CDP encodedDataLength) for the first visit of /projects/<slug>/ at 1440x900, cache disabled, no scrolling, served uncompressed by python3 -m http.server from the static build. htmlGzip is the page HTML gzipped (GitHub Pages compresses text). same390 says whether the total at 390x844 equals the one at 1440x900; where it does not, the difference is a 646-byte request counted at 1440x900 only.",
+  "pages": {
+    "cafey": {
+      "before": {
+        "total": 715034,
+        "byType": {
+          "Document": 31748,
+          "Font": 86416,
+          "Stylesheet": 31922,
+          "Image": 104085,
+          "Script": 460217,
+          "Other": 646
+        },
+        "requests": 20,
+        "htmlGzip": 6640,
+        "same390": false
+      },
+      "after": {
+        "total": 756178,
+        "byType": {
+          "Document": 56963,
+          "Stylesheet": 36351,
+          "Font": 86416,
+          "Image": 104085,
+          "Script": 472363
+        },
+        "requests": 22,
+        "htmlGzip": 9924,
+        "same390": true
+      },
+      "change": 41144
+    },
+    "vetor": {
+      "before": {
+        "total": 637237,
+        "byType": {
+          "Document": 33735,
+          "Font": 86416,
+          "Stylesheet": 31922,
+          "Image": 24947,
+          "Script": 460217
+        },
+        "requests": 12,
+        "htmlGzip": 6082,
+        "same390": true
+      },
+      "after": {
+        "total": 672381,
+        "byType": {
+          "Document": 57933,
+          "Image": 18672,
+          "Stylesheet": 36351,
+          "Font": 86416,
+          "Script": 472363,
+          "Other": 646
+        },
+        "requests": 14,
+        "htmlGzip": 9298,
+        "same390": false
+      },
+      "change": 35144
+    },
+    "delphos": {
+      "before": {
+        "total": 627205,
+        "byType": {
+          "Document": 25516,
+          "Stylesheet": 31922,
+          "Font": 86416,
+          "Script": 460217,
+          "Image": 23134
+        },
+        "requests": 11,
+        "htmlGzip": 5465,
+        "same390": true
+      },
+      "after": {
+        "total": 669372,
+        "byType": {
+          "Document": 51108,
+          "Stylesheet": 36351,
+          "Font": 86416,
+          "Script": 472363,
+          "Image": 23134
+        },
+        "requests": 12,
+        "htmlGzip": 8503,
+        "same390": true
+      },
+      "change": 42167
+    },
+    "up-barber": {
+      "before": {
+        "total": 657360,
+        "byType": {
+          "Document": 32926,
+          "Font": 86416,
+          "Stylesheet": 31922,
+          "Script": 460217,
+          "Image": 45879
+        },
+        "requests": 12,
+        "htmlGzip": 5870,
+        "same390": true
+      },
+      "after": {
+        "total": 702010,
+        "byType": {
+          "Document": 56568,
+          "Stylesheet": 36351,
+          "Font": 86416,
+          "Image": 50312,
+          "Script": 472363
+        },
+        "requests": 14,
+        "htmlGzip": 8834,
+        "same390": true
+      },
+      "change": 44650
+    },
+    "portfolio-gisele": {
+      "before": {
+        "total": 664629,
+        "byType": {
+          "Document": 24434,
+          "Stylesheet": 31922,
+          "Font": 86416,
+          "Script": 460217,
+          "Image": 61640
+        },
+        "requests": 12,
+        "htmlGzip": 5084,
+        "same390": true
+      },
+      "after": {
+        "total": 705754,
+        "byType": {
+          "Stylesheet": 36351,
+          "Font": 86416,
+          "Image": 62763,
+          "Document": 47861,
+          "Script": 472363
+        },
+        "requests": 14,
+        "htmlGzip": 7894,
+        "same390": true
+      },
+      "change": 41125
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { fact, known, type Project } from "./schema";
+import { fact, known, lead, type Project } from "./schema";
 
 const CHECKED = "2026-12-10";
 
@@ -15,47 +15,71 @@ export const delphos: Project = {
   },
   primaryEvidence: "repo",
   context: known(
-    fact(
-      "Delphos is a platform for semantic search over private documents (retrieval-augmented generation, RAG), combined with orchestration of AI agents.",
-      "readme",
+    lead(
+      "RAG with AI agents",
+      fact(
+        "Delphos is a platform for semantic search over private documents (retrieval-augmented generation, RAG), combined with orchestration of AI agents.",
+        "readme",
+      ),
     ),
-    fact(
-      "I built it during my software engineering internship at Alfabra Elevadores, where it was deployed as a pilot.",
-      "resume",
+    lead(
+      "An internship pilot",
+      fact(
+        "I built it during my software engineering internship at Alfabra Elevadores, where it was deployed as a pilot.",
+        "resume",
+      ),
     ),
-    fact(
-      "A user uploads documents, configures an agent with behaviour instructions and chats with it. Answers are meant to be grounded in the indexed documents, with traceability and an audit trail.",
-      "rebuild-docs",
+    lead(
+      "Upload, configure, chat",
+      fact(
+        "A user uploads documents, configures an agent with behaviour instructions and chats with it. Answers are meant to be grounded in the indexed documents, with traceability and an audit trail.",
+        "rebuild-docs",
+      ),
     ),
   ),
   objective: known(
-    fact(
-      "I wanted people to query a knowledge base through agents they configure, with answers that cite the documents they came from.",
-      "rebuild-docs",
-      "specs",
+    lead(
+      "Answers that cite their sources",
+      fact(
+        "I wanted people to query a knowledge base through agents they configure, with answers that cite the documents they came from.",
+        "rebuild-docs",
+        "specs",
+      ),
     ),
   ),
   role: known(
-    fact(
-      "I developed the system on my own, under supervision.",
-      "repo",
-      "resume",
+    lead(
+      "Solo, under supervision",
+      fact(
+        "I developed the system on my own, under supervision.",
+        "repo",
+        "resume",
+      ),
     ),
   ),
   architecture: known(
-    fact(
-      "A Next.js frontend talks through a reverse proxy to a Java Spring Boot core API that handles JWT authentication, role-based access and metadata.",
-      "readme",
+    lead(
+      "Next.js and a Java core API",
+      fact(
+        "A Next.js frontend talks through a reverse proxy to a Java Spring Boot core API that handles JWT authentication, role-based access and metadata.",
+        "readme",
+      ),
     ),
-    fact(
-      "PostgreSQL with pgvector stores data and embeddings, an S3-compatible store holds uploads and RabbitMQ carries jobs. Rust services handle ingestion, embeddings, retrieval and answers, and a Python worker runs the agents.",
-      "readme",
-      "repo",
+    lead(
+      "Queues, vectors and Rust services",
+      fact(
+        "PostgreSQL with pgvector stores data and embeddings, an S3-compatible store holds uploads and RabbitMQ carries jobs. Rust services handle ingestion, embeddings, retrieval and answers, and a Python worker runs the agents.",
+        "readme",
+        "repo",
+      ),
     ),
-    fact(
-      "Embeddings and answers come from Google Vertex AI (Gemini), with a documented fallback through Google AI Studio to an optional local Ollama provider.",
-      "readme",
-      "repo",
+    lead(
+      "Vertex AI, with fallbacks",
+      fact(
+        "Embeddings and answers come from Google Vertex AI (Gemini), with a documented fallback through Google AI Studio to an optional local Ollama provider.",
+        "readme",
+        "repo",
+      ),
     ),
   ),
   stack: known(
@@ -70,41 +94,62 @@ export const delphos: Project = {
     { name: "GitHub Actions", evidence: ["ci"] },
   ),
   decisions: known(
-    fact(
-      "I added protection against prompt injection: a local rule-based check and explicit delimiters that keep user and retrieved text apart from instructions, rejecting suspicious input before any model call.",
-      "specs",
-      "repo",
+    lead(
+      "Prompt-injection checks",
+      fact(
+        "I added protection against prompt injection: a local rule-based check and explicit delimiters that keep user and retrieved text apart from instructions, rejecting suspicious input before any model call.",
+        "specs",
+        "repo",
+      ),
     ),
-    fact(
-      "Failed ingestion jobs go to a dead-letter path with an API to inspect them, so a bad document does not silently block the pipeline.",
-      "specs",
+    lead(
+      "A dead-letter path",
+      fact(
+        "Failed ingestion jobs go to a dead-letter path with an API to inspect them, so a bad document does not silently block the pipeline.",
+        "specs",
+      ),
     ),
-    fact(
-      "CI builds and tests each module and builds a Docker image for every service. The deploy pipeline authenticates through short-lived OIDC credentials instead of stored keys.",
-      "ci",
-      "deploy-docs",
+    lead(
+      "CI per module, OIDC deploys",
+      fact(
+        "CI builds and tests each module and builds a Docker image for every service. The deploy pipeline authenticates through short-lived OIDC credentials instead of stored keys.",
+        "ci",
+        "deploy-docs",
+      ),
     ),
   ),
   implementation: known(
-    fact(
-      "I wrote each feature as a spec with requirements, a roadmap and a progress log before building it.",
-      "specs",
+    lead(
+      "A spec before each feature",
+      fact(
+        "I wrote each feature as a spec with requirements, a roadmap and a progress log before building it.",
+        "specs",
+      ),
     ),
-    fact(
-      "The Rust retrieval and embedding services include provider code for Vertex AI and Ollama, matching the documented fallback.",
-      "repo",
+    lead(
+      "Code for both providers",
+      fact(
+        "The Rust retrieval and embedding services include provider code for Vertex AI and Ollama, matching the documented fallback.",
+        "repo",
+      ),
     ),
   ),
   results: known(
-    fact(
-      "My rebuild plan notes that the multi-language version proved the product in about two months.",
-      "rebuild-docs",
+    lead(
+      "Proved in about two months",
+      fact(
+        "My rebuild plan notes that the multi-language version proved the product in about two months.",
+        "rebuild-docs",
+      ),
     ),
   ),
   limitations: known(
-    fact(
-      "A rebuild of Delphos in Python on Google ADK is planned; its repository holds documentation only and no application code.",
-      "rebuild-repo",
+    lead(
+      "A rebuild in planning",
+      fact(
+        "A rebuild of Delphos in Python on Google ADK is planned; its repository holds documentation only and no application code.",
+        "rebuild-repo",
+      ),
     ),
   ),
   figures: [
@@ -115,6 +160,32 @@ export const delphos: Project = {
       alt: "Diagram: a web app calls the core API, which stores uploads in object storage and sends jobs through RabbitMQ to Rust workers for ingestion and retrieval and a Python worker for agents. The Rust workers use PostgreSQL with pgvector, and the workers call Vertex AI, with Google AI Studio and Ollama as fallback.",
       caption: "A simplified view of the architecture.",
       evidence: ["readme"],
+    },
+  ],
+  highlights: [
+    {
+      icon: "file-search",
+      lead: "Answers that cite sources",
+      text: "Agents answer from indexed private documents, meant to cite where each answer came from.",
+      evidence: ["rebuild-docs", "specs"],
+    },
+    {
+      icon: "shield-check",
+      lead: "Prompt-injection checks",
+      text: "A local rule-based check rejects suspicious input before any model call.",
+      evidence: ["specs", "repo"],
+    },
+    {
+      icon: "boxes",
+      lead: "Rust, Java and Python",
+      text: "Rust services ingest and retrieve, a Java API handles access, a Python worker runs the agents.",
+      evidence: ["readme", "repo"],
+    },
+    {
+      icon: "building-2",
+      lead: "Piloted at Alfabra",
+      text: "I built it during my internship at Alfabra Elevadores, where it was deployed as a pilot.",
+      evidence: ["resume"],
     },
   ],
   evidence: [

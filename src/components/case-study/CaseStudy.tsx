@@ -3,13 +3,32 @@ import { withBasePath } from "@/basePath";
 import { prose } from "@/components/prose";
 import {
   CASE_STUDY_SECTIONS,
+  isPrivateEvidence,
+  type CaseStudySectionKey,
   type Claim,
   type Evidence,
   type Project,
 } from "@/content/projects";
+import { Carousel } from "./Carousel";
+import { Icon, type IconName } from "./Icon";
 
-// Server-renderable semantic HTML. No client code, no R3F: the case study is
-// readable without WebGL or JavaScript.
+// HTML semântico renderizado no servidor, sem R3F: o estudo de caso se lê sem
+// WebGL e sem JavaScript. Só o carrossel hidrata, para as setas e os pontos.
+
+const SECTION_ICONS: Record<CaseStudySectionKey, IconName> = {
+  context: "map",
+  objective: "target",
+  role: "user",
+  architecture: "network",
+  stack: "layers",
+  decisions: "split",
+  implementation: "wrench",
+  results: "circle-check",
+  limitations: "circle-alert",
+};
+
+const primaryIcon = (e: Evidence): IconName =>
+  isPrivateEvidence(e) ? "lock" : e.kind === "repository" ? "folder-git-2" : e.kind === "live-demo" ? "external-link" : "link";
 
 function EvidenceLinks({
   ids,
@@ -48,6 +67,7 @@ export function CaseStudy({ project }: { project: Project }) {
 
   const renderClaim = (c: Claim, i: number) => (
     <li key={i} data-claim={c.kind}>
+      {c.lead ? <strong className="claim-lead">{c.lead}. </strong> : null}
       {c.kind === "interpretation" ? (
         <em className="claim-label">Interpretation: </em>
       ) : null}
@@ -60,75 +80,134 @@ export function CaseStudy({ project }: { project: Project }) {
     </li>
   );
 
+  const { video, highlights = [], figures = [] } = project;
+  const glanceId = `${project.id}-glance`;
+
   return (
     <article aria-labelledby={titleId} className="case-study">
-      <header>
-        <h1 id={titleId}>{project.name}</h1>
-        <p className="case-study-facts">
-          {[project.summary.role, project.summary.technologies, project.summary.status].join(" · ")}
-        </p>
+      <header className="case-study-head">
+        <div className="case-study-title">
+          {project.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="case-study-logo"
+              src={withBasePath(project.logo.src)}
+              width={project.logo.width}
+              height={project.logo.height}
+              alt={project.logo.alt}
+            />
+          ) : null}
+          <h1 id={titleId}>{project.name}</h1>
+        </div>
         <p className="one-liner">{project.oneLiner}</p>
-        <p>
-          {primary?.url ? (
-            <a href={primary.url}>{primary.label}</a>
+        <ul className="case-study-facts" aria-label="Summary">
+          <li>
+            <Icon name="user" />
+            <span className="visually-hidden">Role: </span>
+            {project.summary.role}
+          </li>
+          <li>
+            <Icon name="code" />
+            <span className="visually-hidden">Technologies: </span>
+            {project.summary.technologies}
+          </li>
+          <li>
+            <Icon name="flag" />
+            <span className="visually-hidden">Status: </span>
+            {project.summary.status}
+          </li>
+        </ul>
+        {primary ? (
+          primary.url ? (
+            <a className="case-study-primary" href={primary.url}>
+              <Icon name={primaryIcon(primary)} />
+              {primary.label}
+            </a>
           ) : (
-            primary?.label
-          )}
-        </p>
+            <p className="case-study-primary is-private">
+              <Icon name={primaryIcon(primary)} />
+              {primary.label}
+            </p>
+          )
+        ) : null}
       </header>
-      {project.figures?.length || project.video ? (
-        <div className="case-study-figures">
-          {(project.figures ?? []).map((f) => (
+      {video || highlights.length ? (
+        // Sem vídeo, os destaques viram uma faixa de colunas sob o cabeçalho.
+        <div className={video ? "case-study-showcase" : "case-study-showcase is-band"}>
+          {video ? (
             <figure
-              key={f.src}
+              className="case-study-video"
               style={
                 {
-                  "--ratio": f.width / f.height,
-                  "--width": `${f.width}px`,
-                } as React.CSSProperties
-              }
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={withBasePath(f.src)}
-                width={f.width}
-                height={f.height}
-                alt={f.alt}
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption>{f.caption}</figcaption>
-            </figure>
-          ))}
-          {project.video ? (
-            <figure
-              style={
-                {
-                  "--ratio": project.video.width / project.video.height,
-                  "--width": `${project.video.width}px`,
+                  "--ratio": video.width / video.height,
+                  "--height": `${video.height}px`,
                 } as React.CSSProperties
               }
             >
               {/* Nothing downloads until the visitor presses play. */}
               <video
-                src={withBasePath(project.video.src)}
-                poster={withBasePath(project.video.poster)}
-                width={project.video.width}
-                height={project.video.height}
+                src={withBasePath(video.src)}
+                poster={withBasePath(video.poster)}
+                width={video.width}
+                height={video.height}
                 controls
                 preload="none"
                 playsInline
                 aria-describedby={`${project.id}-video-description`}
               >
-                <a href={withBasePath(project.video.src)}>Download the video</a>
+                <a href={withBasePath(video.src)}>Download the video</a>
               </video>
               <p id={`${project.id}-video-description`} className="visually-hidden">
-                {project.video.description}
+                {video.description}
               </p>
-              <figcaption>{project.video.caption}</figcaption>
+              <figcaption>{video.caption}</figcaption>
             </figure>
           ) : null}
+          {highlights.length ? (
+            <section className="case-study-glance" aria-labelledby={glanceId}>
+              <h2 id={glanceId}>At a glance</h2>
+              <ul>
+                {highlights.map((h) => (
+                  <li key={h.lead}>
+                    <span className="glance-icon">
+                      <Icon name={h.icon} />
+                    </span>
+                    <span>
+                      <strong>{h.lead}</strong>
+                      {prose(h.text)}
+                      <EvidenceLinks ids={h.evidence} evidence={evidence} projectId={project.id} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
+      ) : null}
+      {/* Uma figura só fica sozinha: sem setas nem pontos. */}
+      {figures.length > 1 ? (
+        <Carousel figures={figures} label={`Images of ${project.name}`} />
+      ) : figures.length === 1 ? (
+        <figure
+          className="case-study-figure"
+          style={
+            {
+              "--ratio": figures[0].width / figures[0].height,
+              "--width": `${figures[0].width}px`,
+            } as React.CSSProperties
+          }
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={withBasePath(figures[0].src)}
+            width={figures[0].width}
+            height={figures[0].height}
+            alt={figures[0].alt}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>{figures[0].caption}</figcaption>
+        </figure>
       ) : null}
       {CASE_STUDY_SECTIONS.map(({ key, heading }) => {
         const headingId = `${project.id}-${key}`;
@@ -137,9 +216,12 @@ export function CaseStudy({ project }: { project: Project }) {
         if (section.status === "unknown") return null;
         return (
           <section key={key} aria-labelledby={headingId}>
-            <h2 id={headingId}>{heading}</h2>
+            <h2 id={headingId}>
+              <Icon name={SECTION_ICONS[key]} />
+              {heading}
+            </h2>
             {key === "stack" ? (
-              <ul>
+              <ul className="case-study-stack">
                 {(project.stack.status === "known"
                   ? project.stack.items
                   : []
@@ -162,7 +244,10 @@ export function CaseStudy({ project }: { project: Project }) {
       })}
       {linkable.length > 0 ? (
         <section aria-labelledby={`${project.id}-evidence`}>
-          <h2 id={`${project.id}-evidence`}>Links</h2>
+          <h2 id={`${project.id}-evidence`}>
+            <Icon name="link" />
+            Links
+          </h2>
           <ul>
             {linkable.map((e) => (
               <li key={e.id} id={`${project.id}-evidence-${e.id}`}>

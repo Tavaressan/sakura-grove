@@ -48,7 +48,6 @@ test("Caféy shows the assembled base, not the old prototypes or the inside", ()
     "/projects/cafey/base-with-coffee-maker.avif",
     "/projects/cafey/app-brewing.avif",
     "/projects/cafey/base-button.avif",
-    "/projects/cafey/symbol.avif",
   ]);
   for (const src of srcs) assert.ok(existsSync(publicFile(src)), src);
   for (const old of ["bench-prototype", "app-home-prototype", "app-schedule-prototype"]) {

@@ -13,6 +13,9 @@ export const MAX_NAME_LENGTH = 32;
 export const MAX_ONE_LINER_LENGTH = 100;
 export const MAX_TANZAKU_STACK = 3;
 export const MAX_FIGURES = 5;
+export const MAX_HIGHLIGHTS = 4;
+export const MAX_LEAD_LENGTH = 40;
+export const MAX_HIGHLIGHT_TEXT_LENGTH = 140;
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -75,6 +78,17 @@ export function validateProjects(projects: readonly Project[]): void {
       for (const id of f.evidence) check(id, `figure ${f.src}`);
     }
 
+    if (p.logo) {
+      const l = p.logo;
+      const dir = `/projects/${p.slug}/`;
+      if (!l.src.startsWith(dir) || !/\.(avif|webp)$/.test(l.src)) {
+        fail(`${p.id}: logo ${l.src} must be an avif/webp under ${dir}`);
+      }
+      if (!(l.width > 0 && l.height > 0)) fail(`${p.id}: logo ${l.src} size`);
+      if (l.alt.trim() === "") fail(`${p.id}: logo ${l.src} needs alt text`);
+      for (const id of l.evidence) check(id, `logo ${l.src}`);
+    }
+
     if (p.video) {
       const v = p.video;
       const dir = `/projects/${p.slug}/`;
@@ -103,6 +117,36 @@ export function validateProjects(projects: readonly Project[]): void {
         if ("kind" in item && item.kind === "fact" && item.evidence.length < 1) {
           fail(`${p.id}/${key}: fact without evidence`);
         }
+        if ("kind" in item && item.lead !== undefined) {
+          if (item.lead.trim() === "" || item.lead.length > MAX_LEAD_LENGTH) {
+            fail(`${p.id}/${key}: lead must be 1-${MAX_LEAD_LENGTH} characters`);
+          }
+        }
+      }
+    }
+
+    // A highlight retells a fact of the page: its evidence must be cited by one.
+    const cited = new Set(
+      CASE_STUDY_SECTIONS.flatMap(({ key }) => {
+        const s = p[key] as Section<Claim | { evidence: readonly string[] }>;
+        if (s.status === "unknown") return [];
+        return s.items
+          .filter((i) => !("kind" in i) || i.kind === "fact")
+          .flatMap((i) => i.evidence ?? []);
+      }),
+    );
+    const highlights = p.highlights ?? [];
+    if (highlights.length > MAX_HIGHLIGHTS) fail(`${p.id}: too many highlights`);
+    for (const h of highlights) {
+      if (h.lead.trim() === "" || h.lead.length > MAX_LEAD_LENGTH) {
+        fail(`${p.id}: highlight lead must be 1-${MAX_LEAD_LENGTH} characters`);
+      }
+      if (h.text.trim() === "" || h.text.length > MAX_HIGHLIGHT_TEXT_LENGTH) {
+        fail(`${p.id}: highlight "${h.lead}" text must be 1-${MAX_HIGHLIGHT_TEXT_LENGTH} characters`);
+      }
+      for (const id of h.evidence) {
+        check(id, `highlight "${h.lead}"`);
+        if (!cited.has(id)) fail(`${p.id}: highlight "${h.lead}" cites ${id}, which no fact cites`);
       }
     }
   }

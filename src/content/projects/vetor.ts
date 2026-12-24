@@ -1,4 +1,4 @@
-import { fact, known, missing, type Project } from "./schema";
+import { fact, known, lead, missing, type Project } from "./schema";
 
 const SHA = "2c85e8fcd4004ec687624d49317e80b04635646c";
 const BLOB = `https://github.com/Tavaressan/Vetor/blob/${SHA}`;
@@ -16,40 +16,61 @@ export const vetor: Project = {
   },
   primaryEvidence: "repo",
   context: known(
-    fact(
-      "Vetor is a skills plugin for coordinating AI coding agents through isolated git worktrees. It is native to Claude Code, with partial compatibility for Antigravity, Codex, OpenCode and Cursor.",
-      "readme",
+    lead(
+      "A plugin for AI coding agents",
+      fact(
+        "Vetor is a skills plugin for coordinating AI coding agents through isolated git worktrees. It is native to Claude Code, with partial compatibility for Antigravity, Codex, OpenCode and Cursor.",
+        "readme",
+      ),
     ),
-    fact(
-      "I install it once and use it in any repository. It ships as a Claude Code plugin and as an npm installer.",
-      "readme",
-      "npm",
+    lead(
+      "Install once, use anywhere",
+      fact(
+        "I install it once and use it in any repository. It ships as a Claude Code plugin and as an npm installer.",
+        "readme",
+        "npm",
+      ),
     ),
   ),
   objective: known(
-    fact(
-      "It covers the full development cycle: ideation, backlog, isolated worktree, autonomous fix, ship and guard.",
-      "readme",
+    lead(
+      "The full development cycle",
+      fact(
+        "It covers the full development cycle: ideation, backlog, isolated worktree, autonomous fix, ship and guard.",
+        "readme",
+      ),
     ),
   ),
   role: known(
-    fact(
-      "I am its main author, as GitHub's contributor graph shows.",
-      "contributors",
+    lead(
+      "Main author",
+      fact(
+        "I am its main author, as GitHub's contributor graph shows.",
+        "contributors",
+      ),
     ),
   ),
   architecture: known(
-    fact(
-      "The coordinator skill dispatches one native `issue-worker` subagent per issue. Each one preloads the `fix` skill and works in a worktree prepared by `worktree-create`.",
-      "wiki-architecture",
+    lead(
+      "One subagent per issue",
+      fact(
+        "The coordinator skill dispatches one native `issue-worker` subagent per issue. Each one preloads the `fix` skill and works in a worktree prepared by `worktree-create`.",
+        "wiki-architecture",
+      ),
     ),
-    fact(
-      "A separate read-only `code-review` subagent runs after CI is green and comments on the pull request without ever blocking the merge.",
-      "wiki-architecture",
+    lead(
+      "A review that never blocks",
+      fact(
+        "A separate read-only `code-review` subagent runs after CI is green and comments on the pull request without ever blocking the merge.",
+        "wiki-architecture",
+      ),
     ),
-    fact(
-      "Per-project test commands live in a module-to-test map generated at install time.",
-      "wiki-architecture",
+    lead(
+      "Test commands per module",
+      fact(
+        "Per-project test commands live in a module-to-test map generated at install time.",
+        "wiki-architecture",
+      ),
     ),
   ),
   stack: known(
@@ -60,39 +81,60 @@ export const vetor: Project = {
     { name: "npm package", evidence: ["npm"] },
   ),
   decisions: known(
-    fact(
-      "I built my own orchestration instead of using claude-squad or vibe-kanban. Both are interactive supervision tools, while the coordinator dispatches autonomously and involves a human only when it is blocked.",
-      "wiki-decisions",
+    lead(
+      "My own orchestration",
+      fact(
+        "I built my own orchestration instead of using claude-squad or vibe-kanban. Both are interactive supervision tools, while the coordinator dispatches autonomously and involves a human only when it is blocked.",
+        "wiki-decisions",
+      ),
     ),
-    fact(
-      "Agent progress lives in a status file on disk, not in memory, so a restart can resume from it.",
-      "wiki-decisions",
+    lead(
+      "Progress on disk",
+      fact(
+        "Agent progress lives in a status file on disk, not in memory, so a restart can resume from it.",
+        "wiki-decisions",
+      ),
     ),
-    fact(
-      "Hooks that fire inside subagents enforce the policy, because an instruction in a prompt can be ignored. They block pushes to protected branches and push or PR attempts from a worker that is not green.",
-      "wiki-hooks",
+    lead(
+      "Hooks over prompts",
+      fact(
+        "Hooks that fire inside subagents enforce the policy, because an instruction in a prompt can be ignored. They block pushes to protected branches and push or PR attempts from a worker that is not green.",
+        "wiki-hooks",
+      ),
     ),
   ),
   implementation: known(
-    fact(
-      "Each skill lives in its own folder under `skills/`, with shared references, a subagent definition and hook scripts alongside.",
-      "repo",
-      "wiki-architecture",
+    lead(
+      "One folder per skill",
+      fact(
+        "Each skill lives in its own folder under `skills/`, with shared references, a subagent definition and hook scripts alongside.",
+        "repo",
+        "wiki-architecture",
+      ),
     ),
-    fact(
-      "It installs through Claude Code's marketplace or through the `@tavaressan/vetor` CLI, which targets several agent harnesses.",
-      "readme",
+    lead(
+      "Marketplace or npm",
+      fact(
+        "It installs through Claude Code's marketplace or through the `@tavaressan/vetor` CLI, which targets several agent harnesses.",
+        "readme",
+      ),
     ),
   ),
   results: missing("Not documented."),
   limitations: known(
-    fact(
-      "Compatibility outside Claude Code is partial: hook coverage is reduced on Antigravity, and the Codex equivalent is documented as not validated in production.",
-      "wiki-hooks",
+    lead(
+      "Partial outside Claude Code",
+      fact(
+        "Compatibility outside Claude Code is partial: hook coverage is reduced on Antigravity, and the Codex equivalent is documented as not validated in production.",
+        "wiki-hooks",
+      ),
     ),
-    fact(
-      "Two platform behaviours are documented as known limitations: a sandbox message that can block a worker's write to the status file, and a working directory that can leak between parallel workers.",
-      "wiki-decisions",
+    lead(
+      "Two known platform issues",
+      fact(
+        "Two platform behaviours are documented as known limitations: a sandbox message that can block a worker's write to the status file, and a working directory that can leak between parallel workers.",
+        "wiki-decisions",
+      ),
     ),
   ),
   figures: [
@@ -104,13 +146,39 @@ export const vetor: Project = {
       caption: "The installer's command line.",
       evidence: ["repo"],
     },
+  ],
+  // Só o símbolo (assets/logo-icon-dark.png do repositório, commit 70b095d).
+  logo: {
+    src: "/projects/vetor/symbol.avif",
+    width: 157,
+    height: 152,
+    alt: "The Vetor symbol: two parallel checkmark-shaped arrows in a blue to cyan gradient, on dark navy.",
+    evidence: ["repo"],
+  },
+  highlights: [
     {
-      src: "/projects/vetor/logo.avif",
-      width: 922,
-      height: 374,
-      alt: "The Vetor logo: two parallel checkmark-shaped arrows in a blue to cyan gradient beside the word Vetor, on dark blue.",
-      caption: "The Vetor logo.",
-      evidence: ["repo"],
+      icon: "git-branch",
+      lead: "One worktree per issue",
+      text: "The coordinator dispatches one subagent per issue, each in its own git worktree.",
+      evidence: ["wiki-architecture"],
+    },
+    {
+      icon: "shield-check",
+      lead: "Hooks over prompts",
+      text: "They block pushes to protected branches, and pushes or PRs from a worker that is not green.",
+      evidence: ["wiki-hooks"],
+    },
+    {
+      icon: "rotate-ccw",
+      lead: "Resumes after a restart",
+      text: "Agent progress lives in a status file on disk, not in memory.",
+      evidence: ["wiki-decisions"],
+    },
+    {
+      icon: "package",
+      lead: "Open source, on npm",
+      text: "It installs through Claude Code's marketplace or the `@tavaressan/vetor` CLI.",
+      evidence: ["readme", "npm"],
     },
   ],
   evidence: [
