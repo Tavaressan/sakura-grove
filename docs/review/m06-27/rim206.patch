@@ -1,0 +1,64 @@
+diff --git i/src/components/experience/scene/Character.tsx w/src/components/experience/scene/Character.tsx
+index 0a0cdd5..746b774 100644
+--- i/src/components/experience/scene/Character.tsx
++++ w/src/components/experience/scene/Character.tsx
+@@ -11,10 +11,10 @@ import {
+   PLACES,
+   type CharacterPlace,
+ } from "./characterPlace";
+-import { drawnDawn, drawnSun } from "./dusk";
++import { drawnDawn, drawnSun, drawnTimeOfDay, LIGHT, mixDay } from "./dusk";
+ import { CHARACTER_MODEL_URL } from "./layout";
+ import { ModelLoader } from "./ModelLoader";
+-import { RIM, withRim } from "./rimLight";
++import { RIM, RIM_DAY, withRim } from "./rimLight";
+
+ // The loaded model is cached: its materials get the rim light once.
+ const rimmed = new WeakSet<MeshStandardMaterial>();
+@@ -70,6 +70,8 @@ export function Character({ onLoaded }: { onLoaded: () => void }) {
+     const sun = drawnSun();
+     RIM.rimDir.value.set(sun.x, sun.y, sun.z);
+     RIM.rimStrength.value = drawnDawn();
++    RIM.rimDay.value = RIM_DAY * (1 - drawnDawn());
++    mixDay(RIM.rimDayColor.value, LIGHT.sun, drawnTimeOfDay());
+     const progress = drawnJourney();
+     const where = characterPlace(progress);
+     const state = characterState(progress);
+diff --git i/src/components/experience/scene/rimLight.ts w/src/components/experience/scene/rimLight.ts
+index cd7b4f3..7451ec0 100644
+--- i/src/components/experience/scene/rimLight.ts
++++ w/src/components/experience/scene/rimLight.ts
+@@ -9,7 +9,14 @@ export const RIM = {
+   rimDir: { value: new Vector3(0, 1, 0) },
+   rimStrength: { value: 0 },
+   rimColor: { value: new Color("#ffc58a") },
++  // Issue #206 (amostra, não vai para a main): ?rim=x liga um contorno fora do amanhecer.
++  rimDay: { value: 0 },
++  rimDayColor: { value: new Color() },
+ };
++export const RIM_DAY =
++  typeof window === "undefined"
++    ? 0
++    : Number(new URLSearchParams(window.location.search).get("rim") ?? 0);
+
+ /**
+  * Adds to a material a Fresnel term on the sun's side of him, weighted by how far the
+@@ -24,7 +31,7 @@ export function withRim(material: MeshStandardMaterial) {
+     shader.fragmentShader = shader.fragmentShader
+       .replace(
+         "void main() {",
+-        "uniform vec3 rimDir;\nuniform float rimStrength;\nuniform vec3 rimColor;\nvoid main() {",
++        "uniform vec3 rimDir;\nuniform float rimStrength;\nuniform vec3 rimColor;\nuniform float rimDay;\nuniform vec3 rimDayColor;\nvoid main() {",
+       )
+       .replace(
+         "#include <opaque_fragment>",
+@@ -36,6 +43,9 @@ export function withRim(material: MeshStandardMaterial) {
+     float behind = clamp(dot(-V, L), 0.0, 1.0);
+     float side = clamp(dot(normal, L) + 0.6, 0.0, 1.0);
+     outgoingLight += rimColor * fresnel * side * behind * 1.6 * rimStrength;
++    // The sample: brighter where he faces the sky (hat, shoulders), from any camera.
++    float up = 0.5 + 0.5 * dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));
++    outgoingLight += rimDayColor * fresnel * up * rimDay;
+   }
+   #include <opaque_fragment>`,
+       );
