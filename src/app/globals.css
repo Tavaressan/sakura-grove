@@ -427,7 +427,7 @@ html[data-scene="static"] .site-menu .scene-only {
 }
 
 :root {
-  --journey-length: 1220svh; /* JOURNEY_LENGTH in camera/waypoints.ts */
+  --journey-length: 1500svh; /* JOURNEY_LENGTH in camera/waypoints.ts */
 }
 
 .journey {
@@ -436,11 +436,12 @@ html[data-scene="static"] .site-menu .scene-only {
 }
 
 /* Reduced motion: the camera snaps instead of travelling, so one screen per
-   destination is enough (8 waypoints), plus one so that the dusk starts a screen past
-   the companion (camera/waypoints.ts): 900svh. Anchors follow the variable. */
+   destination is enough (9 waypoints), plus one so that the dusk starts a screen past
+   the companion and one for the dawn after the turning sky (camera/waypoints.ts):
+   1100svh. Anchors follow the variable. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --journey-length: 900svh;
+    --journey-length: 1100svh;
   }
 }
 
@@ -772,11 +773,11 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
 
 /* The tools (constellations/Constellations.tsx) take no height, so their content sits
    over the screen of the journey where the stars are, which is no longer the last: the
-   horizon view follows, an eighth of the scroll on (1 - `at` in camera/waypoints.ts), on
+   turning sky and the horizon follow, 0.3 of the scroll (1 - `at` in camera/waypoints.ts), on
    the reduced-motion track too. As a destination, it scrolls exactly to that screen. */
 .constellations {
   position: relative;
-  top: calc((var(--journey-length) - 100svh) * -0.125);
+  top: calc((var(--journey-length) - 100svh) * -0.3);
   z-index: 2;
   height: 0;
   scroll-margin-top: 100svh;
@@ -937,12 +938,12 @@ html[data-scene="static"] .constellations-screen {
    (scene/Stars.tsx sets the variables), and selecting it opens its panel. The same
    condition is in constellations/Constellations.tsx. */
 html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
-  /* The screen stays under the stars until the buttons leave, halfway to the horizon
-     (constellations/leaving.ts), which is half of `top` above. The margin gives the
+  /* The screen stays under the stars until the buttons leave, halfway to the turning sky
+     (constellations/leaving.ts), a twentieth of the scroll on. The margin gives the
      height back, so the screen starts where it did and nothing after it moves. */
   .constellations {
-    --stay: calc((var(--journey-length) - 100svh) * 0.0625);
-    top: calc(-1 * var(--stay));
+    --stay: calc((var(--journey-length) - 100svh) * 0.05);
+    top: calc((var(--journey-length) - 100svh) * -0.3 + var(--stay));
     height: calc(100svh + var(--stay));
     margin-top: calc(-100svh - var(--stay));
     scroll-margin-top: 0;

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Vector3 } from "three";
 import { sampleJourney, type CameraPose } from "./interpolate";
 import { RISE_POSITION } from "../scene/layout";
-import { waypointsFor } from "./waypoints";
+import { JOURNEY_LENGTH, waypointsFor } from "./waypoints";
 
 // The trees around the rise (SMALL_SAKURAS and OPEN_TREES in build_grove.py): x, z and
 // how far from the trunk their canopy reaches, with some room.
@@ -17,7 +18,7 @@ for (const [name, aspect] of [
   ["wide", 1440 / 900],
   ["narrow", 390 / 844],
 ] as const) {
-  test(`the travel to #horizon goes around him, over the rise and out of the trees (${name})`, () => {
+  test(`the travel to the turning sky and to #horizon goes around him, over the rise and out of the trees (${name})`, () => {
     const waypoints = waypointsFor(aspect);
     const night = waypoints.find((w) => w.id === "constellations");
     assert.ok(night);
@@ -27,9 +28,10 @@ for (const [name, aspect] of [
       fov: 0,
       minHfov: 0,
     };
-    let yaw: number | null = null;
-    for (let i = 0; i <= 200; i++) {
-      const p: number = night.at + ((1 - night.at) * i) / 200;
+    let last: Vector3 | null = null;
+    const steps = Math.round((1 - night.at) * (JOURNEY_LENGTH - 100));
+    for (let i = 0; i <= steps; i++) {
+      const p: number = night.at + ((1 - night.at) * i) / steps;
       const { position, target } = sampleJourney(p, pose, waypoints);
       const [x, y, z] = position;
       // Well over the crown of the rise (2.2 m); a little under his eyes at the end.
@@ -41,15 +43,14 @@ for (const [name, aspect] of [
         const d = Math.hypot(x - tx, z - tz);
         assert.ok(d >= reach, `${d.toFixed(2)} m from ${tx}, ${tz} at ${p}`);
       }
-      // From the lake around to him: the turn is spread over the way, never a swing.
-      const now = Math.atan2(target[0] - x, target[2] - z);
-      if (yaw !== null) {
-        const step = Math.abs(
-          Math.atan2(Math.sin(now - yaw), Math.cos(now - yaw)),
-        );
-        assert.ok(step < (2.5 * Math.PI) / 180, `turned ${step} at ${p}`);
+      // Up from the lake to the sky and down to him: the turn is spread over the way,
+      // never a swing (degrees per hundredth of a screen).
+      const now: Vector3 = new Vector3(...target).sub(new Vector3(x, y, z)).normalize();
+      if (last !== null) {
+        const step: number = (now.angleTo(last) * 180) / Math.PI;
+        assert.ok(step < 2, `turned ${step.toFixed(2)}° at ${p}`);
       }
-      yaw = now;
+      last = now;
     }
   });
 }

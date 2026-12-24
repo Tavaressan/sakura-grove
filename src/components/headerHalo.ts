@@ -10,40 +10,39 @@ type Windows = Record<HaloPart, readonly (readonly [number, number])[]>;
  * 0.015 closed, and each stretch padded by 0.003, so the fade ends before the crown
  * comes. The opening is left out, as the owner asked: its stills show no halo. Upright,
  * the phone's and the small phone's stretches together.
+ * Those up to the constellations were kept when the turning sky made the track longer;
+ * those of the dawn were measured again. At night the ink is light, and shows none.
  */
 const WINDOWS: { wide: Windows; narrow: Windows } = {
   wide: {
-    name: [
-      [0.571, 0.93],
-      [0.94, 0.972],
-    ],
+    name: [[0.457, 0.7]],
     sound: [
-      [0.1, 0.219],
-      [0.324, 0.35],
-      [0.54, 0.579],
-      [0.964, 0.973],
+      [0.08, 0.175],
+      [0.259, 0.28],
+      [0.432, 0.463],
+      [0.947, 0.984],
     ],
     menu: [
-      [0.186, 0.221],
-      [0.322, 0.352],
-      [0.55, 0.576],
-      [0.964, 0.973],
+      [0.149, 0.177],
+      [0.258, 0.282],
+      [0.44, 0.461],
+      [0.947, 0.986],
     ],
   },
   narrow: {
     name: [
-      [0.549, 0.756],
-      [0.942, 0.995],
+      [0.439, 0.605],
+      [0.958, 0.998],
     ],
     sound: [
-      [0.334, 0.346],
-      [0.539, 0.605],
-      [0.938, 1],
+      [0.267, 0.277],
+      [0.431, 0.484],
+      [0.965, 1],
     ],
     menu: [
-      [0.328, 0.352],
-      [0.536, 0.6],
-      [0.936, 0.978],
+      [0.262, 0.282],
+      [0.429, 0.48],
+      [0.967, 1],
     ],
   },
 };

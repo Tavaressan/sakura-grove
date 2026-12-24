@@ -43,6 +43,7 @@ const STATES: Record<string, CharacterState> = {
   profile: "LookAtSakura",
   katawaredoki: "LyingDown",
   constellations: "LyingDown",
+  "night-sky": "LyingDown",
   // Up again at the dawn (#165): LyingDown rewinds, so he stands up in the clip.
   horizon: "Idle",
 };
