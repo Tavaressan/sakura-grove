@@ -1674,3 +1674,209 @@ html[data-scene="static"] .hero-copy::after {
     );
   }
 }
+
+/* The way on (scroll/NextStop.tsx): the invitation to scroll at the opening, the name of
+   the next stop at the others. In one place all along, so that pressing again goes on:
+   bottom right, where no view has anything, under the captions. Out of sight it takes no
+   pointer and no focus. */
+.next-stop {
+  position: fixed;
+  right: clamp(1rem, 4vw, 3rem);
+  bottom: clamp(0.25rem, 9svh - 3rem, 1.5rem);
+  z-index: 3;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid rgb(246 237 226 / 0.4);
+  border-radius: 999px;
+  background: rgb(23 26 23 / 0.82);
+  color: var(--paper);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    visibility 0s 160ms;
+}
+
+.next-stop:hover {
+  background: var(--night);
+}
+
+.next-stop svg {
+  flex: none;
+  fill: var(--sakura);
+}
+
+/* While the camera rests at a stop, once the scene is there; not beside the open
+   conversation, which is as wide as the room left. The wait keeps it from blinking at
+   the stops that a long scroll goes through. */
+html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
+  .next-stop[data-shown="true"] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    opacity 280ms ease 200ms,
+    visibility 0s 200ms;
+}
+
+/* The focus it has, it keeps on the way, so that the keyboard goes from stop to stop;
+   and the focus is never out of sight. */
+.next-stop:focus {
+  visibility: visible;
+}
+
+.next-stop:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* A petal falls into its place, beside the text. Still when the motion is paused. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="paused"]) .next-stop[data-opening="true"] svg {
+    animation: petal-fall 4s ease-in-out infinite;
+  }
+}
+
+@keyframes petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate(-0.5rem, -3.5rem) rotate(-70deg);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  25% {
+    transform: translate(0.5rem, -2.25rem) rotate(25deg);
+  }
+
+  45% {
+    transform: translate(-0.35rem, -1rem) rotate(-35deg);
+  }
+
+  62%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* On an upright screen the corner is a strip under the texts, kept clear of the cards of
+   the papers and of the stars. An open panel takes the strip. */
+@media (max-width: 56rem) and (max-aspect-ratio: 7/5) {
+  .next-stop {
+    bottom: 0.375rem;
+  }
+
+  html[data-papers="hung"]:has(.scene-stage[data-ready="true"])
+    :is(.wishes-intro, .wish-card) {
+    --lift: min(0px, 100svh - var(--papers-bottom, 66svh) - 5.5rem - 100%);
+  }
+
+  html[data-stars="lit"]:has(.scene-stage[data-ready="true"])
+    .constellations-intro {
+    bottom: 3.5rem;
+    padding-block: 0.6rem 0.45rem; /* or it would reach him, on a small screen */
+  }
+
+  html:has(.tool[data-selected="true"])
+    .next-stop[data-shown="true"]:not(:focus-visible) {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition-delay: 0s;
+  }
+
+  html[data-scene="static"] .hero-copy {
+    padding-bottom: 4rem;
+  }
+
+  @media (scripting: none) {
+    .hero-copy {
+      padding-bottom: 4rem;
+    }
+  }
+
+  @media (max-height: 36rem) {
+    .hero-copy {
+      padding-bottom: 3.5rem;
+    }
+
+    html[data-stars="lit"]:has(.scene-stage[data-ready="true"])
+      .constellations-intro {
+      bottom: 3.25rem;
+
+      h2 {
+        font-size: 1.625rem;
+      }
+    }
+
+    html[data-papers="hung"]:has(.scene-stage[data-ready="true"])
+      :is(.wishes-intro, .wish-card) {
+      --lift: 0px;
+      bottom: 3.5rem;
+    }
+  }
+
+  /* Zoomed that far, the texts need all of it. */
+  @media (max-height: 30rem) {
+    .next-stop {
+      display: none;
+    }
+  }
+}
+
+@media (max-height: 36rem) {
+  .journey-caption {
+    bottom: 3.5rem;
+  }
+}
+
+/* Where the sky has no room for the stars, their list scrolls in the screen: it ends over
+   the strip, instead of passing under the button. */
+@media (scripting: enabled) {
+  html:not([data-stars="lit"], [data-scene="static"]) .constellations-screen {
+    border-bottom: 3.5rem solid transparent;
+  }
+}
+
+/* No walk to invite to: a plain link to the projects, at the foot of the first screen. */
+.next-stop[data-plain] {
+  display: none;
+  position: absolute;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html[data-scene="static"] .next-stop:not([data-plain]) {
+  display: none;
+}
+
+html[data-scene="static"] .next-stop[data-plain] {
+  display: inline-flex;
+}
+
+@media (scripting: none) {
+  .next-stop:not([data-plain]) {
+    display: none;
+  }
+
+  .next-stop[data-plain] {
+    display: inline-flex;
+  }
+}

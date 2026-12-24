@@ -15,6 +15,7 @@ import { LoadingScreen } from "@/components/experience/runtime/LoadingScreen";
 import { LOADING_SCRIPT } from "@/components/experience/runtime/loadingScript";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
 import { JourneyCaptions } from "@/components/experience/scroll/JourneyCaptions";
+import { NextStop } from "@/components/experience/scroll/NextStop";
 import { Wishes } from "@/components/experience/wishes/Wishes";
 import { CONTACT, contactLinks } from "@/content/contact";
 import {
@@ -198,6 +199,7 @@ export default function Home() {
             </p>
           ))}
           <JourneyCaptions />
+          <NextStop />
           {ANCHORS.map((d) => (
             // A plain div (not a landmark) with an id: a focusable in-page
             // destination. The hidden heading names it for assistive tech and

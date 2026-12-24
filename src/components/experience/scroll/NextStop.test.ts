@@ -1,0 +1,162 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { createElement, type FunctionComponent } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
+import * as arrival from "../camera/arrival";
+import * as waypoints from "../camera/waypoints";
+import * as journeyProgress from "./journeyProgress";
+
+const { DESTINATIONS, WAYPOINTS, scrolled } = waypoints;
+const { nextStopAt, nextStopShows } = arrival;
+const at = (id: string) => DESTINATIONS.find((d) => d.id === id)!.at;
+
+test("from the opening, each press goes to the next stop, in order, to the horizon", () => {
+  for (const reduced of [false, true]) {
+    const visited = ["arrival"];
+    for (let next; (next = nextStopAt(at(visited.at(-1)!), reduced)); ) {
+      assert.equal(nextStopShows(at(visited.at(-1)!), reduced), true, visited.at(-1));
+      visited.push(next);
+    }
+    assert.deepEqual(
+      visited,
+      DESTINATIONS.map((d) => d.id),
+    );
+    assert.equal(nextStopShows(at("horizon"), reduced), false);
+  }
+});
+
+test("a scroll that lands a little off a stop still counts as that stop", () => {
+  for (const [i, { id, at }] of DESTINATIONS.slice(0, -1).entries())
+    for (const off of [-0.001, 0.001]) {
+      const p = Math.max(0, at + off);
+      assert.equal(nextStopAt(p, false), DESTINATIONS[i + 1].id, id);
+      assert.equal(nextStopShows(p, false), true, id);
+    }
+});
+
+test("between two stops the camera travels: nothing shows, and the next one is the one ahead", () => {
+  for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+    const { at, hold } = WAYPOINTS[i];
+    const next = WAYPOINTS[i + 1];
+    for (const share of [0.3, 0.5, 0.7]) {
+      const p = at + hold + (next.at - at - hold) * share;
+      assert.equal(nextStopShows(p, false), false, `${share} of the way to ${next.id}`);
+      assert.equal(nextStopAt(p, false), next.id);
+    }
+  }
+});
+
+test("the invitation leaves when the visitor scrolls, though the camera still rests", () => {
+  for (const reduced of [false, true]) {
+    assert.equal(nextStopShows(0, reduced), true);
+    assert.equal(nextStopShows(scrolled(3), reduced), true, "not at a touch");
+    assert.equal(nextStopShows(scrolled(15), reduced), false);
+  }
+});
+
+// Node does not load .tsx: the component is transpiled here, and rendered as the build does.
+const modules: Record<string, unknown> = {
+  "../camera/arrival": arrival,
+  "../camera/waypoints": waypoints,
+  "./journeyProgress": journeyProgress,
+};
+const load = createRequire(import.meta.url);
+const { outputText } = ts.transpileModule(
+  readFileSync(new URL("./NextStop.tsx", import.meta.url), "utf8"),
+  {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.ReactJSX,
+    },
+  },
+);
+const built = { exports: {} as { NextStop: FunctionComponent } };
+new Function("require", "exports", outputText)(
+  (id: string) => modules[id] ?? load(id),
+  built.exports,
+);
+const html = renderToStaticMarkup(createElement(built.exports.NextStop));
+const links = [...html.matchAll(/<a [^>]*>.*?<\/a>/g)].map(([a]) => ({
+  a,
+  href: a.match(/href="([^"]*)"/)?.[1],
+  text: a.replace(/<[^>]*>/g, ""),
+}));
+
+test("in the page's HTML: the invitation, a link to the first stop, which its name says", () => {
+  const cue = links.find((l) => !l.a.includes("data-plain"));
+  assert.ok(cue);
+  assert.equal(cue.href, "#grove");
+  assert.equal(cue.text, "Scroll to walk. Next: The grove");
+  assert.match(cue.a, /<svg[^>]*aria-hidden="true"/);
+});
+
+test("and, for a page with no walk, a plain link to the first section that is there", () => {
+  const plain = links.filter((l) => l.a.includes("data-plain"));
+  assert.equal(plain.length, 1);
+  assert.equal(plain[0].href, "#wishes");
+  assert.equal(plain[0].text, "Next: The wishes");
+});
+
+test("on the way to the bird it only goes there: it does not open the conversation, as the menu does", () => {
+  const read = (path: string) =>
+    readFileSync(new URL(path, import.meta.url), "utf8");
+  assert.match(read("./NextStop.tsx"), /e\.preventDefault\(\)/);
+  assert.match(
+    read("../../companion/Conversation.tsx"),
+    /closest\('a\[href="#companion"\]'\);\s*if \(!link \|\| e\.defaultPrevented/,
+  );
+});
+
+const css = readFileSync(
+  new URL("../../../app/globals.css", import.meta.url),
+  "utf8",
+);
+
+test("without the scene or without script, only the plain link shows", () => {
+  for (const [name, start] of [
+    ["no scene", 'html[data-scene="static"] .next-stop'],
+    ["no script", "@media (scripting: none) {\n  .next-stop"],
+  ]) {
+    const from = css.indexOf(start);
+    assert.ok(from > 0, name);
+    const rules = css.slice(from, from + 400);
+    assert.match(rules, /\.next-stop:not\(\[data-plain\]\) \{\s*display: none;/, name);
+    assert.match(rules, /\.next-stop\[data-plain\] \{\s*display: inline-flex;/, name);
+  }
+});
+
+test("the petal falls only at the opening, and not paused nor with reduced motion", () => {
+  const animated = [...css.matchAll(/([^{}]*)\{[^{}]*animation: petal-fall[^{}]*\}/g)];
+  assert.equal(animated.length, 1);
+  assert.match(animated[0][1], /html:not\(\[data-motion="paused"\]\)/);
+  assert.match(animated[0][1], /\[data-opening="true"\]/);
+  const before = css.slice(0, animated[0].index! + animated[0][1].length);
+  assert.match(
+    before,
+    /@media \(prefers-reduced-motion: no-preference\) \{\s*html[^{}]*$/,
+  );
+});
+
+test("the text keeps 4.5:1 over the brightest and the darkest view, on a 44 px target", () => {
+  const rule = css.match(/\n\.next-stop \{([^}]*)\}/)?.[1] ?? "";
+  assert.match(rule, /min-height: 2\.75rem/);
+  assert.match(rule, /color: var\(--paper\)/);
+  const back = rule.match(/background: rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/);
+  assert.ok(back);
+  const [r, g, b, alpha] = back.slice(1).map(Number);
+  const luminance = (rgb: number[]) =>
+    rgb
+      .map((v) => v / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const paper = luminance([0xf6, 0xed, 0xe2]);
+  for (const view of [255, 0]) {
+    const behind = luminance([r, g, b].map((v) => v * alpha + view * (1 - alpha)));
+    const ratio = (paper + 0.05) / (behind + 0.05);
+    assert.ok(ratio >= 4.5, `${ratio.toFixed(1)}:1 over ${view}`);
+  }
+});
