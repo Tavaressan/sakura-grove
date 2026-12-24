@@ -1505,11 +1505,13 @@ html:has(.scene-stage[data-ready="true"]) {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: -5rem -10rem -3rem -3rem;
+    inset: -8rem -14rem -3rem -3rem;
+    /* Dark enough for the pale blossoms behind the text (contrast in
+       docs/review/m06-32/REVIEW.md). */
     background: radial-gradient(
       ellipse 100% 100% at 0% 100%,
-      rgb(23 26 23 / 0.78),
-      rgb(23 26 23 / 0.66) 62%,
+      rgb(23 26 23 / 0.84),
+      rgb(23 26 23 / 0.74) 66%,
       transparent
     );
     pointer-events: none;

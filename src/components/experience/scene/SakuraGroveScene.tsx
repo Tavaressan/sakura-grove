@@ -1,6 +1,8 @@
 import { useCallback, useState } from "react";
 import type { NamedDomain } from "../constellations/skyNames";
 import type { QualityProfile } from "../runtime/quality";
+import { Backdrop } from "./backdrop/Backdrop";
+import { LakeMirror } from "./backdrop/LakeMirror";
 import { Bird } from "./Bird";
 import { Character } from "./Character";
 import { Daylight } from "./Daylight";
@@ -53,6 +55,7 @@ export function SakuraGroveScene({
       <Petals quality={quality} />
       <Haze />
       <Daylight shadows={quality.shadows} />
+      <Backdrop quality={quality} />
       <ModelBoundary name="Environment" onError={onError}>
         <Environment quality={quality} onLoaded={onEnvironment} />
         {/* Under the night sky, which the environment draws. */}
@@ -76,6 +79,8 @@ export function SakuraGroveScene({
           </ModelBoundary>
         )}
       </ModelBoundary>
+      {/* Last: it draws the others as they are in this frame. */}
+      <LakeMirror quality={quality} />
     </>
   );
 }

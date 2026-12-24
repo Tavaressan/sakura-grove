@@ -84,7 +84,12 @@ export default function SceneCanvas(props: Props) {
       dpr={props.quality.dpr}
       shadows={props.quality.shadows ? "percentage" : false}
       camera={{ position: [0, 1.6, 6], fov: 45 }}
-      gl={{ antialias: props.quality.antialias, powerPreference: "low-power" }}
+      // The sky fills it: cleared opaque, which SOFT_EDGES (scene/backdrop/paint.ts) keeps.
+      gl={{
+        alpha: false,
+        antialias: props.quality.antialias,
+        powerPreference: "low-power",
+      }}
     >
       <FrameController {...props} settled={settled} />
       <JourneyCamera />
