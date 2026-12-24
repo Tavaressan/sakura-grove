@@ -58,10 +58,10 @@ const besideCharacter = (
 
 /**
  * Height of the journey track in svh: --journey-length in globals.css, which gives the
- * reduced-motion track a screen per waypoint, and one more for the dusk to start a
- * screen past the companion. Change both together.
+ * reduced-motion track a screen per waypoint, one more for the dusk to start a screen
+ * past the companion, and one for the dawn after the turning sky. Change both together.
  */
-export const JOURNEY_LENGTH = 1220;
+export const JOURNEY_LENGTH = 1500;
 
 /** The progress of a scroll distance (svh) along the track, whose last screen stays. */
 export const scrolled = (svh: number) => svh / (JOURNEY_LENGTH - 100);
@@ -181,6 +181,29 @@ export const WAYPOINTS: readonly Waypoint[] = [
     },
   },
   {
+    id: "night-sky",
+    // Up from the lake to the sky of the south, where the stars turn around the pole
+    // while the visitor scrolls: the rest of the night in a time-lapse (scene/skyTurn.ts),
+    // up to the first light. From here the camera comes down to the east, to the sunrise.
+    at: scrolled(1120),
+    hold: scrolled(110),
+    position: [13.2, 5.2, -12.6],
+    via: [15.4, 4.6, -7.5],
+    target: [3.2, 12.4, -12.4],
+    targetVia: [4, 9, -20],
+    fov: 64,
+    minHfov: 50,
+    narrow: {
+      position: [13.6, 5.4, -12.8],
+      // Between him and the small sakura beside the rise.
+      via: [10.8, 5.6, -5],
+      target: [3.6, 13.6, -12.6],
+      targetVia: [6, 10, -18],
+      fov: 72,
+      minHfov: 44,
+    },
+  },
+  {
     id: "horizon",
     at: 1,
     hold: 0,
@@ -189,23 +212,22 @@ export const WAYPOINTS: readonly Waypoint[] = [
     // rising just beside his head; the text keeps the bottom left corner (.horizon in
     // globals.css). Turned 15° around him from the spike's, with the sun (sunset.ts),
     // so the header's name has the sky behind it and not the open tree's leaves. From
-    // the night the camera goes around his right side, between him and the small sakura
-    // beside the rise, clear of the ume on his left (#192), and turns all the way to him
-    // and the sun.
+    // the turning sky the camera comes down in front of him, on the lake's side, and keeps
+    // looking up while it turns to the east: over the crown of the ume on his left, not
+    // through it (#192).
     position: [10.72, 3.6, -10.06],
-    via: [14, 3.8, -12],
+    via: [13.2, 3.8, -13.6],
     target: [11.23, 3.7, -7.33],
-    targetVia: [2, 2.4, -10],
+    targetVia: [8, 15, 5],
     fov: 32,
     minHfov: 30,
     // Upright, all of him from head to feet in the upper part of the screen, over the
-    // text, with the sun behind his shoulder. From the upright night the camera swings
-    // out east, around the small sakura, and comes back past his right (#196).
+    // text, with the sun behind his shoulder.
     narrow: {
       position: [10.9, 3.45, -10.2],
-      via: [24, 4, -2],
+      via: [13.6, 3.8, -14],
       target: [10.62, 2.9, -7.5],
-      targetVia: [-1, 2.4, -2],
+      targetVia: [8, 16, 5],
       fov: 50,
       minHfov: 24,
     },
@@ -232,6 +254,7 @@ export const DESTINATION_LABELS: Record<string, string> = {
   companion: "Columbina",
   katawaredoki: "Katawaredoki",
   constellations: "Constellations",
+  "night-sky": "The turning sky",
   horizon: "The Horizon",
 };
 

@@ -10,7 +10,7 @@ import numpy as np
 
 CHARACTER_POSITION = np.array([1.45, 0.02, -0.45])
 CHARACTER_FACING_Y = 2.4
-JOURNEY_LENGTH = 1220
+JOURNEY_LENGTH = 1500
 NARROW_ASPECT = 1.4
 
 
@@ -39,8 +39,11 @@ WAYPOINTS = [
          narrow=dict(position=[11.6, 3.1, -2.2], target=[9.6, 4.6, -14], fov=62)),
     dict(id="constellations", at=scrolled(980), hold=0, position=[12.6, 3.5, -4], target=[9.52, 2.24, -16.36], fov=56, minHfov=40,
          narrow=dict(position=[15, 5.5, 2], target=[13.89, 5.95, -10.74], minHfov=52)),
-    dict(id="horizon", at=1, hold=0, position=[10.72, 3.6, -10.06], via=[14, 3.8, -12], target=[11.23, 3.7, -7.33], targetVia=[2, 2.4, -10],
-         fov=32, minHfov=30, narrow=dict(position=[10.9, 3.45, -10.2], via=[24, 4, -2], target=[10.62, 2.9, -7.5], targetVia=[-1, 2.4, -2],
+    dict(id="night-sky", at=scrolled(1120), hold=scrolled(110), position=[13.2, 5.2, -12.6], via=[15.4, 4.6, -7.5], target=[3.2, 12.4, -12.4], targetVia=[4, 9, -20],
+         fov=64, minHfov=50, narrow=dict(position=[13.6, 5.4, -12.8], via=[10.8, 5.6, -5], target=[3.6, 13.6, -12.6], targetVia=[6, 10, -18],
+                                         fov=72, minHfov=44)),
+    dict(id="horizon", at=1, hold=0, position=[10.72, 3.6, -10.06], via=[13.2, 3.8, -13.6], target=[11.23, 3.7, -7.33], targetVia=[8, 15, 5],
+         fov=32, minHfov=30, narrow=dict(position=[10.9, 3.45, -10.2], via=[13.6, 3.8, -14], target=[10.62, 2.9, -7.5], targetVia=[8, 16, 5],
                                          fov=50, minHfov=24)),
 ]
 

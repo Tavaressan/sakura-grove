@@ -84,12 +84,13 @@ test("the track is as long in the code as in globals.css", () => {
   assert.equal(length, JOURNEY_LENGTH);
 });
 
-test("#katawaredoki comes after the companion and before the constellations", () => {
+test("the end of the journey: the dusk, the stars, the sky that turns and the dawn", () => {
   const ids = WAYPOINTS.map((w) => w.id);
-  assert.deepEqual(ids.slice(-4), [
+  assert.deepEqual(ids.slice(-5), [
     "companion",
     "katawaredoki",
     "constellations",
+    "night-sky",
     "horizon",
   ]);
 });
@@ -128,9 +129,9 @@ test("#about is an alias inside the #horizon section", () => {
   assert.match(section[0], /href="https:\/\/github\.com\/Tavaressan\/sakura-grove"/);
 });
 
-test("reduced motion keeps a screen per destination, and no more than one spare", () => {
+test("reduced motion keeps a screen per destination, and no more than two spare", () => {
   assert.ok(reduced >= WAYPOINTS.length * 100);
-  assert.ok(reduced <= (WAYPOINTS.length + 1) * 100);
+  assert.ok(reduced <= (WAYPOINTS.length + 2) * 100);
 });
 
 // The wishes and the companion lie over the track up to a screen past the bird: the

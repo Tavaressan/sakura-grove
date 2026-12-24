@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import {
   Color,
+  Matrix3,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -22,7 +23,14 @@ import { mirroring, WATER } from "./backdrop/water";
 import { dayColors, mixDay } from "./daytime";
 import { WIND } from "./wind";
 import { dawnSunAt, duskShaders, sunAt, type Sun } from "./sunset";
-import { dawnAt, GOLDEN_HOUR, skyStarlight, skyTimeOfDay } from "./timeOfDay";
+import { TURN, turned, turnSpeed, unturn } from "./skyTurn";
+import {
+  dawnAt,
+  GOLDEN_HOUR,
+  skyStarlight,
+  skyTimeOfDay,
+  turningStarlight,
+} from "./timeOfDay";
 
 export { atTimeOfDay, dayColors, mixDay, type DayColors } from "./daytime";
 
@@ -35,6 +43,8 @@ const SKY_SHADER = {
     dawn: { value: 0 },
     clouds: { value: null as Texture | null },
     drift: { value: 0 },
+    unturn: { value: new Matrix3() },
+    turning: { value: 0 },
     airClose: AIR_UNIFORMS.airClose,
     airColor: AIR_UNIFORMS.airColor,
   },
@@ -51,6 +61,8 @@ const SKY_SHADER = {
     uniform float dawn;
     uniform sampler2D clouds;
     uniform float drift;
+    uniform mat3 unturn;
+    uniform float turning;
     uniform float airClose;
     uniform vec3 airColor;
     varying vec3 vDir;
@@ -77,18 +89,22 @@ const SKY_SHADER = {
       vec3 dusk = ramp(vec3(0.86, 0.36, 0.12), vec3(0.60, 0.27, 0.22), vec3(0.11, 0.12, 0.33), h);
       vec3 sunrise = ramp(vec3(0.84, 0.40, 0.19), vec3(0.52, 0.33, 0.33), vec3(0.13, 0.22, 0.44), h);
       vec3 night = ramp(vec3(0.016, 0.028, 0.075), vec3(0.006, 0.012, 0.038), vec3(0.0012, 0.0024, 0.009), h);
+      // Over the turning sky the night is deep blue, not black.
+      night += vec3(0.0014, 0.0036, 0.0125) * turning * smoothstep(0.1, 0.6, h);
       dusk = mix(dusk, sunrise, dawn);
       float toGolden = clamp(time / golden, 0.0, 1.0);
       float toNight = clamp((time - golden) / (1.0 - golden), 0.0, 1.0) * (1.0 - dawn);
       vec3 sky = mix(mix(day, dusk, toGolden), night, toNight);
-      // The Milky Way, faint, rising from the lake to the right.
+      // The Milky Way, faint, rising from the lake to the right. It turns with the stars,
+      // and the eye gets used to the dark: over the turning sky it is brighter.
       if (toNight > 0.0) {
-        float across = dot(d, vec3(0.70, -0.42, 0.58));
-        vec2 m = vec2(dot(d, vec3(0.32, 0.90, 0.28)), across) * vec2(5.0, 9.0);
+        vec3 s = unturn * d;
+        float across = dot(s, vec3(0.70, -0.42, 0.58));
+        vec2 m = vec2(dot(s, vec3(0.32, 0.90, 0.28)), across) * vec2(5.0, 9.0);
         float dust = milk(m) * 0.55 + milk(m * 2.3 + 7.0) * 0.3 + milk(m * 5.1) * 0.15;
         float band = exp(-across * across * 26.0) * (0.35 + 1.1 * dust);
         band *= 1.0 - 0.7 * exp(-pow((across + 0.03 + 0.12 * (dust - 0.5)) * 16.0, 2.0));
-        sky += vec3(0.0085, 0.0095, 0.0165) * band * toNight * toNight * smoothstep(0.02, 0.35, h);
+        sky += vec3(0.0085, 0.0095, 0.0165) * (1.0 + 3.2 * turning) * band * toNight * toNight * smoothstep(0.02, 0.35, h);
       }
       float az = atan(d.z, d.x) * 0.15915494 + drift;
       vec2 at = vec2(az, sqrt(asin(h) / 1.5707963));
@@ -174,6 +190,15 @@ const CLOUD_DRIFT = 0.00003;
 
 let drawnStarlight = 0;
 let drawnDawnLight = 0;
+
+/** Radians per second the sky goes on turning, at its full speed, while nobody scrolls. */
+const IDLE_TURN = 0.008;
+const TURNING = { angle: 0, speed: 0, light: 0 };
+/** What the sky has turned by itself, on top of the scroll. */
+let idled = 0;
+
+/** The turning sky as last drawn: its angle (radians), its speed and its stars (0..1). */
+export const drawnTurn = (): Readonly<typeof TURNING> => TURNING;
 
 const SUN: Sun = {
   x: 0,
@@ -285,7 +310,17 @@ export function useDusk(scene: Object3D) {
     const time = skyTimeOfDay(p);
     SKY.uniforms.time.value = time;
     SKY.uniforms.dawn.value = dawnAt(p);
-    SKY.uniforms.drift.value = WIND.windTime.value * CLOUD_DRIFT;
+    TURNING.speed = turnSpeed(p);
+    TURNING.light = turningStarlight(p);
+    if (!motionPaused())
+      idled += Math.min(delta, 0.1) * IDLE_TURN * TURNING.speed;
+    if (TURNING.light === 0 && time < 1) idled = 0;
+    TURNING.angle = turned(p) * TURN * (Math.PI / 180) + idled;
+    unturn(SKY.uniforms.unturn.value, TURNING.angle);
+    SKY.uniforms.turning.value = TURNING.light;
+    // The clouds go once around in the time-lapse, so the sun rises where none covers it.
+    SKY.uniforms.drift.value =
+      WIND.windTime.value * CLOUD_DRIFT + turned(p);
     drawnStarlight = skyStarlight(p);
     drawnDawnLight = dawnAt(p);
     if (water.current) mixDay(water.current, WATER_TINT, time);

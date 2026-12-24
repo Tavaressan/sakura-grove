@@ -10,20 +10,20 @@ const at = (id: string) => {
   return w.at;
 };
 const NIGHT = at("constellations");
-const HORIZON = at("horizon");
+const SKY = at("night-sky");
 
 const css = readFileSync(
   new URL("../../../app/globals.css", import.meta.url),
   "utf8",
 );
 
-test("the star buttons are there up to the constellations, and gone at the horizon", () => {
+test("the star buttons are there up to the constellations, and gone from there on", () => {
   for (const w of WAYPOINTS)
-    assert.equal(starsHaveLeft(w.at), w.id === "horizon", w.id);
+    assert.equal(starsHaveLeft(w.at), w.at > NIGHT, w.id);
 });
 
-test("they leave halfway, where the reduced-motion camera jumps to the horizon", () => {
-  const half = (NIGHT + HORIZON) / 2;
+test("they leave halfway, where the reduced-motion camera jumps to the turning sky", () => {
+  const half = (NIGHT + SKY) / 2;
   assert.equal(starsHaveLeft(half - 1e-6), false);
   assert.equal(starsHaveLeft(half + 1e-6), true);
 });
@@ -35,14 +35,17 @@ test("their screen stays under the stars until they leave", () => {
   );
   assert.ok(stay, "--stay");
   const share = Number(stay[1]);
-  assert.ok(Math.abs(share - (HORIZON - NIGHT) / 2) < 1e-9);
-  // Pulled up by its height, then by `top`: from the end of the track, the screen starts
-  // two stays and a screen up, which is the constellations' view.
+  assert.ok(Math.abs(share - (SKY - NIGHT) / 2) < 1e-9);
+  // Pulled up by its height, a screen and a stay, then by `top` less the stay: from the
+  // end of the track, the screen starts at the constellations' view.
   const rule = css.match(/--stay: [^}]*\}/)?.[0] ?? "";
-  assert.match(rule, /top: calc\(-1 \* var\(--stay\)\)/);
+  const top = rule.match(
+    /top: calc\(\(var\(--journey-length\) - 100svh\) \* -([\d.]+) \+ var\(--stay\)\)/,
+  );
+  assert.ok(top, "top");
   assert.match(rule, /[^-]height: calc\(100svh \+ var\(--stay\)\)/);
   assert.match(rule, /margin-top: calc\(-100svh - var\(--stay\)\)/);
-  assert.ok(Math.abs(1 - 2 * share - NIGHT) < 1e-9);
+  assert.ok(Math.abs(1 - Number(top[1]) - NIGHT) < 1e-9);
 });
 
 test("gone is not only unseen: no focus, and nothing for assistive tech", () => {

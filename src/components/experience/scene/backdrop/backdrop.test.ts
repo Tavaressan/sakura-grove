@@ -4,6 +4,7 @@ import { BufferAttribute, BufferGeometry } from "three";
 import { sampleJourney, type CameraPose } from "../../camera/interpolate";
 import { WAYPOINTS, waypointsFor } from "../../camera/waypoints";
 import { dawnSunAt, sunAt, type Sun } from "../sunset";
+import { dawnAt, roostAt, skyTimeOfDay } from "../timeOfDay";
 import { HEAPS } from "./clouds";
 import { groundOf } from "./field";
 import { columns, ring } from "./land";
@@ -96,4 +97,16 @@ test("the height of the ground is read between its vertices", () => {
   assert.equal(ground(2, 4), 6);
   assert.equal(ground(1, 2), 3);
   assert.equal(ground(50, 50), 6, "past the edge it holds");
+});
+
+test("the birds go to roost little by little, never all at once", () => {
+  const roost = (p: number) => roostAt(skyTimeOfDay(p), dawnAt(p));
+  for (const id of ["arrival", "companion", "katawaredoki", "horizon"])
+    assert.equal(roost(at(id)), 0, id);
+  for (const id of ["constellations", "night-sky"]) assert.equal(roost(at(id)), 1, id);
+  const steps = 14000; // a tenth of a hundredth of a screen each
+  for (let i = 1; i <= steps; i++) {
+    const step = Math.abs(roost(i / steps) - roost((i - 1) / steps));
+    assert.ok(step < 0.03, `${step} at ${i / steps}`);
+  }
 });

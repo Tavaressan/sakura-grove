@@ -22,6 +22,8 @@ export type QualityProfile = {
   environment: Readonly<Record<string, number>>;
   /** Background stars around the tool stars, which a phone always keeps all of (D12). */
   decorativeStars: number;
+  /** Stars, with their trails, that turn over the time-lapse (scene/Firmament.tsx). */
+  turningStars: number;
   /**
    * The stars mirrored in the lake (scene/StarReflection.tsx): swaying with the water,
    * still, or not drawn. A phone keeps them, still (S5).
@@ -54,6 +56,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     shadows: true,
     environment: {},
     decorativeStars: 900,
+    turningStars: 3600,
     reflection: "wobbling",
     petals: 700,
     backdrop: { detail: 1, trees: 1.4, cell: 512, clouds: 4096, grass: 3200, mirror: 0.8, mirrorSamples: 4 },
@@ -81,6 +84,7 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
       Undergrowth_Bushes: 0.2,
     },
     decorativeStars: 300,
+    turningStars: 1700,
     reflection: "still",
     petals: 300,
     backdrop: { detail: 0.6, trees: 0.8, cell: 256, clouds: 2048, grass: 1200, mirror: 0.5, mirrorSamples: 0 },
