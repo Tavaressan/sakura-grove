@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { TEXTS } from "../../i18n/texts";
 import { carouselState, snapPositions, stepTarget } from "./carousel";
 
 // Scroll positions of three slides; the track scrolls 600 px.
@@ -56,9 +57,13 @@ test("the carousel is a labelled region whose buttons say what they do, and it r
   const source = readFileSync(new URL("./Carousel.tsx", import.meta.url), "utf8");
   assert.match(source, /aria-roledescription="carousel"/);
   assert.match(source, /aria-label=\{label\}/);
-  assert.match(source, /aria-label="Previous image"/);
-  assert.match(source, /aria-label="Next image"/);
-  assert.match(source, /aria-label=\{`Show image \$\{i \+ 1\} of \$\{figures\.length\}`\}/);
+  assert.match(source, /aria-label=\{texts\.previous\}/);
+  assert.match(source, /aria-label=\{texts\.nextImage\}/);
+  assert.match(source, /aria-label=\{texts\.showImage\(i \+ 1, figures\.length\)\}/);
+  const { caseStudy } = TEXTS.en;
+  assert.equal(caseStudy.previous, "Previous image");
+  assert.equal(caseStudy.nextImage, "Next image");
+  assert.equal(caseStudy.showImage(1, 3), "Show image 1 of 3");
   assert.match(source, /prefers-reduced-motion: reduce/);
 });
 

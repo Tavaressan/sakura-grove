@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { TEXTS } from "../../../i18n/texts";
 import { setLoading } from "../runtime/loading";
 import {
   paperCue,
@@ -23,8 +24,10 @@ const HUNG =
 const [before, after] = css.split(HUNG);
 
 test("over the papers, the text says what to do by the pointer; without them, nothing to tap", () => {
-  assert.match(wishes, /touch: "Tap a paper to see how it was built\."/);
-  assert.match(wishes, /mouse: "Click a paper to see how it was built\."/);
+  const { touch, mouse } = TEXTS.en.wishes.invitation;
+  assert.match(wishes, /<Invitation text=\{texts\.invitation\} \/>/);
+  assert.equal(touch, "Tap a paper to see how it was built.");
+  assert.equal(mouse, "Click a paper to see how it was built.");
   assert.match(before, /\n\.over-scene \{\s*display: none;/);
   const hung = after.slice(0, after.indexOf("\n}\n"));
   assert.match(hung, /\.wishes \.without-scene \{\s*display: none;/);

@@ -1,3 +1,6 @@
+import type { Locale } from "../../i18n/texts";
+import { translate } from "../../i18n/translate";
+import { CONTENT_PT } from "../content.pt";
 import { PROJECTS } from "../projects";
 import { DOMAINS, type Domain, type Tool } from "./schema";
 
@@ -378,3 +381,28 @@ export const toolBySlug = (slug: string): Tool | undefined =>
 /** The domains that have at least one tool, in `DOMAINS` order (D9). */
 export const visibleDomains = (tools: readonly Tool[]): readonly Domain[] =>
   DOMAINS.filter((d) => tools.some((t) => t.domain === d));
+
+const DOMAINS_PT: Record<Domain, string> = {
+  Languages: "Linguagens",
+  "Front end": "Front-end",
+  "Back end": "Back-end",
+  "Data and messaging": "Dados e mensageria",
+  AI: "IA",
+  "Cross-platform apps": "Apps multiplataforma",
+  "Embedded and hardware": "Embarcados e hardware",
+  "Cloud and delivery": "Nuvem e entrega",
+  Content: "Conteúdo",
+  Testing: "Testes",
+  "Agent tooling": "Agentes",
+  Design: "Design",
+  Observability: "Observabilidade",
+};
+
+/** The name of a constellation, in the language of a page. */
+export const domainName = (domain: Domain, locale: Locale) =>
+  locale === "pt" ? DOMAINS_PT[domain] : domain;
+
+const TOOLS_PT = translate(TOOLS, CONTENT_PT);
+
+/** The same tools, in the language of a page. */
+export const toolsIn = (locale: Locale) => (locale === "pt" ? TOOLS_PT : TOOLS);

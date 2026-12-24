@@ -1,3 +1,6 @@
+import type { Locale } from "../../i18n/texts";
+import { translate } from "../../i18n/translate";
+import { CONTENT_PT } from "../content.pt";
 import { cafey } from "./cafey";
 import { delphos } from "./delphos";
 import { portfolioGisele } from "./portfolio-gisele";
@@ -25,6 +28,14 @@ export const PROJECTS: readonly Project[] = [
 
 // Runs on import. The home page imports this module, so it guards the build.
 validateProjects(PROJECTS);
+
+const PROJECTS_IN: Record<Locale, readonly Project[]> = {
+  en: PROJECTS,
+  pt: translate(PROJECTS, CONTENT_PT),
+};
+
+/** The same projects, in the language of a page. */
+export const projectsIn = (locale: Locale) => PROJECTS_IN[locale];
 
 export const PROJECT_COUNT = PROJECTS.length;
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect } from "react";
+import { useTexts } from "@/i18n/LocaleProvider";
 import { readLoading, setLoading, useLoading } from "./loading";
 import styles from "./LoadingScreen.module.css";
 
@@ -35,6 +36,7 @@ export function LoadingScreen({
   /** Size of the models that the scene waits for. */
   modelBytes: number;
 }) {
+  const { loading } = useTexts();
   const { open, code, environment, sakura, character, ready, failed } = useLoading();
 
   // Takes over from the inline script.
@@ -118,11 +120,11 @@ export function LoadingScreen({
       <p className={styles.name}>Vitor Tavares</p>
       <div className={styles.loading}>
         <p role="status">
-          {percent < 85 ? "Preparing the grove" : "Almost there"}
+          {percent < 85 ? loading.preparing : loading.almost}
         </p>
         <progress
           className="visually-hidden"
-          aria-label="Loading the scene"
+          aria-label={loading.progress}
           max={100}
           value={Math.floor(percent)}
         />
@@ -135,13 +137,13 @@ export function LoadingScreen({
           data-loading-close
           onClick={close}
         >
-          Continue without waiting
+          {loading.skip}
         </button>
       </div>
       <div className={styles.failed}>
-        <p role="alert">The scene could not load.</p>
+        <p role="alert">{loading.failed}</p>
         <a className={styles.action} href="">
-          Try again
+          {loading.retry}
         </a>
         <button
           type="button"
@@ -149,7 +151,7 @@ export function LoadingScreen({
           data-loading-close
           onClick={close}
         >
-          Continue to the page
+          {loading.page}
         </button>
       </div>
     </div>

@@ -14,6 +14,7 @@ import {
   subscribeJourneyProgress,
 } from "@/components/experience/scroll/journeyProgress";
 import { prose } from "@/components/prose";
+import { useTexts } from "@/i18n/LocaleProvider";
 import type { SearchResult, Suggestion } from "@/content/companion";
 import styles from "./companion.module.css";
 import { closesPanel } from "./leaving";
@@ -31,6 +32,7 @@ function Answer({
   result: SearchResult;
   projects: readonly ProjectLink[];
 }) {
+  const { companion: texts } = useTexts();
   const known = result.kind === "answer";
   const paragraphs = (known ? result.answer : result.message)
     .split("\n\n")
@@ -43,17 +45,17 @@ function Answer({
     <>
       {known && result.quoted ? (
         <>
-          <p>From the {about[0]?.name} case study:</p>
+          <p>{texts.quoted(about[0]?.name)}</p>
           <blockquote>{paragraphs}</blockquote>
         </>
       ) : (
         paragraphs
       )}
       {about.length + links.length > 0 && (
-        <ul className={styles.links} aria-label="Where to read more">
+        <ul className={styles.links} aria-label={texts.more}>
           {about.map((p) => (
             <li key={p.slug}>
-              <a href={p.href}>{p.name} case study</a>
+              <a href={p.href}>{texts.caseStudy(p.name)}</a>
             </li>
           ))}
           {links.map((l) => (
@@ -65,7 +67,7 @@ function Answer({
       )}
       {closed.length > 0 && (
         <details>
-          <summary>Sources without a link ({closed.length})</summary>
+          <summary>{texts.closedSources(closed.length)}</summary>
           <ul>
             {closed.map((l) => (
               <li key={l.label}>{l.label}</li>
@@ -75,7 +77,7 @@ function Answer({
       )}
       {known && (
         <p className={styles.note}>
-          Reviewed on{" "}
+          {texts.reviewed}{" "}
           <time dateTime={result.reviewedOn}>{result.reviewedOn}</time>
         </p>
       )}
@@ -99,6 +101,7 @@ export function Conversation({
   /** The text of the card. */
   children: ReactNode;
 }) {
+  const { companion: texts } = useTexts();
   const panel = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -191,7 +194,7 @@ export function Conversation({
               e.currentTarget.closest("section")?.scrollIntoView();
             }}
           >
-            Ask Columbina
+            {texts.ask}
           </button>
         </div>
       </div>
@@ -212,19 +215,18 @@ export function Conversation({
         }}
       >
         <div className={styles.header}>
-          <h2 id={`${PANEL}-title`}>Ask Columbina</h2>
+          <h2 id={`${PANEL}-title`}>{texts.ask}</h2>
           <button type="button" popoverTarget={PANEL} popoverTargetAction="hide">
-            Close
+            {texts.close}
           </button>
         </div>
         <div className={styles.body}>
           <p id={`${PANEL}-about`} className={styles.note}>
-            Not an AI: a search over written notes.
+            {texts.about}
           </p>
           <noscript>
             <p>
-              The search needs JavaScript. The case studies, where most of its
-              answers come from, do not:
+              {texts.noScript}
             </p>
             <ul>
               {projects.map((p) => (
@@ -245,16 +247,16 @@ export function Conversation({
                 <Answer result={result} projects={projects} />
               ) : asked && failed ? (
                 <p>
-                  The notes could not be loaded. Check your connection.{" "}
+                  {texts.failed}{" "}
                   <button type="button" onClick={() => ask(asked.question)}>
-                    Try again
+                    {texts.retry}
                   </button>
                 </p>
               ) : asked ? (
-                <p>Loading the notes&hellip;</p>
+                <p>{texts.loading}</p>
               ) : null}
             </div>
-            {asked && <h3>You could also ask</h3>}
+            {asked && <h3>{texts.also}</h3>}
             <ul className={styles.questions}>
               {questions.map(({ id, question }) => (
                 <li key={id}>
@@ -267,7 +269,7 @@ export function Conversation({
           </div>
         </div>
         <form className={styles.form} onSubmit={onSubmit}>
-          <label htmlFor={`${PANEL}-question`}>Or ask in your own words</label>
+          <label htmlFor={`${PANEL}-question`}>{texts.field}</label>
           <input
             ref={field}
             id={`${PANEL}-question`}
@@ -275,12 +277,12 @@ export function Conversation({
             type="text"
             required
             pattern=".*\S.*"
-            title="Write a question"
+            title={texts.fieldHint}
             maxLength={300}
             autoComplete="off"
             enterKeyHint="search"
           />
-          <button type="submit">Ask</button>
+          <button type="submit">{texts.submit}</button>
         </form>
       </div>
     </>
