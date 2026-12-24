@@ -7,15 +7,10 @@ import {
   useSyncExternalStore,
   type MouseEvent,
 } from "react";
+import { useTexts } from "@/i18n/LocaleProvider";
 import { nextStopAt, nextStopShows } from "../camera/arrival";
-import { DESTINATIONS, DESTINATION_LABELS } from "../camera/waypoints";
+import { DESTINATIONS } from "../camera/waypoints";
 import { readJourneyProgress, subscribeJourneyProgress } from "./journeyProgress";
-
-/** Every text of this component. */
-const TEXTS = {
-  invitation: "Scroll to walk",
-  next: (stop: string) => `Next: ${stop}`,
-};
 
 const OPENING_NEXT = DESTINATIONS[1].id;
 const LAST = DESTINATIONS[DESTINATIONS.length - 1].id;
@@ -44,6 +39,7 @@ const Petal = () => (
  * invite to: a plain link to the first section takes its place (globals.css).
  */
 export function NextStop() {
+  const { nextStop, stops } = useTexts();
   const link = useRef<HTMLAnchorElement>(null);
   const ahead = useSyncExternalStore(
     subscribeJourneyProgress,
@@ -67,7 +63,7 @@ export function NextStop() {
   }, [ahead]);
 
   const stop = ahead ?? LAST;
-  const label = DESTINATION_LABELS[stop];
+  const label = stops[stop];
   const opening = stop === OPENING_NEXT;
 
   // As the link would, but it keeps the focus, so that the next press goes one stop on.
@@ -94,17 +90,17 @@ export function NextStop() {
           <span>
             {opening ? (
               <>
-                {TEXTS.invitation}
-                <span className="visually-hidden">. {TEXTS.next(label)}</span>
+                {nextStop.invitation}
+                <span className="visually-hidden">. {nextStop.next(label)}</span>
               </>
             ) : (
-              TEXTS.next(label)
+              nextStop.next(label)
             )}
           </span>
         </span>
       </a>
       <a className="next-stop" data-plain href={`#${FIRST_SECTION}`}>
-        {TEXTS.next(DESTINATION_LABELS[FIRST_SECTION])}
+        {nextStop.next(stops[FIRST_SECTION])}
       </a>
       <span className="visually-hidden" role="status">
         {going}

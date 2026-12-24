@@ -78,7 +78,9 @@ The app is a static export (`output: "export"`), so any static host can serve `o
 
 ### Scene architecture (bootstrap)
 
-`src/app/page.tsx` is a Server Component with the semantic HTML identity and navigation. `src/components/experience/runtime/SceneStage.tsx` is the client boundary: it dynamically imports the R3F canvas with `ssr: false`, creates it only when the stage is near the viewport and WebGL is available, suspends the render loop (`frameloop="demand"`, with nothing requesting frames) when off-screen or the tab is hidden, and falls back to a still of the opening view (always painted underneath by `globals.css`) on WebGL, context-creation or context-loss failure.
+The site is in English at `/` and in Portuguese at `/pt/`: `src/app/(en)` and `src/app/pt` give the same pages a language. The words of the interface are in `src/i18n/texts.ts`, the content in Portuguese in `src/content/content.pt.ts` (keyed by the English phrase: the build fails if one is missing), and Columbina's notes in `src/content/companion/pt.ts`.
+
+`src/app/Home.tsx` is a Server Component with the semantic HTML identity and navigation. `src/components/experience/runtime/SceneStage.tsx` is the client boundary: it dynamically imports the R3F canvas with `ssr: false`, creates it only when the stage is near the viewport and WebGL is available, suspends the render loop (`frameloop="demand"`, with nothing requesting frames) when off-screen or the tab is hidden, and falls back to a still of the opening view (always painted underneath by `globals.css`) on WebGL, context-creation or context-loss failure.
 
 ### Quality, reduced motion and resilience
 

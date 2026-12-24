@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
   type RefObject,
 } from "react";
+import { useTexts } from "@/i18n/LocaleProvider";
 import { Invitation } from "../runtime/Invitation";
 import {
   pointedTool,
@@ -35,13 +36,9 @@ export type ToolEntry = {
 /** A constellation: a domain and its tools, in drawing order. */
 export type ConstellationEntry = {
   domain: string;
+  /** Its name in the language of the page. */
+  label: string;
   tools: readonly ToolEntry[];
-};
-
-const INVITATION = {
-  plain: "Each star is a tool I have used in my projects.",
-  touch: "Each star is a tool. Tap one to see where I used it.",
-  mouse: "Each star is a tool. Click one to see where I used it.",
 };
 
 const panelId = (slug: string) => `tool-${slug}`;
@@ -77,6 +74,7 @@ export function Constellations({
   title: string;
   constellations: readonly ConstellationEntry[];
 }) {
+  const { stars } = useTexts();
   const section = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const left = useSyncExternalStore(
@@ -122,11 +120,11 @@ export function Constellations({
     const onTap = (e: MouseEvent) => {
       if (!byFinger || !starsShow(section)) return;
       const buttons = section.current!.querySelectorAll(".tool-star");
-      const stars = Array.from(buttons, (button) => {
+      const places = Array.from(buttons, (button) => {
         const { left, top, width, height } = button.getBoundingClientRect();
         return { button, x: left + width / 2, y: top + height / 2 };
       });
-      const star = nearestStar(stars, e.clientX, e.clientY);
+      const star = nearestStar(places, e.clientX, e.clientY);
       if (star) setSelected(star.button.id.slice(toolStarId("").length));
     };
     scene?.addEventListener("pointerdown", onPointerDown);
@@ -159,12 +157,12 @@ export function Constellations({
       <div className="constellations-screen">
         <div className="constellations-intro">
           <h2 id="constellations-title">{title}</h2>
-          <Invitation text={INVITATION} />
+          <Invitation text={stars.invitation} />
         </div>
         <ul className="constellation-list">
-          {constellations.map(({ domain, tools }) => (
+          {constellations.map(({ domain, label, tools }) => (
             <li key={domain} className="constellation">
-              <h3 className="constellation-name">{domain}</h3>
+              <h3 className="constellation-name">{label}</h3>
               {/* The names written in the sky (scene/Stars.tsx): the headings and the
                   buttons already name them for assistive tech. */}
               <span
@@ -172,7 +170,7 @@ export function Constellations({
                 data-sky-name={`domain:${domain}`}
                 aria-hidden="true"
               >
-                {domain}
+                {label}
               </span>
               <ul>
                 {tools.map(({ slug, name, main, usage, projects }) => (
@@ -228,16 +226,16 @@ export function Constellations({
                       tabIndex={-1}
                     >
                       <p className="tool-domain" aria-hidden="true">
-                        {domain}
+                        {label}
                       </p>
                       <h4 id={`${panelId(slug)}-name`}>{name}</h4>
                       <p>{usage}</p>
                       <p>
-                        Used in{" "}
+                        {stars.usedIn}{" "}
                         {projects.map(({ name, href }, i) => (
                           <span key={href}>
                             {i > 0 &&
-                              (i === projects.length - 1 ? " and " : ", ")}
+                              (i === projects.length - 1 ? stars.and : ", ")}
                             <a href={href}>{name}</a>
                           </span>
                         ))}
@@ -248,7 +246,7 @@ export function Constellations({
                         className="tool-close"
                         onClick={close}
                       >
-                        Close
+                        {stars.close}
                       </button>
                     </div>
                   </li>

@@ -1,7 +1,7 @@
 import { withBasePath } from "../../basePath";
 import { CONTACT, contactLinks } from "../contact";
 import type { Project } from "../projects/schema";
-import { REVIEWED_ON, toSource } from "./projects";
+import { REVIEWED_ON, toSource, type Wording } from "./projects";
 import type { Entry, Source } from "./schema";
 
 // Hand-written entries. Allowed sources: what is published on main (the home
@@ -16,7 +16,7 @@ const repoFile = (path: string, label: string): Source => ({
   repoPath: path,
 });
 
-const HOME = repoFile("src/app/page.tsx", "Home page source");
+const HOME = repoFile("src/app/Home.tsx", "Home page source");
 const README = repoFile("README.md", "Sakura Grove README");
 const CONTENT_RULES = repoFile("docs/design/PROJECT_CONTENT.md", "Project content and editorial rule");
 const POLICY = repoFile("docs/design/COMPANION_ANSWER_POLICY.md", "Companion answer policy");
@@ -37,11 +37,14 @@ const reviewed = { reviewedOn: "2026-12-23" } as const;
 const nothing = (what: string) =>
   `That is not documented in the sources I am allowed to use, so I cannot say ${what}. I would rather tell you that than guess. `;
 
-export function curatedEntries(projects: readonly Project[]): Entry[] {
+export function curatedEntries(
+  projects: readonly Project[],
+  wording?: Wording,
+): Entry[] {
   const all = projects.map((p) => p.slug);
   const evidenceOf = (slug: string, ...ids: string[]): Source[] => {
     const p = projects.find((x) => x.slug === slug);
-    return (p?.evidence ?? []).filter((e) => ids.includes(e.id)).map(toSource);
+    return (p?.evidence ?? []).filter((e) => ids.includes(e.id)).map((e) => toSource(e, wording));
   };
 
   const stackLines = projects
@@ -58,7 +61,7 @@ export function curatedEntries(projects: readonly Project[]): Entry[] {
     p.stack.status === "known"
       ? p.evidence
           .filter((e) => p.stack.status === "known" && p.stack.items.some((s) => s.evidence.includes(e.id)))
-          .map(toSource)
+          .map((e) => toSource(e, wording))
       : [],
   );
 

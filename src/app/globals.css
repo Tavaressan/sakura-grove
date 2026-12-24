@@ -141,6 +141,21 @@ html[data-header-ink="dark"]:not([data-scene="static"])
   text-decoration: none;
 }
 
+/* The same page in the other language (LanguageLink.tsx): 44px tall, as quiet as the name. */
+.language-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.language-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 /* A link that is the main action where it stands: a pill of paper, 44px tall. */
 .button {
   display: inline-flex;
@@ -283,7 +298,8 @@ html[data-scene="static"] .motion-toggle {
   cursor: pointer;
 }
 
-html[data-header-ink="dark"]:not([data-scene="static"]) .sound-button {
+html[data-header-ink="dark"]:not([data-scene="static"])
+  :is(.sound-button, .header-tools .language-link) {
   color: var(--night);
 }
 
@@ -309,7 +325,9 @@ html:not([data-header-ink="dark"]):not([data-scene="static"]) {
 
 html[data-header-halo~="name"] .site-mark,
 html[data-header-halo~="sound"] .sound-button svg,
-html[data-header-halo~="menu"] .site-menu summary svg {
+html[data-header-halo~="menu"] .site-menu summary svg,
+/* Between the name and the sound: with either. */
+html[data-header-halo] .header-tools .language-link {
   filter: var(--header-halo, none);
 }
 

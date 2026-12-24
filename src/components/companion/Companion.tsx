@@ -1,22 +1,25 @@
 import type { CSSProperties } from "react";
 import { WAYPOINTS } from "@/components/experience/camera/waypoints";
 import { CORPUS, starterQuestions } from "@/content/companion";
+import { CORPUS as CORPUS_PT } from "@/content/companion/pt";
+import { TEXTS, type Locale } from "@/i18n/texts";
 import styles from "./companion.module.css";
 import { Conversation, type ProjectLink } from "./Conversation";
 
 /** Attribution that the license of the bird model asks for (public/models/companion/LICENSE.md). */
-export function BirdCredit() {
+export function BirdCredit({ locale }: { locale: Locale }) {
+  const { horizon } = TEXTS[locale];
   return (
     <>
-      Bird:{" "}
+      {horizon.bird}{" "}
       <a href="https://sketchfab.com/3d-models/bird-orange-0d31748606c2499fb652c0c1052b7cfa">
         Bird Orange
       </a>{" "}
-      by Wen Yeh,{" "}
+      {horizon.birdBy}{" "}
       <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
         CC BY-NC-SA 4.0
       </a>
-      , adapted: resized, smoothed, perched, with the animation trimmed.
+      {horizon.birdChanges}
     </>
   );
 }
@@ -32,9 +35,11 @@ const PLACE = {
  * from the corpus, which stays out of the page.
  */
 export function Companion({
+  locale,
   title,
   projects,
 }: {
+  locale: Locale;
   title: string;
   projects: readonly ProjectLink[];
 }) {
@@ -45,9 +50,10 @@ export function Companion({
       style={PLACE}
       aria-labelledby="companion-title"
     >
-      <Conversation starters={starterQuestions(CORPUS)} projects={projects}>
+      <Conversation starters={starterQuestions(locale === "pt" ? CORPUS_PT : CORPUS)}
+        projects={projects}>
         <h2 id="companion-title">{title}</h2>
-        <p>I answer questions about Vitor&rsquo;s work.</p>
+        <p>{TEXTS[locale].companion.card}</p>
       </Conversation>
     </section>
   );

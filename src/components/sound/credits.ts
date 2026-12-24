@@ -15,7 +15,7 @@ export const SOUND_FILES: readonly SoundFile[] = [
   {
     file: "gymnopedie-1.m4a",
     title: "Gymnopédie No. 1 (Erik Satie)",
-    author: "Robin Alciatore, for Musopen",
+    author: "Robin Alciatore",
     source: "Wikimedia Commons",
     // The file page reads {{PD-author|Robin Alciatore}}, "Public domain music from
     // musopen.com"; checked on 2026-12-23. Musopen asks, as a courtesy, for credit.

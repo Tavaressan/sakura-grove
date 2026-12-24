@@ -58,6 +58,8 @@ export type SkyName = {
 
 export type NamedDomain = {
   domain: string;
+  /** Its name in the language of the page, if it is not `domain`. */
+  label?: string;
   tools: readonly {
     slug: string;
     role: "main" | "supporting";
@@ -158,7 +160,7 @@ function namesOn(
     }
   };
 
-  for (const { domain, tools: own } of domains) {
+  for (const { domain, label = domain, tools: own } of domains) {
     const drawn = own.flatMap((t) => at.get(t.slug) ?? []);
     if (drawn.length === 0) continue;
     const left = Math.min(...drawn.map((s) => s.sx));
@@ -167,7 +169,7 @@ function namesOn(
       side === "below"
         ? Math.max(...drawn.map((s) => s.sy)) + STAR / 2
         : Math.min(...drawn.map((s) => s.sy)) - STAR / 2;
-    place(`domain:${domain}`, "domain", domain, own[0].slug, (w, h) => {
+    place(`domain:${domain}`, "domain", label, own[0].slug, (w, h) => {
       const y = side === "below" ? edge + GAP + h / 2 : edge - GAP - h / 2;
       const mid = (left + right) / 2;
       // Over the group's width: the name may overhang it by half its own.

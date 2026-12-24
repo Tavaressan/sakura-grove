@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { TEXTS } from "../../../i18n/texts";
 import { captionAt, hasArrived, restsAt } from "./arrival";
 import { snapToWaypoint } from "./interpolate";
 import { WAYPOINTS } from "./waypoints";
@@ -60,12 +60,11 @@ test("the captions show while the camera rests on the grove and the profile", ()
   }
 });
 
-const page = readFileSync(
-  new URL("../../../app/page.tsx", import.meta.url),
-  "utf8",
-).replaceAll("\\u00a0", " ");
-
 test("the captions say what the content says", () => {
-  assert.match(page, /Rust services, Java APIs, ESP32 firmware\./);
-  assert.match(page, /Every project starts with something worth noticing\./);
+  const { grove, profile } = TEXTS.en.captions;
+  assert.equal(
+    grove.replaceAll("\u00a0", " "),
+    "Rust services, Java APIs, ESP32 firmware.",
+  );
+  assert.equal(profile, "Every project starts with something worth noticing.");
 });

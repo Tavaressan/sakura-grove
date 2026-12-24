@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { TEXTS } from "../i18n/texts";
+
+const { en } = TEXTS;
 
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), "utf8");
-const page = read("./page.tsx");
-const layout = read("./layout.tsx");
+const page = read("./Home.tsx");
+const layout = read("./Shell.tsx");
 const css = read("./globals.css");
 const wishes = read("../components/experience/wishes/Wishes.tsx");
 const tanabata = read("../components/experience/scene/Tanabata.tsx");
@@ -20,12 +23,15 @@ test("the opening: the name, one line of work, the work and the résumé", () =>
   const hero = section(/<section className="hero-copy"[\s\S]*?<\/section>/);
   assert.doesNotMatch(page, /Portfolio · Sakura Grove|className="eyebrow"/);
   assert.match(hero, /<h1 id="hero-title">Vitor Tavares<\/h1>/);
-  assert.match(
-    hero.replaceAll('{"\\u00a0"}', " ").replace(/\s+/g, " "),
-    /I build backend services, connected devices and applied AI\. Software engineer in São Paulo\./,
+  assert.match(hero, /\{hero\.lede\}/);
+  assert.equal(
+    en.hero.lede.replaceAll("\u00a0", " "),
+    "I build backend services, connected devices and applied AI. Software engineer in São Paulo.",
   );
-  assert.match(hero, /className="button" href="#wishes">\s*See the work\s*</);
-  assert.match(hero, /href=\{RESUME\}>\s*Résumé \(PDF\)\s*</);
+  assert.match(hero, /className="button" href="#wishes">\s*\{hero\.work\}\s*</);
+  assert.equal(en.hero.work, "See the work");
+  assert.match(hero, /resumePath\(locale\)\)\}>\s*\{hero\.resume\}\s*</);
+  assert.equal(en.hero.resume, "Résumé (PDF)");
 });
 
 test("the opening's links take the pointer, and leave with the copy", () => {
@@ -64,12 +70,13 @@ test("each paper's name is for screen readers; the card shows it when a paper is
 });
 
 test("the card names the projects and says what to do", () => {
-  assert.match(
-    page,
-    /title=\{`\$\{countWord\(PROJECTS\.length\)\} projects`\}/,
+  assert.match(page, /title=\{wishes\.title\(PROJECTS\.length\)\}/);
+  assert.equal(en.wishes.title(5), "Five projects");
+  assert.match(wishes, /<Invitation text=\{texts\.invitation\} \/>/);
+  assert.equal(
+    en.wishes.invitation.plain,
+    "Pick a paper to see how it was built.",
   );
-  assert.match(wishes, /Pick a paper to see how it was built\./);
-  assert.doesNotMatch(wishes, /Each paper is one of my projects/);
   // Not before the camera reaches the papers.
   assert.match(
     tanabata,
@@ -81,7 +88,11 @@ test("the Horizon: an invitation, two buttons, two links, the credit apart", () 
   const horizon = section(/<section[^>]*id="horizon"[\s\S]*?<\/section>/);
   assert.match(
     horizon,
-    /<h2 id="horizon-title">\s*If something here caught your eye, write to me\.\s*<\/h2>/,
+    /<h2 id="horizon-title">\s*\{horizon\.title\}\s*<\/h2>/,
+  );
+  assert.equal(
+    en.horizon.title,
+    "If something here caught your eye, write to me.",
   );
   assert.doesNotMatch(horizon, /This is a prototype/);
   assert.match(horizon, /BUTTONS\.includes\(l\.id\) \? "button" : undefined/);
@@ -90,12 +101,13 @@ test("the Horizon: an invitation, two buttons, two links, the credit apart", () 
 });
 
 test("the link preview: title, description, a 1200×630 image, under the base path", () => {
-  assert.match(layout, /const TITLE = "Vitor Tavares · Software engineer"/);
-  assert.match(
-    layout,
-    /const DESCRIPTION =\s*"I build backend services, connected devices and applied AI\. Software engineer in São Paulo\."/,
+  assert.equal(en.site.title, "Vitor Tavares · Software engineer");
+  assert.equal(
+    en.site.description,
+    "I build backend services, connected devices and applied AI. Software engineer in São Paulo.",
   );
-  assert.match(layout, /title: TITLE,\s*description: DESCRIPTION/);
+  assert.match(layout, /= TEXTS\[locale\]\.site;/);
+  assert.match(layout, /\n\s*title,\s*description,/);
   assert.match(layout, /metadataBase: new URL\(/);
   assert.match(layout, /process\.env\.BASE_PATH|NEXT_PUBLIC_BASE_PATH/);
   assert.match(layout, /width: 1200,\s*height: 630/);
