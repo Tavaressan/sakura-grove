@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { Invitation } from "../runtime/Invitation";
 import {
   pointedTool,
   setPointedTool,
@@ -33,6 +34,12 @@ export type ToolEntry = {
 export type ConstellationEntry = {
   domain: string;
   tools: readonly ToolEntry[];
+};
+
+const INVITATION = {
+  plain: "Each star is a tool I have used in my projects.",
+  touch: "Tap a star to see where I used it.",
+  mouse: "Click a star to see where I used it.",
 };
 
 const panelId = (slug: string) => `tool-${slug}`;
@@ -119,7 +126,7 @@ export function Constellations({
       <div className="constellations-screen">
         <div className="constellations-intro">
           <h2 id="constellations-title">{title}</h2>
-          <p>Each star is a tool I have used in my projects.</p>
+          <Invitation text={INVITATION} />
         </div>
         <ul className="constellation-list">
           {constellations.map(({ domain, tools }) => (
@@ -139,6 +146,7 @@ export function Constellations({
                   <li
                     key={slug}
                     className="tool"
+                    data-main={main}
                     data-selected={selected === slug}
                   >
                     <button
