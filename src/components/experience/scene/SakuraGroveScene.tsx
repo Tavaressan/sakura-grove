@@ -10,6 +10,7 @@ import { ModelBoundary } from "./ModelBoundary";
 import { Petals } from "./Petals";
 import { Stars } from "./Stars";
 import { Tanabata } from "./Tanabata";
+import { Ume } from "./Ume";
 import { WindClock } from "./wind";
 
 type Props = {
@@ -55,6 +56,10 @@ export function SakuraGroveScene({
         <Environment quality={quality} onLoaded={onEnvironment} />
         {/* Under the night sky, which the environment draws. */}
         <Stars constellations={constellations} quality={quality} />
+      </ModelBoundary>
+      {/* Far from the opening: the scene does not wait for it either. */}
+      <ModelBoundary name="Ume">
+        <Ume quality={quality} />
       </ModelBoundary>
       <ModelBoundary name="Character" onError={onCharacter}>
         <Character onLoaded={onCharacter} />

@@ -1,0 +1,5 @@
+{"set":"A","wide":{"low":3.5,"him":2.41,"treesMargin":1.41,"turnDeg":1.87,"ume":2.02,"passes":true},"narrow":{"low":3.45,"him":2.61,"treesMargin":0.01,"turnDeg":1.51,"ume":1.94,"passes":true}}
+{"set":"C1","wide":{"low":3.5,"him":2.41,"treesMargin":1.41,"turnDeg":1.87,"ume":2.02,"passes":true},"narrow":{"low":3.45,"him":2.08,"treesMargin":1.94,"turnDeg":1.72,"ume":1.66,"passes":true}}
+{"set":"C2","wide":{"low":3.5,"him":2.41,"treesMargin":1.41,"turnDeg":1.87,"ume":2.02,"passes":true},"narrow":{"low":3.45,"him":2.64,"treesMargin":1.08,"turnDeg":1.43,"ume":2.26,"passes":true}}
+{"set":"M","wide":{"low":3.5,"him":2.41,"treesMargin":1.41,"turnDeg":1.87,"ume":2.02,"passes":true},"narrow":{"low":3.45,"him":2.5,"treesMargin":0.73,"turnDeg":1.95,"ume":2.16,"passes":true}}
+{"set":"D","wide":{"low":3.5,"him":2.41,"treesMargin":1.41,"turnDeg":1.87,"ume":2.02,"passes":true},"narrow":{"low":3.45,"him":2.72,"treesMargin":-1.11,"turnDeg":1.95,"ume":2.56,"passes":false}}

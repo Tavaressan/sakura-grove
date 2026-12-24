@@ -33,7 +33,12 @@ export type Waypoint = {
    */
   minHfov?: number;
   /** Overrides for viewports below `NARROW_ASPECT`, where the copy needs room. */
-  narrow?: Partial<Pick<Waypoint, "position" | "target" | "fov" | "minHfov">>;
+  narrow?: Partial<
+    Pick<
+      Waypoint,
+      "position" | "via" | "target" | "targetVia" | "fov" | "minHfov"
+    >
+  >;
 };
 
 /** A point in the character's own axes: ahead of him, to his right, above the ground. */
@@ -157,15 +162,21 @@ export const WAYPOINTS: readonly Waypoint[] = [
     id: "constellations",
     at: scrolled(980),
     hold: 0,
-    // A step back and up from the golden view, over him and the hat to the lake and the
-    // night sky. He lies in the middle third, above the introduction to the tools.
-    position: [12.6, 3.9, -1.2],
-    target: [9.6, 2.6, -14],
+    // Close behind him, under the ume (#196, night-a of #192): he lies large in the
+    // lower left, the crown arches over the top left, and the stars and their names
+    // keep to the sky over the lake.
+    position: [12.6, 3.5, -4],
+    target: [9.52, 2.24, -16.36],
     fov: 56,
     minHfov: 40,
-    // Upright, the menu takes the top of the screen: the camera looks a little higher,
-    // so every tool star has room above the trees (scene/starPlaces.ts).
-    narrow: { target: [9.6, 5.1, -14], minHfov: 52 },
+    // Upright, the crown over him would fill the sky: the camera stands back and to the
+    // right (camera D of #196), with him small at the lower left, the crown at the left
+    // edge, and the stars above the trees (the sky starts higher, scene/starPlaces.ts).
+    narrow: {
+      position: [15, 5.5, 2],
+      target: [13.89, 5.95, -10.74],
+      minHfov: 52,
+    },
   },
   {
     id: "horizon",
@@ -176,19 +187,23 @@ export const WAYPOINTS: readonly Waypoint[] = [
     // rising just beside his head; the text keeps the bottom left corner (.horizon in
     // globals.css). Turned 15° around him from the spike's, with the sun (sunset.ts),
     // so the header's name has the sky behind it and not the open tree's leaves. From
-    // the night the camera goes around his left side, clear of him and of the small
-    // sakura beside the rise, and turns all the way to him and the sun.
+    // the night the camera goes around his right side, between him and the small sakura
+    // beside the rise, clear of the ume on his left (#192), and turns all the way to him
+    // and the sun.
     position: [10.72, 3.6, -10.06],
-    via: [4.75, 4, -10.5],
+    via: [14, 3.8, -12],
     target: [11.23, 3.7, -7.33],
-    targetVia: [22, 2.4, -10],
+    targetVia: [2, 2.4, -10],
     fov: 32,
     minHfov: 30,
     // Upright, all of him from head to feet in the upper part of the screen, over the
-    // text, with the sun behind his shoulder.
+    // text, with the sun behind his shoulder. From the upright night the camera swings
+    // out east, around the small sakura, and comes back past his right (#196).
     narrow: {
       position: [10.9, 3.45, -10.2],
+      via: [24, 4, -2],
       target: [10.62, 2.9, -7.5],
+      targetVia: [-1, 2.4, -2],
       fov: 50,
       minHfov: 24,
     },

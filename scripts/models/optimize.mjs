@@ -13,6 +13,7 @@ const models = [
   ["environment/grove-environment.glb", false],
   ["character/vitor-character.glb", true],
   ["environment/tanabata.glb", false],
+  ["environment/ume.glb", false],
   ["companion/bird.glb", false],
 ];
 

@@ -1,0 +1,33 @@
+--- a/src/components/experience/scene/starPlaces.ts
++++ b/src/components/experience/scene/starPlaces.ts
+@@ -88,15 +88,17 @@
+ ): Rect {
+   const view = nightCamera(width, height);
+   const side = skySide(width, height);
++  // Issue #196 (amostra): numa tela em pé, a borda esquerda do céu a `leftNarrow` graus do meio da vista (hoje -side).
++  const leftEdge = width < height ? (CAM?.sky?.leftNarrow ?? -side) : -side;
+   const top = Math.max(headerBottom, 0) + MARGIN;
+   let bottom = height - MARGIN;
+   const floor = skyFloor(width, height);
+-  for (let at = -side; at <= side; at += side / 4)
++  for (let at = leftEdge; at <= side + 1e-9; at += (side - leftEdge) / 8)
+     bottom = Math.min(bottom, onScreen(view, width, height, at, floor).y);
+   let left = MARGIN;
+   let right = width - MARGIN;
+   for (let up = floor; up < 85; up += 1) {
+-    const l = onScreen(view, width, height, -side, up);
++    const l = onScreen(view, width, height, leftEdge, up);
+     const r = onScreen(view, width, height, side, up);
+     if (l.y >= top && l.y <= bottom) left = Math.max(left, l.x);
+     if (r.y >= top && r.y <= bottom) right = Math.min(right, r.x);
+--- a/src/components/experience/hill175.ts
++++ b/src/components/experience/hill175.ts
+@@ -25,7 +25,7 @@
+   /** Só `via`/`targetVia`: a viagem da noite à alvorada, sem mudar a vista da alvorada. */
+   horizon?: Pick<Pose, "via" | "targetVia">;
+   /** O céu das estrelas (scene/starPlaces.ts): graus sobre o horizonte e para os lados. */
+-  sky?: { floor?: number; floorNarrow?: number; side?: number; sideNarrow?: number };
++  sky?: { floor?: number; floorNarrow?: number; side?: number; sideNarrow?: number; leftNarrow?: number };
+ };
+ 
+ // As câmeras das amostras (docs/review/m06-16/REVIEW.md). Katawaredoki e a vista da alvorada ficam as de hoje.

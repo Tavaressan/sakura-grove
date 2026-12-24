@@ -287,6 +287,32 @@ html[data-header-ink="dark"]:not([data-scene="static"]) .sound-button {
   color: var(--night);
 }
 
+/* A halo glued to the glyphs while the ume stands behind them under the dark ink
+   (headerHalo.ts, #196): strength 3 of the samples in docs/review/m06-22. Over the crown
+   it stays under WCAG's 4.5:1 for the name and 3:1 for the icons; the owner chose it,
+   knowing that (REVIEW.md there). */
+:is(.site-mark, .header-tools svg) {
+  transition: filter 0.5s ease;
+}
+
+html[data-header-ink="dark"]:not([data-scene="static"]) {
+  --header-halo: drop-shadow(0 0 1px var(--paper))
+    drop-shadow(0 0 2px var(--paper))
+    drop-shadow(0 0 5px rgb(246 237 226 / 0.8));
+}
+
+html[data-header-halo~="name"] .site-mark,
+html[data-header-halo~="sound"] .sound-button svg,
+html[data-header-halo~="menu"] .site-menu summary svg {
+  filter: var(--header-halo, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.site-mark, .header-tools svg) {
+    transition: none;
+  }
+}
+
 .sound-button:focus-visible {
   outline: 2px solid var(--sakura);
   outline-offset: 3px;
@@ -919,10 +945,11 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 
   /* The star is the mark: the ring shows only under the pointer, on focus and while
      its panel is open. Its size is the most the sky has room for (Stars.tsx). The
-     name is hidden by its size, so the ring can show off the button. */
+     name is hidden by its size, so the ring can show off the button. Fixed, as the
+     names are (below), so the screen's scroll does not move it off its star. */
   .tool-star {
     display: block;
-    position: absolute;
+    position: fixed;
     top: var(--y, -50vh);
     left: var(--x, -50vw);
     width: var(--star-target, 2.75rem);
@@ -969,9 +996,10 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     border-color: var(--paper);
   }
 
+  /* Fixed too: they stay in their place on the screen, and come and go by fading. */
   .constellations-intro,
   .tool-panel {
-    position: absolute;
+    position: fixed;
     bottom: 2rem;
     left: 50%;
     width: min(22rem, 100vw - 2rem);
@@ -1025,10 +1053,14 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 
   /* The names written in the sky (scene/Stars.tsx puts them over the stars they follow,
      as many as fit): light, with a dark halo, over the night. The buttons and the
-     headings already name them for assistive tech, so these are hidden from it. */
+     headings already name them for assistive tech, so these are hidden from it.
+     Stars.tsx places them in px of the viewport, so they are fixed to it: the screen
+     is sticky only from the constellations' view to the stars leaving, and on the way in
+     it scrolls up from below, which would move them off their stars (#197). They appear
+     and go only by fading. */
   .sky-name[data-shown="true"] {
     display: block;
-    position: absolute;
+    position: fixed;
     top: var(--y, -50vh);
     left: var(--x, -50vw);
     translate: -50% -50%;
@@ -1045,6 +1077,7 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
       0 0 16px rgb(6 9 22 / 0.7);
     pointer-events: none;
     user-select: none;
+    transition: opacity 280ms ease;
   }
 
   .sky-name.sky-domain[data-shown="true"] {
@@ -1088,6 +1121,10 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     .constellations-intro,
     .tool-panel {
       transition-duration: 160ms, 0s;
+    }
+
+    .sky-name[data-shown="true"] {
+      transition-duration: 160ms;
     }
   }
 }

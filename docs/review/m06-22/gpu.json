@@ -1,0 +1,407 @@
+{
+ "main-c-d": {
+  "calls": [
+   80
+  ],
+  "tris": [
+   1004539
+  ],
+  "gpu_ms_windows": [
+   2.786,
+   2.715,
+   2.648
+  ],
+  "gpu_ms": 2.715,
+  "frames": 539
+ },
+ "main-c-p": {
+  "calls": [
+   68
+  ],
+  "tris": [
+   244790
+  ],
+  "gpu_ms_windows": [
+   1.555,
+   1.559,
+   1.58
+  ],
+  "gpu_ms": 1.559,
+  "frames": 540
+ },
+ "main-c-s": {
+  "calls": [
+   68
+  ],
+  "tris": [
+   244790
+  ],
+  "gpu_ms_windows": [
+   1.362,
+   1.345,
+   1.366
+  ],
+  "gpu_ms": 1.362,
+  "frames": 540
+ },
+ "main-h-d": {
+  "calls": [
+   39
+  ],
+  "tris": [
+   1009381
+  ],
+  "gpu_ms_windows": [
+   2.3,
+   2.289,
+   2.359
+  ],
+  "gpu_ms": 2.3,
+  "frames": 540
+ },
+ "main-h-p": {
+  "calls": [
+   25
+  ],
+  "tris": [
+   271788
+  ],
+  "gpu_ms_windows": [
+   1.802,
+   1.835,
+   1.8
+  ],
+  "gpu_ms": 1.802,
+  "frames": 540
+ },
+ "main-h-s": {
+  "calls": [
+   26
+  ],
+  "tris": [
+   611836
+  ],
+  "gpu_ms_windows": [
+   1.76,
+   1.745,
+   1.751
+  ],
+  "gpu_ms": 1.751,
+  "frames": 539
+ },
+ "main-k-d": {
+  "calls": [
+   38
+  ],
+  "tris": [
+   1007981
+  ],
+  "gpu_ms_windows": [
+   2.601,
+   2.601,
+   2.679
+  ],
+  "gpu_ms": 2.601,
+  "frames": 540
+ },
+ "main-k-p": {
+  "calls": [
+   25
+  ],
+  "tris": [
+   244724
+  ],
+  "gpu_ms_windows": [
+   1.855,
+   1.911,
+   1.935
+  ],
+  "gpu_ms": 1.911,
+  "frames": 540
+ },
+ "main-k-s": {
+  "calls": [
+   25
+  ],
+  "tris": [
+   244724
+  ],
+  "gpu_ms_windows": [
+   1.56,
+   1.505,
+   1.525
+  ],
+  "gpu_ms": 1.525,
+  "frames": 539
+ },
+ "noshadow-c-d": {
+  "calls": [
+   79
+  ],
+  "tris": [
+   997942
+  ],
+  "gpu_ms_windows": [
+   2.623,
+   2.625,
+   2.635
+  ],
+  "gpu_ms": 2.625,
+  "frames": 540
+ },
+ "noshadow-c-p": {
+  "calls": [
+   68
+  ],
+  "tris": [
+   244790
+  ],
+  "gpu_ms_windows": [
+   1.606,
+   1.532,
+   1.47
+  ],
+  "gpu_ms": 1.532,
+  "frames": 540
+ },
+ "noshadow-c-s": {
+  "calls": [
+   68
+  ],
+  "tris": [
+   244790
+  ],
+  "gpu_ms_windows": [
+   1.331,
+   1.387,
+   1.37
+  ],
+  "gpu_ms": 1.37,
+  "frames": 540
+ },
+ "noshadow-h-d": {
+  "calls": [
+   38
+  ],
+  "tris": [
+   1002784
+  ],
+  "gpu_ms_windows": [
+   2.335,
+   2.34,
+   2.414
+  ],
+  "gpu_ms": 2.34,
+  "frames": 539
+ },
+ "noshadow-h-p": {
+  "calls": [
+   25
+  ],
+  "tris": [
+   271788
+  ],
+  "gpu_ms_windows": [
+   1.876,
+   1.873,
+   1.892
+  ],
+  "gpu_ms": 1.876,
+  "frames": 539
+ },
+ "noshadow-h-s": {
+  "calls": [
+   26
+  ],
+  "tris": [
+   611836
+  ],
+  "gpu_ms_windows": [
+   1.765,
+   1.75,
+   1.737
+  ],
+  "gpu_ms": 1.75,
+  "frames": 540
+ },
+ "noshadow-k-d": {
+  "calls": [
+   37
+  ],
+  "tris": [
+   1001384
+  ],
+  "gpu_ms_windows": [
+   2.557,
+   2.565,
+   2.67
+  ],
+  "gpu_ms": 2.565,
+  "frames": 539
+ },
+ "noshadow-k-p": {
+  "calls": [
+   25
+  ],
+  "tris": [
+   244724
+  ],
+  "gpu_ms_windows": [
+   1.9,
+   1.86,
+   1.894
+  ],
+  "gpu_ms": 1.894,
+  "frames": 540
+ },
+ "noshadow-k-s": {
+  "calls": [
+   25
+  ],
+  "tris": [
+   244724
+  ],
+  "gpu_ms_windows": [
+   1.571,
+   1.58,
+   1.548
+  ],
+  "gpu_ms": 1.571,
+  "frames": 540
+ },
+ "noume-c-d": {
+  "calls": [
+   75
+  ],
+  "tris": [
+   873473
+  ],
+  "gpu_ms_windows": [
+   2.539,
+   2.512,
+   2.516
+  ],
+  "gpu_ms": 2.516,
+  "frames": 539
+ },
+ "noume-c-p": {
+  "calls": [
+   64
+  ],
+  "tris": [
+   120321
+  ],
+  "gpu_ms_windows": [
+   1.541,
+   1.488,
+   1.514
+  ],
+  "gpu_ms": 1.514,
+  "frames": 539
+ },
+ "noume-c-s": {
+  "calls": [
+   64
+  ],
+  "tris": [
+   120321
+  ],
+  "gpu_ms_windows": [
+   1.181,
+   1.287,
+   1.281
+  ],
+  "gpu_ms": 1.281,
+  "frames": 540
+ },
+ "noume-h-d": {
+  "calls": [
+   34
+  ],
+  "tris": [
+   878315
+  ],
+  "gpu_ms_windows": [
+   2.192,
+   2.201,
+   2.26
+  ],
+  "gpu_ms": 2.201,
+  "frames": 539
+ },
+ "noume-h-p": {
+  "calls": [
+   21
+  ],
+  "tris": [
+   147319
+  ],
+  "gpu_ms_windows": [
+   1.68,
+   1.695,
+   1.722
+  ],
+  "gpu_ms": 1.695,
+  "frames": 539
+ },
+ "noume-h-s": {
+  "calls": [
+   22
+  ],
+  "tris": [
+   487367
+  ],
+  "gpu_ms_windows": [
+   1.703,
+   1.596,
+   1.63
+  ],
+  "gpu_ms": 1.63,
+  "frames": 539
+ },
+ "noume-k-d": {
+  "calls": [
+   33
+  ],
+  "tris": [
+   876915
+  ],
+  "gpu_ms_windows": [
+   2.35,
+   2.406,
+   2.409
+  ],
+  "gpu_ms": 2.406,
+  "frames": 540
+ },
+ "noume-k-p": {
+  "calls": [
+   21
+  ],
+  "tris": [
+   120255
+  ],
+  "gpu_ms_windows": [
+   1.457,
+   1.426,
+   1.496
+  ],
+  "gpu_ms": 1.457,
+  "frames": 539
+ },
+ "noume-k-s": {
+  "calls": [
+   21
+  ],
+  "tris": [
+   120255
+  ],
+  "gpu_ms_windows": [
+   1.258,
+   1.237,
+   1.201
+  ],
+  "gpu_ms": 1.237,
+  "frames": 540
+ }
+}
