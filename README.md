@@ -91,7 +91,7 @@ The site is in English at `/` and in Portuguese at `/pt/`: `src/app/(en)` and `s
 | --- | --- | --- |
 | pixel ratio | 1 to 1.5 | 1 to 2 |
 | antialiasing | 4 samples, before the post effects | 4 samples, before the post effects |
-| post effects (`scene/post/`) | all | without the lens: no soft distance, no trail of the camera |
+| post effects (`scene/post/`) | all | all but the trail of the camera |
 | petals that rise to the Milky Way (`scene/PetalRiver.tsx`) | 1,500 | 650 |
 | shadows | character and sakura | none |
 | vegetation | all | thinned per node; some nodes hidden |
@@ -101,7 +101,7 @@ The site is in English at `/` and in Portuguese at `/pt/`: `src/app/(en)` and `s
 
 The composition and camera journey are identical; only cost changes. New effects must be gated by a profile field. Vegetation is instanced in the environment model, stored in shuffled order, so the mobile profile just draws fewer instances. Measured cost: [M02 review](docs/review/m02/REVIEW.md).
 
-**Post effects** (`scene/post/PostEffects.tsx`): the scene is drawn into a picture, exactly as the screen would get it, and the picture goes through a lens and a film: the glow of what is bright, the shafts of a low sun, the soft distance of the close views, the trail of a moving camera, the colors of the hour, darker edges and a fine grain. `look.ts` says how much of each at every moment. On a device that stays under 54 frames per second, `governor.ts` takes away first the lens and then a quarter of the resolution, and never brings them back in that visit. Paused, the picture holds still. See the [review](docs/review/post-effects/REVIEW.md).
+**Post effects** (`scene/post/PostEffects.tsx`): the scene is drawn into a picture, exactly as the screen would get it, and the picture goes through a lens and a film: the glow of what is bright, the shafts of a low sun, the soft distance of the close views, the trail of a moving camera, the colors of the hour, darker edges and a fine grain. `look.ts` says how much of each at every moment. On a device that stays under 54 frames per second, `governor.ts` takes away first the lens and then a quarter of the resolution, skips what brings nothing, and never brings them back in that visit. Paused, the picture holds still. See the [review](docs/review/post-effects/REVIEW.md).
 
 **The stops** (`scroll/JourneyStops.tsx`): one scroll goes to the next view at most, and another goes on. The wheel, the trackpad and the keys pass through `stopGate.ts`; a finger has CSS snap points. A scroll that goes on pushing for almost a second also passes. Links, the scroll bar, Home and End go anywhere, and the page scrolls as any other without the scene, pinched larger than the screen, on screens under 480 px of height, and where the opening text does not fit. When the screen changes size (a phone that turns) the page stays at the same view.
 

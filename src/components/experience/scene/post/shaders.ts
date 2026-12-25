@@ -186,7 +186,6 @@ uniform float aspect;
 uniform float grain;
 uniform float seed;
 ${COLOR}
-#ifdef USE_LENS
 uniform sampler2D soft;
 uniform mat4 toBefore;
 uniform float shutter;
@@ -205,9 +204,7 @@ vec3 exposed() {
     c += texture2D(source, vUv + path * ((float(i) + start) / 8.0 - 0.5)).rgb;
   return c / 8.0;
 }
-#endif
 void main() {
-  #ifdef USE_LENS
   vec3 c = exposed();
   if (aperture > 0.0) {
     // Halfway to the sharpest of the neighbors: the edge of a sharp thing stays smooth.
@@ -219,9 +216,6 @@ void main() {
     float share = smoothstep(0.04, 0.3, here) + smoothstep(0.04, 0.3, min(here, sharpest));
     c = mix(c, texture2D(soft, vUv).rgb, share * 0.5);
   }
-  #else
-  vec3 c = texture2D(source, vUv).rgb;
-  #endif
 
   vec3 l = toLinear(c);
   vec3 added = texture2D(glow, vUv).rgb * glowing + texture2D(shafts, vUv).rgb * shafting;
