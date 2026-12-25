@@ -273,6 +273,32 @@ html[data-scene="static"] .motion-toggle {
   border-radius: 0.5rem;
 }
 
+/* Not a place: the page without the scene, or with it (VersionSwitch.tsx). */
+.version-switch {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-top: 1px solid rgb(246 237 226 / 0.2);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.version-switch:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.version-switch:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: -2px;
+}
+
 /* The sound and the menu, side by side at the right of the header. The panels open
    under them, against the right edge. */
 .header-tools {
@@ -439,15 +465,12 @@ html[data-header-halo] .header-tools .language-link {
 }
 
 /* Without the scene the track is one screen tall, so the views that exist only in it
-   (grove, profile, Katawaredoki) all resolve to its top: the menu leaves them out. */
-html[data-scene="static"] .site-menu .scene-only {
+   (grove, profile, Katawaredoki) all resolve to its top: the menu leaves them out. And the
+   places named after the scene take a plain name (ByVersion.tsx). The HTML of the server is
+   static too, so this is also the page without script. */
+html[data-scene="static"] :is(.scene-only, .journey-anchor h2),
+html:not([data-scene="static"]) .simple-only {
   display: none;
-}
-
-@media (scripting: none) {
-  .site-menu .scene-only {
-    display: none;
-  }
 }
 
 :root {
@@ -476,6 +499,30 @@ html[data-scene="static"] .site-menu .scene-only {
   width: 1px;
   height: 1px;
   top: calc((var(--journey-length) - 100svh) * var(--at));
+}
+
+/* The stops of the journey, where a finger's scroll comes to rest: one swipe goes to the
+   next one at most, and another goes on. The wheel and the keys: scroll/JourneyStops.tsx,
+   which turns this on when the scene is there and the screen has room for its texts. */
+.journey-stop {
+  position: absolute;
+  top: calc((var(--journey-length) - 100svh) * var(--at));
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Places along the way where the page may be left, not where it is held. */
+.journey-rest {
+  scroll-snap-stop: normal;
+}
+
+@media (pointer: coarse) {
+  html[data-stops="on"]:not([data-scene="static"]) {
+    scroll-snap-type: y mandatory;
+  }
 }
 
 /* The anchor is a 1px box, so its own outline would be invisible. Show where
@@ -1332,44 +1379,35 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     }
   }
 
-  /* The other tools are named while their constellation is pointed at, and the rest of the
-     sky steps back. */
-  .sky-tool:is([data-shown="constellation"], [data-shown="alone"]) {
+  /* At rest only the domains are named, to guide the eye. The constellation each one is, and
+     its tools, are named while one of its stars is pointed at, focused or open
+     (constellations/Constellations.tsx), and the rest of the sky steps back. */
+  .sky-tool[data-shown],
+  .sky-domain small {
     opacity: 0;
   }
 
-  .constellation:has(
-      .tool-star:is(:hover, :focus-visible),
-      .tool[data-selected="true"]
-    )
+  .sky-domain small {
+    transition: opacity 280ms ease;
+  }
+
+  .constellation[data-lit="true"] .sky-domain small {
+    opacity: 1;
+  }
+
+  .constellation:where([data-lit="true"])
     .sky-tool[data-shown="constellation"],
-  .tool:is(
-      :has(.tool-star:is(:hover, :focus-visible)),
-      [data-selected="true"]
-    )
-    .sky-tool[data-shown] {
+  .tool:where([data-lit="true"]) .sky-tool[data-shown] {
     opacity: var(--sky-out, 0);
   }
 
-  .tool:is(
-      :has(.tool-star:is(:hover, :focus-visible)),
-      [data-selected="true"]
-    )
-    .sky-tool[data-shown] {
+  .tool[data-lit="true"] .sky-tool[data-shown] {
     color: #fff4d6;
   }
 
-  .constellation-list:has(
-      .tool-star:is(:hover, :focus-visible),
-      .tool[data-selected="true"]
-    )
-    .constellation:not(
-      :has(
-        .tool-star:is(:hover, :focus-visible),
-        .tool[data-selected="true"]
-      )
-    )
-    .sky-name[data-shown="always"] {
+  .constellation-list:where(:has(> [data-lit="true"]))
+    > :where([data-lit="false"])
+    .sky-domain {
     opacity: calc(var(--sky-out, 0) * 0.35);
   }
 
@@ -1401,7 +1439,8 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
       transition-duration: 160ms, 0s, 0s;
     }
 
-    .sky-name[data-shown] {
+    .sky-name[data-shown],
+    .sky-domain small {
       transition-duration: 160ms;
     }
   }
@@ -1943,6 +1982,8 @@ html[data-scene="static"] .hero-copy::after {
       rgb(23 26 23 / 0.6) 45%,
       transparent 72%
     );
+    /* Not under the header, whose ink is dark at this hour. */
+    mask-image: linear-gradient(transparent 3rem, black 9rem);
   }
 
   .hero-copy::after {
@@ -1955,9 +1996,10 @@ html[data-scene="static"] .hero-copy::after {
   }
 }
 
-/* The way on (scroll/NextStop.tsx): the invitation to scroll at the opening, a petal at
-   the other stops, which opens to the name of the next one. In one place all along, so that pressing again goes on:
-   bottom right, where no view has anything, under the captions. Out of sight it takes no
+/* The way on (scroll/NextStop.tsx): the invitation at the opening, with the gesture that
+   answers it, and an arrow at the other stops, which opens to the name of the next one.
+   In one place all along, so that pressing again goes on: bottom right, where no view has
+   anything, under the captions. The way back stands over it. Out of sight they take no
    pointer and no focus. */
 .next-stop {
   position: fixed;
@@ -1965,10 +2007,11 @@ html[data-scene="static"] .hero-copy::after {
   bottom: clamp(0.25rem, 9svh - 3rem, 1.5rem);
   z-index: 3;
   display: inline-flex;
-  gap: 0.5rem;
+  flex-direction: row-reverse;
   align-items: center;
+  width: max-content; /* centered, half of a small screen would cut it */
   min-height: 2.75rem;
-  padding: 0 1.25rem;
+  padding: 0 calc(0.75rem - 1px);
   border: 1px solid rgb(246 237 226 / 0.4);
   border-radius: 999px;
   background: rgb(23 26 23 / 0.82);
@@ -1993,17 +2036,38 @@ html[data-scene="static"] .hero-copy::after {
   flex: none;
   width: 1.25rem;
   height: 1.25rem;
-  fill: var(--sakura);
+  fill: none;
+  stroke: var(--sakura);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-/* Folded, it is the petal in a circle. The petal stays at the right, under the pointer,
+.next-stop .gesture {
+  width: 1.5rem;
+  height: 2.25rem;
+  stroke-width: 1.75;
+}
+
+.next-stop .gesture-hand {
+  stroke: var(--paper);
+}
+
+/* The way back: over the way on, smaller in weight. At the last stop it takes its place. */
+.previous-stop {
+  bottom: calc(clamp(0.25rem, 9svh - 3rem, 1.5rem) + 3.25rem);
+}
+
+.previous-stop svg {
+  stroke: var(--paper);
+}
+
+.previous-stop[data-last="true"] {
+  bottom: clamp(0.25rem, 9svh - 3rem, 1.5rem);
+}
+
+/* Folded, it is the arrow in a circle. The arrow stays at the right, under the pointer,
    and the label opens to its left. Closed, the label is still the link's name. */
-.next-stop:not([data-plain]) {
-  flex-direction: row-reverse;
-  gap: 0;
-  padding: 0 calc(0.75rem - 1px);
-}
-
 .next-stop-label {
   display: grid;
   grid-template-columns: 0fr;
@@ -2062,40 +2126,87 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
   pointer-events: auto;
 }
 
-/* A petal falls into its place, beside the text. Still when the motion is paused. */
+.next-stop[data-opening="true"] {
+  min-height: 3.25rem;
+}
+
+/* The gesture, shown: the finger slides up, or the wheel turns and the arrow goes down.
+   Still when the motion is paused. */
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="paused"]) .next-stop[data-opening="true"] svg {
-    animation: petal-fall 4s ease-in-out infinite;
+  html:not([data-motion="paused"]) .next-stop[data-opening="true"] {
+    & [data-gesture="swipe"] .gesture-hand {
+      animation: gesture-swipe 2.4s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+    }
+
+    & [data-gesture="wheel"] .gesture-wheel {
+      animation: gesture-wheel 2s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+    }
+
+    & .gesture-way {
+      animation: gesture-way 2.4s ease-in-out infinite;
+    }
+
+    & [data-gesture="wheel"] .gesture-way {
+      animation-duration: 2s;
+    }
   }
 }
 
-@keyframes petal-fall {
+@keyframes gesture-swipe {
   0% {
     opacity: 0;
-    transform: translate(-0.5rem, -3.5rem) rotate(-70deg);
+    transform: translateY(3px);
   }
 
-  12% {
+  18% {
     opacity: 1;
+    transform: translateY(3px);
   }
 
-  25% {
-    transform: translate(0.5rem, -2.25rem) rotate(25deg);
-  }
-
-  45% {
-    transform: translate(-0.35rem, -1rem) rotate(-35deg);
-  }
-
-  62%,
-  90% {
+  62% {
     opacity: 1;
-    transform: none;
+    transform: translateY(-7px);
   }
 
+  80%,
   100% {
     opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes gesture-wheel {
+  0%,
+  15% {
+    opacity: 1;
     transform: none;
+  }
+
+  60% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  61% {
+    opacity: 0;
+    transform: none;
+  }
+
+  85%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gesture-way {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  55% {
+    opacity: 1;
   }
 }
 
@@ -2104,6 +2215,21 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
 @media (max-width: 56rem) and (max-aspect-ratio: 7/5) {
   .next-stop {
     bottom: 0.375rem;
+  }
+
+  /* The invitation, in the middle, where the thumb and the eye are. */
+  .next-stop[data-opening="true"] {
+    right: 50%;
+    translate: 50% 0;
+  }
+
+  /* Side by side in the strip. */
+  .previous-stop {
+    right: calc(clamp(1rem, 4vw, 3rem) + 3.25rem);
+
+    &[data-last="true"] {
+      right: clamp(1rem, 4vw, 3rem);
+    }
   }
 
   html[data-papers="hung"]:has(.scene-stage[data-ready="true"])
@@ -2173,11 +2299,51 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
     width: calc(100vw - 5.25rem);
     translate: 0 0;
   }
+
+  html:has(.constellations[data-in-view="true"]) .previous-stop:not([data-last="true"]) {
+    display: none;
+  }
 }
 
 @media (max-height: 36rem) {
   .journey-caption {
     bottom: 3.5rem;
+  }
+}
+
+/* A phone on its side: the strip of land under the stars has room for one line, beside the
+   buttons, and none for the panel of a tool, which takes the side of the screen. */
+@media (max-height: 30rem) and (min-aspect-ratio: 7/5) {
+  html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
+    .constellations-intro {
+      bottom: 0.5rem;
+      left: 1rem;
+      width: max-content;
+      max-width: calc(100vw - 6rem);
+      padding: 0.2rem 0.7rem 0.35rem;
+      translate: 0 0;
+
+      h2 {
+        font-size: 1.375rem;
+      }
+
+      p {
+        font-size: 0.875rem;
+      }
+    }
+
+    .tool-panel {
+      z-index: 1; /* over the names */
+      inset: 0.5rem 0.5rem auto auto;
+      width: 34vw;
+      max-height: calc(100svh - 1rem);
+      translate: 0 0;
+    }
+
+    &:has(.tool[data-selected="true"])
+      :is(.next-stop, .previous-stop):not(:focus-visible) {
+      visibility: hidden;
+    }
   }
 }
 
@@ -2189,29 +2355,94 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
   }
 }
 
-/* No walk to invite to: a plain link to the projects, at the foot of the first screen. */
-.next-stop[data-plain] {
-  display: none;
-  position: absolute;
-  visibility: visible;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-html[data-scene="static"] .next-stop:not([data-plain]) {
+/* No walk to invite to. The HTML of the server is static too, so without script it holds. */
+html[data-scene="static"] .next-stop {
   display: none;
 }
 
-html[data-scene="static"] .next-stop[data-plain] {
-  display: inline-flex;
-}
-
-@media (scripting: none) {
-  .next-stop:not([data-plain]) {
-    display: none;
+/* The simple version (runtime/version.ts), without WebGL and without script too: one page,
+   read from top to bottom, all of it on the left margin of the opening. The sections above
+   leave the journey each by its own rule; these compose what is left. */
+html[data-scene="static"] {
+  /* Over the still, which is in daylight. No halo, as at the opening of the journey. */
+  :is(.site-mark, .site-menu summary, .sound-button, .language-link) {
+    color: var(--night);
   }
 
-  .next-stop[data-plain] {
-    display: inline-flex;
+  .wishes ul {
+    max-width: none;
+  }
+
+  /* The tools: a line per domain, its name in the margin, and no paper under them. */
+  .constellations ul {
+    max-width: none;
+  }
+
+  .constellations .constellation-list {
+    margin-top: 1.5rem;
+  }
+
+  .constellation {
+    padding-block: 1.5rem;
+    border-top: 1px solid rgb(246 237 226 / 0.2);
+  }
+
+  .constellation-name {
+    margin: 0 0 1rem;
+  }
+
+  .constellation > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.5rem 2rem;
+  }
+
+  .tool + .tool {
+    margin-top: 0;
+  }
+
+  .tool-panel {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .tool-panel h4 {
+    margin-bottom: 0.15rem;
+    font-size: 1.375rem;
+  }
+
+  .tool-panel p {
+    font-size: 0.9375rem;
+  }
+
+  .tool-panel p + p {
+    margin-top: 0.15rem;
+    color: var(--sage);
+  }
+
+  .tool-panel a {
+    display: inline;
+  }
+
+  .tool-panel a:focus-visible {
+    outline-color: var(--sakura);
+  }
+
+  .horizon-screen {
+    padding-top: 4rem;
+  }
+
+  .horizon-content {
+    margin: 0;
+  }
+
+  @media (min-width: 56rem) {
+    .constellation {
+      display: grid;
+      grid-template-columns: 13rem 1fr;
+      gap: 2rem;
+    }
   }
 }

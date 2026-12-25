@@ -10,6 +10,7 @@ import {
 } from "three";
 import { hasArrived, restsAt } from "../camera/arrival";
 import { drawnJourney } from "../camera/drawnJourney";
+import { cutTransitions } from "../runtime/cutTransitions";
 import { motionPaused } from "../runtime/motion";
 import type { QualityProfile } from "../runtime/quality";
 import { dressBark } from "./backdrop/bark";
@@ -185,6 +186,7 @@ export function Tanabata({
     // Their links may lie over them now.
     const root = document.documentElement;
     root.dataset.papers = "hung";
+    cutTransitions();
     return () => {
       print.current = null;
       unprint();

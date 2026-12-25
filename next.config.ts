@@ -10,7 +10,11 @@ const nextConfig: NextConfig = {
   basePath,
   // Client code needs it to build URLs of files in public/ (Next only rewrites
   // its own assets).
-  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  env: {
+    NEXT_PUBLIC_BASE_PATH: basePath,
+    // Endereço inteiro, com a barra final, quando a hospedagem não é o GitHub Pages.
+    NEXT_PUBLIC_SITE_URL: process.env.SITE_URL ?? "",
+  },
   assetPrefix: basePath || undefined,
   trailingSlash: true,
   images: { unoptimized: true },

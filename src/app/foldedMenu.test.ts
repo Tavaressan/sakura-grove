@@ -11,9 +11,9 @@ const menu = readFileSync(
 
 const NAV = page.match(/<SiteMenu>([^]*?)<\/SiteMenu>/);
 
-test("the index is a closed <details> in the header, with the same nine links", () => {
+test("the index is a closed <details> in the header, with its eight links", () => {
   assert.ok(NAV, "the nav sits inside SiteMenu");
-  assert.equal(NAV[1].match(/<a href=/g)?.length, 9);
+  assert.equal(NAV[1].match(/<a href=/g)?.length, 8);
   assert.match(menu, /<details\b/);
   assert.match(menu, /<summary\b/);
   // Closed by default: no `open` attribute, on any screen size.

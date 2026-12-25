@@ -14,7 +14,8 @@ export const RIM = {
 /**
  * Adds to a material a Fresnel term on the sun's side of him, weighted by how far the
  * sun is behind him as the camera sees it: his outline lights up against the light.
- * Keeps a compile hook the material already has.
+ * Keeps a compile hook the material already has. `rimShare` lets a later hook hold it back
+ * at a point (face.ts).
  */
 export function withRim(material: MeshStandardMaterial) {
   const before = material.onBeforeCompile;
@@ -27,14 +28,14 @@ export function withRim(material: MeshStandardMaterial) {
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "void main() {",
-        "uniform vec3 rimDir;\nuniform float rimStrength;\nuniform vec3 rimColor;\nuniform float rimUnder;\nvoid main() {",
+        "uniform vec3 rimDir;\nuniform float rimStrength;\nuniform vec3 rimColor;\nuniform float rimUnder;\nfloat rimShare = 1.0;\nvoid main() {",
       )
       .replace(
         "#include <opaque_fragment>",
         `{
     vec3 V = normalize(vViewPosition);
     vec3 L = normalize((viewMatrix * vec4(rimDir, 0.0)).xyz);
-    float fresnel = pow(1.0 - clamp(dot(normal, V), 0.0, 1.0), 3.0);
+    float fresnel = pow(1.0 - clamp(dot(normal, V), 0.0, 1.0), 4.0);
     // Only where the sun is behind him: none with the sun behind the camera.
     float behind = clamp(dot(-V, L), 0.0, 1.0);
     float side = clamp(dot(normal, L) + 0.6, 0.0, 1.0);
@@ -43,7 +44,7 @@ export function withRim(material: MeshStandardMaterial) {
     // The sun does not reach skin that faces the ground: under the chin stays in shade.
     float down = smoothstep(0.25, 0.7, -dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));
     relief *= mix(1.0, rimUnder, down);
-    outgoingLight += rimColor * fresnel * side * behind * relief * 1.6 * rimStrength;
+    outgoingLight += rimColor * fresnel * side * behind * relief * rimShare * 1.6 * rimStrength;
   }
   #include <opaque_fragment>`,
       );

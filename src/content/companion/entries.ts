@@ -8,11 +8,10 @@ import type { Entry, Source } from "./schema";
 // page, the README, docs/ and the project case studies). A gap is written down
 // as an "unknown" entry with the answer the visitor will see, never left empty.
 
-const REPO = "https://github.com/Tavaressan/sakura-grove";
+// O repositório é privado: o visitante vê o nome da fonte, sem link.
 const repoFile = (path: string, label: string): Source => ({
   label,
-  access: "public",
-  url: `${REPO}/blob/main/${path}`,
+  access: "private",
   repoPath: path,
 });
 
@@ -28,7 +27,12 @@ const RESUME: Source = {
   repoPath: `public${CONTACT.resumePath}`,
 };
 const BIRD_REVIEW = repoFile("docs/review/m03/companion/REVIEW.md", "Columbina asset review");
-const BIRD_LICENSE = repoFile("public/models/companion/LICENSE.md", "Columbina model licence");
+const BIRD_LICENSE: Source = {
+  label: "Columbina model licence",
+  access: "public",
+  url: withBasePath("/models/companion/LICENSE.md"),
+  repoPath: "public/models/companion/LICENSE.md",
+};
 
 const base = { reviewedOn: REVIEWED_ON } as const;
 // Entries changed after the owner's answers to the review of #178.
@@ -259,7 +263,7 @@ export function curatedEntries(
       state: "known",
       basis: "fact",
       answer:
-        "Sakura Grove is the prototype of a portfolio: a continuous journey through a grove, built around engineering work and verifiable evidence. It uses Next.js and TypeScript for the pages and accessible HTML, Three.js with React Three Fiber for the 3D scene, and Blender for authored assets. It is a static export served from GitHub Pages.",
+        "Sakura Grove is the prototype of a portfolio: a continuous journey through a grove, built around engineering work and verifiable evidence. It uses Next.js and TypeScript for the pages and accessible HTML, Three.js with React Three Fiber for the 3D scene, and Blender for authored assets. It is a static export: ready-made files, with no server of its own.",
       sources: [README, HOME],
     },
     {

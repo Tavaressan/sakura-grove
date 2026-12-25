@@ -6,15 +6,12 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
   type RefObject,
 } from "react";
 import { useTexts } from "@/i18n/LocaleProvider";
 import { Invitation } from "../runtime/Invitation";
-import {
-  pointedTool,
-  setPointedTool,
-  setSelectedTool,
-} from "../scene/selectedTool";
+import { setPointedTool, setSelectedTool } from "../scene/selectedTool";
 import {
   readJourneyProgress,
   subscribeJourneyProgress,
@@ -56,28 +53,25 @@ const haveLeft = () => starsHaveLeft(readJourneyProgress());
 const starsShow = (section: RefObject<HTMLElement | null>) =>
   overStars() && section.current?.dataset.inView === "true" && !haveLeft();
 
-/** The star of a tool stops shining when the pointer or the focus leaves its button. */
-const unpoint = (slug: string) => {
-  if (pointedTool() === slug) setPointedTool(null);
-};
-
 /**
  * The tools: a plain list of the constellations and their tools, at the end of the
  * journey. While the stars shine in the scene, each tool's button lies over its star
- * (scene/Stars.tsx): pointing at it brightens the star and its constellation, and
- * selecting it opens its panel. On the way to the horizon the buttons leave, and an open
+ * (scene/Stars.tsx): pointing at it brightens the star and its constellation and shows their
+ * names, which are hidden otherwise, and selecting it opens its panel. On the way to the horizon the buttons leave, and an open
  * panel closes. Without the stars, every panel shows.
  */
 export function Constellations({
   title,
   constellations,
 }: {
-  title: string;
+  title: ReactNode;
   constellations: readonly ConstellationEntry[];
 }) {
   const { stars } = useTexts();
   const section = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  // Not `:hover`: a phone keeps it on the last star tapped, and its names would stay.
+  const [pointed, setPointed] = useState<string | null>(null);
   const left = useSyncExternalStore(
     subscribeJourneyProgress,
     haveLeft,
@@ -99,7 +93,10 @@ export function Constellations({
     setSelectedTool(selected);
     return () => setSelectedTool(null);
   }, [selected]);
-  useEffect(() => () => setPointedTool(null), []);
+  useEffect(() => {
+    setPointedTool(pointed);
+    return () => setPointedTool(null);
+  }, [pointed]);
   // The panel is a dialog, but not a modal one: the focus goes into it when it
   // opens, and may leave it.
   useEffect(() => {
@@ -136,6 +133,11 @@ export function Constellations({
     };
   }, []);
 
+  /** The star of a tool stops shining when the pointer or the focus leaves its button. */
+  const unpoint = (slug: string) =>
+    setPointed((now) => (now === slug ? null : now));
+  const isLit = (slug: string) => slug === selected || slug === pointed;
+
   // Back to the star: the focus may be in the panel that is about to be hidden.
   const close = () => {
     if (!selected) return;
@@ -162,7 +164,11 @@ export function Constellations({
         </div>
         <ul className="constellation-list">
           {constellations.map(({ domain, label, tools }) => (
-            <li key={domain} className="constellation">
+            <li
+              key={domain}
+              className="constellation"
+              data-lit={tools.some(({ slug }) => isLit(slug))}
+            >
               <h3 className="constellation-name">{label}</h3>
               {/* The names written in the sky (scene/Stars.tsx): the headings and the
                   buttons already name them for assistive tech. */}
@@ -181,6 +187,7 @@ export function Constellations({
                     className="tool"
                     data-main={main}
                     data-selected={selected === slug}
+                    data-lit={isLit(slug)}
                   >
                     <button
                       type="button"
@@ -188,17 +195,14 @@ export function Constellations({
                       className="tool-star"
                       aria-expanded={selected === slug}
                       aria-controls={panelId(slug)}
-                      onPointerEnter={() => setPointedTool(slug)}
+                      onPointerEnter={() => setPointed(slug)}
                       onPointerLeave={() => unpoint(slug)}
                       onFocus={(e) => {
-                        setPointedTool(slug);
+                        // Not the focus that a closed panel gives back to a mouse.
+                        if (!e.currentTarget.matches(":focus-visible")) return;
+                        setPointed(slug);
                         // Wherever the visitor is, bring the stars into view.
-                        if (
-                          overStars() &&
-                          e.currentTarget.matches(":focus-visible")
-                        ) {
-                          section.current?.scrollIntoView();
-                        }
+                        if (overStars()) section.current?.scrollIntoView();
                       }}
                       onBlur={() => unpoint(slug)}
                       onClick={() =>

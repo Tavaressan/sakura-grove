@@ -5,6 +5,7 @@ import {
   Component,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -12,7 +13,9 @@ import {
 import type { NamedDomain } from "../constellations/skyNames";
 import type { HungPaper } from "../scene/paperBacks";
 import { readLoading, setLoading } from "./loading";
+import { cutTransitions } from "./cutTransitions";
 import { detectQuality, type QualityProfile } from "./quality";
+import { savedSimple, simpleChosen, useSimpleChosen } from "./version";
 
 /**
  * Tries again when the download fails. A page from before a deployment asks for code
@@ -116,10 +119,12 @@ export function SceneStage({
   const [lost, setLost] = useState(false);
   const [quality, setQuality] = useState<QualityProfile | null>(null);
   const lossCount = useRef(0);
+  const simple = useSimpleChosen();
+  const shows = phase === "active" && !simple && ready && !lost;
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (!el || simple || typeof IntersectionObserver === "undefined") return;
 
     // Defer Canvas creation until the stage is near the viewport.
     const near = new IntersectionObserver(
@@ -153,26 +158,38 @@ export function SceneStage({
       visible.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
+  }, [simple]);
+
+  // Back to a page the browser had kept, after choosing the other version elsewhere.
+  useEffect(() => {
+    const onShow = ({ persisted }: PageTransitionEvent) => {
+      if (persisted && savedSimple() !== simpleChosen()) window.location.reload();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
   }, []);
 
   // Expose the static-fallback state to CSS (e.g. a shorter scroll track, since
   // there is no camera journey to scroll through).
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    if (phase === "failed") {
-      root.dataset.scene = "static";
-      // With no WebGL there is nothing to wait for, or to say.
-      if (!readLoading().failed) setLoading({ open: false });
-      // The track just got shorter: return to where the address points.
-      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
-    } else delete root.dataset.scene;
-    return () => {
+    if (phase !== "failed" && !simpleChosen()) {
       delete root.dataset.scene;
-    };
-  }, [phase]);
+      return;
+    }
+    // With no WebGL there is nothing to wait for, or to say.
+    if (phase === "failed" && !readLoading().failed)
+      setLoading({ open: false, impossible: true });
+    if (root.dataset.scene === "static") return;
+    root.dataset.scene = "static";
+    // The track just got shorter: return to where the address points.
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }, [phase, simple]);
+  // What lies over the scene changes places with what the page alone shows.
+  useLayoutEffect(cutTransitions, [shows]);
 
   const fail = useCallback(() => {
-    setLoading({ failed: true });
+    setLoading({ failed: true, ready: false });
     setPhase("failed");
   }, []);
   const onReady = useCallback(() => {
@@ -186,9 +203,9 @@ export function SceneStage({
   // stop rendering, and come back on `webglcontextrestored`. Give up after a few losses.
   const onContextLost = useCallback(() => {
     lossCount.current += 1;
-    if (lossCount.current > MAX_CONTEXT_LOSSES) setPhase("failed");
+    if (lossCount.current > MAX_CONTEXT_LOSSES) fail();
     else setLost(true);
-  }, []);
+  }, [fail]);
   const onContextRestored = useCallback(() => setLost(false), []);
 
   return (
@@ -196,9 +213,9 @@ export function SceneStage({
       ref={ref}
       className="scene-stage"
       aria-hidden="true"
-      data-ready={phase === "active" && ready && !lost}
+      data-ready={shows}
     >
-      {phase === "active" && quality && (
+      {phase === "active" && !simple && quality && (
         <SceneErrorBoundary onError={fail}>
           <SceneCanvas
             papers={papers}

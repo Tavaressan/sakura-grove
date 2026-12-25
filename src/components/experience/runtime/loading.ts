@@ -14,6 +14,8 @@ type Loading = {
   ready: boolean;
   /** The scene gave up. */
   failed: boolean;
+  /** The browser cannot draw the scene at all. */
+  impossible: boolean;
 };
 
 const INITIAL: Loading = {
@@ -24,12 +26,13 @@ const INITIAL: Loading = {
   character: 0,
   ready: false,
   failed: false,
+  impossible: false,
 };
 
 let loading = INITIAL;
 const listeners = new Set<() => void>();
 
-const subscribe = (listener: () => void) => {
+export const subscribeLoading = (listener: () => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 };
@@ -54,4 +57,4 @@ export const reportBytes =
     setLoading({ [model]: Math.max(loading[model], event.loaded) });
 
 export const useLoading = () =>
-  useSyncExternalStore(subscribe, readLoading, () => INITIAL);
+  useSyncExternalStore(subscribeLoading, readLoading, () => INITIAL);

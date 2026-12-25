@@ -1,3 +1,4 @@
+import { SITE_URL } from "../../basePath";
 import { fact, known, lead, type Project } from "./schema";
 
 const CHECKED = "2026-12-10";
@@ -193,7 +194,7 @@ export const delphos: Project = {
       id: "resume",
       kind: "documentation",
       label: "Résumé (PDF)",
-      url: "https://tavaressan.github.io/sakura-grove/resume-portfolio-en.pdf",
+      url: `${SITE_URL}resume-portfolio-en.pdf`,
       checkedOn: "2026-12-22",
     },
     {

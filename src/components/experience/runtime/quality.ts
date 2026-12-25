@@ -10,7 +10,6 @@ export type QualityProfile = {
   id: QualityId;
   /** Canvas device pixel ratio range [min, max]. */
   dpr: [number, number];
-  antialias: boolean;
   /** One shadow map: the character and the sakura, on the ground. */
   shadows: boolean;
   /**
@@ -42,6 +41,15 @@ export type QualityProfile = {
   reflection: "wobbling" | "still" | "off";
   /** Falling petals around the camera (scene/Petals.tsx), in one draw call. */
   petals: number;
+  /** The petals of the ume that rise to the Milky Way (scene/PetalRiver.tsx), in one draw call. */
+  river: number;
+  /**
+   * The effects of the lens (scene/post/PostEffects.tsx) that need the depth of each pixel,
+   * which is dear on a phone: the soft distance of the close views and the trail of a moving
+   * camera. Every profile has the others: the glow, the shafts of the sun, the colors of the
+   * hour, the darker edges and the grain.
+   */
+  lens: boolean;
   /**
    * The land beyond the grove (scene/backdrop/): how fine its meshes are and the share of
    * its trees (1 is all), the size of a painted tree and the width of the clouds (px),
@@ -63,7 +71,6 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
   desktop: {
     id: "desktop",
     dpr: [1, 1.5],
-    antialias: true,
     shadows: true,
     environment: {},
     bark: 1024,
@@ -72,13 +79,14 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     mirroredStars: 900,
     reflection: "wobbling",
     petals: 700,
-    backdrop: { detail: 1, trees: 1.4, cell: 512, clouds: 4096, grass: 6500, mirror: 0.8, mirrorSamples: 4 },
+    river: 1500,
+    lens: true,
+    backdrop: { detail: 1, trees: 1.4, cell: 512, clouds: 4096, grass: 6500, mirror: 0.6, mirrorSamples: 4 },
   },
   mobile: {
     id: "mobile",
     // Phone screens are 2x to 3x: drawn at 1x, every edge is visibly jagged.
     dpr: [1, 2],
-    antialias: true,
     shadows: false,
     environment: {
       Terrain_Stones: 0,
@@ -100,6 +108,8 @@ export const QUALITY_PROFILES: Record<QualityId, QualityProfile> = {
     mirroredStars: 300,
     reflection: "still",
     petals: 300,
+    river: 650,
+    lens: false,
     backdrop: { detail: 0.6, trees: 0.8, cell: 256, clouds: 2048, grass: 2200, mirror: 0.5, mirrorSamples: 0 },
   },
 };

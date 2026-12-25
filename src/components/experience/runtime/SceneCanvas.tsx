@@ -87,7 +87,7 @@ export default function SceneCanvas(props: Props) {
       // The sky fills it: cleared opaque, which SOFT_EDGES (scene/backdrop/paint.ts) keeps.
       gl={{
         alpha: false,
-        antialias: props.quality.antialias,
+        antialias: false, // the picture of PostEffects.tsx has its own samples
         powerPreference: "low-power",
       }}
     >

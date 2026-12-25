@@ -70,8 +70,8 @@ class Page extends EventTarget {
   get end() {
     return this.innerHeight * 11.2;
   }
-  scrollTo(y: number) {
-    this.scrollY = y;
+  scrollTo(to: number | { top: number }) {
+    this.scrollY = typeof to === "number" ? to : to.top;
     this.dispatchEvent(new Event("scroll"));
   }
   resizeTo(height: number) {
@@ -104,14 +104,15 @@ test("the header returns at the end of the page, however short the last move is 
   assert.equal(page.header, "visible");
 });
 
-test("a change of the window's height updates the ink at once, with no scroll (#220)", () => {
+test("a change of the window's height keeps the view, and the ink that goes with it (#220)", () => {
   const page = new Page();
   // The first point of the journey under the light ink.
   let turn = 0;
   while (timeOfDay.skyTimeOfDay(turn) < INK_LIGHT_FROM) turn += 0.001;
   page.scrollTo((turn + 0.02) * page.end);
   assert.equal(page.ink, "light");
-  // A taller window has a longer track: the same scroll is an earlier point of it.
-  page.resizeTo(1000);
-  assert.equal(page.ink, "dark");
+  // A shorter window has a shorter track: by the old measure this would be an earlier point.
+  page.resizeTo(800);
+  assert.equal(Math.round(page.scrollY), Math.round((turn + 0.02) * page.end));
+  assert.equal(page.ink, "light");
 });

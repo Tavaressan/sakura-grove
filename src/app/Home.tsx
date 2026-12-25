@@ -2,16 +2,19 @@ import { statSync } from "node:fs";
 import { withBasePath } from "@/basePath";
 import { BirdCredit, Companion } from "@/components/companion/Companion";
 import { DESTINATIONS } from "@/components/experience/camera/waypoints";
+import { ByVersion } from "@/components/ByVersion";
 import { LanguageLink } from "@/components/LanguageLink";
 import { MotionToggle } from "@/components/MotionToggle";
 import { HeaderVisibility } from "@/components/HeaderVisibility";
 import { SiteMenu } from "@/components/SiteMenu";
+import { VersionSwitch } from "@/components/VersionSwitch";
 import { SoundControl } from "@/components/sound/SoundControl";
 import { SoundCredit } from "@/components/sound/SoundCredit";
 import { Constellations } from "@/components/experience/constellations/Constellations";
 import { LoadingScreen } from "@/components/experience/runtime/LoadingScreen";
 import { LOADING_SCRIPT } from "@/components/experience/runtime/loadingScript";
 import { SceneStage } from "@/components/experience/runtime/SceneStage";
+import { JourneyStops } from "@/components/experience/scroll/JourneyStops";
 import { JourneyCaptions } from "@/components/experience/scroll/JourneyCaptions";
 import { NextStop } from "@/components/experience/scroll/NextStop";
 import { Wishes } from "@/components/experience/wishes/Wishes";
@@ -111,7 +114,7 @@ const ANCHORS = DESTINATIONS.filter((d) => !SECTIONS.includes(d.id));
 // Server Component: all essential identity and navigation is plain HTML.
 // The 3D scene is a purely decorative layer mounted by a client boundary.
 export function Home({ locale }: { locale: Locale }) {
-  const { skip, menu, stops, hero, captions, wishes, horizon } = TEXTS[locale];
+  const { skip, menu, simple, stops, hero, captions, wishes, horizon } = TEXTS[locale];
   const papers = wishesIn(locale);
   return (
     <>
@@ -132,7 +135,9 @@ export function Home({ locale }: { locale: Locale }) {
             <nav aria-label={menu.nav}>
               <ul>
                 <li>
-                  <a href="#arrival">{menu.arrival}</a>
+                  <a href="#arrival">
+                    <ByVersion scene={menu.arrival} simple={simple.arrival} />
+                  </a>
                 </li>
                 <li className="scene-only">
                   <a href="#grove">{menu.grove}</a>
@@ -141,26 +146,28 @@ export function Home({ locale }: { locale: Locale }) {
                   <a href="#profile">{menu.profile}</a>
                 </li>
                 <li>
-                  <a href="#wishes">{menu.wishes}</a>
+                  <a href="#wishes">
+                    <ByVersion scene={menu.wishes} simple={simple.wishes} />
+                  </a>
                 </li>
                 <li>
-                  <a href="#companion">{menu.companion}</a>
+                  <a href="#companion">
+                    <ByVersion scene={menu.companion} simple={simple.companion} />
+                  </a>
                 </li>
                 <li className="scene-only">
                   <a href="#katawaredoki">{menu.katawaredoki}</a>
                 </li>
                 <li>
-                  <a href="#constellations">{menu.constellations}</a>
+                  <a href="#constellations">
+                    <ByVersion scene={menu.constellations} simple={simple.constellations} />
+                  </a>
                 </li>
                 <li>
                   <a href="#horizon">{menu.contact}</a>
                 </li>
-                <li>
-                  <a href="https://github.com/Tavaressan/sakura-grove">
-                    {menu.source}
-                  </a>
-                </li>
               </ul>
+              <VersionSwitch />
             </nav>
           </SiteMenu>
         </div>
@@ -192,6 +199,15 @@ export function Home({ locale }: { locale: Locale }) {
           ))}
           <JourneyCaptions />
           <NextStop />
+          <JourneyStops />
+          {DESTINATIONS.map((d) => (
+            <span
+              key={d.id}
+              className="journey-stop"
+              style={{ "--at": d.at } as React.CSSProperties}
+              aria-hidden="true"
+            />
+          ))}
           {ANCHORS.map((d) => (
             // A plain div (not a landmark) with an id: a focusable in-page
             // destination. The hidden heading names it for assistive tech and
@@ -211,7 +227,7 @@ export function Home({ locale }: { locale: Locale }) {
         <Wishes title={wishes.title(PROJECTS.length)} wishes={papers} />
         <Companion locale={locale} title={stops.companion} projects={papers} />
         <Constellations
-          title={stops.constellations}
+          title={<ByVersion scene={stops.constellations} simple={simple.constellations} />}
           constellations={toolEntriesIn(locale)}
         />
         <section
@@ -239,10 +255,7 @@ export function Home({ locale }: { locale: Locale }) {
               </ul>
               <div className="horizon-foot">
                 <p className="horizon-credit">
-                  <BirdCredit locale={locale} /> <SoundCredit locale={locale} />{" "}
-                  <a href="https://github.com/Tavaressan/sakura-grove">
-                    {horizon.source}
-                  </a>
+                  <BirdCredit locale={locale} /> <SoundCredit locale={locale} />
                 </p>
                 <MotionToggle />
               </div>

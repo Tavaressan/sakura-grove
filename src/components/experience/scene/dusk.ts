@@ -41,7 +41,7 @@ export { atTimeOfDay, dayColors, mixDay, type DayColors } from "./daytime";
 // vizinhas que se veem a olho nu do hemisfério sul.
 const glsl = (v: Vector3) =>
   `vec3(${v.toArray().map((n) => n.toFixed(4)).join(", ")})`;
-const GALAXY = {
+export const GALAXY = {
   pole: skyDirection(12.857, 27.13),
   center: skyDirection(17.761, -28.94),
 };
@@ -60,6 +60,7 @@ const SKY_SHADER = {
     drift: { value: 0 },
     unturn: { value: new Matrix3() },
     turning: { value: 0 },
+    river: { value: 0 },
     airClose: AIR_UNIFORMS.airClose,
     airColor: AIR_UNIFORMS.airColor,
   },
@@ -78,6 +79,7 @@ const SKY_SHADER = {
     uniform float drift;
     uniform mat3 unturn;
     uniform float turning;
+    uniform float river;
     uniform float airClose;
     uniform vec3 airColor;
     varying vec3 vDir;
@@ -124,9 +126,10 @@ const SKY_SHADER = {
         float band = exp(-across * across * mix(46.0, 22.0, bulge)) * (0.35 + 1.1 * dust) * mix(0.8, 1.35, bulge);
         band *= 1.0 - 0.7 * exp(-pow((across + 0.03 + 0.12 * (dust - 0.5)) * 16.0, 2.0)) * smoothstep(0.1, 0.7, inward + 0.35);
         band *= 1.0 - 0.75 * exp(-(1.0 - dot(s, ${glsl(COALSACK)})) * 900.0);
+        float lent = 1.1 * river * band; // by the petals, to the band alone
         band += 0.8 * exp(-(1.0 - dot(s, ${glsl(LARGE_CLOUD)})) * 640.0) * (0.55 + 0.7 * dust);
         band += 0.5 * exp(-(1.0 - dot(s, ${glsl(SMALL_CLOUD)})) * 1700.0) * (0.6 + 0.6 * dust);
-        sky += vec3(0.0085, 0.0095, 0.0165) * (1.5 + 2.7 * turning) * band * toNight * toNight * smoothstep(0.02, 0.35, h);
+        sky += vec3(0.0085, 0.0095, 0.0165) * ((1.5 + 2.7 * turning) * band + lent) * toNight * toNight * smoothstep(0.02, 0.35, h);
       }
       float az = atan(d.z, d.x) * 0.15915494 + drift;
       vec2 at = vec2(az, sqrt(asin(h) / 1.5707963));
@@ -193,6 +196,11 @@ const SKY_SUNSET = new ShaderMaterial({
 /** The clouds the sky draws (backdrop/Backdrop.tsx paints them). */
 export function setClouds(texture: Texture | null) {
   SKY_SHADER.uniforms.clouds.value = texture;
+}
+
+/** The light the petals lend the Milky Way as they join it (0..1, PetalRiver.tsx). */
+export function lightMilkyWay(light: number) {
+  SKY_SHADER.uniforms.river.value = light;
 }
 
 // The lake is lit, and takes the color of the sky over it.

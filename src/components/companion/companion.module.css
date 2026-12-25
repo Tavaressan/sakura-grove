@@ -319,8 +319,30 @@
 :global(html[data-scene="static"]) :is(.screen, .card) {
   position: static;
   height: auto;
-  margin-inline: auto;
   translate: none;
+}
+
+/* And with no paper: text on the night, on the margin of the others. */
+:global(html[data-scene="static"]) .card {
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+}
+
+:global(html[data-scene="static"]) .card .control {
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--bark);
+  font-weight: 600;
+}
+
+:global(html[data-scene="static"]) .card .control:focus-visible {
+  outline-color: var(--sakura);
 }
 
 /* The same without scripting, where the projects are an ordinary list too (globals.css). */

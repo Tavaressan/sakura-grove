@@ -8,3 +8,13 @@ export const drawnJourney = () => drawn;
 export function setDrawnJourney(progress: number) {
   drawn = progress;
 }
+
+// How far (m) the camera was from what it looks at: where the lens focuses
+// (scene/post/PostEffects.tsx).
+let focus = 1;
+
+export const drawnFocus = () => focus;
+
+export function setDrawnFocus(meters: number) {
+  focus = meters;
+}

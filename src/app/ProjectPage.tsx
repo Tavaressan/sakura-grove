@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { withBasePath } from "@/basePath";
+import { BackLink } from "@/components/BackLink";
 import { CaseStudy } from "@/components/case-study/CaseStudy";
 import { LanguageLink } from "@/components/LanguageLink";
 import { projectsIn } from "@/content/localized";
@@ -35,9 +36,7 @@ export function ProjectPage({
   // To the paper of this project: following the link focuses it, even without scripts.
   const next = projects[(projects.indexOf(project) + 1) % projects.length];
   const back = (
-    <a className="back-link" href={href(`/#paper-${project.slug}`)}>
-      {texts.back}
-    </a>
+    <BackLink href={href(`/#paper-${project.slug}`)}>{texts.back}</BackLink>
   );
 
   return (

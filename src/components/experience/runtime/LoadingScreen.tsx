@@ -4,6 +4,7 @@ import { useLayoutEffect } from "react";
 import { useTexts } from "@/i18n/LocaleProvider";
 import { readLoading, setLoading, useLoading } from "./loading";
 import styles from "./LoadingScreen.module.css";
+import { chooseSimple } from "./version";
 
 /** How long a visitor who has seen the scene waits before the screen shows. */
 const GRACE_MS = 1_500;
@@ -77,7 +78,6 @@ export function LoadingScreen({
 
   const models = Math.min(1, (environment + sakura + character) / modelBytes);
   const percent = code ? CODE_PERCENT + (100 - CODE_PERCENT) * models : 0;
-  const close = () => setLoading({ open: false });
 
   return (
     <div className={styles.screen}>
@@ -135,7 +135,7 @@ export function LoadingScreen({
           type="button"
           className={styles.action}
           data-loading-close
-          onClick={close}
+          onClick={chooseSimple}
         >
           {loading.skip}
         </button>
@@ -149,9 +149,9 @@ export function LoadingScreen({
           type="button"
           className={styles.action}
           data-loading-close
-          onClick={close}
+          onClick={chooseSimple}
         >
-          {loading.page}
+          {loading.skip}
         </button>
       </div>
     </div>

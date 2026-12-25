@@ -126,7 +126,6 @@ test("#about is an alias inside the #horizon section", () => {
   assert.ok(section, "the #horizon section");
   assert.match(section[0], /id="about"/);
   assert.match(section[0], /<BirdCredit/);
-  assert.match(section[0], /href="https:\/\/github\.com\/Tavaressan\/sakura-grove"/);
 });
 
 test("reduced motion keeps a screen per destination, and no more than two spare", () => {

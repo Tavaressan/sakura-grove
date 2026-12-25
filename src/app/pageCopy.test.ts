@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { SITE_URL } from "../basePath";
 import { TEXTS } from "../i18n/texts";
 
 const { en } = TEXTS;
@@ -75,7 +76,7 @@ test("the card names the projects and says what to do", () => {
   assert.match(wishes, /<Invitation text=\{texts\.invitation\} \/>/);
   assert.equal(
     en.wishes.invitation.plain,
-    "Pick a paper to see how it was built.",
+    "Open one to see how it was built.",
   );
   // Not before the camera reaches the papers.
   assert.match(
@@ -108,8 +109,8 @@ test("the link preview: title, description, a 1200×630 image, under the base pa
   );
   assert.match(layout, /= TEXTS\[locale\]\.site;/);
   assert.match(layout, /\n\s*title,\s*description,/);
-  assert.match(layout, /metadataBase: new URL\(/);
-  assert.match(layout, /process\.env\.BASE_PATH|NEXT_PUBLIC_BASE_PATH/);
+  assert.match(layout, /metadataBase: new URL\(SITE_URL\)/);
+  assert.match(SITE_URL, /^https:\/\/.+\/$/, "whole, with the base path");
   assert.match(layout, /width: 1200,\s*height: 630/);
   assert.match(layout, /card: "summary_large_image"/);
   const image = layout.match(/url: "\/([^"]+\.(?:png|jpg))"/);

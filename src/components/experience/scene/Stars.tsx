@@ -25,6 +25,7 @@ import {
   skyNames,
   type NamedDomain,
 } from "../constellations/skyNames";
+import { cutTransitions } from "../runtime/cutTransitions";
 import { motionPaused } from "../runtime/motion";
 import { PRECISE_POINTER } from "../runtime/pointer";
 import type { QualityProfile } from "../runtime/quality";
@@ -217,7 +218,7 @@ const readHeaderBottom = (header: Element) =>
   );
 
 /** The bottom of the menu, which the buttons stay under. */
-function useHeaderBottom() {
+function useHeaderBottom(height: number) {
   // The scene renders only in the browser.
   const [bottom, setBottom] = useState(() => {
     const header = document.querySelector(".site-header");
@@ -231,7 +232,8 @@ function useHeaderBottom() {
     );
     observer.observe(header);
     return () => observer.disconnect();
-  }, []);
+    // Its position depends on the height of the window, which does not change its size.
+  }, [height]);
   return bottom;
 }
 
@@ -269,7 +271,7 @@ export function Stars({
   quality: QualityProfile;
 }) {
   const { width, height } = useThree((s) => s.size);
-  const header = useHeaderBottom();
+  const header = useHeaderBottom(height);
   const precise = usePrecisePointer();
   // Where this viewport sees them, as the camera frames the sky at #constellations.
   const sky = useMemo(
@@ -382,6 +384,7 @@ export function Stars({
     const named = labels.current;
     list.current = section;
     root.dataset.stars = "lit";
+    cutTransitions();
     const items = sky.stars.flatMap((s) => {
       const item = document.getElementById(toolStarId(s.slug))?.parentElement;
       if (!item) return [];
