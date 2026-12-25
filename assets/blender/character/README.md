@@ -60,10 +60,10 @@ Bones all point up instead of along the limb, so Blender's built-in IK does not 
 
 | Clip | Duration | Loop |
 | --- | --- | --- |
-| `Idle` | 10 s | All of it |
+| `Idle` | 24 s | All of it: at 6 s he touches the brim of his hat, at 15 s he straightens his left cuff |
 | `Walk` | 1.2 s | All of it, in place; the feet do not slide at 0.8 m/s |
-| `LookAtSakura` | 7.6 s | Plays to 2.6 s, then loops 2.6-7.6 s |
-| `LyingDown` | 14 s | Plays to 9 s, then loops 9-14 s. Moves the body backward, from the hips; `Root` stays put |
+| `LookAtSakura` | 12.6 s | Plays to 2.6 s, then loops 2.6-12.6 s: the fingertip leaves the flower once and touches it again |
+| `LyingDown` | 19 s | Plays to 9 s, then loops 9-19 s: he looks toward the hat and back, and the raised knee sways. Moves the body backward, from the hips; `Root` stays put |
 
 Each clip is a function of time in `animation.py` that returns a pose, baked frame by frame on export. It has its own two-bone IK for feet and hands. `Idle`, `LookAtSakura` and `LyingDown` start from the same standing pose. The times where the loops begin are repeated in `src/components/experience/scene/characterAnimator.ts`: change both.
 

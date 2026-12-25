@@ -84,7 +84,7 @@ BONES = {
     "Chest": ("Spine", (0, 0.008, 1.180)),
     "Neck": ("Chest", (0, 0.018, 1.462)),
     "Head": ("Neck", (0, 0.008, 1.540)),
-    "Hat": ("Head", (0, 0.006, 1.686)),
+    "Hat": ("Head", (0, 0.004, 1.672)),
 }
 for _n, _s in SIDES:
     BONES.update({
