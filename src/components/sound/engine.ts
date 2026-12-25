@@ -2,14 +2,16 @@
 // SoundControl.tsx imports this only when the visitor turns the sound on, so a visit
 // that never does loads none of it.
 import { snapToWaypoint } from "../experience/camera/interpolate";
+import { toolStarId } from "../experience/constellations/ids";
 import {
   readJourneyProgress,
   subscribeJourneyProgress,
 } from "../experience/scroll/journeyProgress";
 import { type AmbienceLayers, ambienceLayers, starsCameOut } from "./mix";
 import type { SoundSettings } from "./settings";
+import { createChimes, STAR_NOTES } from "./starChimes";
 
-export type Cue = "focus" | "select" | "reveal" | "open" | "close";
+export type Cue = "reveal" | "open" | "close";
 
 export type SoundEngine = {
   set(settings: SoundSettings): void;
@@ -230,18 +232,17 @@ export function startSound(
     tone(effects, at, f, f, length, peak);
     tone(effects, at, f * 2.76, f * 2.76, length / 3, peak / 4);
   };
-  const cue = (name: Cue) => {
+  const mayCue = (name: string) => {
     // Off, a cue would wait in the suspended context and sound on the next turn.
-    if (!settings.on || document.visibilityState !== "visible") return;
+    if (!settings.on || document.visibilityState !== "visible") return false;
     // The same cue twice within a moment is one cue.
-    if (lastCue.cue === name && now() - lastCue.at < 0.12) return;
+    if (lastCue.cue === name && now() - lastCue.at < 0.12) return false;
     lastCue = { cue: name, at: now() };
+    return true;
+  };
+  const cue = (name: Cue) => {
+    if (!mayCue(name)) return;
     const t = now() + 0.01;
-    if (name === "focus") bell(t, 1568, 0.18, 0.35);
-    if (name === "select") {
-      bell(t, 1047, 0.3);
-      bell(t + 0.08, 1568, 0.25);
-    }
     if (name === "reveal")
       [784, 988, 1175, 1568].forEach((f, i) => bell(t + i * 0.14, f, 0.2, 1.4));
     if (name === "open") {
@@ -254,6 +255,22 @@ export function startSound(
     }
   };
 
+  // O sino de uma estrela, do lado da tela em que ela está.
+  const chime = createChimes(ctx, effects);
+  const STAR = {
+    focus: { peak: 0.1, octave: 1 },
+    open: { peak: 0.3, octave: 1 },
+    close: { peak: 0.1, octave: 0.5 },
+  };
+  const ring = (star: Element, what: keyof typeof STAR) => {
+    const note = STAR_NOTES.get(star.id.replace(toolStarId(""), ""));
+    if (!note || !mayCue(`${what} ${star.id}`)) return;
+    const { left, width } = star.getBoundingClientRect();
+    const pan = ((left + width / 2) / window.innerWidth) * 2 - 1;
+    const { peak, octave } = STAR[what];
+    chime(note * octave, now() + 0.01, peak, Math.min(1, Math.max(-1, pan)) * 0.6);
+  };
+
   follow(readJourneyProgress());
   const stopFollowing = subscribeJourneyProgress(follow);
 
@@ -263,18 +280,20 @@ export function startSound(
   // on a pointer move.
   const onFocus = (e: FocusEvent) => {
     const star = (e.target as Element).closest?.(".tool-star");
-    if (star?.matches(":focus-visible")) cue("focus");
+    if (star?.matches(":focus-visible")) ring(star, "focus");
   };
   const onToggle = (e: Event) => {
     if (!(e.target as Element).matches?.("[popover]")) return;
     cue((e as ToggleEvent).newState === "open" ? "open" : "close");
   };
   const watch = new MutationObserver((records) => {
-    for (const r of records) {
-      const el = r.target as Element;
-      if (el.classList.contains("tool-star"))
-        cue(el.getAttribute("aria-expanded") === "true" ? "select" : "close");
-    }
+    const stars = records
+      .map((r) => r.target as Element)
+      .filter((el) => el.classList.contains("tool-star"));
+    // De uma estrela a outra, uma fecha e outra abre: só a que abre soa.
+    const opened = stars.find((el) => el.getAttribute("aria-expanded") === "true");
+    if (opened) ring(opened, "open");
+    else if (stars.length) ring(stars[0], "close");
   });
   watch.observe(document.body, {
     subtree: true,
