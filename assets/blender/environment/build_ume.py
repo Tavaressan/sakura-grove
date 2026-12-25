@@ -20,6 +20,9 @@ Scene space, 1 unit = 1 m, +Y up, the foot at the origin: the page places it (`U
 the same numbers as X, Z, SCALE and YAW below; change both). Nodes: `Ume_Wood`, whose bark is painted at runtime
 (scene/backdrop/bark.ts), and instanced `Ume_Blossoms_1..8` (5 to 8, the same
 clusters made simpler, where the camera stays far: Ume.tsx draws the others with them too, from afar).
+
+O modelo publicado foi gerado com o caminho da câmera do commit fcfc659 (journey.py): `to_camera` decide que
+brotos ficam, e com o caminho de hoje sai outra árvore (412 flores a mais). Para refazer a mesma, use aquele.
 """
 
 import json
@@ -195,7 +198,7 @@ def wood_of():
         if sides == 9:
             line, thick = sakura.resampled(p, r, 0.03)
             thick = thick * 1.12
-            sakura.limb(mesh, line, thick, 40, BARK, fluted, mossy)
+            sakura.limb(mesh, line, thick, 40, BARK, fluted, mossy, own=i)
         else:
             parent = min((sakura.nearest_on(l, k, p[0]) for l, k, _ in lines), key=lambda g: g[0])[1]
             line, thick = sakura.resampled(p, r, 0.045 if sides > 4 else 0.07)
@@ -203,14 +206,14 @@ def wood_of():
             knots = sakura.value_noise(500 + i, 4, 32)
             lumpy = (lambda out, pts, knots=knots, phase=i * 0.7: 1 + 0.3 * knots(np.linspace(0, 1, out.shape[1])[None] % 1, np.arange(len(pts))[:, None] * 0.5 + phase)) if sides > 4 else None
             color = BARK if sides > 4 else mix(SHOOT, BARK, 0.6 if sides == 4 else 0.0)
-            sakura.limb(mesh, line, sakura.swollen(line, thick, parent), {7: 14, 5: 9, 4: 6, 3: 4}[sides], color, lumpy, mossy if sides == 7 else None)
+            sakura.limb(mesh, line, sakura.swollen(line, thick, parent), {7: 14, 5: 9, 4: 6, 3: 4}[sides], color, lumpy, mossy if sides == 7 else None, own=i)
         lines.append((line, thick, sides))
     # The flowering shoots an old ume puts out all along its limbs: they make the crown.
     for line, thick, sides in list(lines):
         if sides not in SHOOTS:
             continue
         for shoot, thin in shoots(line, thick, *SHOOTS[sides]):
-            sakura.limb(mesh, shoot, thin, 4, mix(SHOOT, BARK, 0.35))
+            sakura.limb(mesh, shoot, thin, 4, mix(SHOOT, BARK, 0.35), own=len(lines))
             lines.append((shoot, thin, 3))
     return mesh, lines
 
@@ -344,6 +347,7 @@ def main():
         scene.collection.objects.link(bpy.data.objects.new(name, data))
         if scatter:
             instances[name] = scatter.arrays()
+            instances[name]["_LIMB"] = sakura.on_limbs(lines, instances[name]["TRANSLATION"])
         stats[name] = {"triangles": sum(len(p.vertices) - 2 for p in data.polygons), "instances": len(scatter.items) if scatter else 1}
 
     place("Ume_Wood", wood, bark, uv=True)
@@ -354,9 +358,9 @@ def main():
     bpy.ops.export_scene.gltf(
         filepath=str(OUTPUT), export_format="GLB", export_yup=True, export_apply=False, export_animations=False,
         export_normals=True, export_tangents=False, export_texcoords=True, export_materials="EXPORT",
-        export_vertex_color="ACTIVE", export_cameras=False, export_lights=False, export_extras=False,
+        export_vertex_color="ACTIVE", export_attributes=True, export_cameras=False, export_lights=False, export_extras=False,
     )
-    grove.add_instancing(OUTPUT, instances)
+    grove.add_instancing(OUTPUT, instances, {"Ume_Wood": {"limbs": sakura.wind_limbs(lines)}})
     print("VETOR_RESULT " + json.dumps({
         "file": str(OUTPUT), "placement": [X, Z, SCALE, YAW, GROUND], "bytes": OUTPUT.stat().st_size, "nodes": stats,
         "drawn_triangles": sum(s["triangles"] * s["instances"] for s in stats.values()), "clusters_dropped": dropped,

@@ -272,6 +272,9 @@ export function dressPlants(scene: Object3D, cell: number) {
     if (!make || !(node instanceof InstancedMesh)) return;
     const { geometry: oldGeometry, material: oldMaterial } = node;
     const geometry = make();
+    // A que galho cada tufo pertence, para o vento (treeWind.ts).
+    const limb = oldGeometry.getAttribute("_LIMB");
+    if (limb) geometry.setAttribute("_LIMB", limb);
     node.geometry = geometry;
     node.material = node.name.startsWith("Sakura_") ? petals : material;
     undo.push(() => {

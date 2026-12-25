@@ -1,5 +1,6 @@
-// One wind for the papers (Tanabata.tsx), the falling petals (Petals.tsx) and the grass,
-// the reeds and the far crowns (Environment.tsx). From the spike of #157:
+// One wind for the papers (Tanabata.tsx), the falling petals (Petals.tsx), the grass, the
+// reeds and the far crowns (Environment.tsx), and the sakura and the ume (treeWind.ts).
+// From the spike of #157:
 // docs/investigations/wind-spike.md.
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, Vector2 } from "three";

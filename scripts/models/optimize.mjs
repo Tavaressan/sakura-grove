@@ -24,8 +24,18 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
   "meshopt.decoder": MeshoptDecoder,
 });
 
+/** `_LIMB` (scene/treeWind.ts) só tem números inteiros: em 16 bits, comprime bem melhor. */
+function wholeLimbs(document) {
+  for (const node of document.getRoot().listNodes())
+    for (const holder of [node.getExtension("EXT_mesh_gpu_instancing"), ...(node.getMesh()?.listPrimitives() ?? [])]) {
+      const limb = holder?.getAttribute("_LIMB");
+      limb?.setArray(Uint16Array.from(limb.getArray()));
+    }
+}
+
 for (const [name, animated] of models) {
   const document = await io.read(`${root}assets/source-models/${name}`);
+  wholeLimbs(document);
   await document.transform(
     // Resample: tira keyframes redundantes da animação do personagem, dentro da tolerância padrão.
     ...(animated ? [resample()] : []),
