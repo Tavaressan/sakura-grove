@@ -73,7 +73,7 @@ def blink(t, *times):
     return max(ease(t, b, b + 0.10) * (1 - ease(t, b + 0.16, b + 0.40)) for b in times)
 
 
-LIDS_REST = 0.20
+LIDS_REST = 0.25
 ON_FLOWER = (4, 3)  # o olhar, em relação à cabeça, enquanto o dedo está na flor
 
 
@@ -334,7 +334,9 @@ _chest = loop(lambda t: _glance(t, 0.45, 15, -17), IDLE, SMOOTH)
 # As pegas dos dois gestos: punho e rotação da mão direita em relação ao chapéu e à mão esquerda, e os dedos.
 OPEN = shape((20, 4, 4, 4), (-2, 14, 20, 10), (0, 16, 22, 11), (1, 14, 20, 10), (3, 10, 14, 8))
 # Resolvidas por busca numérica: as pontas a 1,5 mm da aba ou do punho, e nada da mão dentro deles.
-BRIM_GRIP = (Vector((-0.1484, -0.0511, 0.1838)), Quaternion((0.1030, -0.8583, 0.2771, 0.4195)),
+# A da aba está no espaço da malha do chapéu, e WORN a leva ao do osso.
+WORN = quat((rig.HAT_TILT, 0, 0))
+BRIM_GRIP = (WORN @ Vector((-0.1484, -0.0700, 0.1775)), WORN @ Quaternion((0.1478, -0.8517, 0.2548, 0.4334)),
              shape((22, 7, 0, 6), (-3, 46, 44, 23), (-1, 43, 46, 25), (2, 36, 45, 26), (6, 52, 51, 27)))
 CUFF_GRIP = (Vector((0.0484, -0.0986, 0.0904)), Quaternion((0.2118, 0.0733, 0.4864, 0.8445)),
              shape((26, 21, 8, 9), (-3, 37, 29, 10), (-1, 36, 28, 10), (2, 39, 29, 10), (6, 39, 33, 10)))
@@ -616,11 +618,11 @@ def raise_hand(t):
     return p
 
 
-# Where the hat ends up: crown up, flat on the ground, on the subject's left. The mesh
-# leans back 6 degrees as worn, so +6 about X lays it flat.
-HAT_DOWN = (Vector((0.56, 0.012, -0.66)), Quaternion(Y, math.radians(24)) @ quat((6, 0, 0)))
+# Where the hat ends up: crown up, flat on the ground, on the subject's left, so the tilt
+# it is worn with (rig.HAT_TILT) is undone.
+HAT_DOWN = (Vector((0.56, 0.012, -0.66)), Quaternion(Y, math.radians(24)) @ WORN.inverted())
 # O chapéu ao sair da cabeça, em relação a ela: (s, (x, y, z em m, giro em graus)).
-DOFF = ((1.55, (0, 0, 0, 0)), (1.95, (0.0, 0.125, 0.015, 4)), (2.25, (0.05, 0.13, 0.225, 40)), (2.90, (0.18, -0.24, 0.30, 75)))
+DOFF = ((1.55, (0, 0, 0, 0)), (1.95, (0.0, 0.132, 0.015, 4)), (2.25, (0.05, 0.136, 0.225, 40)), (2.90, (0.18, -0.24, 0.30, 75)))
 HAT_GRAB, HAT_DROP = 1.55, 5.35  # s: between the two, the hat is in the left hand
 
 
@@ -748,6 +750,7 @@ def lying_down(t):
         # In between it hangs beside the thigh, held by the crown, crown outward (POSE-003).
         tilt = turn(Y, Z, Vector((0.93, 0.30, 0.2)), Vector((-0.2, 0.3, 1)))
         beside = Vector((0.0, -0.158, 0.02)) - tilt @ Vector((0, 0.10, 0))
+        tilt = tilt @ quat((-6, 0, 0)) @ WORN.inverted()  # a mão foi ajustada com a malha 6 graus para trás do osso
         (p0, q0), (p1, q1) = hat_in_hand(False), hat_in_hand(True)
         a, b = ease(t, 2.35, 3.35), ease(t, 3.6, 4.6)
         P, G = p.forward()

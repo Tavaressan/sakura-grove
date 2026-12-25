@@ -20,9 +20,9 @@ blender --background --factory-startup --python-exit-code 1 \
 | `Hat` > `HatMesh` | The hat: a bone under `Head` carrying an ordinary mesh, two materials: `character-straw`, `-band` |
 | `Idle`, `Walk`, `LookAtSakura`, `LyingDown` | Animation clips |
 
-Colors are albedo times ambient occlusion in vertex colors: no textures. The occlusion is softer on the eyes, skin and hair. The weave of the jacket, the tie and the straw is drawn by the site, from the material's name and the rest position (`scene/fabric.ts`): rename a material there too. The brows, the lips, the clipped hair and the irises are not in the model either: the site paints them on it by rest position (`scene/face.ts`), with the curves of the mouth and the eye repeated from `build_character.py`. Change both.
+Colors are albedo times ambient occlusion in vertex colors: no textures. The occlusion is softer on the eyes, skin and hair. The weave of the jacket, the tie and the straw is drawn by the site, from the material's name and the rest position (`scene/fabric.ts`): rename a material there too. The brows, the lips, the clipped hair and the irises are not in the model either: the site paints them on it by rest position (`scene/face.ts`), with the curves of the mouth, the eye and the hairline at the temple (`temple()`) repeated from `build_character.py`. Change both.
 
-The alpha of the vertex colors is a mark, not transparency: on the skin, how dense the clipped hair is (1 = an upper lid, left unpainted); on the eyes, 1 = the eyeball, 0 = the lashes. Export settings are in `export()`: Y up, skins with four influences, one clip per NLA track sampled at 24 fps, no texture coordinates.
+The alpha of the vertex colors is a mark, not transparency: on the skin, how dense the clipped hair is (1 = an upper lid, left unpainted), a little past the temple's hairline, where the site cuts it; on the eyes, 1 = the eyeball, 0 = the lashes. Export settings are in `export()`: Y up, skins with four influences, one clip per NLA track sampled at 24 fps, no texture coordinates.
 
 ## Bones
 
@@ -81,7 +81,9 @@ It follows the head by default. Every clip keys the `Hat` bone, and `LyingDown` 
 - **At runtime:** move `HatMesh`, not `Hat`: the animation writes the bone on every frame. `character.attach(hatMesh)` keeps its place in the world; then set its position and rotation. Put it back with `hat.attach(hatMesh)` and the local transform saved before.
 - **Inside a clip:** set `pose.hat` in `animation.py` to a position and rotation in the character's space.
 
-The bone sits at the center of the head opening. The mesh leans back 6 degrees, as worn: to lay it flat, rotate the bone `+6` degrees in X. On flat ground the bone is about 0.012 m up.
+The bone sits at the center of the head opening. The mesh leans back 3 degrees, as worn (`HAT_TILT` in `rig.py`): to lay it flat, rotate the bone `+3` degrees in X. On flat ground the bone is about 0.012 m up.
+
+The crown is lower than the top of the hair: the site does not draw the hair that is inside it (`scene/face.ts`), so a hat that is hidden instead of moved away still hides the hair.
 
 ## Changing it
 

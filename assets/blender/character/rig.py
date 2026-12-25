@@ -77,6 +77,9 @@ def finger_joints(name):
     return np.array(knuckle) + np.outer(np.cumsum((0.0, *lengths)), finger_axes(name)[0])
 
 
+# Graus em X da malha do chapéu no osso, como ele o usa: + abaixa a frente da aba, que já desce um pouco na malha.
+HAT_TILT = -3.0
+
 BONES = {
     "Root": (None, (0, 0, 0)),
     "Hips": ("Root", (0, 0.004, 0.930)),
@@ -84,7 +87,7 @@ BONES = {
     "Chest": ("Spine", (0, 0.008, 1.180)),
     "Neck": ("Chest", (0, 0.018, 1.462)),
     "Head": ("Neck", (0, 0.008, 1.540)),
-    "Hat": ("Head", (0, 0.004, 1.672)),
+    "Hat": ("Head", (0, 0.004, 1.663)),
     # O peito da frente: só se desloca, para a frente e para cima, quando ele respira.
     "Breast": ("Chest", (0, -0.060, 1.310)),
 }
