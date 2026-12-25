@@ -103,9 +103,10 @@ def value_noise(seed, cells_u, cells_v):
     return at
 
 
-def limb(mesh, points, radii, sides, color, shape=None, tint=None, cap=True):
+def limb(mesh, points, radii, sides, color, shape=None, tint=None, cap=True, own=None):
     """A limb with UVs: one turn (or more, on the trunk) of the painted bark around it. `shape(angle,
-    ring points)` scales the radius of each vertex, and the normals follow it."""
+    ring points)` scales the radius of each vertex, and the normals follow it. `own`: which limb of the
+    tree it is, for the wind (`wind_limbs`); without it the wood stays still, as the trunk."""
     points, radii = np.asarray(points, dtype=float), np.asarray(radii, dtype=float)
     n = len(points)
     tangent = unit(np.gradient(points, axis=0))
@@ -146,6 +147,8 @@ def limb(mesh, points, radii, sides, color, shape=None, tint=None, cap=True):
         normal, c, uv = np.vstack([normal, tangent[-1]]), np.vstack([c, c[-1]]), np.vstack([uv, uv[-1]])
         faces += [(last + s, last + s + 1, len(v) - 1) for s in range(sides)]
     mesh.add(v, faces, c, normal, uv)
+    share = np.zeros(len(v)) if own is None else np.append(np.repeat(along / along[-1], w), 1.0)[: len(v)]
+    mesh.limb.extend(np.column_stack([np.full(len(v), own or 0), np.round(share * 1000)]))
 
 
 def trunk_shape():
@@ -242,7 +245,7 @@ def wood_of(tree, clear):
             # No old trunk is a post: it leans one way and back below the fork.
             lean = np.sin(np.clip(y / 1.1, 0, 1) * math.pi) ** 2
             line = line + lean[:, None] * np.array([0.045, 0, 0.03])
-            limb(mesh, line, r, 44, BARK, shape, old)
+            limb(mesh, line, r, 44, BARK, shape, old, own=0)
             lines.append((line, r))
             continue
         parent_gap, parent = min((nearest_on(l, k, p[0]) for l, k in lines if len(l) > 1), key=lambda g: g[0])
@@ -263,13 +266,13 @@ def wood_of(tree, clear):
         lumpy = (lambda out, pts, knots=knots, phase=i * 0.7: 1 + 0.2 * knots(np.linspace(0, 1, out.shape[1])[None] % 1, np.arange(len(pts))[:, None] * 0.35 + phase)) if widest > 0.02 else None
         sides = 18 if widest > 0.08 else 12 if widest > 0.03 else 7 if widest > 0.012 else 5 if widest > 0.006 else 3
         color = mix(YOUNG, BARK, smooth(0.006, 0.04, big))
-        limb(mesh, line, swollen(line, big, parent), sides, color, lumpy)
+        limb(mesh, line, swollen(line, big, parent), sides, color, lumpy, own=len(lines) - 1)
 
     shoots = [new for line, r in lines[1:] for new in sprouts(line, r)]
     for line, r in shoots:
         if clear(line):
             lines.append((line, r))
-            limb(mesh, line, r, 3, YOUNG)
+            limb(mesh, line, r, 3, YOUNG, own=len(lines) - 1)
 
     # Roots that show above the ground, from the buttresses out: mostly buried, and no two alike.
     base = lines[0][0][1]
@@ -283,6 +286,49 @@ def wood_of(tree, clear):
         path[:, 1] = 0.02 + np.interp(s, [0, 0.3, 0.8, 1], [0.02, -0.03, -0.022, -0.05]) + 0.012 * np.sin(s * 11 + a)
         limb(mesh, path, r, 12, BARK * 0.94, tint=old)
     return mesh, lines, pruned
+
+
+# --- Wind -------------------------------------------------------------------------
+def on_limbs(lines, points, bark=True):
+    """The limb each point sits on, and how far along it (1/1000): the one whose bark is nearest, or, not
+    on the `bark`, whose middle is."""
+    points = np.asarray(points, dtype=float)
+    limb_of, share, gap = np.zeros(len(points)), np.zeros(len(points)), np.full(len(points), np.inf)
+    every = np.arange(len(points))
+    for k, (line, r, *_) in enumerate(lines):
+        if k == 0:
+            continue  # no flower opens on the trunk
+        a, d = line[:-1], np.diff(line, axis=0)
+        along = np.concatenate([[0], np.cumsum(np.linalg.norm(d, axis=1))])
+        t = np.clip(((points[:, None] - a) * d).sum(2) / ((d * d).sum(1) + 1e-12), 0, 1)
+        away = np.linalg.norm(a + d * t[..., None] - points[:, None], axis=2)
+        if bark:
+            away = np.abs(away - (r[:-1] * (1 - t) + r[1:] * t))
+        i = away.argmin(1)
+        near = away[every, i] < gap
+        gap[near] = away[every, i][near]
+        limb_of[near] = k
+        share[near] = ((along[i] + t[every, i] * (along[i + 1] - along[i])) / along[-1])[near]
+    return np.column_stack([limb_of, np.round(share * 1000)])
+
+
+def wind_limbs(lines):
+    """What the wind needs of each limb (scene/treeWind.ts), as whole numbers: its root and the way to
+    its tip (mm), its radius (0.01 mm), the limb it leaves (-1: the trunk) and how far along it (1/1000)."""
+    out = []
+    for k, (line, r, *_) in enumerate(lines):
+        parent, share, best = -1, 0.0, np.inf
+        for j, (other, _, *_) in enumerate(lines[:k]):
+            a, d = other[:-1], np.diff(other, axis=0)
+            t = np.clip(((line[0] - a) * d).sum(1) / ((d * d).sum(1) + 1e-12), 0, 1)
+            gap = np.linalg.norm(a + d * t[:, None] - line[0], axis=1)
+            i = int(gap.argmin())
+            if gap[i] < best:
+                along = np.concatenate([[0], np.cumsum(np.linalg.norm(d, axis=1))])
+                parent, share, best = j, (along[i] + t[i] * (along[i + 1] - along[i])) / along[-1], gap[i]
+        values = [*line[0] * 1000, *(line[-1] - line[0]) * 1000, r[0] * 100000, parent, share * 1000]
+        out.extend(int(round(float(v))) for v in values)
+    return out
 
 
 # --- Flowers --------------------------------------------------------------------
@@ -537,6 +583,7 @@ def main():
         bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, data))
         if scatter is not None:
             instances[name] = scatter.arrays()
+            instances[name]["_LIMB"] = on_limbs(lines, instances[name]["TRANSLATION"], bark=name != "Sakura_Hero_Clouds")
         stats[name] = (sum(len(p.vertices) - 2 for p in data.polygons), len(scatter.items) if scatter else 1)
 
     place("Sakura_Hero_Wood", wood, bark, uv=True)
@@ -551,9 +598,11 @@ def main():
     bpy.ops.export_scene.gltf(
         filepath=str(OUTPUT), export_format="GLB", export_yup=True, export_apply=False, export_animations=False,
         export_normals=True, export_tangents=False, export_texcoords=True, export_materials="EXPORT",
-        export_vertex_color="ACTIVE", export_cameras=False, export_lights=False, export_extras=False,
+        export_vertex_color="ACTIVE", export_attributes=True, export_cameras=False, export_lights=False, export_extras=False,
     )
-    grove.add_instancing(OUTPUT, instances)
+    # The limb of the flower he touches holds its tip still in the wind.
+    held = min(range(len(lines)), key=lambda k: np.linalg.norm(lines[k][0][-1] - tip))
+    grove.add_instancing(OUTPUT, instances, {"Sakura_Hero_Wood": {"limbs": wind_limbs(lines), "held": held}})
 
     heights = np.array(wood.v)[:, 1]
     print("VETOR_RESULT " + json.dumps({

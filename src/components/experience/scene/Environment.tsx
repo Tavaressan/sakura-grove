@@ -23,8 +23,9 @@ import { GUST_GLSL, WIND } from "./wind";
 // Nodes, instances and budget: docs/review/m02/environment/README.md.
 
 // The reeds and the far crowns in the wind (wind.ts): meters the top of each
-// instance moves in a strong gust, bending by height². The near trees stay still, as the
-// hero sakura (Sakura.tsx), and the grass bends in its own material (backdrop/grass.ts).
+// instance moves in a strong gust, bending by height². The near trees stay still; the hero
+// sakura and the ume bend limb by limb (treeWind.ts), and the grass in its own material
+// (backdrop/grass.ts).
 const SWAY: Readonly<Record<string, number>> = {
   Shore_Reeds: 0.1,
   TreeLine_Spreading: 0.12,

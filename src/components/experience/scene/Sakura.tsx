@@ -1,5 +1,5 @@
-import { useLoader } from "@react-three/fiber";
-import { useLayoutEffect } from "react";
+import { useFrame, useLoader } from "@react-three/fiber";
+import { useLayoutEffect, useRef } from "react";
 import {
   BufferAttribute,
   BufferGeometry,
@@ -18,6 +18,7 @@ import { petals } from "./backdrop/petals";
 import { SAKURA_MODEL_URL } from "./layout";
 import { ModelLoader } from "./ModelLoader";
 import { thinInstances } from "./thinInstances";
+import { treeWind } from "./treeWind";
 
 /**
  * The shadow of an umbel: a square for each of its five flowers. Drawing every petal again
@@ -44,10 +45,14 @@ function umbelShadow() {
 
 const UMBELS = /^Sakura_Hero_(Blossoms|Near_)/;
 
+/** O modelo já nasce no lugar dele na cena. */
+const PLACE = { position: [0, 0, 0], scale: 1, yaw: 0 } as const;
+
 /**
  * The hero sakura (assets/blender/environment/build_sakura.py), with its bark painted
- * here (backdrop/bark.ts) and the mass of its crown too (backdrop/foliage.ts). It stays
- * still in the wind, so nothing moves off a branch at the close-ups.
+ * here (backdrop/bark.ts) and the mass of its crown too (backdrop/foliage.ts). In the wind
+ * each limb carries its flowers and their shadow, so nothing moves off a branch at the
+ * close-ups, and the limb of the flower he touches holds still at its tip (treeWind.ts).
  */
 export function Sakura({
   quality,
@@ -63,6 +68,9 @@ export function Sakura({
     reportBytes("sakura"),
   );
 
+  const wind = useRef<ReturnType<typeof treeWind>>(null);
+  useFrame((_, delta) => wind.current?.blow(delta));
+
   useLayoutEffect(() => {
     const blossom = petals();
     const undo: (() => void)[] = [];
@@ -76,7 +84,9 @@ export function Sakura({
       const umbels = node instanceof InstancedMesh && UMBELS.test(node.name);
       node.castShadow = quality.shadows && !umbels;
       if (quality.shadows && umbels) {
-        const cast = new InstancedMesh(shadow, unseen, node.count);
+        const shade = shadow.clone();
+        shade.setAttribute("_LIMB", node.geometry.getAttribute("_LIMB"));
+        const cast = new InstancedMesh(shade, unseen, node.count);
         cast.instanceMatrix = node.instanceMatrix;
         cast.castShadow = true;
         // Só o mapa de sombra a desenha: na passada da câmera ela não teria nenhuma instância.
@@ -94,15 +104,31 @@ export function Sakura({
     const barked = dressBark(scene, "Sakura_Hero_Wood", quality.bark);
     const clouded = dressPlants(scene, quality.backdrop.cell);
     const thinned = thinInstances(scene, quality.environment);
+    const wood = scene.getObjectByName("Sakura_Hero_Wood");
+    const blowing =
+      wood instanceof Mesh
+        ? treeWind(
+            wood,
+            PLACE,
+            scene.children.flatMap((mesh) =>
+              mesh instanceof Mesh && mesh.name !== "Sakura_Hero_Pointed"
+                ? [{ mesh, flutter: mesh === wood ? 0 : mesh.name === "Sakura_Hero_Clouds" ? 0.05 : 0.16 }]
+                : [],
+            ),
+          )
+        : null;
+    wind.current = blowing;
     onLoaded();
     return () => {
       // The model is cached: leave it as it was loaded.
+      wind.current = null;
+      blowing?.dispose();
       thinned();
       clouded();
       barked();
       undo.forEach((back) => back());
       scene.remove(...shadows);
-      shadow.dispose();
+      shadows.forEach(({ geometry }) => geometry.dispose());
       unseen.dispose();
       blossom.dispose();
     };

@@ -226,6 +226,7 @@ class Mesh:
     def __init__(self):
         self.v, self.n, self.c, self.f = [], [], [], []
         self.uv = []  # só exportado por quem pede (`to_blender(uv=True)`)
+        self.limb = []  # (galho, milésimos do comprimento dele) de cada vértice, na madeira que o vento dobra
 
     def add(self, verts, faces, color, normals, uv=(0, 0)):
         base = len(self.v)
@@ -1424,6 +1425,8 @@ def to_blender(mesh, name, mat, uv=False):
         loops = np.zeros(len(data.loops), dtype=np.int64)
         data.loops.foreach_get("vertex_index", loops)
         data.uv_layers.new(name="UVMap").data.foreach_set("uv", np.array(mesh.uv, dtype=np.float32)[loops].ravel())
+    if mesh.limb:
+        data.attributes.new("_LIMB", "FLOAT2", "POINT").data.foreach_set("vector", np.array(mesh.limb, dtype=np.float32).ravel())
     data.normals_split_custom_set_from_vertices(np.stack([n[:, 0], -n[:, 2], n[:, 1]], 1).tolist())
     data.materials.append(mat)
     data.update()
@@ -1674,8 +1677,8 @@ def main():
     }))
 
 
-def add_instancing(path, instances):
-    """Adds EXT_mesh_gpu_instancing attributes to the named nodes of a GLB."""
+def add_instancing(path, instances, extras=None):
+    """Adds EXT_mesh_gpu_instancing attributes, and `extras`, to the named nodes of a GLB."""
     raw = path.read_bytes()
     json_len = struct.unpack_from("<I", raw, 12)[0]
     gltf = json.loads(raw[20 : 20 + json_len])
@@ -1691,10 +1694,12 @@ def add_instancing(path, instances):
             blob.extend(data)
             gltf["accessors"].append({
                 "bufferView": len(gltf["bufferViews"]) - 1, "componentType": 5126, "count": len(values),
-                "type": "VEC4" if values.shape[1] == 4 else "VEC3",
+                "type": f"VEC{values.shape[1]}",
             })
             attributes[key] = len(gltf["accessors"]) - 1
         by_name[name].setdefault("extensions", {})["EXT_mesh_gpu_instancing"] = {"attributes": attributes}
+    for name, values in (extras or {}).items():
+        by_name[name]["extras"] = values
     for field in ("extensionsUsed", "extensionsRequired"):
         gltf[field] = sorted(set(gltf.get(field, [])) | {"EXT_mesh_gpu_instancing"})
     blob.extend(b"\0" * (-len(blob) % 4))
