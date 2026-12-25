@@ -30,6 +30,8 @@ Use a continuous camera journey with defined points of interest and pauses. Scro
 - with reduced motion the page moves only by the visitor's hand, with no travel;
 - without the scene, or on a screen too short for the texts, there are no stops.
 
+**The first scroll moves the scene.** The opening does not rest as the other views do, and the camera leaves it at the pace of the finger, slowing only as it arrives. Before, it stood still for the first 46svh, and on a phone the page seemed stuck. The opening text fades over the first 40svh.
+
 Visitors must be able to jump directly to projects, tools and contact through normal navigation.
 
 ## 3. Character Motion

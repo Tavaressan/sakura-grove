@@ -27,7 +27,7 @@ def scrolled(svh):
 M03_SHARE = scrolled(560)
 
 WAYPOINTS = [
-    dict(id="arrival", at=0, hold=0.0825 * M03_SHARE, position=beside_character(-4.4, 1.7, 1.7), target=beside_character(0.1, -0.35, 1.7), fov=44,
+    dict(id="arrival", at=0, hold=0, position=beside_character(-4.4, 1.7, 1.7), target=beside_character(0.1, -0.35, 1.7), fov=44,
          narrow=dict(position=beside_character(-5.3, 2, 1.7), target=beside_character(0.6, 0, 0.8), fov=57, minHfov=35)),
     dict(id="grove", at=0.27 * M03_SHARE, hold=0.0525 * M03_SHARE, position=beside_character(-3.8, 4.4, 1.9), target=beside_character(1.2, 0, 1.9), fov=42, minHfov=34),
     dict(id="profile", at=0.54 * M03_SHARE, hold=0.0525 * M03_SHARE, position=beside_character(0.25, 1.6, 1.62), target=beside_character(0.55, 0, 1.52), fov=40,
@@ -55,6 +55,11 @@ def ease(t):
     return 4 * t**3 if t < 0.5 else 1 - (-2 * t + 2) ** 3 / 2
 
 
+def ease_from_top(t):
+    """A saída da abertura anda com a rolagem desde o primeiro pixel (camera/interpolate.ts)."""
+    return t * (1 + t * (1 - t))
+
+
 def sample(progress, waypoints):
     """Posição, alvo, fov vertical, piso do fov horizontal e o trecho: o id do waypoint enquanto a câmera
     descansa nele, `a>b` no caminho de a para b."""
@@ -68,7 +73,7 @@ def sample(progress, waypoints):
             a = b = w
             break
         if p < nxt["at"]:
-            a, b, t = w, nxt, ease((p - start) / (nxt["at"] - start))
+            a, b, t = w, nxt, (ease if i else ease_from_top)((p - start) / (nxt["at"] - start))
             break
         a = b = nxt
     p0, p1, t0, t1 = (np.array(x, dtype=float) for x in (a["position"], b["position"], a["target"], b["target"]))

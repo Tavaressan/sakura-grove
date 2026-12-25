@@ -58,6 +58,11 @@ for (const before of BEFORE) {
         );
         // And where the camera leaves it, which places the wishes (globals.css).
         if (id === "companion") continue;
+        // The opening no longer rests: the first scroll moves the camera.
+        if (id === "arrival") {
+          assert.equal(w.hold, 0);
+          continue;
+        }
         assert.ok(
           Math.abs(
             scroll(now, w.at + w.hold) - scroll(then, old.at + old.hold),
@@ -68,6 +73,16 @@ for (const before of BEFORE) {
     });
   }
 }
+
+test("the camera leaves the opening with the first scroll", () => {
+  const pose = (svh: number) => {
+    const out: CameraPose = { position: [0, 0, 0], target: [0, 0, 0], fov: 0, minHfov: 0 };
+    return sampleJourney(svh / (JOURNEY_LENGTH - 100), out).position;
+  };
+  const gone = (svh: number) => Math.hypot(...pose(svh).map((v, i) => v - pose(0)[i]));
+  assert.ok(gone(5) > 0.05, `${gone(5)} m in the first 5svh`);
+  assert.ok(gone(20) > 0.3, `${gone(20)} m in the first 20svh`);
+});
 
 test("the constellations' content sits over their view, on both tracks", () => {
   // Its place is a share of the scroll, from the end of the track (globals.css).

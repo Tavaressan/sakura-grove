@@ -12,6 +12,12 @@ export type CameraPose = {
 export const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
+/**
+ * A saída da abertura: anda com a rolagem desde o primeiro pixel e só chega devagar. Com o
+ * começo suave das outras, a página parecia presa por quase uma tela.
+ */
+const easeFromTop = (t: number) => t * (1 + t * (1 - t));
+
 /** Dev-only guard: each plateau must end before the next waypoint arrives. */
 export function assertWaypointOrder(waypoints: readonly Waypoint[]) {
   for (let i = 0; i < waypoints.length - 1; i++) {
@@ -52,7 +58,7 @@ export function sampleJourney(
     if (p < b.at) {
       from = a;
       to = b;
-      t = easeInOutCubic((p - start) / (b.at - start));
+      t = (i === 0 ? easeFromTop : easeInOutCubic)((p - start) / (b.at - start));
       break;
     }
     from = to = b; // reached b; the next segment may override

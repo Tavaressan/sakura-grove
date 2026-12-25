@@ -1859,7 +1859,7 @@ html[data-scene="static"] .horizon-content {
   }
 }
 
-/* The copy stays where it is and fades over the first screen of scroll, instead of
+/* The copy stays where it is and fades over the first 40svh of scroll, instead of
    going up with the track. Only its links take pointer events (below), and it stays in
    the document for assistive tech. Without scroll-driven animations, without the
    scene (no WebGL, no script) or on a short window (a phone on its side, zoom of 200%
@@ -1872,7 +1872,7 @@ html[data-scene="static"] .horizon-content {
       pointer-events: none;
       animation: hero-copy-fade linear both;
       animation-timeline: scroll(root block);
-      animation-range: 0 100svh;
+      animation-range: 0 40svh;
     }
 
     /* Its links do take it, until the copy has faded halfway: then they go, so that
@@ -1881,7 +1881,7 @@ html[data-scene="static"] .horizon-content {
       pointer-events: auto;
       animation: hero-actions-leave linear both;
       animation-timeline: scroll(root block);
-      animation-range: 0 100svh;
+      animation-range: 0 40svh;
     }
   }
 }
