@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="petal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3bccb" />
+      <stop offset="1" stop-color="#cf6f8c" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#f1e4d1" />
+  <g transform="rotate(28 32 32)">
+    <path d="M32 58C20 48 13 36 14.5 23C15.5 14 20.5 8 26 6L32 14L38 6C43.5 8 48.5 14 49.5 23C51 36 44 48 32 58Z" fill="url(#petal)" stroke="#cf6f8c" stroke-width="1.5" stroke-linejoin="round" />
+    <path d="M32 51C31.5 41 31.5 32 32 24" fill="none" stroke="#b95676" stroke-width="1.5" stroke-linecap="round" opacity=".55" />
+  </g>
+</svg>
