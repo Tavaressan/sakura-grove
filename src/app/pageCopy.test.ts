@@ -27,7 +27,7 @@ test("the opening: the name, one line of work, the work and the résumé", () =>
   assert.match(hero, /\{hero\.lede\}/);
   assert.equal(
     en.hero.lede.replaceAll("\u00a0", " "),
-    "I build backend services, connected devices and applied AI. Software engineer in São Paulo.",
+    "I build for the web, from front end to back end, along with connected devices and applied AI. Software engineer in São Paulo.",
   );
   assert.match(hero, /className="button" href="#wishes">\s*\{hero\.work\}\s*</);
   assert.equal(en.hero.work, "See the work");
@@ -105,7 +105,7 @@ test("the link preview: title, description, a 1200×630 image, under the base pa
   assert.equal(en.site.title, "Vitor Tavares · Software engineer");
   assert.equal(
     en.site.description,
-    "I build backend services, connected devices and applied AI. Software engineer in São Paulo.",
+    "I build for the web, from front end to back end, along with connected devices and applied AI. Software engineer in São Paulo.",
   );
   assert.match(layout, /= TEXTS\[locale\]\.site;/);
   assert.match(layout, /\n\s*title,\s*description,/);
