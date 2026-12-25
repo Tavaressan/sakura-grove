@@ -85,10 +85,18 @@ BONES = {
     "Neck": ("Chest", (0, 0.018, 1.462)),
     "Head": ("Neck", (0, 0.008, 1.540)),
     "Hat": ("Head", (0, 0.004, 1.672)),
+    # O peito da frente: só se desloca, para a frente e para cima, quando ele respira.
+    "Breast": ("Chest", (0, -0.060, 1.310)),
 }
 for _n, _s in SIDES:
     BONES.update({
-        f"{_n}Lid": ("Head", (0.0315 * _s, -0.065, 1.629)),
+        f"{_n}Lid": ("Head", (0.0315 * _s, -0.060, 1.628)),
+        # Sem peso na malha: o site lê a rotação e move a íris pintada (scene/face.ts).
+        f"{_n}Eye": ("Head", (0.0315 * _s, -0.060, 1.628)),
+        # No meio da cabeça: girar pouco faz a pele deslizar sobre o crânio.
+        f"{_n}Brow": ("Head", (0.010 * _s, 0.004, 1.640)),
+        f"{_n}Mouth": ("Head", (0.010 * _s, 0.004, 1.560)),
+        f"{_n}Cheek": ("Head", (0.010 * _s, 0.004, 1.600)),
         f"{_n}Shoulder": ("Chest", (0.035 * _s, 0.004, 1.400)),
         f"{_n}UpperArm": (f"{_n}Shoulder", (0.165 * _s, 0.007, 1.372)),
         f"{_n}LowerArm": (f"{_n}UpperArm", (0.209 * _s, 0.008, 1.135)),
@@ -102,7 +110,7 @@ for _n, _s in SIDES:
         for _i, _p in enumerate(finger_joints(_d)[:3]):
             _parent = f"{_n}{_d}{_i}" if _i else f"{_n}Hand"
             BONES[f"{_n}{_d}{_i + 1}"] = (_parent, tuple(hand_point(_s, _p)))
-LID_CLOSED = 50  # degrees about X that bring an upper lid down onto the lower one
+LID_CLOSED = 46  # degrees about X that bring an upper lid down onto the lower one
 NAMES = list(BONES)
 COLUMN = {n: i for i, n in enumerate(NAMES)}
 
@@ -137,12 +145,15 @@ def torso(V):
     neck = 0.35 * smooth(1.45, 1.52, z) * (1 - shoulder)
     thigh = 1 - smooth(0.74, 0.95, z)
     left = smooth(-0.035, 0.035, x)
+    breast = 0.85 * smooth(0.0, 0.060, -V[:, 1]) * np.exp(-(((z - 1.305) / 0.075) ** 2)) * (1 - smooth(0.095, 0.150, ax))
+    breast = breast * chest * np.maximum(1 - upper_arm - shoulder - neck, 0)
     w = {
         "Hips": (1 - above_hips) * (1 - thigh),
         "LeftUpperLeg": thigh * left,
         "RightUpperLeg": thigh * (1 - left),
         "Spine": above_hips * (1 - chest),
-        "Chest": chest * np.maximum(1 - upper_arm - shoulder - neck, 0),
+        "Chest": chest * np.maximum(1 - upper_arm - shoulder - neck, 0) - breast,
+        "Breast": breast,
         "Neck": neck,
     }
     for n, s in SIDES:
@@ -200,6 +211,29 @@ def head_and_neck(V):
 
 def skull(V):
     return table(V, Head=np.ones(len(V)))
+
+
+def face(V, lids):
+    """A cabeça com o rosto: `lids` é o quanto cada vértice segue cada pálpebra de cima. A sobrancelha, a maçã
+    do rosto e o canto da boca têm ossos próprios, com pesos que somem aos poucos na pele em volta."""
+    W = head_and_neck(V)
+    x, y, z = V.T
+    ahead = 1 - smooth(-0.045, -0.025, y)
+    bump = lambda q, a, b: np.exp(-((q / np.where(q > 0, b, a)) ** 4))
+    for i, (n, s) in enumerate(SIDES):
+        ax = x * s
+        middle = smooth(-0.004, 0.010, ax)
+        brow = bump(z - 1.6470, 0.0075, 0.0200) * bump(ax - 0.030, 0.026, 0.030) * middle * ahead
+        mouth = 0.9 * bump(z - 1.5570, 0.0150, 0.0230) * bump(ax - 0.0260, 0.0215, 0.0170) * smooth(0.0, 0.026, ax) * ahead
+        # A maçã sobe com o sorriso, sem chegar à pálpebra de baixo.
+        cheek = 0.9 * bump(z - 1.5930, 0.0210, 0.0200) * bump(ax - 0.0380, 0.0190, 0.0190) * (1 - smooth(1.604, 1.616, z)) * middle * ahead
+        over = np.maximum(mouth + cheek, 1)
+        free = 1 - lids[:, i]
+        for bone, w in ((f"{n}Lid", lids[:, i]), (f"{n}Brow", brow * free), (f"{n}Mouth", mouth / over * free), (f"{n}Cheek", cheek / over * free)):
+            W[:, COLUMN[bone]] += w
+            W[:, COLUMN["Head"]] -= w
+    W = np.maximum(W, 0)
+    return W / W.sum(1, keepdims=True)
 
 
 def lid(side, w):

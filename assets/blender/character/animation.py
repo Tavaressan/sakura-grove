@@ -73,6 +73,18 @@ def blink(t, *times):
     return max(ease(t, b, b + 0.10) * (1 - ease(t, b + 0.16, b + 0.40)) for b in times)
 
 
+LIDS_REST = 0.20
+ON_FLOWER = (4, 3)  # o olhar, em relação à cabeça, enquanto o dedo está na flor
+
+
+def saccade(t, *keys):
+    """Os olhos saltam de um ponto ao outro, em vez de deslizar: (tempo, valor), parados entre as chaves."""
+    v = np.atleast_1d(np.array(keys[0][1], float))
+    for at, to in keys[1:]:
+        v = v + (np.atleast_1d(np.array(to, float)) - v) * ease(t, at, at + 0.09)
+    return float(v[0]) if len(v) == 1 else v
+
+
 def breath(t, period):
     """0 = out, 1 = in: in a little faster than out."""
     a = 2 * math.pi * t / period
@@ -147,6 +159,7 @@ class Pose:
     def __init__(self):
         self.q = {n: Quaternion() for n in rig.BONES}
         self.hips = Vector()  # offset from the rest position
+        self.breast = 0.0  # quanto o peito avança ao respirar, em metros
         self.hat = None  # (position, rotation) in the character's space; None = on the head
         self.hands = {n: np.zeros((5, 4)) for n, _ in rig.SIDES}
 
@@ -156,8 +169,21 @@ class Pose:
             self.q[n] = self.q[n] @ quat(degrees)
 
     def lids(self, closed):
+        """0 = bem abertos, 1 = fechados; soltos, os olhos ficam em LIDS_REST."""
         for n, _ in rig.SIDES:
             self.q[f"{n}Lid"] = quat((rig.LID_CLOSED * closed, 0, 0))
+
+    def look(self, yaw, pitch):
+        """Para onde os olhos vão, em graus, em relação à cabeça: + é a esquerda dele e para baixo."""
+        for n, _ in rig.SIDES:
+            self.q[f"{n}Eye"] = quat((float(np.clip(pitch, -12, 14)), float(np.clip(yaw, -15, 15)), 0))
+
+    def express(self, smile=0.0, brow=0.0):
+        """Meio sorriso (os cantos da boca e as maçãs sobem e abrem) e sobrancelhas levantadas, de 0 a 1."""
+        for n, s in rig.SIDES:
+            self.q[f"{n}Mouth"] = quat((-2.6 * smile, 1.6 * smile * s, 0))
+            self.q[f"{n}Cheek"] = quat((-2.6 * smile, 1.5 * smile * s, 0))
+            self.q[f"{n}Brow"] = quat((-2.4 * brow, 0, 0.8 * brow * s))
 
     def close(self, side, to, weight=1.0):
         """Bring a hand to a shape. `weight`: one number, or one per finger."""
@@ -228,6 +254,13 @@ def wave(a, amount):
     return np.hstack((np.zeros((5, 1)), curl))
 
 
+def stir(a, amount):
+    """Os dedos nunca param juntos: cada um dobra e estica no seu ritmo. `a` dá uma volta por loop."""
+    each = np.array([(5, 0.3), (7, 1.1), (6, 2.9), (8, 4.2), (9, 5.6)])
+    bend = np.sin(each[:, 0] * a + each[:, 1])
+    return amount * bend[:, None] * np.array((0, 1, 0.8, 0.5)) * np.array((0.4, 1, 1, 1, 1))[:, None]
+
+
 def fidget(a, amount=3.0):
     """Small, staggered finger motion that returns to the same pose each loop."""
     late = 0.45 * np.arange(5)
@@ -263,11 +296,14 @@ def stand(hips=-1.0, trunk=None, head=None):
     return p
 
 
-def breathe(p, b):
-    """Chest opens and shoulders rise; the neck takes it back so the head stays still."""
+def breathe(p, b, late=None):
+    """Chest opens and shoulders rise; the neck takes it back so the head stays still. `late`: os ombros, que vêm
+    um pouco depois do peito."""
+    p.breast = 0.0032 * b
+    late = b if late is None else late
     p.turn(Spine=(-0.4 * b, 0, 0), Chest=(-1.1 * b, 0, 0), Neck=(1.1 * b, 0, 0),
-           LeftShoulder=(0, 0, 1.3 * b), RightShoulder=(0, 0, -1.3 * b),
-           LeftUpperArm=(1.2 * b, 0, -1.0 * b), RightUpperArm=(1.2 * b, 0, 1.0 * b))
+           LeftShoulder=(0, 0, 1.5 * late), RightShoulder=(0, 0, -1.5 * late),
+           LeftUpperArm=(1.2 * b, 0, -1.2 * late), RightUpperArm=(1.2 * b, 0, 1.2 * late))
 
 
 IDLE = DURATION["Idle"]
@@ -393,6 +429,10 @@ def idle(t):
     hips, trunk = _hips(t), _trunk(t)
     p = stand(hips, 0.8 * trunk, 0.4 * trunk)
     p.hips += Vector((0.016 * hips, -0.010 - 0.007 * _dip(t), 0.004 * math.sin(2 * a)))
+    # Ninguém fica de pé parado: o corpo oscila sobre os tornozelos, e a cabeça corrige um pouco depois.
+    p.hips += Vector((0.0024 * math.sin(3 * a + 0.6) + 0.0012 * math.sin(7 * a), 0, 0.0026 * math.sin(5 * a + 1.1)))
+    p.turn(Spine=(0.30 * math.sin(5 * a + 1.8), 0, 0.35 * math.sin(3 * a + 1.0)),
+           Head=(0.55 * math.sin(4 * a + 0.4), 0.9 * math.sin(3 * a + 1.9), 0.5 * math.sin(5 * a)))
     # Contraposto: a bacia cai para a perna solta, os ombros para a outra, e a cabeça volta ao prumo.
     p.turn(Hips=(0, 2.0 * hips, 1.8 * hips), Spine=(0, -1.0 * trunk, -1.8 * trunk), Chest=(0, -1.6 * trunk, -1.4 * trunk),
            Neck=(0, 0.6 * trunk, 1.0 * trunk), Head=(0, 0, 0.6 * trunk))
@@ -403,7 +443,7 @@ def idle(t):
     p.turn(Neck=(0.35 * pitch, 0.35 * yaw, 0), Head=(0.65 * pitch, 0.65 * yaw, 0.16 * yaw), Chest=(0, 0.22 * _chest(t), 0))
 
     b = breath(t, IDLE / 6)
-    breathe(p, 1.7 * b)
+    breathe(p, 1.7 * b, 1.9 * breath(t - 0.28, IDLE / 6))
     p.hips.y -= 0.0015 * b
     # Braços um pouco mais abertos que em stand(): com o quadril de lado, os dedos chegavam à calça (#198).
     p.turn(LeftUpperArm=(0, 0, 0.6), RightUpperArm=(0, 0, -1.0))
@@ -426,12 +466,19 @@ def idle(t):
     trail = _settle(t - 0.8) - _settle(t - 0.2)
     joints = np.array((0, 1, 0.8, 0.5))
     opening = np.array((0, 1, 0.7, 0.4)) * -4.0 * bh
-    p.close("Left", RELAXED + wave(5 * a, 3.0) + 2.94 * trail * joints + opening)
-    p.close("Right", RELAXED + wave(5 * a - 0.9, 2.5) - 2.1 * trail * joints + 0.9 * opening)
+    p.close("Left", RELAXED + wave(5 * a, 3.0) + stir(a, 1.8) + 2.94 * trail * joints + opening)
+    p.close("Right", RELAXED + wave(5 * a - 0.9, 2.5) + stir(-a, 1.8) - 2.1 * trail * joints + 0.9 * opening)
     touch_brim(p, t)
     fix_cuff(p, t)
     plant_feet(p)
-    p.lids(max(0.30 * brim, 0.34 * cuff, blink(t, 1.05, 4.75, 5.05, 8.5, 11.0, 13.8, 18.4, 21.6)))
+    # Os olhos saltam primeiro e a cabeça vem atrás; enquanto ela gira, eles ficam no alvo. Entre um olhar e outro,
+    # encaram quem está diante dele (a câmera do horizonte: um pouco à direita e abaixo dos olhos).
+    aim = saccade(t, (0, (-3.5, 6)), (1.00, (24, -5)), (2.70, (17, -2)), (4.62, (-3.5, 6)), (6.05, (-3.5, 13)), (7.30, (-3.5, 6)),
+                  (10.75, (-27, 3)), (12.30, (-20, 6)), (13.60, (-3.5, 6)), (14.40, (12, 34)), (17.95, (-3.5, 6)))
+    p.look(aim[0] - yaw, aim[1] - pitch)
+    p.express(smile=0.75 * _during(t, (6.9, 7.8), (9.4, 11.0)) + 0.35 * _during(t, (18.3, 19.4), (21.0, 23.0)),
+              brow=0.7 * _during(t, (7.3, 7.7), (8.2, 8.9)) + 0.5 * _during(t, (0.95, 1.5), (3.6, 4.8)) + 0.4 * _during(t, (10.8, 11.3), (12.6, 13.6)))
+    p.lids(max(LIDS_REST, 0.20 * brim, 0.40 * cuff, blink(t, 1.02, 4.64, 4.98, 8.9, 10.77, 13.62, 18.0, 21.6)))
     return p
 
 
@@ -470,12 +517,16 @@ def walk(t):
            Chest=(0, 6.0 * swing, -0.6 * over), Neck=(-0.5, -3.0 * swing, 0), Head=(-0.5, -2.0 * swing, -0.2 * over))
     for n, s in rig.SIDES:
         ahead, late = -s * math.cos(a - 0.2), -s * math.cos(a - 0.6)  # the forearm trails the arm
-        p.turn(**{f"{n}UpperArm": (3 - 15 * ahead, 0, 1.5 * s), f"{n}LowerArm": (-8 - 8 * late, 0, 0)})
+        p.turn(**{f"{n}UpperArm": (3 - 15 * ahead, 0, 2.6 * s), f"{n}LowerArm": (-8 - 8 * late, 0, 0),
+                  # O ombro puxa o braço e a mão vem por último, solta no punho.
+                  f"{n}Shoulder": (0, 3.0 * s * math.cos(a), 0.8 * s * math.cos(2 * a - 0.9)),
+                  f"{n}Hand": (3.0 * s * math.cos(a - 1.1), 0, 0)})
         phase = u if n == "Left" else (u + 0.5) % 1.0
         ankle, pitch = walk_foot(n, phase)
         p.leg(n, ankle, pitch)
         # While the heel is up, the toes stay flat on the ground.
         p.turn(**{f"{n}Toes": (-max(pitch, 0.0) * (1 - ease(phase, 0.62, 0.80)), 0, 0)})
+    p.lids(LIDS_REST)
     return p
 
 
@@ -510,21 +561,30 @@ def _away_from_flower(t):
 
 def raise_hand(t):
     """O gesto de `look_at_sakura` antes de levar a ponta do dedo à flor."""
-    h = max(0.0, t - LOOK_HOLD)
+    # Tudo o que vive na pose é periódico em `span` e já corre antes de `h` = 0: nada para na emenda do loop.
+    h = t - LOOK_HOLD
     span = DURATION["LookAtSakura"] - LOOK_HOLD
-    alive = math.sin(math.pi * h / span) ** 2  # 0 nas duas pontas do trecho que se repete
+    alive = ease(t, 0.2, 2.2)
+    turn_ = 2 * math.pi * h / span
+    weight = lambda late: alive * (0.22 * math.sin(turn_ - 0.6 - late) + 0.06 * math.sin(3 * (turn_ - late)))
     admire = _during(h, (0.8, 2.6), (6.8, 9.2))
     gaze, body, finger = ease(t, 0.1, 1.2), ease(t, 0.3, 1.9), ease(t, 1.5, 2.6)
-    b = breath(h, span / 2)
+    b = 1.5 * alive * breath(h, span / 2)
+    b_late = 1.7 * alive * breath(h - 0.28, span / 2)
 
     def torso(arm, elbow, wrist):
-        p = stand(-1.0 + 0.35 * admire)
+        p = stand(-1.0 + 0.35 * admire + weight(0), -1.0 + 0.35 * admire + weight(0.35), -1.0 + 0.35 * admire + weight(0.6))
+        p.hips += Vector((0.006 * weight(0), 0, 0.0025 * alive * math.sin(2 * turn_ + 0.8)))
         p.hips += Vector((-0.008 * body, 0, 0.008 * body))
         p.turn(Spine=(1.0 * body, 0, 0), Chest=(0.5 * body, -3 * body, 0), Neck=(1.5 * gaze + 0.8 * admire, 2 * gaze, 0),
                Head=(2.5 * gaze + 1.2 * admire, 2 * gaze + 1.5 * admire, -3.5 * admire),
                LeftShoulder=(0, 0, 4 * body), LeftUpperArm=(-43 * arm, 0, 1.2 + 0.8 * arm), LeftLowerArm=(-96 * elbow, -2 * elbow, 0),
                LeftHand=(-10 * wrist + 1.5 * b, 0, 4 * wrist))
-        breathe(p, b)
+        # O braço solto vem atrás do tronco, e a cabeça acompanha a flor quase sem perceber.
+        p.turn(RightUpperArm=(1.1 * alive * math.sin(2 * turn_ - 0.6), 0, -1.6 * weight(0.8)),
+               RightLowerArm=(1.6 * alive * math.sin(2 * turn_ - 1.1), 0, 0), RightHand=(1.8 * alive * math.sin(2 * turn_ - 1.7), 0, 0),
+               Head=(0.5 * alive * math.sin(3 * turn_ + 0.4), 0.8 * alive * math.sin(2 * turn_ + 2.0), 0.4 * alive * math.sin(turn_)))
+        breathe(p, b, b_late)
         return p
 
     # A mão sobe rente ao corpo, com o punho solto e os dedos atrás dele; só no fim ela se vira para a flor.
@@ -539,12 +599,20 @@ def raise_hand(t):
     hand = RELAXED + (REACHING - RELAXED) * finger
     # Na flor os outros dedos respiram; ao soltá-la, o indicador se recolhe um pouco.
     a = 2 * math.pi * h / (span / 2)
-    rest = wave(a, 3.0 * alive)
-    rest[1] = 0
+    rest = wave(a, 3.0 * alive) + stir(turn_, 1.8 * alive)
+    rest[1] *= 0.4  # a ponta do indicador fica na flor (look_at_sakura); as juntas cedem um pouco
     p.close("Left", hand + rest + _away_from_flower(t) * shape((0, 0, 0, 0), (0, 5, 9, 5), (0, 3, 4, 2), (0, 2, 3, 2), (0, 2, 2, 1)))
-    p.close("Right", p.hands["Right"] + wave(a - 0.9, 2.5 * alive))
+    p.close("Right", p.hands["Right"] + wave(a - 0.9, 2.5 * alive) + stir(-turn_, 1.8 * alive))
     plant_feet(p)
-    p.lids(max(0.28 * ease(t, 0.5, 1.5), blink(t, 0.25, LOOK_HOLD + 2.9, LOOK_HOLD + 6.6)))
+    # Os olhos na flor; quando o dedo a solta, sobem pelo galho e voltam a ela antes do toque.
+    if t < LOOK_HOLD:
+        k = ease(t, 0.5, 1.9)
+        aim = np.array(saccade(t, (0, (-3.5, 6)), (0.18, (9, -1)))) * (1 - k) + np.array(ON_FLOWER) * k
+    else:
+        aim = saccade(h, (0, ON_FLOWER), (3.35, (3, -9)), (4.10, (7, -11)), (4.95, ON_FLOWER), (6.90, (6, 1)), (9.20, ON_FLOWER))
+    p.look(*aim)
+    p.express(smile=0.30 * ease(t, 1.6, 2.6) + 0.45 * admire, brow=0.25 * ease(t, 0.2, 0.9) + 0.45 * _during(h, (3.2, 3.8), (4.8, 5.8)))
+    p.lids(max(LIDS_REST + 0.04 * ease(t, 0.5, 1.5), blink(t, 0.17, LOOK_HOLD + 3.33, LOOK_HOLD + 6.88)))
     return p
 
 
@@ -578,7 +646,8 @@ def lie_back(t):
            Neck=(nod * 0.4 - 7.5 * ease(t, 6.4, 7.8), to_hat * 0.4 + 4 * aside, 0),
            Head=(nod * 0.6, to_hat * 0.6 + 9 * aside, -3 * ease(t, 0.4, 1.3) * (1 - ease(t, 1.6, 2.4))),
            LeftShoulder=(0, 0, track(t, (0.3, 0), (1.3, 9), (2.4, 0))))
-    p.turn(Spine=(0.8 * chest, 0, 0), Neck=(-0.8 * chest, 0, 0))  # a lying chest rises
+    p.breast = 0.0060 * chest  # a lying chest rises, and the shoulders open with it
+    p.turn(Spine=(1.0 * chest, 0, 0), Neck=(-1.0 * chest, 0, 0), LeftShoulder=(0, 0, 1.2 * chest), RightShoulder=(0, 0, -1.2 * chest))
 
     # Legs: the feet stay planted until the back is down; then the right leg slides out.
     out = ease(t, 7.0, 8.4)
@@ -602,7 +671,7 @@ def lie_back(t):
     at = [Vector((-0.25, 0.150, -0.62)),
           P["Spine"] + spine @ Vector((-0.30, -0.03, 0.0)),
           P["Spine"] + spine @ Vector((-0.25, 0.06, 0.25)),
-          P["Spine"] + spine @ Vector((-0.085, 0.075, 0.139 + 0.004 * chest))]
+          P["Spine"] + spine @ Vector((-0.085, 0.075, 0.139 + 0.006 * chest))]
     elbow = [Vector((-0.5, 0.5, -1)), Vector((-0.4, -1, 0)), Vector((-1, -0.3, 0.1)), Vector((-1, -0.2, 0.1))]
     hand = [palm("Right", (-0.49, -0.68, -0.54), (0.61, -0.71, 0.34)),
             spine @ palm("Right", (0, -1, 0.2), (0.7, 0, -0.7)),
@@ -615,7 +684,8 @@ def lie_back(t):
     # Os dedos sobre a barriga levantam em sequência, duas vezes, e pousam: nunca apertam o pano.
     tap = np.array([0] + [_during(held, (3.6 + 0.16 * i, 3.9 + 0.16 * i), (3.9 + 0.16 * i, 4.3 + 0.16 * i))
                           + _during(held, (4.7 + 0.16 * i, 5.0 + 0.16 * i), (5.0 + 0.16 * i, 5.4 + 0.16 * i)) for i in range(4)])
-    p.close("Right", RELAXED + (DRAPED - RELAXED) * onto - 11 * tap[:, None] * np.array((0, 1, 0.3, 0)))
+    p.close("Right", RELAXED + (DRAPED - RELAXED) * onto - 11 * tap[:, None] * np.array((0, 1, 0.3, 0))
+            - (stir(2 * math.pi * held / span, 1.1) + 1.1 * np.array((0, 1, 0.8, 0.5))) * onto)
 
     # Left arm: up to the brim, down beside the thigh (POSE-003), out to the grass, at rest.
     side = ease(t, 5.5, 6.45)
@@ -645,10 +715,18 @@ def lie_back(t):
     grip = ease(t, 1.25, HAT_GRAB) * (1 - ease(t, HAT_DROP, HAT_DROP + 0.5))
     hold = pinch + (CROWN - pinch) * ease(t, 2.5, 3.2)
     p.close("Left", hold, grip)
-    p.close("Left", FLAT, side)
+    # Na grama, os dedos da mão esquerda também se mexem, um de cada vez, só para cima.
+    lift_ = np.array([0.3] + [1.0] * 4) * np.array([_during(held, (1.0 + 0.5 * i, 1.7 + 0.5 * i), (2.0 + 0.5 * i, 2.9 + 0.5 * i))
+                                                    + _during(held, (6.1 + 0.4 * i, 6.7 + 0.4 * i), (7.0 + 0.4 * i, 7.8 + 0.4 * i)) for i in range(5)])
+    p.close("Left", FLAT + 7 * (lift_[:, None] + 0.12 + stir(-2 * math.pi * held / span, 0.12)[:, 1:2]) * np.array((0, -0.4, 1, 0.8)), side)
 
     squint = track(t, (0, 0), (0.9, 0.25), (1.8, 0.1), (3.0, 0.3), (5.2, 0.35), (6.6, 0.0))
-    p.lids(max(squint, blink(t, 2.2, 6.4, LIE_HOLD + 2.6)))
+    # Os olhos seguem o chapéu até a grama, depois o céu; no trecho que se repete, vão antes da cabeça.
+    aim = saccade(t, (0, (-3.5, 6)), (0.35, (6, -8)), (2.15, (10, 12)), (3.60, (13, 13)), (5.50, (0, 4)), (6.45, (0, -4)),
+                  (LIE_HOLD + 1.15, (13, 0)), (LIE_HOLD + 3.30, (6, -2)), (LIE_HOLD + 5.45, (-7, -4)), (LIE_HOLD + 7.60, (0, -4)))
+    p.look(*aim)
+    p.express(smile=0.30 * ease(t, 7.0, 8.8) + 0.25 * _during(held, (2.0, 3.6), (6.0, 8.0)), brow=0.4 * _during(held, (1.2, 1.8), (3.2, 4.6)))
+    p.lids(max(LIDS_REST, squint, blink(t, 2.13, 6.43, LIE_HOLD + 1.13, LIE_HOLD + 5.43)))
     return p
 
 
@@ -692,6 +770,8 @@ def apply(arm_ob, p):
         q, loc = p.q[n], Vector()
         if n == "Hips":
             loc = p.hips
+        elif n == "Breast":
+            loc = Vector((0, 0.35 * p.breast, p.breast))
         elif n == "Hat" and p.hat:
             P, _ = p.forward()
             back = G["Head"].inverted()
@@ -711,7 +791,7 @@ def bake(arm_ob):
             apply(arm_ob, clip(i / FPS))
             for pb in arm_ob.pose.bones:
                 pb.keyframe_insert("rotation_quaternion", frame=i)
-                if pb.name in ("Hips", "Hat"):
+                if pb.name in ("Hips", "Hat", "Breast"):
                     pb.keyframe_insert("location", frame=i)
         ad.action = None
         nla = ad.nla_tracks.new()

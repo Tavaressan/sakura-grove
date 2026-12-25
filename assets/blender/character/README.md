@@ -15,12 +15,14 @@ blender --background --factory-startup --python-exit-code 1 \
 | Node | What it is |
 | --- | --- |
 | `Character` | Root. 1 unit = 1 m, origin between the feet, facing +Z |
-| `Body` | One skinned mesh, seven materials: `character-skin`, `-eye`, `-satin` (lips and tie), `-hair`, `-jacket`, `-cloth` (shirt, trousers, socks), `-leather` |
-| `Root` ... | 55 bones, including three joints for each finger and thumb |
+| `Body` | One skinned mesh, seven materials: `character-skin`, `-eye`, `-satin` (tie), `-hair`, `-jacket`, `-cloth` (shirt, trousers, socks), `-leather` |
+| `Root` ... | 64 bones, including three joints for each finger and thumb |
 | `Hat` > `HatMesh` | The hat: a bone under `Head` carrying an ordinary mesh, two materials: `character-straw`, `-band` |
 | `Idle`, `Walk`, `LookAtSakura`, `LyingDown` | Animation clips |
 
-Colors are albedo times ambient occlusion in vertex colors: no textures. The occlusion is softer on the eyes, skin and hair. The weave of the jacket, the tie and the straw is drawn by the site, from the material's name and the rest position (`scene/fabric.ts`): rename a material there too. Export settings are in `export()`: Y up, skins with four influences, one clip per NLA track sampled at 24 fps, no texture coordinates.
+Colors are albedo times ambient occlusion in vertex colors: no textures. The occlusion is softer on the eyes, skin and hair. The weave of the jacket, the tie and the straw is drawn by the site, from the material's name and the rest position (`scene/fabric.ts`): rename a material there too. The brows, the lips, the clipped hair and the irises are not in the model either: the site paints them on it by rest position (`scene/face.ts`), with the curves of the mouth and the eye repeated from `build_character.py`. Change both.
+
+The alpha of the vertex colors is a mark, not transparency: on the skin, how dense the clipped hair is (1 = an upper lid, left unpainted); on the eyes, 1 = the eyeball, 0 = the lashes. Export settings are in `export()`: Y up, skins with four influences, one clip per NLA track sampled at 24 fps, no texture coordinates.
 
 ## Bones
 
@@ -29,10 +31,15 @@ Root
 └ Hips
   ├ Spine
   │ └ Chest
+  │   ├ Breast
   │   ├ Neck
   │   │ └ Head
   │   │   ├ Hat
-  │   │   └ LeftLid, RightLid
+  │   │   ├ LeftLid, RightLid
+  │   │   ├ LeftEye, RightEye
+  │   │   ├ LeftBrow, RightBrow
+  │   │   ├ LeftCheek, RightCheek
+  │   │   └ LeftMouth, RightMouth
   │   ├ LeftShoulder  └ LeftUpperArm  └ LeftLowerArm  └ LeftHand
   │   │                                                        ├ LeftThumb1-3
   │   │                                                        └ LeftIndex, Middle, Ring, Little1-3
@@ -43,7 +50,7 @@ Root
   └ RightUpperLeg └ RightLowerLeg └ RightFoot └ RightToes
 ```
 
-Left and right are the character's. The eyes do not turn. `LeftLid` and `RightLid` close the upper eyelids: `+x` by `LID_CLOSED` (50 degrees) is shut, half of it is a lowered gaze.
+Left and right are the character's. `LeftLid` and `RightLid` close the upper eyelids: `+x` by `LID_CLOSED` (46 degrees) is shut. `LeftEye` and `RightEye` move no vertex: the site reads the turn of `LeftEye` and slides both painted irises by it. The brow, cheek and mouth bones carry small expressions (`Pose.express`). `Breast` only shifts: it brings the front of the chest forward when he breathes.
 
 **Axes.** Every bone has an identity rest rotation, so its local axes are the character's: X = its left, Y = up, Z = forward. The same angles work in Blender (`pose_bone.rotation_euler`) and in three.js (`bone.rotation`).
 
