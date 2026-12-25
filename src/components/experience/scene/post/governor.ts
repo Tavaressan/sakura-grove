@@ -16,14 +16,16 @@ const TWICE = 2;
 
 /**
  * `step` takes the seconds of a frame and gives the level to draw at: 0 is everything. If
- * a level brings nothing (a screen or a battery saver capped at 30 per second), it goes
- * back and leaves it. It never climbs again: an effect that comes and goes is worse than
+ * a level brings nothing, it tries the next, and when none does (a screen or a battery saver
+ * capped at 30 per second), it goes back and leaves it. It never climbs again: an effect that comes and goes is worse than
  * one that is not there.
  */
 export function createGovernor(levels: number) {
   let level = 0;
+  /** The last level that helped. */
+  let kept = 0;
   let settled = false;
-  /** The time of a frame at the level before, until this one shows what it brings. */
+  /** The time of a frame at the level kept, until another shows what it brings. */
   let previous: number | null = null;
   let slow = 0;
   let frames = 0;
@@ -38,10 +40,15 @@ export function createGovernor(levels: number) {
     const mean = time / frames;
     frames = time = 0;
     if (previous !== null && mean > previous * (1 - WORTH)) {
-      level -= 1;
-      settled = true;
+      // Um nível pode não mudar nada aqui (a lente fechada numa vista aberta): vale o próximo.
+      if (level < levels - 1) level += 1;
+      else {
+        level = kept;
+        settled = true;
+      }
       return level;
     }
+    kept = level;
     previous = null;
     slow = mean > SLOW ? slow + 1 : 0;
     if (slow >= TWICE && level < levels - 1) {

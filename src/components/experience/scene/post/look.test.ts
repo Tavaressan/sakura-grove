@@ -61,6 +61,11 @@ test("a slow one gives up what it needs to, and no more", () => {
   assert.equal(run([1 / 20, 1 / 30, 1 / 40]), 2);
 });
 
+test("a level that brings nothing gives way to the next, and to none if that fails too", () => {
+  assert.equal(run([1 / 40, 1 / 40, 1 / 55]), 2);
+  assert.equal(run([1 / 20, 1 / 30, 1 / 30]), 1);
+});
+
 test("where the screen itself is slow, giving up helps nothing, and it all stays", () => {
   assert.equal(run([1 / 30, 1 / 30, 1 / 30]), 0);
 });

@@ -63,12 +63,12 @@ const pass = (fragmentShader: string, uniforms: Record<string, IUniform>, adds =
 const light = () => new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
 
 /** The pictures and the passes of one canvas. */
-function createStudio(lens: boolean) {
+function createStudio() {
   const picture = new WebGLRenderTarget(1, 1, {
     samples: 4,
     type: UnsignedByteType,
     colorSpace: SRGBColorSpace,
-    depthTexture: lens ? new DepthTexture(1, 1, UnsignedIntType) : null,
+    depthTexture: new DepthTexture(1, 1, UnsignedIntType),
   });
   // Sem isto o three grava a cena em luz linear, sem o mapeamento de tons, e as misturas de
   // transparência mudariam. Assim o alvo recebe o que a tela receberia, ao pixel.
@@ -78,9 +78,7 @@ function createStudio(lens: boolean) {
 
   const glow = Array.from({ length: SIZES }, light);
   const shafts = [light(), light()];
-  const soft = lens
-    ? new WebGLRenderTarget(1, 1, { type: UnsignedByteType, depthBuffer: false })
-    : null;
+  const soft = new WebGLRenderTarget(1, 1, { type: UnsignedByteType, depthBuffer: false });
 
   const source = (texture: IUniform["value"] = null) => ({ value: texture });
   const texel = () => ({ value: new Vector2() });
@@ -124,13 +122,12 @@ function createStudio(lens: boolean) {
       aspect: { value: 1 },
       grain: { value: GRAIN },
       seed: { value: 0 },
-      soft: source(soft?.texture),
+      soft: source(soft.texture),
       toBefore: { value: new Matrix4() },
       shutter: { value: 0 },
       ...optics,
     }),
   };
-  if (lens) passes.final.defines.USE_LENS = "";
   const quad = new FullScreenQuad();
 
   return {
@@ -153,12 +150,12 @@ function createStudio(lens: boolean) {
       const at = (d: number) => [Math.max(1, Math.ceil(w / d)), Math.max(1, Math.ceil(h / d))] as const;
       glow.forEach((t, i) => t.setSize(...at(2 ** (i + 1))));
       shafts.forEach((t) => t.setSize(...at(4)));
-      soft?.setSize(...at(2));
+      soft.setSize(...at(2));
     },
     dispose() {
       // A geometria do FullScreenQuad é do módulo, dividida entre todos: fica.
       picture.depthTexture?.dispose();
-      for (const t of [picture, ...glow, ...shafts, soft]) t?.dispose();
+      for (const t of [picture, ...glow, ...shafts, soft]) t.dispose();
       Object.values(passes).forEach((p) => p.dispose());
     },
   };
@@ -246,21 +243,27 @@ function expose(
   scene: Scene,
   camera: PerspectiveCamera,
   studio: Studio,
-  { share, lens, before, delta }: { share: number; lens: number; before: Before; delta: number },
+  {
+    share,
+    lens,
+    trail,
+    before,
+    delta,
+  }: { share: number; lens: number; trail: boolean; before: Before; delta: number },
 ) {
   gl.getDrawingBufferSize(screen);
   studio.setSize(screen.x, screen.y, share);
   const { optics, passes, soft, picture } = studio;
   const u = passes.final.uniforms;
-  if (soft) {
-    optics.range.value.set(camera.near, camera.far);
-    optics.focus.value = drawnFocus();
-    optics.aperture.value = apertureAt(drawnJourney()) * lens;
+  optics.range.value.set(camera.near, camera.far);
+  optics.focus.value = drawnFocus();
+  optics.aperture.value = apertureAt(drawnJourney()) * lens;
+  if (trail) {
     openShutter(studio, camera, before, delta);
     u.shutter.value *= lens;
-    // Copiar a profundidade das amostras custa: só quando algo a lê.
-    picture.resolveDepthBuffer = optics.aperture.value > 0 || u.shutter.value > 0;
   }
+  // Copiar a profundidade das amostras custa: só quando algo a lê.
+  picture.resolveDepthBuffer = optics.aperture.value > 0 || u.shutter.value > 0;
   gl.setRenderTarget(studio.picture);
   gl.clear();
   gl.render(scene, camera);
@@ -271,7 +274,7 @@ function expose(
   drawGlow(gl, studio, glow.threshold);
   const shafts = drawShafts(gl, studio, camera);
 
-  if (soft && optics.aperture.value > 0) {
+  if (optics.aperture.value > 0) {
     passes.soft.uniforms.radius.value.set((BOKEH * picture.height) / picture.width, BOKEH);
     studio.draw(gl, passes.soft, soft);
   }
@@ -297,7 +300,6 @@ function expose(
  * every other frame callback. What each device gets is in runtime/quality.ts.
  */
 export function PostEffects({ quality }: { quality: QualityProfile }) {
-  const { lens } = quality;
   const studio = useRef<Studio | null>(null);
   const before = useRef<Before>({ seen: new Matrix4(), position: new Vector3(), drawn: false });
   const govern = useRef(createGovernor(LEVELS.length));
@@ -307,12 +309,12 @@ export function PostEffects({ quality }: { quality: QualityProfile }) {
       studio.current?.dispose();
       studio.current = null;
     },
-    [lens],
+    [],
   );
 
   useFrame(({ gl, scene, camera }, delta) => {
     if (!(camera instanceof PerspectiveCamera)) return gl.render(scene, camera);
-    studio.current ??= createStudio(lens);
+    studio.current ??= createStudio();
     // Not while the models arrive, whose frames are slow by themselves, nor in a held view,
     // which keeps the frame it has.
     const measured = sceneShows() && !motionPaused();
@@ -323,6 +325,7 @@ export function PostEffects({ quality }: { quality: QualityProfile }) {
     expose(gl, scene, camera, studio.current, {
       share: level.share,
       lens: opening.current,
+      trail: quality.trail,
       before: before.current,
       delta,
     });

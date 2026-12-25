@@ -14,7 +14,7 @@ The scene is drawn into a picture exactly as the screen would get it, so the app
 | --- | --- | --- |
 | Glow | all day; strongest on the stars | yes |
 | Shafts of the sun | sunset and dawn | yes |
-| Soft distance | profile, papers and bird | no |
+| Soft distance | profile, papers and bird | yes, since the second round below |
 | Trail of the moving camera | between the views | no |
 | Colors of the hour, darker edges, fine grain | always | yes |
 
@@ -35,6 +35,22 @@ GPU time of a frame, median of about 78 frames:
 | horizon | 10.3 ms | 11.5 ms | 4.7 ms | 6.7 ms |
 
 The petals' row is of the first version, which drew more of them. At the profile the desktop is at the limit of 60 frames per second on this GPU. A device that stays under 54 gives up the lens first, then a quarter of the resolution (`governor.ts`).
+
+### The soft distance on a phone
+
+Added after the first publication, at the owner's request. Emulated phone, 390 x 844 @2, before and after at each view:
+
+![The profile, the papers and the bird, without and with the soft distance](phone-soft-distance.jpg)
+
+| View | Before | After |
+| --- | --- | --- |
+| profile | 7.8 ms | 8.8 ms |
+| papers | 7.1 ms | 8.1 ms |
+| bird | 7.4 ms | 8.4 ms |
+
+Medians of two alternating runs, on a computer's GPU: a phone's own cost is not known. The trail of the camera stays out on a phone.
+
+In the same change, `governor.ts` goes on to the next level when one brings nothing. Before, a slow phone never got to the lower resolution, because the level before it only shut a lens that the phone did not have.
 
 Contrast of the texts, first percentile, reduced motion: no text lost more than 0.2 of its ratio. The language link at the horizon was at 1.1:1 on a wide screen before this change too; it now has the header's halo there, checked by eye, not measured.
 
