@@ -14,7 +14,7 @@ const en = {
   site: {
     title: "Vitor Tavares · Software engineer",
     description:
-      "I build backend services, connected devices and applied AI. Software engineer in São Paulo.",
+      "I build for the web, from front end to back end, along with connected devices and applied AI. Software engineer in São Paulo.",
     imageAlt:
       "Vitor Tavares, software developer: a figure on a grassy rise by a lake at sunset.",
   },
@@ -52,7 +52,7 @@ const en = {
   },
   hero: {
     // A no-break space keeps "AI" with its adjective.
-    lede: "I build backend services, connected devices and applied\u00a0AI. Software engineer in São Paulo.",
+    lede: "I build for the web, from front end to back end, along with connected devices and applied\u00a0AI. Software engineer in São Paulo.",
     work: "See the work",
     resume: "Résumé (PDF)",
   },
@@ -179,7 +179,7 @@ const pt: Texts = {
   site: {
     title: "Vitor Tavares · Engenheiro de software",
     description:
-      "Desenvolvo serviços de backend, dispositivos conectados e IA aplicada. Engenheiro de software em São Paulo.",
+      "Desenvolvo para a web, do front-end ao back-end, além de dispositivos conectados e IA aplicada. Engenheiro de software em São Paulo.",
     imageAlt:
       "Vitor Tavares, desenvolvedor de software: uma figura em uma colina gramada à beira de um lago ao pôr do sol.",
   },
@@ -214,7 +214,7 @@ const pt: Texts = {
     back: (stop) => `Voltar: ${stop}`,
   },
   hero: {
-    lede: "Desenvolvo serviços de backend, dispositivos conectados e IA\u00a0aplicada. Engenheiro de software em São Paulo.",
+    lede: "Desenvolvo para a web, do front-end ao back-end, além de dispositivos conectados e IA\u00a0aplicada. Engenheiro de software em São Paulo.",
     work: "Ver os projetos",
     resume: "Currículo (PDF)",
   },
