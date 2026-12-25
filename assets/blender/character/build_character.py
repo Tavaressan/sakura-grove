@@ -31,7 +31,7 @@ import animation  # noqa: E402
 import rig  # noqa: E402
 
 # --- palette (sRGB). Section 5 of the matrix: plan wording, not a photo pick. ---
-SKIN = "#c79b81"
+SKIN = "#ba8d70"
 LIP_UPPER = "#b5745f"
 LIP_LOWER = "#c4846d"
 MOUTH = "#7f4a3d"
@@ -1070,19 +1070,27 @@ def hairline(th):
                  [11.30, 11.20, 10.70, 9.85, 9.0, 7.9, 6.4, 5.2, 4.25, 4.15], np.abs(th))
 
 
+def temple(z):
+    """Até onde o cabelo raspado vem para a frente (-y) na altura z: a linha da testa desce, faz o canto na têmpora e
+    recua para a costeleta. Quem a desenha nítida é o site (scene/face.ts): mude nos dois."""
+    line = 0.0420 + 0.68 * np.clip(z - 1.6580, 0, 0.0320) + 0.0600 * smooth(1.688, 1.702, z) + 0.0018 * gauss(z - 1.6545, 0.0035)
+    return 0.0285 + (line - 0.0285) * smooth(1.6455, 1.6535, z) - 0.15 * np.clip(1.6500 - z, 0, 0.0200)
+
+
 # --- the eye: lids of real thickness over an eyeball ---
 # O globo é uma superfície de revolução em torno do eixo da pálpebra (LID_Y, EYE_Z): qualquer que seja o raio em
 # cada x, a pálpebra gira sobre ele sem atravessá-lo. A íris é pintada pelo site (scene/face.ts), que a move.
 EYE_IN, EYE_OUT = 0.0155, 0.0486
 LID_Y = rig.BONES["LeftLid"][1][1]
 LID_THICK = 0.0016
+EYE_FOLD = 0.0027  # altura da dobra acima da borda da pálpebra, no meio do olho
 
 
 def eye_opening(s):
     """x e as alturas das bordas de cima e de baixo; `s` vai do canto de dentro (0) ao de fora (1)."""
     s = np.clip(np.asarray(s, float), 0, 1)
     base = EYE_Z - 0.0009 + 0.0014 * s
-    up = base + 0.0083 * np.sin(np.pi * s**0.86) ** 0.82
+    up = base + 0.0074 * np.sin(np.pi * s**0.86) ** 0.82
     low = base - 0.0052 * np.sin(np.pi * s**1.10) ** 0.9
     return EYE_IN + (EYE_OUT - EYE_IN) * s, up, low
 
@@ -1122,7 +1130,7 @@ def lid_out(x):
 
 def eye_fold(s):
     """Altura da dobra da pele sobre a pálpebra, acima da borda dela: nada nos cantos."""
-    return 0.0031 * np.sin(np.pi * np.clip(np.asarray(s, float), 0, 1) ** 0.80) ** 0.55
+    return EYE_FOLD * np.sin(np.pi * np.clip(np.asarray(s, float), 0, 1) ** 0.80) ** 0.55
 
 
 def eye_patch(side, border, front):
@@ -1161,7 +1169,7 @@ def eye_patch(side, border, front):
     last = P[-1]
     for q, (above, below) in enumerate(((0.0005, 0.0009), (0.0002, 0.0001))):
         r = globe(ex) + np.where(upper, lid_out(ex) + above, below)
-        z = np.where(upper, last[:, 2] + (q + 1) * 0.0008 * eye_fold(s) / 0.0031, EYE_Z + (ez - EYE_Z) * r / (globe(ex) + LID_THICK))
+        z = np.where(upper, last[:, 2] + (q + 1) * 0.0008 * eye_fold(s) / EYE_FOLD, EYE_Z + (ez - EYE_Z) * r / (globe(ex) + LID_THICK))
         P.append(np.stack([last[:, 0], LID_Y - np.sqrt(np.maximum(r**2 - (z - EYE_Z) ** 2, (0.35 * r) ** 2)), z], -1))
         tint.append(np.where(upper[:, None], np.array([0.66, 0.53, 0.51]), np.array([1.02, 0.86, 0.82])))
         lid.append(lid[9])
@@ -1208,6 +1216,12 @@ def build_head():
     # Degradê: da pele ao cabelo, na têmpora e na nuca (CHAR-002). A cor é do site; aqui fica só a densidade.
     span = 0.55 + 2.5 * smooth(0.72, 1.25, np.abs(TH)) + 1.3 * smooth(1.5, 2.4, np.abs(TH))
     dens = smooth(0, 1, (K - hairline(TH)) / span)
+    # À frente da orelha a densidade só depende da altura e passa um pouco da linha da têmpora, que o site recorta.
+    ahead, z = -P[..., 1], P[..., 2]
+    burn = pchip([1.6280, 1.6340, 1.6450, 1.6550, 1.6640], [0, 0.25, 0.55, 0.85, 1], z)
+    burn = burn * (1 - smooth(0.0050, 0.0120, ahead - temple(z)))
+    near = smooth(-0.008, 0.012, ahead) * smooth(0.66, 0.80, np.abs(TH))
+    dens = dens * (1 - near) + burn * near
     # Narinas: a pele entra para cima e para trás.
     hole = gauss(np.abs(P[..., 0]) - 0.0074, 0.0033) * gauss(P[..., 2] - 1.5776, 0.0028) * smooth(0, 0.6, np.cos(TH))
     P[..., 2] += 0.0026 * hole
@@ -1413,8 +1427,8 @@ def build_hair():
 
 # --- hat, a separate prop (OUTFIT-003 side, OUTFIT-002 top and band) ---------
 
-HAT_ORIGIN = (0.0, 0.004, 1.672)  # a aba a uns 3 cm da sobrancelha, como nas fotos
-HAT_TILT = math.radians(-6)  # front of the brim higher than the back
+HAT_ORIGIN = rig.BONES["Hat"][1]
+HAT_TILT = math.radians(rig.HAT_TILT)
 
 
 def sweatband(a, b, s, c):

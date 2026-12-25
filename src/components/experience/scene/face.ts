@@ -59,11 +59,12 @@ bool broad = false;
 float brimShare = 1.0;
 float hash1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 float bell(float x, float s) { return exp(-(x * x) / (s * s)); }
+/** Um ponto da vista, no espaço do chapéu. */
+vec3 inHat(vec3 at) { return (toHat * vec4(((vec4(at, 1.0) - viewMatrix[3]) * viewMatrix).xyz, 1.0)).xyz; }
 /** How much of the light from L (view space) the brim keeps from this point. */
 float brimShade(vec3 L) {
   if (brimShare < 0.004) return 0.0;
-  vec3 at = ((vec4(-vViewPosition, 1.0) - viewMatrix[3]) * viewMatrix).xyz;
-  at = (toHat * vec4(at, 1.0)).xyz;
+  vec3 at = inHat(-vViewPosition);
   vec3 way = mat3(toHat) * (L * mat3(viewMatrix));
   if (way.y < 0.02) return 0.0;
   float t = max(-at.y / way.y, 0.0);
@@ -143,8 +144,8 @@ vec4 paintSkin(vec3 p, vec3 c, float mark, float px) {
   float u = (ax - 0.0120) / 0.0405;
   if (front > 0.0 && u > -0.08 && u < 1.05 && abs(h - 1.645) < 0.012) {
     float cu = clamp(u, 0.0, 1.0);
-    float bz = 1.6436 + 0.0032 * smoothstep(0.0, 0.62, cu) - 0.0050 * pow(smoothstep(0.55, 1.0, cu), 1.2);
-    float bt = 0.0049 * (1.0 - 0.76 * smoothstep(0.58, 1.0, cu)) * (0.72 + 0.28 * smoothstep(0.0, 0.42, cu)) * sqrt(clamp(cu / 0.10, 0.35, 1.0));
+    float bz = 1.6432 + 0.0021 * smoothstep(0.0, 0.66, cu) - 0.0046 * pow(smoothstep(0.55, 1.0, cu), 1.2);
+    float bt = 0.0053 * (1.0 - 0.74 * smoothstep(0.62, 1.0, cu)) * (0.76 + 0.24 * smoothstep(0.0, 0.42, cu)) * sqrt(clamp(cu / 0.10, 0.35, 1.0));
     vec2 q = vec2(ax - 0.0120, h - bz);
     float across = (q.x - q.y * mix(0.35, 2.2, smoothstep(-0.05, 0.95, u))) / 0.00075;
     float one = hash1(floor(across)), between = abs(fract(across) - 0.5) * 2.0;
@@ -159,6 +160,13 @@ vec4 paintSkin(vec3 p, vec3 c, float mark, float px) {
 
   // Clipped hair: the skin darkens little by little, and in it, up close, the hairs: thin and
   // pale where they are few. Each size of hair fades out before it gets finer than a pixel.
+  // A borda na têmpora: desce da testa, faz um canto e volta até uma costeleta curta.
+  float brink = 0.0420 + 0.68 * clamp(h - 1.6580, 0.0, 0.0320) + 0.0600 * smoothstep(1.688, 1.702, h) + 0.0018 * bell(h - 1.6545, 0.0035);
+  brink = mix(0.0285, brink, smoothstep(1.6455, 1.6535, h)) - 0.15 * clamp(1.6500 - h, 0.0, 0.0200);
+  // De perto, os fios acabam um a um, e não numa linha.
+  if (hair > 0.004) brink += 0.0011 * streaks(vec2(h / 0.0008, p.z / 0.0060)) * (1.0 - smoothstep(0.0003, 0.0008, px));
+  float blur = mix(0.0032, 0.0012, smoothstep(1.632, 1.650, h)) + 0.5 * px;
+  hair *= 1.0 - smoothstep(-blur, blur, p.z - brink);
   if (hair > 0.004) {
     float around = atan(p.x, p.z + 0.012) * 0.078 + 0.42 * h;
     float thin = streaks(vec2(around, h) / vec2(0.00055, 0.0026)) * (1.0 - smoothstep(0.00022, 0.00060, px));
@@ -180,7 +188,7 @@ vec4 paintEye(vec3 p, vec3 c, float px) {
   float side = sign(p.x), ax = abs(p.x);
   float s = clamp((ax - 0.0155) / 0.0331, 0.0, 1.0);
   float base = 1.6271 + 0.0014 * s;
-  float up = base + 0.0083 * pow(sin(3.14159 * pow(s, 0.86)), 0.82);
+  float up = base + 0.0074 * pow(sin(3.14159 * pow(s, 0.86)), 0.82);
   float low = base - 0.0052 * pow(sin(3.14159 * pow(s, 1.10)), 0.9);
   float under = mix(up, low, lids) - p.y;
   float shade = 1.0 - smoothstep(0.0002, 0.0050, under);
@@ -211,6 +219,11 @@ vec4 paintEye(vec3 p, vec3 c, float px) {
   return vec4(c, light * smoothstep(0.0004, 0.0022, under));
 }
 `;
+
+/** O chapéu amassa o cabelo: o que ficaria dentro da copa não é desenhado, ou passaria pela palha. */
+const UNDER_HAT = /* glsl */ `
+  vec3 inCrown = inHat(-vViewPosition);
+  if (inCrown.y > 0.004 && inCrown.y < 0.130 && length(inCrown.xz / vec2(0.084, 0.108)) < 1.05) discard;`;
 
 /** Skin lets the light in: past the edge of the shade it stays warm for a while. */
 const LIGHTS = (skin: boolean) => /* glsl */ `
@@ -270,6 +283,11 @@ export function withFace(material: MeshStandardMaterial) {
       "#include <lights_physical_pars_fragment>",
       `#include <lights_physical_pars_fragment>\n${COMMON}${paint ? `varying vec3 vRest;\n${paint.source}` : ""}${LIGHTS(name === "character-skin")}`,
     ).replace("RE_Direct(fill,", "broad = true;\n    RE_Direct(fill,");
+    if (name === "character-hair")
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `${UNDER_HAT}\n  #include <color_fragment>`,
+      );
     if (!paint) return;
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", "varying vec3 vRest;\nvoid main() {")
