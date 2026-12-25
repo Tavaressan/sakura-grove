@@ -24,7 +24,7 @@ const lit = css.split(LIT)[1].split("\n}\n")[0];
 test("over the stars, the text says what to do by the pointer; without them, nothing to tap", () => {
   assert.match(list, /<Invitation text=\{stars\.invitation\} \/>/);
   assert.deepEqual(TEXTS.en.stars.invitation, {
-    plain: "Each star is a tool I have used in my projects.",
+    plain: "What I have used in my projects, and where.",
     touch: "Each circled star is a tool. Tap one to see where I used it.",
     mouse: "Each circled star is a tool. Click one to see where I used it.",
   });

@@ -41,12 +41,13 @@ export function nightCamera(width: number, height: number) {
 /**
  * The bottom of the header at rest, px. While it is hidden, CSS slides it above the
  * screen, but it returns over the stars: fixed at the top, its height is what counts.
- * On a short window it goes with the page.
+ * On a short window it goes with the page: it is not there when the stars are, wherever the
+ * page is when this is read.
  */
 export const headerBottom = (
   position: string,
-  rect: Pick<DOMRect, "bottom" | "height">,
-) => (position === "fixed" ? rect.height : rect.bottom);
+  rect: Pick<DOMRect, "height">,
+) => (position === "fixed" ? rect.height : 0);
 
 /** Where the stars' buttons may lie at #constellations, in CSS px: the screen under the menu. */
 export const skyRect = (

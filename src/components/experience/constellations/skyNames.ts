@@ -1,5 +1,6 @@
 // Os nomes escritos no céu em #constellations: o de cada domínio, com o da constelação que ele
-// ocupa, perto do centro da figura; e os das ferramentas, ao lado das estrelas. Puro: Stars.tsx
+// ocupa, perto do centro da figura; e os das ferramentas, ao lado das estrelas. Os dos domínios
+// ficam sempre à vista; os outros, só na constelação apontada ou aberta. Puro: Stars.tsx
 // põe cada nome na página, sobre a sua estrela, e a lista (Constellations.tsx) tem o mesmo
 // texto para as tecnologias assistivas.
 
@@ -52,8 +53,8 @@ export type SkyName = {
   width: number;
   height: number;
   /**
-   * Quando aparece: sempre; quando uma estrela da sua constelação está apontada; ou só
-   * quando a sua está, porque os das vizinhas não deixam lugar para ele.
+   * Quando aparece: sempre; com uma estrela da sua constelação apontada; ou só com a sua, porque os
+   * nomes vizinhos não deixam lugar para ele.
    */
   shown: "always" | "constellation" | "alone";
 };
@@ -172,9 +173,8 @@ const nearest = (b: Box, spots: FigureOnScreen["spots"]) =>
 
 /**
  * Os nomes do céu. O de cada domínio fica no lugar livre mais perto do centro da sua figura:
- * nunca sobre uma estrela nem sobre outro nome, e de preferência fora dos traços. Depois os
- * das ferramentas, se `tools`: os das principais (dois ou mais projetos, D13) aparecem sempre
- * que têm lugar; os outros, quando a constelação é apontada.
+ * nunca sobre uma estrela nem sobre outro nome, e de preferência fora dos traços. Depois os das ferramentas, se
+ * `tools`: as principais (dois ou mais projetos, D13) escolhem o lugar primeiro.
  */
 export function skyNames(
   domains: readonly NamedDomain[],
@@ -325,7 +325,6 @@ export function skyNames(
     w: name.length * NAME_FONT.tool * EM.plain + 2 * PAD,
     h: NAME_FONT.tool * LINE + 2 * PAD,
   });
-  const taken: Box[] = [...labels.values()];
   const free = (b: Box, others: readonly Box[]) =>
     inside(b, region) && !onStar(b) && !others.some((o) => overlaps(o, b));
   const lines = figures.flatMap((f) => f.lines);
@@ -337,38 +336,27 @@ export function skyNames(
     );
   };
 
-  const waiting: { domain: string; star: Target; name: string }[] = [];
-  for (const { domain, tools: own } of domains)
-    for (const { slug, role, name } of own) {
+  for (const { tools: own } of domains) {
+    const taken = [...labels.values()];
+    const mainFirst = [...own].sort(
+      (a, b) => Number(b.role === "main") - Number(a.role === "main"),
+    );
+    for (const { slug, name } of mainFirst) {
       const star = at.get(slug);
       if (!star || !name) continue;
       const { w, h } = box(name);
-      const spot =
-        role === "main"
-          ? choose(around(star, w, h).filter((b) => free(b, taken)))
-          : null;
+      const candidates = around(star, w, h);
+      const spot = choose(candidates.filter((b) => free(b, taken)));
       if (spot) {
         taken.push(spot);
-        add(slug, "tool", slug, spot, "always");
-      } else waiting.push({ domain, star, name });
-    }
-  const beside = new Map<string, Box[]>();
-  for (const { domain, star, name } of waiting) {
-    const { w, h } = box(name);
-    const own = beside.get(domain) ?? [];
-    const candidates = around(star, w, h);
-    const spot = choose(
-      candidates.filter((b) => free(b, [...taken, ...own])),
-    );
-    if (spot) {
-      beside.set(domain, [...own, spot]);
-      add(star.slug, "tool", star.slug, spot, "constellation");
-    } else {
-      const last =
-        candidates.find((b) => inside(b, region) && !onStar(b)) ??
-        candidates.find((b) => inside(b, region)) ??
-        candidates[0];
-      add(star.slug, "tool", star.slug, last, "alone");
+        add(slug, "tool", slug, spot, "constellation");
+      } else {
+        const last =
+          candidates.find((b) => inside(b, region) && !onStar(b)) ??
+          candidates.find((b) => inside(b, region)) ??
+          candidates[0];
+        add(slug, "tool", slug, last, "alone");
+      }
     }
   }
   return names;

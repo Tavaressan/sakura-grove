@@ -1,17 +1,30 @@
+/** The visitor's choice, in the storage of the visit (version.ts). */
+export const VERSION_KEY = "groveVersion";
+export const SIMPLE = "simple";
+
 /**
  * Inline in the page, to run before its first paint. `html[data-loading]` is what
- * shows the loading screen, until LoadingScreen.tsx takes it over.
+ * shows the loading screen, until LoadingScreen.tsx takes it over. The page comes in its
+ * simple version (`html[data-scene="static"]`, Shell.tsx), which stays without scripts
+ * and for the visitor who chose it (version.ts).
  */
 export const LOADING_SCRIPT = `(() => {
   const root = document.documentElement.dataset;
+  let seen = false;
+  try {
+    if (sessionStorage.${VERSION_KEY} === "${SIMPLE}") return;
+    seen = "groveSeen" in sessionStorage;
+  } catch {}
+  delete root.scene;
   // Nothing of the scene shows at these.
   if (/^#main$/.test(location.hash)) return;
 
-  let seen = false;
-  try {
-    seen = "groveSeen" in sessionStorage;
-  } catch {}
-  root.loading = seen ? "wait" : "show";
+  // A visitor who has seen the scene waits for it over the still of the opening, which is
+  // the same view. Anywhere else there is only the page to show, and the scene would take
+  // its place under their eyes: they get the screen at once.
+  const [visit] = performance.getEntriesByType("navigation");
+  const opening = /^(#arrival)?$/.test(location.hash) && visit?.type === "navigate";
+  root.loading = seen && opening ? "wait" : "show";
 
   // The code of the page is still not here: do not hold the visitor.
   setTimeout(() => {
@@ -32,7 +45,13 @@ export const LOADING_SCRIPT = `(() => {
     root.loading = "failed";
   }, 3000));
 
+  // Until LoadingScreen.tsx has the button.
   addEventListener("click", ({ target }) => {
-    if (target.closest("[data-loading-close]")) delete root.loading;
+    if (root.loadingOwned || !target.closest("[data-loading-close]")) return;
+    delete root.loading;
+    root.scene = "static";
+    try {
+      sessionStorage.${VERSION_KEY} = "${SIMPLE}";
+    } catch {}
   });
 })()`;

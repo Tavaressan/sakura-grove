@@ -1,6 +1,7 @@
 // Native scroll progress source. Reads the page scroll position and exposes a
-// clamped, normalized journey progress (0..1). It never touches the camera and
-// never prevents or redirects scrolling: the browser stays in charge of input.
+// clamped, normalized journey progress (0..1). It never touches the camera, and scrolls only to
+// keep the view when the screen changes size: what holds a scroll at the stops is
+// JourneyStops.tsx.
 
 /** Id of the tall track element whose scroll range drives the journey. */
 export const JOURNEY_TRACK_ID = "arrival";
@@ -13,6 +14,8 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 // margin, the small viewport, however tall it is under a toolbar), so it matches the
 // anchors.
 let range = 0;
+/** The progress of the last scroll, before any resize. */
+let place = 0;
 
 function measure() {
   const track = document.getElementById(JOURNEY_TRACK_ID);
@@ -23,6 +26,12 @@ function measure() {
         sticky.offsetHeight -
         parseFloat(getComputedStyle(sticky).marginBottom)
       : 0;
+}
+
+/** The scroll (px) of the whole journey: a waypoint's `at` times it is where it is. */
+export function journeyRange(): number {
+  if (range <= 0) measure();
+  return Math.max(0, range);
 }
 
 /** Progress through the track: 0 when its top meets the viewport top, 1 at the end of its range. */
@@ -37,15 +46,30 @@ export function readJourneyProgress(): number {
   return clamp01(-track.getBoundingClientRect().top / range);
 }
 
+/**
+ * The track is measured in screens: when the screen changes size (a phone that turns, a
+ * window) the same scroll is another view. Puts the visitor back at the one they were at.
+ */
+function measureAgain() {
+  const before = range;
+  measure();
+  if (before > 0 && range > 0 && Math.abs(range - before) > 1)
+    window.scrollTo({ top: place * range, behavior: "instant" });
+}
+
 /** Calls `listener` (with the new progress) on scroll/resize. Passive listeners only. */
 export function subscribeJourneyProgress(
   listener: (progress: number) => void,
 ): () => void {
   measure();
-  const onScroll = () => listener(readJourneyProgress());
+  place = readJourneyProgress();
+  const onScroll = () => {
+    place = readJourneyProgress();
+    listener(place);
+  };
   const onResize = () => {
-    measure();
-    onScroll();
+    measureAgain();
+    listener(readJourneyProgress());
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize, { passive: true });

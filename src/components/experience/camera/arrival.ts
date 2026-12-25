@@ -58,6 +58,10 @@ export function captionAt(progress: number, snapped: boolean): Captioned | null 
 /** How far the page scrolls before the opening's invitation to scroll leaves. */
 const INVITED = scrolled(8);
 
+/** Whether the way back shows: at every stop but the first, the last one included. */
+export const previousStopShows = (progress: number, reduced: boolean) =>
+  framedAt(progress, reduced).i > 0;
+
 /** What the camera frames: with reduced motion it jumps to the nearest view. */
 const framedAt = (progress: number, reduced: boolean) => {
   const p = reduced ? snapToWaypoint(progress) : progress;
@@ -69,6 +73,13 @@ export function nextStopAt(progress: number, reduced: boolean): string | null {
   const { p, i } = framedAt(progress, reduced);
   const next = i < 0 ? WAYPOINTS.find((w) => w.at > p) : WAYPOINTS[i + 1];
   return next?.id ?? null;
+}
+
+/** The stop before the one on screen or, on the way, the one behind; none at the first. */
+export function previousStopAt(progress: number, reduced: boolean): string | null {
+  const { p, i } = framedAt(progress, reduced);
+  const before = i < 0 ? WAYPOINTS.findLast((w) => w.at < p) : WAYPOINTS[i - 1];
+  return before?.id ?? null;
 }
 
 /**

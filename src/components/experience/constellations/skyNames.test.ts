@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { domainName } from "../../../content/localized";
 import { TOOLS, visibleDomains } from "../../../content/tools";
@@ -147,17 +148,29 @@ for (const [label, width, height, header, mouse, room, locale] of SCREENS) {
   });
 }
 
-test("a wide sky writes the main tools always, and the others when pointed at", () => {
+test("a wide sky has room for the names of all the tools of a constellation", () => {
   const { names } = namesAt(1440, 900, 76, true);
   const tools = names.filter((n) => n.kind === "tool");
   assert.deepEqual(
     tools.map((n) => n.key).sort(),
     TOOLS.map((t) => t.slug).sort(),
   );
-  for (const n of tools)
-    if (n.shown === "always") assert.ok(MAIN.includes(n.key), n.key);
-  const always = tools.filter((n) => n.shown === "always").length;
-  assert.ok(always >= 9, `${always} main tools named`);
+  const alone = tools.filter((n) => n.shown === "alone").map((n) => n.key);
+  assert.ok(alone.length <= 2, `${alone}`);
+});
+
+test("at rest only the domains are named: the rest waits for its constellation to be lit", () => {
+  const { names } = namesAt(1440, 900, 76, true);
+  for (const n of names)
+    assert.equal(n.shown === "always", n.kind === "domain", n.key);
+  const css = readFileSync(
+    new URL("../../../app/globals.css", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    css,
+    /\.sky-tool\[data-shown\],\s*\.sky-domain small \{\s*opacity: 0;/,
+  );
 });
 
 test("a phone writes only the domains: the panel names the tools", () => {

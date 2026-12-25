@@ -21,7 +21,7 @@ import { WATER } from "./water";
 
 /** What the lake shows, by node: the far things only, so that a frame stays cheap. */
 const REFLECTED =
-  /^(Horizon_Sky|Backdrop_|TreeLine_|Undergrowth_Bushes|Trees_Open_Wood|Terrain_Ground)/;
+  /^(Horizon_Sky|Backdrop_|TreeLine_|Undergrowth_Bushes|Trees_Open_Wood|Terrain_Ground|Petal_River)/;
 /** The layer the mirror's camera sees. */
 const LAYER = 1;
 

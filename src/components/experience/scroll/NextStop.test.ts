@@ -8,10 +8,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import * as arrival from "../camera/arrival";
 import * as waypoints from "../camera/waypoints";
+import * as pointer from "../runtime/pointer";
+import * as glide from "./glide";
 import * as journeyProgress from "./journeyProgress";
 
 const { DESTINATIONS, WAYPOINTS, scrolled } = waypoints;
-const { nextStopAt, nextStopShows } = arrival;
+const { nextStopAt, nextStopShows, previousStopAt, previousStopShows } = arrival;
 const at = (id: string) => DESTINATIONS.find((d) => d.id === id)!.at;
 
 test("from the opening, each press goes to the next stop, in order, to the horizon", () => {
@@ -26,6 +28,18 @@ test("from the opening, each press goes to the next stop, in order, to the horiz
       DESTINATIONS.map((d) => d.id),
     );
     assert.equal(nextStopShows(at("horizon"), reduced), false);
+  }
+});
+
+test("and the way back undoes it, from the horizon to the opening, where it is gone", () => {
+  for (const reduced of [false, true]) {
+    const visited = ["horizon"];
+    for (let back; (back = previousStopAt(at(visited.at(-1)!), reduced)); ) {
+      assert.equal(previousStopShows(at(visited.at(-1)!), reduced), true, visited.at(-1));
+      visited.push(back);
+    }
+    assert.deepEqual(visited, DESTINATIONS.map((d) => d.id).reverse());
+    assert.equal(previousStopShows(0, reduced), false);
   }
 });
 
@@ -62,6 +76,8 @@ test("the invitation leaves when the visitor scrolls, though the camera still re
 const modules: Record<string, unknown> = {
   "../camera/arrival": arrival,
   "../camera/waypoints": waypoints,
+  "../runtime/pointer": pointer,
+  "./glide": glide,
   "./journeyProgress": journeyProgress,
   "@/i18n/LocaleProvider": { useTexts: () => TEXTS.en },
 };
@@ -88,19 +104,12 @@ const links = [...html.matchAll(/<a [^>]*>.*?<\/a>/g)].map(([a]) => ({
   text: a.replace(/<[^>]*>/g, ""),
 }));
 
-test("in the page's HTML: the invitation, a link to the first stop, which its name says", () => {
-  const cue = links.find((l) => !l.a.includes("data-plain"));
+test("in the page's HTML: the invitation (for a finger, until a mouse is known), a link to the first stop, which its name says", () => {
+  const cue = links.find((l) => l.a.includes("data-opening"));
   assert.ok(cue);
   assert.equal(cue.href, "#grove");
-  assert.equal(cue.text, "Scroll to walk. Next: The grove");
+  assert.equal(cue.text, "Swipe up to walk. Next: The grove");
   assert.match(cue.a, /<svg[^>]*aria-hidden="true"/);
-});
-
-test("and, for a page with no walk, a plain link to the first section that is there", () => {
-  const plain = links.filter((l) => l.a.includes("data-plain"));
-  assert.equal(plain.length, 1);
-  assert.equal(plain[0].href, "#wishes");
-  assert.equal(plain[0].text, "Next: The wishes");
 });
 
 test("on the way to the bird it only goes there: it does not open the conversation, as the menu does", () => {
@@ -131,28 +140,28 @@ test("past the opening it is folded to its petal, and opens for the pointer and 
   );
 });
 
-test("without the scene or without script, only the plain link shows", () => {
-  for (const [name, start] of [
-    ["no scene", 'html[data-scene="static"] .next-stop'],
-    ["no script", "@media (scripting: none) {\n  .next-stop"],
-  ]) {
-    const from = css.indexOf(start);
-    assert.ok(from > 0, name);
-    const rules = css.slice(from, from + 400);
-    assert.match(rules, /\.next-stop:not\(\[data-plain\]\) \{\s*display: none;/, name);
-    assert.match(rules, /\.next-stop\[data-plain\] \{\s*display: inline-flex;/, name);
-  }
+test("without the scene, or without script, there is no walk to invite to", () => {
+  assert.match(css, /html\[data-scene="static"\] \.next-stop \{\s*display: none;/);
 });
 
-test("the petal falls only at the opening, and not paused nor with reduced motion", () => {
-  const animated = [...css.matchAll(/([^{}]*)\{[^{}]*animation: petal-fall[^{}]*\}/g)];
-  assert.equal(animated.length, 1);
-  assert.match(animated[0][1], /html:not\(\[data-motion="paused"\]\)/);
-  assert.match(animated[0][1], /\[data-opening="true"\]/);
-  const before = css.slice(0, animated[0].index! + animated[0][1].length);
+test("the gesture moves only at the opening, and not paused nor with reduced motion", () => {
+  const from = css.indexOf('html:not([data-motion="paused"]) .next-stop[data-opening="true"] {');
+  assert.ok(from > 0);
   assert.match(
-    before,
-    /@media \(prefers-reduced-motion: no-preference\) \{\s*html[^{}]*$/,
+    css.slice(0, from),
+    /@media \(prefers-reduced-motion: no-preference\) \{\s*$/,
+  );
+  const uses = [...css.matchAll(/animation: gesture-[a-z]+/g)].map((m) => m.index);
+  assert.equal(uses.length, 3);
+  const end = css.indexOf("@keyframes gesture-swipe");
+  assert.ok(uses.every((i) => i > from && i < end));
+});
+
+test("a finger is held at the stops where the scene is, by the browser itself", () => {
+  assert.match(css, /\n\.journey-stop \{[^}]*scroll-snap-align: start;\s*scroll-snap-stop: always;/);
+  assert.match(
+    css,
+    /@media \(pointer: coarse\) \{\s*html\[data-stops="on"\]:not\(\[data-scene="static"\]\) \{\s*scroll-snap-type: y mandatory;/,
   );
 });
 

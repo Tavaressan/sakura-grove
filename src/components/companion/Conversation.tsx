@@ -107,6 +107,7 @@ export function Conversation({
   const locale = useLocale();
   const { companion: texts } = useTexts();
   const panel = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const [knowledge, setKnowledge] = useState<Knowledge | null>(null);
@@ -149,7 +150,10 @@ export function Conversation({
     const onClick = (e: MouseEvent) => {
       const link = (e.target as Element).closest('a[href="#companion"]');
       if (!link || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (!panel.current?.matches(":popover-open")) panel.current?.showPopover();
+      if (panel.current?.matches(":popover-open")) return;
+      // Where the focus goes back to: the link is in the menu, which closes.
+      button.current?.focus({ preventScroll: true });
+      panel.current?.showPopover();
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
@@ -192,6 +196,7 @@ export function Conversation({
         <div className={styles.card}>
           {children}
           <button
+            ref={button}
             type="button"
             className={styles.control}
             popoverTarget={PANEL}

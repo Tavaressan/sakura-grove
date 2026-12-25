@@ -81,7 +81,7 @@ The sky is the visual canvas, not a skills dashboard.
 
 - Organize tools into a small set of domain constellations.
 - Use brighter primary stars for core tools and secondary stars for supporting tools.
-- Hover and keyboard focus emphasize a star and its constellation.
+- Hover and keyboard focus emphasize a star and its constellation, and show the names of the real constellation and of its tools. At rest only the domains are named, to guide the eye (the owner's choice, for a cleaner screen). The rings tell which stars are tools.
 - Click/tap opens an accessible HTML detail panel.
 - The panel includes tool name/logo, concise practical usage and related project/evidence links.
 - Selected constellation lines brighten; the lake reflection responds subtly after the sky.

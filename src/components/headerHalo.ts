@@ -1,6 +1,6 @@
 import { NARROW_ASPECT } from "./experience/camera/waypoints";
 
-export type HaloPart = "name" | "sound" | "menu";
+export type HaloPart = "name" | "language" | "sound" | "menu";
 type Windows = Record<HaloPart, readonly (readonly [number, number])[]>;
 
 /**
@@ -10,7 +10,8 @@ type Windows = Record<HaloPart, readonly (readonly [number, number])[]>;
  * 0.01 of the journey: where over a fifth of the pixels under a part have less than 3:1
  * against its ink. Gaps under 0.02 are closed and each stretch padded by 0.003, so the fade
  * ends before the crown comes. The opening is left out, as the owner asked: its stills show
- * no halo.
+ * no halo. The language has the halo whenever another part does (globals.css); its own
+ * stretch is the horizon, where on a wide screen it alone is over a bough of the ume.
  */
 const WINDOWS: { wide: Windows; narrow: Windows } = {
   wide: {
@@ -19,6 +20,7 @@ const WINDOWS: { wide: Windows; narrow: Windows } = {
       [0.183, 0.288],
       [0.425, 0.597],
     ],
+    language: [[0.988, 1]],
     sound: [
       [0.08, 0.188],
       [0.257, 0.288],
@@ -39,6 +41,7 @@ const WINDOWS: { wide: Windows; narrow: Windows } = {
       [0.422, 0.606],
       [0.958, 0.998],
     ],
+    language: [],
     sound: [
       [0.183, 0.197],
       [0.267, 0.277],

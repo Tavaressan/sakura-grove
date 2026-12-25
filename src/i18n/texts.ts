@@ -32,7 +32,6 @@ const en = {
     katawaredoki: "Katawaredoki",
     constellations: "Constellations",
     contact: "Contact",
-    source: "Source",
   },
   /** The stops of the journey. */
   stops: {
@@ -47,8 +46,9 @@ const en = {
     horizon: "The Horizon",
   } as Record<string, string>,
   nextStop: {
-    invitation: "Scroll to walk",
+    invitation: { mouse: "Scroll to walk", touch: "Swipe up to walk" },
     next: (stop: string) => `Next: ${stop}`,
+    back: (stop: string) => `Back: ${stop}`,
   },
   hero: {
     // A no-break space keeps "AI" with its adjective.
@@ -62,14 +62,17 @@ const en = {
     profile: "Every project starts with something worth noticing.",
   },
   motion: { play: "Play motion", pause: "Pause motion" },
+  /** The page without the scene (experience/runtime/version.ts), and the way back. */
+  version: { simple: "Simple version", full: "Full experience" },
+  /** What the page without the scene calls the places named after it. */
+  simple: { arrival: "Top", wishes: "Projects", companion: "Columbina", constellations: "Tools" },
   loading: {
     preparing: "Preparing the grove",
     almost: "Almost there",
     progress: "Loading the scene",
-    skip: "Continue without waiting",
+    skip: "See the simple version",
     failed: "The scene could not load.",
     retry: "Try again",
-    page: "Continue to the page",
   },
   sound: {
     name: "Sound",
@@ -85,7 +88,7 @@ const en = {
     title: (n: number) =>
       `${["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][n] ?? n} projects`,
     invitation: {
-      plain: "Pick a paper to see how it was built.",
+      plain: "Open one to see how it was built.",
       touch: "Tap a paper to see how it was built.",
       mouse: "Click a paper to see how it was built.",
     },
@@ -94,7 +97,7 @@ const en = {
   },
   stars: {
     invitation: {
-      plain: "Each star is a tool I have used in my projects.",
+      plain: "What I have used in my projects, and where.",
       touch: "Each circled star is a tool. Tap one to see where I used it.",
       mouse: "Each circled star is a tool. Click one to see where I used it.",
     },
@@ -128,7 +131,6 @@ const en = {
     contact: "Contact",
     email: "Email",
     resume: "Résumé (PDF)",
-    source: "Source",
     bird: "Bird:",
     birdBy: "by Wen Yeh,",
     birdChanges:
@@ -194,7 +196,6 @@ const pt: Texts = {
     katawaredoki: "Katawaredoki",
     constellations: "Constelações",
     contact: "Contato",
-    source: "Código-fonte",
   },
   stops: {
     arrival: "Chegada",
@@ -208,8 +209,9 @@ const pt: Texts = {
     horizon: "O horizonte",
   },
   nextStop: {
-    invitation: "Role para caminhar",
+    invitation: { mouse: "Role para caminhar", touch: "Deslize para cima" },
     next: (stop) => `A seguir: ${stop}`,
+    back: (stop) => `Voltar: ${stop}`,
   },
   hero: {
     lede: "Desenvolvo serviços de backend, dispositivos conectados e IA\u00a0aplicada. Engenheiro de software em São Paulo.",
@@ -222,14 +224,20 @@ const pt: Texts = {
     profile: "Todo projeto começa com algo que vale a pena notar.",
   },
   motion: { play: "Retomar movimento", pause: "Pausar movimento" },
+  version: { simple: "Versão simplificada", full: "Experiência completa" },
+  simple: {
+    arrival: "Início",
+    wishes: "Projetos",
+    companion: "Columbina",
+    constellations: "Ferramentas",
+  },
   loading: {
     preparing: "Preparando o bosque",
     almost: "Quase lá",
     progress: "Carregando a cena",
-    skip: "Continuar sem esperar",
+    skip: "Ver a versão simplificada",
     failed: "Não foi possível carregar a cena.",
     retry: "Tentar de novo",
-    page: "Continuar para a página",
   },
   sound: {
     name: "Som",
@@ -246,7 +254,7 @@ const pt: Texts = {
         ? "Um projeto"
         : `${["Nenhum", "Um", "Dois", "Três", "Quatro", "Cinco", "Seis", "Sete"][n] ?? n} projetos`,
     invitation: {
-      plain: "Escolha um papel para ver como foi feito.",
+      plain: "Abra um para ver como foi feito.",
       touch: "Toque em um papel para ver como foi feito.",
       mouse: "Clique em um papel para ver como foi feito.",
     },
@@ -255,7 +263,7 @@ const pt: Texts = {
   },
   stars: {
     invitation: {
-      plain: "Cada estrela é uma ferramenta que usei nos meus projetos.",
+      plain: "O que usei nos meus projetos, e onde.",
       touch:
         "Cada estrela com um anel é uma ferramenta. Toque em uma para ver onde a usei.",
       mouse:
@@ -291,7 +299,6 @@ const pt: Texts = {
     contact: "Contato",
     email: "E-mail",
     resume: "Currículo (PDF)",
-    source: "Código-fonte",
     bird: "Pássaro:",
     birdBy: "de Wen Yeh,",
     birdChanges:

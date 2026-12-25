@@ -11,7 +11,9 @@ import { Firmament } from "./Firmament";
 import { Haze } from "./Haze";
 import { ModelBoundary } from "./ModelBoundary";
 import type { HungPaper } from "./paperBacks";
+import { PetalRiver } from "./PetalRiver";
 import { Petals } from "./Petals";
+import { PostEffects } from "./post/PostEffects";
 import { Sakura } from "./Sakura";
 import { Stars } from "./Stars";
 import { Tanabata } from "./Tanabata";
@@ -71,6 +73,7 @@ export function SakuraGroveScene({
       {/* Far from the opening: the scene does not wait for it either. */}
       <ModelBoundary name="Ume">
         <Ume quality={quality} />
+        <PetalRiver quality={quality} />
       </ModelBoundary>
       <ModelBoundary name="Character" onError={onCharacter}>
         <Character onLoaded={onCharacter} />
@@ -86,8 +89,9 @@ export function SakuraGroveScene({
           </ModelBoundary>
         )}
       </ModelBoundary>
-      {/* Last: it draws the others as they are in this frame. */}
+      {/* Last: they draw the others as they are in this frame. */}
       <LakeMirror quality={quality} />
+      <PostEffects quality={quality} />
     </>
   );
 }

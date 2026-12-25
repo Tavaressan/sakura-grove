@@ -7,7 +7,7 @@ import {
   readJourneyProgress,
   subscribeJourneyProgress,
 } from "../scroll/journeyProgress";
-import { setDrawnJourney } from "./drawnJourney";
+import { setDrawnFocus, setDrawnJourney } from "./drawnJourney";
 import {
   cameraFov,
   sampleJourney,
@@ -96,6 +96,7 @@ export function JourneyCamera() {
     camera.position.set(p.position[0], p.position[1], p.position[2]);
     look.current.set(p.target[0], p.target[1], p.target[2]);
     camera.lookAt(look.current);
+    setDrawnFocus(camera.position.distanceTo(look.current));
     if (camera instanceof PerspectiveCamera) {
       const fov = cameraFov(p, camera.aspect);
       if (camera.fov !== fov) {

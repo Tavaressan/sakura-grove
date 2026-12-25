@@ -155,7 +155,7 @@ Audio is off by default, has a persistent mute/volume control and must not autop
 
 ### Narrative
 - [ ] Arrival → Passage → Wishes → Companion → Constellations → Horizon;
-- [ ] no forced waiting or scroll-jacking;
+- [ ] no forced waiting, and a scroll that stops at the views without holding anyone (MOTION_SYSTEM.md, 2);
 - [ ] direct navigation remains available.
 
 ### Constellations

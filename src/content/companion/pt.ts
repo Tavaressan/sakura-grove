@@ -517,7 +517,7 @@ const WORDS: Record<string, Words> = {
       "hospedado",
     ],
     answer:
-      "O Sakura Grove é o protótipo de um portfólio: uma caminhada contínua por um bosque, construída em torno do trabalho de engenharia e de evidências verificáveis. Ele usa Next.js e TypeScript nas páginas e no HTML acessível, Three.js com React Three Fiber na cena 3D e Blender nos modelos autorais. É um site estático, servido pelo GitHub Pages.",
+      "O Sakura Grove é o protótipo de um portfólio: uma caminhada contínua por um bosque, construída em torno do trabalho de engenharia e de evidências verificáveis. Ele usa Next.js e TypeScript nas páginas e no HTML acessível, Three.js com React Three Fiber na cena 3D e Blender nos modelos autorais. É um site estático: arquivos prontos, sem servidor próprio.",
   },
   "companion-bird": {
     questions: ["Que pássaro é você?", "Quem é a Columbina?"],

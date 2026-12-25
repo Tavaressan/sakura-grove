@@ -25,7 +25,7 @@ test("the name has a halo at Katawaredoki, with the ume behind it (#196)", () =>
 
 test("on the phones the sound button has a halo at the dawn, over a limb (#196)", () => {
   assert.ok(headerHalo(at("horizon"), PHONE).includes("sound"));
-  assert.ok(!headerHalo(at("horizon"), WIDE).includes("sound"));
+  assert.deepEqual(headerHalo(at("horizon"), WIDE), ["language"], "over a bough, it alone");
 });
 
 // Medido: ali mais de 90% dos pixels sob os ícones, e mais da metade dos sob o nome, ficam

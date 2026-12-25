@@ -1,0 +1,75 @@
+# Post effects, a scroll that stops, and the petals that become the Milky Way
+
+Asked for by the owner on 2026-12-25. Production build, headless Brave (Chromium 159), one machine with an integrated AMD GPU, and an emulated phone: no real phone, Firefox or Safari was used.
+
+## Post effects
+
+![Before, left, and after, right: the profile, the bird, Katawaredoki and the horizon](before-after.jpg)
+
+The pictures are from before the new character ([review](../character-perfection/REVIEW.md)) and before the link to the source left the credits.
+
+The scene is drawn into a picture exactly as the screen would get it, so the approved painting stays, and then goes through:
+
+| Effect | Where | Phone |
+| --- | --- | --- |
+| Glow | all day; strongest on the stars | yes |
+| Shafts of the sun | sunset and dawn | yes |
+| Soft distance | profile, papers and bird | no |
+| Trail of the moving camera | between the views | no |
+| Colors of the hour, darker edges, fine grain | always | yes |
+
+Left out on purpose: chromatic aberration (against the painted look), ambient occlusion (noisy on the leaves, and dear), and SMAA/FXAA (the picture already has 4 samples).
+
+To pay for part of it, the desktop's mirror of the lake went from 0.8 to 0.6 of the screen's resolution.
+
+GPU time of a frame, median of about 78 frames:
+
+| View | Desktop 1440 x 900, before | after | Phone 390 x 844 @2, before | after |
+| --- | --- | --- | --- | --- |
+| arrival | 14.9 ms | 15.9 ms | 7.9 ms | 10.4 ms |
+| profile | 13.9 ms | 16.7 ms | 5.4 ms | 7.6 ms |
+| companion | 12.4 ms | 14.3 ms | 5.8 ms | 7.4 ms |
+| katawaredoki | 9.3 ms | 10.1 ms | 4.0 ms | 5.9 ms |
+| petals, journey 0.65 | 9.5 ms | 10.3 ms | 5.5 ms | 7.1 ms |
+| night-sky | 7.0 ms | 8.2 ms | 2.0 ms | 3.5 ms |
+| horizon | 10.3 ms | 11.5 ms | 4.7 ms | 6.7 ms |
+
+The petals' row is of the first version, which drew more of them. At the profile the desktop is at the limit of 60 frames per second on this GPU. A device that stays under 54 gives up the lens first, then a quarter of the resolution (`governor.ts`).
+
+Contrast of the texts, first percentile, reduced motion: no text lost more than 0.2 of its ratio. The language link at the horizon was at 1.1:1 on a wide screen before this change too; it now has the header's halo there, checked by eye, not measured.
+
+## The scroll
+
+| Gesture | Before | Now |
+| --- | --- | --- |
+| Strong swipe on the phone | 0 to 2265 px at once | the next stop |
+| Weak swipe on the phone | wherever it ended | the next stop |
+| Strong flick of the trackpad | not measured | the next stop |
+| One notch of the wheel, an arrow, Page Down, space | a little | the next stop |
+| Wheel turned for 2 s without a pause | not measured | about two stops |
+| End, Home, links | anywhere | anywhere |
+
+The invitation shows the gesture of the device: a wheel for a mouse, a finger that slides up for a touch screen. An arrow up goes back one stop.
+
+![The invitation, with a mouse and by touch](invitation.jpg)
+
+## The petals
+
+He lies down under a still tree. Once the camera is on its way to the stars, petals leave the real places of the ume's flowers, and the camera passes among the nearest ones: they climb in two arms of a slow spiral, enter the plane of the galaxy where it meets the horizon, and thin out as the Milky Way comes in. Scrolling back takes them to the tree. With paused or reduced motion there are none.
+
+The owner refused the first version: 2,600 petals that lit up like stars, in 5.5 s. Now they are 1,500 (650 on a phone), matte, the color of the flowers, under the threshold of the glow at night, in 11 s; the walk of the camera there takes up to 7 s instead of 5.4.
+
+![Desktop](petals-desktop.jpg)
+![Phone](petals-phone.jpg)
+
+## Names in the sky
+
+The owner asked for a cleaner screen: at rest only the domains are named (Front end, Back end, Languages), to guide the eye. Pointing at a circled star, focusing it with the keyboard or tapping it adds the name of its real constellation and, from 640 px of width up, of its tools, and the other domains step back; it all fades when the pointer or the focus leaves, or the panel closes. Before (M06-3), the constellations and the main tools were always named. On the desktop, Spring Boot and ESP32 are named only when their own star is pointed at, for lack of room; the small phone (360×640) names at least 8 of the 11 domains, as before.
+
+![Names](names.jpg)
+
+## Also checked
+
+Paused motion (once the buttons fade, frames are identical), a lost and restored WebGL context, no WebGL (the page scrolls freely), reduced motion, 360 x 640 and a phone on its side (no stops there). The opening stills were redone by the [method of M03](../m03/scene-still/REVIEW.md), hiding `.next-stop` too: 210 KB, 85 KB and 98 KB.
+
+[method/](method/) has the scripts, for a Chromium with remote debugging on port 9471, the build before on 3471 and this one on 3472.

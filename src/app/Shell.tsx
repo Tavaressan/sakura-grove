@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import type { ReactNode } from "react";
+import { SITE_URL } from "@/basePath";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { LANG, LOCALES, localePath, TEXTS, type Locale } from "@/i18n/texts";
 import "./globals.css";
@@ -14,16 +15,13 @@ const cormorant = Cormorant_Garamond({
 });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
-// The published site (GitHub Pages, under the base path of next.config.ts): link
-// previews need absolute addresses.
-const SITE = `https://tavaressan.github.io${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/`;
-
 // The case studies set their own title and description; the previews take them, and
 // keep this image (made from the Katawaredoki view, docs/review/m06-1/REVIEW.md).
 export function siteMetadata(locale: Locale): Metadata {
   const { title, description, imageAlt } = TEXTS[locale].site;
   return {
-    metadataBase: new URL(SITE),
+    // A prévia dos links precisa de endereços absolutos.
+    metadataBase: new URL(SITE_URL),
     title,
     description,
     alternates: languagesOf("/"),
@@ -39,7 +37,7 @@ export function siteMetadata(locale: Locale): Metadata {
   };
 }
 
-/** Tells a search engine where the page is in each language. The base path is in SITE. */
+/** Tells a search engine where the page is in each language. The base path is in SITE_URL. */
 export const languagesOf = (path: string): Metadata["alternates"] => ({
   languages: Object.fromEntries(
     LOCALES.map((l) => [LANG[l], localePath(l, path)]),
@@ -63,6 +61,7 @@ export function Shell({
     <html
       lang={LANG[locale]}
       className={`${cormorant.variable} ${inter.variable}`}
+      data-scene="static"
       suppressHydrationWarning
     >
       <body>
