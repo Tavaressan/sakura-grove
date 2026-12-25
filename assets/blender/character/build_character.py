@@ -349,14 +349,14 @@ def build_blazer():
         off = off - 0.0035 * gauss(th - np.pi, 0.07) * smooth(0.79, 1.0, z)  # back seam
         # Soft drag folds toward the fastened button and loose cloth at the hip.
         front = gauss(np.minimum(th, 2 * np.pi - th) - 0.75, 0.5)
-        off += 0.0026 * front * gauss(z - 1.06, 0.09) * np.sin(z * 110 + 5 * np.cos(th))
+        off += 0.0042 * front * gauss(z - 1.06, 0.09) * np.sin(z * 110 + 5 * np.cos(th))
         off += 0.003 * np.sin(th * 5 + 1.0) * (1 - smooth(0.80, 0.98, z))
         # Costas: escápulas, a cava da coluna, dobras de tensão na cintura.
         back = np.abs(th - np.pi)
         off += 0.0045 * gauss(back - 0.60, 0.32) * gauss(z - 1.315, 0.060)
         off -= 0.0050 * gauss(back, 0.30) * gauss(z - 1.17, 0.13)
-        off += 0.0032 * gauss(back - 0.75, 0.42) * gauss(z - 1.085, 0.060) * np.sin(z * 100 + 4.5 * back)
-        off += 0.0022 * gauss(back - 1.05, 0.30) * gauss(z - 1.27, 0.070) * np.sin(z * 90 - 9 * back)
+        off += 0.0044 * gauss(back - 0.75, 0.42) * gauss(z - 1.085, 0.060) * np.sin(z * 100 + 4.5 * back)
+        off += 0.0032 * gauss(back - 1.05, 0.30) * gauss(z - 1.27, 0.070) * np.sin(z * 90 - 9 * back)
         P.append(R + d * off[:, None])
     P = np.array(P)
     front = np.minimum(np.arange(66), np.arange(66)[::-1])[None]
@@ -833,11 +833,11 @@ def build_trousers():
             center = np.array([(xo + xi) / 2, cy, z])
             leg = ring(z, (xo - xi) / 2, (f + b) / 2, (f + b) / 2, cy, 2.15, th) + (center[0], 0, 0)
             behind = 0.35 + 0.65 * smooth(0.3, -0.6, c)
-            fold = (0.035 * np.sin(z * 85 + 2.2 * np.cos(lean)) * gauss(z - 0.48, 0.075) * behind
-                    + 0.030 * np.sin(z * 75 - 2.5 * lean) * gauss(z - 0.765, 0.045))
+            fold = (0.052 * np.sin(z * 85 + 2.2 * np.cos(lean)) * gauss(z - 0.48, 0.075) * behind
+                    + 0.030 * np.sin(z * 75 - 2 * lean) * gauss(z - 0.765, 0.045))  # inteiro: a perna fecha na entreperna
             # One break over the instep: the front caves in and then bulges onto the shoe.
             fold += 0.085 * (gauss(z - 0.098, 0.020) - gauss(z - 0.142, 0.024)) * smooth(0.1, 0.9, np.cos(lean - 0.2))
-            fold += 0.020 * np.sin(z * 110 + 2 * np.sin(lean)) * gauss(z - 0.16, 0.05) * smooth(0.4, -0.4, c)
+            fold += 0.032 * np.sin(z * 110 + 2 * np.sin(lean)) * gauss(z - 0.16, 0.05) * smooth(0.4, -0.4, c)
             # Pressed creases, front and back, fading at the seat.
             press = smooth(0.84, 0.66, z)
             fold += 0.075 * gauss(np.sin(th / 2), 0.12) * press + 0.015 * gauss(np.cos(th / 2), 0.12) * press
@@ -855,9 +855,16 @@ def build_trousers():
         mid = hem.mean(axis=0)
         P += [mid + (hem - mid) * (k, k, 1) + (0, 0, up) for k, up in ((0.94, 0.003), (0.60, 0.030))]
         P, centers = np.array(P), np.array(centers + centers[-1:] * 2)[:, None]
+        # O vinco passado a ferro, pintado: um fio de luz na aresta e uma sombra leve de cada lado.
+        off = np.minimum(np.abs(np.arange(29) - 7), np.abs(np.arange(29) - 21))
+        ironed = smooth(0.90, 0.70, P[..., 2].mean(axis=1))[:, None]
+        tone = 1 + ironed * np.interp(off, [0, 1, 2, 4], [0.15, -0.07, -0.05, 0.0])[None]
+        # E a sombra entre as pernas, onde a luz de trás batia numa face plana.
+        tone = tone * (1 - 0.45 * gauss(P[..., 2] - 0.775, 0.060) * gauss(np.minimum(u, 1 - u), 0.13)[None])
+        color = lin(TROUSERS) * tone[..., None]
         # Three strips that share no vertices: the edges between them are the hard creases.
         for strip in (slice(0, 8), slice(7, 22), slice(21, 29)):
-            loft("Trousers", P[:, strip], lin(TROUSERS), "cloth", wrap=False, ref=centers)
+            loft("Trousers", P[:, strip], color[:, strip].reshape(-1, 3), "cloth", wrap=False, ref=centers)
         build_shoe(side)
 
 
@@ -1022,6 +1029,10 @@ def build_head():
     col = col * (1 - dens) + hair * dens
     bind(rig.head_and_neck)
     V, F = loft("Head", P, col.reshape(-1, 3), "skin")
+    # O degradê já escuro é material de cabelo, para receber os fios do shader (fabric.ts). Mesma malha: sem emenda.
+    fade = np.append(dens.ravel(), np.zeros(len(V) - dens.size))
+    *part, _, weights = PARTS["Head"].pop()
+    PARTS["Head"].append((*part, ["hair" if fade[list(f)].min() > 0.45 else "skin" for f in F], weights))
     bind(rig.skull)
     bvh = BVHTree.FromPolygons([Vector(v) for v in V], F)
 
@@ -1069,7 +1080,7 @@ def build_eye(side, strip, project):
 
     # Iris rings (dark rim, brown, pupil) clipped to the lids, and a small glint.
     cx, cz, r0 = EYE_X, EYE_Z + 0.0011, 0.0093
-    a = np.linspace(0, 2 * np.pi, 28, endpoint=False)
+    a = np.linspace(0, 2 * np.pi, 40, endpoint=False)
 
     def disc(radii, colors, off, dx=0.0, dz=0.0):
         G = []
@@ -1086,7 +1097,8 @@ def build_eye(side, strip, project):
     low_light = smooth(0.35, -0.85, np.sin(a))[:, None]
     lid_shade = 1 - 0.62 * smooth(0.05, 0.80, np.sin(a))[:, None]
     warm = np.array([1.0, 0.94, 0.78])
-    ring = lambda base, light: iris * lid_shade * (base + light * low_light * warm)
+    rays = 1 + 0.16 * low_light * np.where(np.arange(len(a)) % 2 == 0, 1, -1)[:, None]  # estrias, só na parte clara
+    ring = lambda base, light: iris * lid_shade * rays * (base + light * low_light * warm)
     disc((r0, r0 * 0.93, r0 * 0.86, r0 * 0.74, r0 * 0.60, r0 * 0.49, r0 * 0.44, r0 * 0.2),
          [iris * 0.16 * even, iris * 0.24 * even, ring(0.62, 0.75), ring(0.85, 1.75), ring(0.80, 1.25), ring(0.50, 0.45),
           pupil * even, pupil * even], 0.0009)
@@ -1123,23 +1135,33 @@ def build_eye(side, strip, project):
     bind(rig.lid(side, W.ravel()))
     loft("Face", np.array(G), (lin(SKIN) * shade[None, :, None] * np.ones((len(s), 1, 1))).reshape(-1, 3), "skin",
          wrap=False, ref=np.array([0, 0.05, 1.6]))
-    # O cílio engrossa para fora e morre logo depois do canto, sem virar delineador.
-    lash = 0.0012 + 0.0021 * smooth(0, 0.60, s) - 0.0012 * smooth(0.80, 1, s)
-    tip = np.array([(0.0006, -0.0001, 0.0015), (0.0012, -0.0001, 0.0009), (0.0019, 0.0000, 0.0002)])  # x, z, espessura
+    # O cílio engrossa para fora e afina numa ponta curta depois do canto, sem virar delineador.
+    lash = 0.0013 + 0.0025 * smooth(0, 0.62, s) - 0.0016 * smooth(0.78, 1, s)
+    tip = np.array([(0.0006, -0.0001, 0.0016), (0.0013, -0.0001, 0.0009), (0.0021, 0.0001, 0.0002)])  # x, z, espessura
     lx, lz = np.append(ex, ex[-1] + tip[:, 0] * side), np.append(lid, lid[-1] + tip[:, 1])
     lash, close = np.append(lash, tip[:, 2]), np.append(edge, [0, 0, 0])
     bind(rig.lid(side, np.repeat(close, 2)))
     G = [[clear(lx[i], lz[i] + k * lash[i], close[i], 0.0024, 0.0031) for k in (0.60, -0.40)] for i in range(len(lx))]
     loft("Face", np.array(G), lin(HAIR), "eye", wrap=False, ref=np.array([0, 0.05, 1.6]))
     bind(rig.skull)
+    # A dobra da pálpebra, desenhada como um traço que nasce e morre fino, e a sombra do cílio de baixo.
+    c = np.linspace(0.10, 0.97, 15)
+    cz, cw = np.interp(c, s, lid + 0.0048 * fold) + 0.0002, 0.00062 * np.sin(np.pi * np.linspace(0.03, 0.97, 15)) ** 0.7
+    cx = (0.0152 + 0.0340 * c) * side
+    strip(list(zip(cx, cz + cw)), list(zip(cx, cz - cw)), 0.0006, SKIN, "eye", tint=(0.62, 0.30, 0.55))
     strip(list(zip(ex, low + 0.0003)), list(zip(ex, low - 0.0026 * fold)), (0.0012, 0.0010, 0.0001), SKIN, "skin", tint=(0.88, 0.98, 0.95))
+    c = np.linspace(0.48, 1.0, 9)
+    cz, cw = np.interp(c, s, low) + 0.0001, 0.00055 * smooth(0, 0.6, np.linspace(0, 1, 9))
+    cx = (0.0152 + 0.0340 * c) * side
+    strip(list(zip(cx, cz + cw)), list(zip(cx, cz - cw)), 0.0017, HAIR, "eye", cols=2, tint=(1.6, 3.2))
 
     # Sobrancelha cheia e quase reta (CHAR-001): sobe até dois terços e cai na ponta.
-    s = np.linspace(0, 1, 18) ** 1.15
-    bx = (0.0118 + 0.0410 * s) * side
-    bz = 1.6484 + 0.0022 * smooth(0, 0.60, s) - 0.0044 * smooth(0.60, 1, s) ** 1.2
-    bt = 0.0042 * (1 - 0.86 * smooth(0.50, 1, s)) * np.sqrt(np.clip(s / 0.16, 0.04, 1))
-    strip(list(zip(bx, bz + bt)), list(zip(bx, bz - bt)), (0.0004, 0.0014, 0.0014, 0.0004), HAIR, "eye", cols=4, tint=(2.4, 1.5, 1.5, 2.0))
+    # Uns 4 mm mais baixa que antes, mais perto das fotos, e com a ponta afinada até sumir.
+    s = np.linspace(0, 1, 26) ** 1.10
+    bx = (0.0116 + 0.0425 * s) * side
+    bz = 1.6445 + 0.0026 * smooth(0, 0.62, s) - 0.0050 * smooth(0.58, 1, s) ** 1.2
+    bt = 0.0041 * (1 - 0.97 * smooth(0.42, 1.0, s)) * np.sqrt(np.clip(s / 0.13, 0.10, 1))
+    strip(list(zip(bx, bz + bt)), list(zip(bx, bz - bt)), (0.0010, 0.0017, 0.0017, 0.0010), HAIR, "eye", cols=4, tint=(2.6, 1.6, 1.5, 2.0))
 
 
 def ear_relief(s, t, r, a):
@@ -1233,15 +1255,15 @@ def build_hair():
                                         (0.000, 0.000, 0.0112, 0.028, 0.45), (0.019, -0.004, 0.0100, 0.024, 0.2), (0.036, -0.004, 0.0084, 0.014, 0.35)):
         z0 = 1.7010 - 2.0 * x0**2 - drop
         y0 = float(head_points(row_at(z0), math.asin(np.clip(x0 / 0.072, -1, 1)))[1]) + 4.0 * x0**2
-        path = [(x0, y0 - 0.0012, z0), (x0 + 0.10 * lean, y0 - 0.0042, z0 + 0.010), (x0 + 0.35 * lean, y0 - 0.0050, z0 + 0.022),
-                (x0 + 0.70 * lean, y0 + 0.004, 1.7270), (x0 + lean, y0 + 0.024, 1.7365)]
+        path = [(x0, y0 - 0.0012, z0), (x0 + 0.10 * lean, y0 - 0.0022, z0 + 0.010), (x0 + 0.35 * lean, y0 + 0.0004, z0 + 0.022),
+                (x0 + 0.70 * lean, y0 + 0.008, 1.7270), (x0 + lean, y0 + 0.024, 1.7365)]
         tube("Hair", path, [(0.0016, 0.0010), (0.80 * thick, 0.0036), (thick, 0.0056), (0.95 * thick, 0.0058), (0.3 * thick, 0.0020)],
              dark + (light - dark) * tone, "hair", seg=8, n=11, ref_dir=(0, -0.5, 0.9))
 
 
 # --- hat, a separate prop (OUTFIT-003 side, OUTFIT-002 top and band) ---------
 
-HAT_ORIGIN = (0.0, 0.006, 1.686)
+HAT_ORIGIN = (0.0, 0.004, 1.672)  # a aba a uns 3 cm da sobrancelha, como nas fotos
 HAT_TILT = math.radians(-6)  # front of the brim higher than the back
 
 
@@ -1270,7 +1292,7 @@ def build_hat():
         x, y = a * s, b * c
         # Front pinch, then the lengthwise crease along the top; the back stays rounder.
         x = x * (1 - 0.30 * smooth(0.02, 0.085, -y) * smooth(0.045, 0.105, z))
-        crease = 0.0235 * gauss(x, 0.026) * smooth(0.095, 0.115, z) * (1 - smooth(0.055, 0.095, np.abs(y + 0.01)))
+        crease = 0.0205 * gauss(x, 0.026) * smooth(0.095, 0.115, z) * (1 - smooth(0.055, 0.095, np.abs(y + 0.01)))
         slope = (0.004 * smooth(0.0, 0.08, y) - 0.010 * smooth(0.02, 0.1, -y)) * smooth(0.05, 0.11, z)
         rows.append(np.stack([x, y, z - crease + slope], -1))
     # The inside of the crown, seen when the hat is off.
@@ -1326,16 +1348,16 @@ def materials():
 
 
 def merge(parts):
-    """One mesh out of many, without the vertices no face uses."""
+    """One mesh out of many, without the vertices no face uses. A part has one material, or one per face."""
     V, F, C, M, W, slots, base = [], [], [], [], [], [], 0
     for v, f, c, mat, w in parts:
-        if mat not in slots:
-            slots.append(mat)
+        per_face = [mat] * len(f) if isinstance(mat, str) else mat
+        slots += [m for m in dict.fromkeys(per_face) if m not in slots]
         V.append(v)
         C.append(c)
         W.append(w)
         F += [tuple(int(i) + base for i in q) for q in f]
-        M += [slots.index(mat)] * len(f)
+        M += [slots.index(m) for m in per_face]
         base += len(v)
     V, C, W = np.vstack(V), np.vstack(C), np.vstack(W)
     used = np.zeros(len(V), bool)
@@ -1363,6 +1385,30 @@ def occlusion(V, F, rays=40, reach=0.16, strength=0.62):
     return out
 
 
+def painted_folds(V, F, on):
+    """Tom por vértice que desenha as dobras do pano, como pintadas: o fundo mais escuro e quente, a crista mais
+    clara. Vem da curvatura, menos a do corpo por baixo. `on`: quanto em cada vértice."""
+    E = np.array(sorted({(min(e), max(e)) for f in F for e in zip(f, f[1:] + f[:1])}))
+    n = np.bincount(E.ravel(), minlength=len(V)).astype(float).clip(1)
+
+    def around_mean(x):
+        out = np.zeros_like(x)
+        np.add.at(out, E[:, 0], x[E[:, 1]])
+        np.add.at(out, E[:, 1], x[E[:, 0]])
+        return out / (n if x.ndim == 1 else n[:, None])
+
+    step = np.linalg.norm(V[E[:, 0]] - V[E[:, 1]], axis=1) ** 2
+    size = (np.bincount(E[:, 0], step, len(V)) + np.bincount(E[:, 1], step, len(V))) / n
+    bend = np.clip(((V - around_mean(V)) * vertex_normals(V, F)).sum(1) * 4 / np.maximum(size, 1e-9), -90, 90)
+    fine = (bend + around_mean(bend)) / 2
+    body = fine
+    for _ in range(14):
+        body = (body + around_mean(body)) / 2
+    fold = (fine - body) * on
+    dark, light = np.clip(-fold / 26, 0, 1)[:, None], np.clip(fold / 38, 0, 1)[:, None]
+    return 1 - dark * np.array([0.44, 0.52, 0.54]) + light * np.array([0.22, 0.20, 0.17])
+
+
 def assemble():
     """Armature `Character` with one skinned mesh, and the hat on its own bone."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1384,7 +1430,11 @@ def assemble():
         for f, m in zip(F, M):
             soft[list(f)] = {"eye": 0.25, "skin": 0.75, "hair": 0.45}.get(slots[m], 1.0)
         ao = 1 - soft * (1 - ao)
-        col[:, :3] = np.clip(C * ao[:, None], 0, 1)
+        # Só nos panos grandes: numa aba de bolso ou na gola não há corpo por baixo para descontar.
+        cloth = np.concatenate([np.full(len(np.unique([i for f in faces for i in f])),
+                                        {"jacket": 1.0, "cloth": 0.65}.get(str(mat), 0.0) * (np.ptp(v, axis=0).max() > 0.45))
+                                for v, faces, _, mat, _ in parts])
+        col[:, :3] = np.clip(C * ao[:, None] * painted_folds(V, F, cloth), 0, 1)
         attr = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
         attr.data.foreach_set("color", col.ravel())
         me.color_attributes.active_color = attr
@@ -1406,8 +1456,28 @@ def assemble():
             for e in me.edges:
                 if e.use_edge_sharp and tuple(sorted(e.vertices)) in skin:
                     e.use_edge_sharp = False
+            soften_face(me, W)
     bpy.context.view_layer.update()
     return arm_ob
+
+
+def soften_face(me, W):
+    """Normais do rosto a meio caminho das de um ovo: a sombra cai em formas limpas, sem riscar o nariz e a
+    bochecha a cada relevo. A forma não muda."""
+    skin = [m.name for m in me.materials].index("character-skin")
+    head = W[:, list(rig.BONES).index("Head")]
+    co = np.array([v.co for v in me.vertices])
+    x, y, z = co.T
+    egg = unit(np.stack([x / 0.070**2, (y - 0.012) / 0.107**2, 0.5 * (z - 1.600) / 0.120**2], -1))
+    w = (0.55 * smooth(0.3, 0.9, head) * smooth(-0.010, -0.045, y) * smooth(0.068, 0.056, np.abs(x))
+         * smooth(1.528, 1.545, z) * smooth(1.690, 1.665, z))
+    N = np.array([n.vector for n in me.corner_normals])
+    for q in me.polygons:
+        if q.material_index == skin:
+            for c in q.loop_indices:
+                v = me.loops[c].vertex_index
+                N[c] = N[c] * (1 - w[v]) + egg[v] * w[v]
+    me.normals_split_custom_set([tuple(n) for n in unit(N)])
 
 
 def export(path):
