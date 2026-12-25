@@ -12,7 +12,7 @@ test("the opening copy stays in place and fades with the scroll, only where the 
   assert.match(block[1], /position:\s*fixed/);
   assert.match(block[1], /pointer-events:\s*none/);
   assert.match(block[1], /animation-timeline:\s*scroll\(root/);
-  assert.match(block[1], /animation-range:\s*0 100svh/);
+  assert.match(block[1], /animation-range:\s*0 40svh/);
   const keyframes = css.match(/@keyframes hero-copy-fade \{([^]*?)\n\}/);
   assert.ok(keyframes);
   assert.match(keyframes[1], /opacity:\s*0/);

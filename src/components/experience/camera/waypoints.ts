@@ -76,7 +76,8 @@ export const WAYPOINTS: readonly Waypoint[] = [
   {
     id: "arrival",
     at: 0,
-    hold: 0.0825 * M03_SHARE,
+    // Sem pausa: o primeiro gesto de quem visita tem de mover a cena.
+    hold: 0,
     position: besideCharacter(-4.4, 1.7, 1.7),
     target: besideCharacter(0.1, -0.35, 1.7),
     fov: 44,
