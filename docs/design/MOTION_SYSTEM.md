@@ -74,7 +74,7 @@ Suggested evolution:
 - golden hour: birds recede, wind and distant insects become more present;
 - night: crickets/insects and soft water ambience.
 
-Interaction sounds are short and subtle: glass-like shimmer on star focus, soft bell/piano note on selection, restrained tone sequence on constellation reveal, paper/page texture on detail open and soft wind on close.
+Interaction sounds are short and subtle: a small metal bell for each star (owner's choice of 2026-12-25), with a note of its own, higher the higher the star is in the sky, in the key of the music; the same note, very quiet, on keyboard focus, and an octave lower on close; restrained tone sequence on constellation reveal, paper/page texture on detail open and soft wind on close.
 
 Avoid recognizable copyrighted melodies and excessive UI sound.
 
