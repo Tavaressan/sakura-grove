@@ -189,6 +189,15 @@ export const delphos: Project = {
       evidence: ["resume"],
     },
   ],
+  // A marca do projeto, desenhada aqui (assets/brand/delphos.svg) e aprovada em 2026-12-26:
+  // não vem de outra fonte, e por isso não cita evidência.
+  logo: {
+    src: "/projects/delphos/symbol.avif",
+    width: 320,
+    height: 472,
+    alt: "The Delphos symbol: a Greek column whose flutes rise as vapor and curl into its capital.",
+    evidence: [],
+  },
   evidence: [
     {
       id: "resume",
