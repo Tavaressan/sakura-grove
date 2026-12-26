@@ -53,3 +53,17 @@ test("the scrim of the projects' list, which sticks over the scene, reaches the 
 test("the journey's range is the track less the stage's footprint, the small viewport, as the anchors are", () => {
   assert.match(progress, /getComputedStyle\(sticky\)\.marginBottom/);
 });
+
+// Com a barra do celular recolhida, os textos que se abrem vão até o fim da tela visível.
+test("the cards of the papers and the panels of the stars use the screen on view", () => {
+  const lifts = [...css.matchAll(/--lift: min\(0px, (\d+\w+)/g)].map((m) => m[1]);
+  assert.deepEqual(lifts, ["100dvh", "100dvh"]);
+  const panels = [...css.matchAll(/max-height: calc\((\d+\w+) - [\d.]+rem - var\(--stars-bottom/g)].map((m) => m[1]);
+  assert.deepEqual(panels, ["100dvh", "100dvh"]);
+  // The stage that holds the cards is as tall as the scene, and takes the small one's room.
+  assert.match(css, /--under: calc\(100lvh - 100dvh\);\s*display: block;\s*height: 100lvh;[^}]*margin-bottom: calc\(100svh - 100lvh\);/);
+});
+
+test("on an upright phone the stage, not the fixed copy, draws the end of the opening's scrim", () => {
+  assert.match(css, /\.hero-copy::after \{\s*content: none;\s*\}\s*html:not\(\[data-scene="static"\]\) \.hero::after \{[^}]*inset: 100svh 0 auto;[^}]*animation: hero-copy-fade/);
+});

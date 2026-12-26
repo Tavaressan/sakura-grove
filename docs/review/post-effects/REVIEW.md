@@ -75,6 +75,12 @@ The first time the visitor rests 4 s at a stop, the arrow down opens to the name
 
 ![The invitation, with a mouse and by touch](invitation.jpg)
 
+## A phone with its toolbar hidden
+
+The scene was already as tall as the screen without the toolbar, but the texts kept to the height with it. On the owner's phone (384 px wide, 796 px tall without the toolbar, 677 with it) the card of a paper went up over the papers and hid the mark on them, the panel of a tool cut its text with room to spare, and the scrim of the opening ended in a straight line. Now the cards and the panels go down to the end of the screen on view, and the scene draws the end of the scrim.
+
+Checked by simulation, with the small viewport set to 85% of the screen: a desktop browser has no toolbar that hides. That a finger still on the screen is what left the scrim cut is an inference from the owner's capture.
+
 ## The petals
 
 He lies down under a still tree. Once the camera is on its way to the stars, petals leave the real places of the ume's flowers, and the camera passes among the nearest ones: they climb in two arms of a slow spiral, enter the plane of the galaxy where it meets the horizon, and thin out as the Milky Way comes in. Scrolling back takes them to the tree. With paused or reduced motion there are none.

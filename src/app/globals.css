@@ -687,10 +687,14 @@ html[data-scene="static"] .wishes-stage {
    (scene/Tanabata.tsx sets the variables) and the rest is a card under them. The same
    condition is in wishes/Wishes.tsx. */
 html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
+  /* As tall as the scene (below): with a phone's toolbar hidden, the cards go down to the
+     end of the screen on view (dvh), instead of up over the papers. */
   .wishes-stage {
+    --under: calc(100lvh - 100dvh);
     display: block;
-    height: 100svh;
+    height: 100lvh;
     min-height: 0;
+    margin-bottom: calc(100svh - 100lvh);
     padding: 0;
     overflow: clip;
     background: none;
@@ -730,7 +734,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
   .wish-card {
     --width: min(22rem, 100vw - 2rem);
     /* Up over the papers, rather than past the bottom of the screen. */
-    --lift: min(0px, 100svh - var(--papers-bottom, 66svh) - 2.75rem - 100%);
+    --lift: min(0px, 100dvh - var(--papers-bottom, 66svh) - 2.75rem - 100%);
     position: absolute;
     top: calc(var(--papers-bottom, 66svh) + 2rem);
     left: clamp(
@@ -821,7 +825,7 @@ html[data-papers="hung"]:has(.scene-stage[data-ready="true"]) {
     .wish-card {
       --lift: 0px;
       top: auto;
-      bottom: 0.75rem;
+      bottom: calc(var(--under) + 0.75rem);
     }
 
     @media (min-aspect-ratio: 7/5) {
@@ -1145,7 +1149,7 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     bottom: 2rem;
     left: 50%;
     width: min(24rem, 100vw - 2rem);
-    max-height: calc(100svh - 2.5rem - var(--stars-bottom, 10rem));
+    max-height: calc(100dvh - 2.5rem - var(--stars-bottom, 10rem));
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: rgb(185 200 242 / 0.4) transparent;
@@ -1357,7 +1361,7 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 
     .tool-panel {
       bottom: 0.75rem;
-      max-height: calc(100svh - 1.25rem - var(--stars-bottom, 10rem));
+      max-height: calc(100dvh - 1.25rem - var(--stars-bottom, 10rem));
       padding: 0.75rem 1rem;
     }
   }
@@ -1883,6 +1887,26 @@ html[data-scene="static"] .horizon-content {
       animation-timeline: scroll(root block);
       animation-range: 0 40svh;
     }
+
+    /* The end of its scrim, on an upright phone. While a finger hides the toolbar, what a
+       fixed box has past the small viewport may not be painted yet: a straight edge. So the
+       stage, which is as tall as the large one, draws that part. */
+    @media (max-width: 56rem) and (max-aspect-ratio: 7/5) {
+      html:not([data-scene="static"]) .hero-copy::after {
+        content: none;
+      }
+
+      html:not([data-scene="static"]) .hero::after {
+        content: "";
+        position: absolute;
+        inset: 100svh 0 auto;
+        height: 14rem;
+        background: linear-gradient(to bottom, rgb(23 26 23 / 0.86), transparent);
+        animation: hero-copy-fade linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 40svh;
+      }
+    }
   }
 }
 
@@ -2256,7 +2280,7 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
 
   html[data-papers="hung"]:has(.scene-stage[data-ready="true"])
     :is(.wishes-intro, .wish-card) {
-    --lift: min(0px, 100svh - var(--papers-bottom, 66svh) - 5.5rem - 100%);
+    --lift: min(0px, 100dvh - var(--papers-bottom, 66svh) - 5.5rem - 100%);
   }
 
   html[data-stars="lit"]:has(.scene-stage[data-ready="true"])
@@ -2300,7 +2324,7 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
     html[data-papers="hung"]:has(.scene-stage[data-ready="true"])
       :is(.wishes-intro, .wish-card) {
       --lift: 0px;
-      bottom: 3.5rem;
+      bottom: calc(var(--under) + 3.5rem);
     }
   }
 
@@ -2361,7 +2385,7 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
       z-index: 1; /* over the names */
       inset: 0.5rem 0.5rem auto auto;
       width: 34vw;
-      max-height: calc(100svh - 1rem);
+      max-height: calc(100dvh - 1rem);
       translate: 0 0;
     }
 
