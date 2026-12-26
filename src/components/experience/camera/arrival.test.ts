@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { TEXTS } from "../../../i18n/texts";
-import { captionAt, hasArrived, restsAt } from "./arrival";
+import { captionAt, hasArrived, passes, restsAt } from "./arrival";
 import { snapToWaypoint } from "./interpolate";
 import { WAYPOINTS } from "./waypoints";
 
@@ -67,4 +67,12 @@ test("the captions say what the content says", () => {
     "Rust services, Java APIs, ESP32 firmware.",
   );
   assert.equal(profile, "Every project starts with something worth noticing.");
+});
+
+// Os links dos papéis só se movem entre as paradas vizinhas (scene/Tanabata.tsx).
+test("the camera passes a view from the stop before it to the one after", () => {
+  const i = WAYPOINTS.findIndex((w) => w.id === "wishes");
+  const [before, after] = [WAYPOINTS[i - 1].at, WAYPOINTS[i + 1].at];
+  for (const p of [before, WAYPOINTS[i].at, after]) assert.equal(passes("wishes", p), true, `at ${p}`);
+  for (const p of [0, before - 0.001, after + 0.001, 1]) assert.equal(passes("wishes", p), false, `at ${p}`);
 });

@@ -444,7 +444,8 @@ export function Stars({
     let inView = out > 0;
     for (const star of stars.current.values()) {
       brighten(star, drawn, delta);
-      inView = placeButton(star, camera, size) && inView;
+      // Apagadas, os botões estão ocultos: movê-los refaria os estilos da página a cada quadro.
+      if (out > 0) inView = placeButton(star, camera, size) && inView;
     }
     for (const l of lines.current.values()) {
       l.glow = toward(l.glow, l.slugs.some(isToolLit), delta);

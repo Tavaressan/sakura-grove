@@ -8,7 +8,7 @@ import {
   type Camera,
   type Object3D,
 } from "three";
-import { hasArrived, restsAt } from "../camera/arrival";
+import { hasArrived, passes, restsAt } from "../camera/arrival";
 import { drawnJourney } from "../camera/drawnJourney";
 import { cutTransitions } from "../runtime/cutTransitions";
 import { motionPaused } from "../runtime/motion";
@@ -96,6 +96,7 @@ function placeLink(
   paper: Paper,
   camera: Camera,
   size: { width: number; height: number },
+  shows: boolean,
 ) {
   const { position, userData } = paper.node;
   lower.set(position.x, position.y + paper.bottom, position.z);
@@ -109,7 +110,7 @@ function placeLink(
   const height = bottom - top;
   const width = (height * SHEET_WIDTH) / SHEET_HEIGHT;
   const place = [left, top, width, height].map(Math.round).join();
-  if (place !== paper.place) {
+  if (shows && place !== paper.place) {
     paper.place = place;
     const style = document.getElementById(`paper-${userData.slug}`)
       ?.parentElement?.style;
@@ -212,6 +213,9 @@ export function Tanabata({
     const progress = drawnJourney();
     let inView = hasArrived("wishes", progress) && restsAt("wishes", progress);
     const still = motionPaused();
+    // Longe dos papéis os links estão fora da tela: movê-los refaria os estilos da página a
+    // cada quadro.
+    const shows = passes("wishes", progress);
     // Nobody has touched a paper: the middle one turns by itself, once (revealedPaper.ts).
     const cued = paperCue.step(lowest.current > 0 && !still, delta);
     const middle = papers[papers.length >> 1]?.slug;
@@ -220,7 +224,7 @@ export function Tanabata({
       if (still) paper.node.rotation.set(0, paper.yaw, 0);
       else sway(paper, i, WIND.windTime.value);
       turn(paper, turned, still ? REVEAL_TIME : delta);
-      const edge = placeLink(paper, camera, size);
+      const edge = placeLink(paper, camera, size, shows);
       inView &&= edge > 0;
       bottom = Math.max(bottom, edge);
     });
