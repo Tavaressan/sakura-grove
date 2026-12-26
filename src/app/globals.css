@@ -2079,7 +2079,7 @@ html[data-scene="static"] .hero-copy::after {
   overflow: hidden;
 }
 
-.next-stop:is([data-opening="true"], :focus-visible) .next-stop-label {
+.next-stop:is([data-opening="true"], [data-named="true"], :focus-visible) .next-stop-label {
   grid-template-columns: 1fr;
   margin-inline: 0.5rem;
   opacity: 1;
@@ -2230,6 +2230,28 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
     &[data-last="true"] {
       right: clamp(1rem, 4vw, 3rem);
     }
+
+    /* The name of the next stop opened: past it, and the space at its two sides. */
+    &[data-aside="true"] {
+      translate: calc(-1rem - var(--room)) 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .previous-stop {
+      transition:
+        opacity 160ms ease,
+        translate 260ms ease,
+        visibility 0s 160ms;
+    }
+
+    html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
+      .previous-stop[data-shown="true"] {
+      transition:
+        opacity 280ms ease 200ms,
+        translate 260ms ease,
+        visibility 0s 200ms;
+    }
   }
 
   html[data-papers="hung"]:has(.scene-stage[data-ready="true"])
@@ -2300,8 +2322,11 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
     translate: 0 0;
   }
 
+  /* The way back stands over the way on, both beside the text. */
   html:has(.constellations[data-in-view="true"]) .previous-stop:not([data-last="true"]) {
-    display: none;
+    right: clamp(1rem, 4vw, 3rem);
+    bottom: 3.375rem;
+    translate: 0 0;
   }
 }
 
@@ -2344,6 +2369,20 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
       :is(.next-stop, .previous-stop):not(:focus-visible) {
       visibility: hidden;
     }
+  }
+}
+
+/* On both, and in a narrow window that has no strip, the name that opens by itself would
+   cover the text of the stars. */
+@media (max-width: 37.4rem) and (max-height: 43.7rem),
+  (max-height: 30rem) and (min-aspect-ratio: 7/5),
+  (max-width: 62rem) and (min-aspect-ratio: 7/5),
+  (min-width: 56rem) and (max-width: 62rem) {
+  html:has(.constellations[data-in-view="true"])
+    .next-stop[data-named="true"]:not(:focus-visible, :hover) .next-stop-label {
+    grid-template-columns: 0fr;
+    margin-inline: 0;
+    opacity: 0;
   }
 }
 

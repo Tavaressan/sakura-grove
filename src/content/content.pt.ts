@@ -262,6 +262,8 @@ export const CONTENT_PT: Catalog = {
   "Piloted at Alfabra": "Piloto na Alfabra",
   "I built it during my internship at Alfabra Elevadores, where it was deployed as a pilot.":
     "Construí o Delphos durante meu estágio na Alfabra Elevadores, onde foi implantado como piloto.",
+  "The Delphos symbol: a Greek column whose flutes rise as vapor and curl into its capital.":
+    "O símbolo do Delphos: uma coluna grega cujas caneluras sobem como vapor e se enrolam no capitel.",
   "Feature specs, roadmaps and progress logs":
     "Especificações, roteiros e registros de progresso das funcionalidades",
   "Deployment notes": "Notas de implantação",

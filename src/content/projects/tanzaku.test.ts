@@ -12,6 +12,7 @@ test("a paper's back is its project's logo, at the logo's own size", () => {
   }
 });
 
-test("Delphos has no logo: its back is its name", () => {
-  assert.deepEqual(toTanzaku(getProject("delphos")!).back, { name: "Delphos" });
+test("without a logo, a paper's back is the project's name", () => {
+  const delphos = { ...getProject("delphos")!, logo: undefined };
+  assert.deepEqual(toTanzaku(delphos).back, { name: "Delphos" });
 });

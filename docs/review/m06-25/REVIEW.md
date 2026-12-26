@@ -23,7 +23,7 @@ The owner chose them on 2026-12-23. Each was checked by eye before use and in th
 | Vetor | The symbol alone, on dark navy; the wordmark with the word "Vetor" left the page (neither logo nor figure, and its file was removed) | `assets/logo-icon-dark.png` of the public Vetor repository, commit `70b095d` | `/projects/vetor/symbol.avif`, 157×152 |
 | Gisele Tavares Portfolio | The "GT" monogram, white on black (the public site's favicon) | `assets/images/favicon_monography.png` of the private repository | `/projects/portfolio-gisele/monogram.avif`, 152×152 |
 | UP Barber | The gold "up", transparent background, cropped to its mark | `assets/images/logo_upbarber.png` of the public dashboard repository | `/projects/up-barber/logo.avif`, 157×152 |
-| Delphos | None | — | — |
+| Delphos | Since 2026-12-26: a Greek column whose flutes rise as vapor, for the temple of Delphi | Drawn in this repository, `assets/brand/delphos.svg`; approved by the owner as the final mark | `/projects/delphos/symbol.avif`, 320×472 |
 
 The source files' sizes match the repositories' (GitHub API, 2026-12-23).
 

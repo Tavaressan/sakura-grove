@@ -3,7 +3,7 @@
 Each paper now carries its project on its back, the side it turns to the visitor when revealed (pointer, focus, or the first tap on a phone). The front, the turn and the paper's interaction are unchanged.
 
 - **Vetor, Caféy, UP Barber, Gisele Tavares:** the `logo` of the project (#199), centred under the band, as wide as 80% of the paper allows, at its own aspect. Vetor's and Gisele's square badges stay square.
-- **Delphos** has no logo: its name in the display face (Cormorant Garamond 600), in the card's ink (`--bark`), running down the paper and reading from the top. Set across the paper, its type would be about 10 px on a phone; running down it, about 27 px.
+- **Delphos** had no logo (since 2026-12-26 it has one, printed like the others; what follows is what a project without one gets): its name in the display face (Cormorant Garamond 600), in the card's ink (`--bark`), running down the paper and reading from the top. Set across the paper, its type would be about 10 px on a phone; running down it, about 27 px.
 - **Faithful brand colors** (the owner's choice, 2026-12-24): the ink is kept out of the haze, the tone mapping and the paper's glow, and takes from the light only its diffuse shade. Vetor's navy and Gisele's black look as they do in their files, and no ink lights up by itself.
 - **Rounded badges** (the owner's request, 2026-12-24): a logo whose file has an opaque background gets corners rounded by 20% of its width and height, both on the paper and at the top of its project page. The data says so (`opaqueBackground: true` in the `logo` of Vetor and Gisele), not the slug. Caféy and UP Barber are transparent and stay as they are.
 

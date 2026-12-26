@@ -114,10 +114,10 @@ test("Vetor's logo is its symbol alone; the wordmark left the page", () => {
   assert.ok(!existsSync(publicFile("/projects/vetor/logo.avif")), "the wordmark is still in public/");
 });
 
-test("every project but Delphos has a logo, and each file exists", () => {
+test("every project has a logo, and each file exists", () => {
   assert.deepEqual(
     PROJECTS.filter((p) => p.logo).map((p) => p.slug).sort(),
-    ["cafey", "portfolio-gisele", "up-barber", "vetor"],
+    ["cafey", "delphos", "portfolio-gisele", "up-barber", "vetor"],
   );
   for (const p of PROJECTS) {
     if (p.logo) assert.ok(existsSync(publicFile(p.logo.src)), p.logo.src);

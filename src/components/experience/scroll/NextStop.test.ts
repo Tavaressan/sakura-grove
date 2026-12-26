@@ -131,13 +131,17 @@ test("past the opening it is folded to its petal, and opens for the pointer and 
   assert.match(css, /\n\.next-stop-label \{[^}]*grid-template-columns: 0fr;/);
   assert.match(
     css,
-    /\.next-stop:is\(\[data-opening="true"\], :focus-visible\) \.next-stop-label \{[^}]*1fr;/,
+    /\.next-stop:is\(\[data-opening="true"\], \[data-named="true"\], :focus-visible\) \.next-stop-label \{[^}]*1fr;/,
   );
   // Not on a touch screen, where a tap would leave it open.
   assert.match(
     css,
     /@media \(hover: hover\) \{\s*\.next-stop:hover \.next-stop-label \{[^}]*1fr;/,
   );
+});
+
+test("the way back is never hidden for the text of the constellations", () => {
+  assert.doesNotMatch(css, /\.previous-stop[^{,]*\{\s*display: none;/);
 });
 
 test("without the scene, or without script, there is no walk to invite to", () => {

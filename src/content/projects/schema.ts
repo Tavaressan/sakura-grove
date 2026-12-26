@@ -83,7 +83,8 @@ export interface Logo {
   readonly width: number;
   readonly height: number;
   readonly alt: string;
-  readonly evidence: readonly [EvidenceId, ...EvidenceId[]];
+  /** Vazia só num logo desenhado neste repositório. */
+  readonly evidence: readonly EvidenceId[];
   /** O arquivo tem fundo opaco (um selo): onde aparece, os cantos são arredondados. */
   readonly opaqueBackground?: boolean;
 }
