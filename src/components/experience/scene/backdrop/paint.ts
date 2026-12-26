@@ -248,8 +248,12 @@ const sakura = (form: Cherry): Paint => (g, next, s) => {
   // De trás para a frente: a sombra das flores, a madeira, e as flores cada vez mais claras.
   const mid = blooms.reduce((sum, [x, y]) => [sum[0] + x / blooms.length, sum[1] + y / blooms.length], [0, 0]);
   const patch = next() * 100;
-  // Os cachos se juntam em massas, com o céu e os galhos entre elas.
-  const open = blooms.filter(([x, y]) => noise(x * 19 + patch, y * 19) > form.airy);
+  // Os cachos se juntam em massas, com o céu e os galhos entre elas. Só no miolo: na beira
+  // da copa, um galho nu parece uma parte que falta, e um cacho sozinho fica solto no ar.
+  const wide = Math.max(...blooms.map(([x]) => Math.abs(x - mid[0])));
+  const high = Math.max(...blooms.map(([, y]) => Math.abs(y - mid[1])));
+  const inside = ([x, y]: Twig) => Math.min(1, Math.max(0, (0.75 - Math.hypot((x - mid[0]) / wide, (y - mid[1]) / high)) / 0.3));
+  const open = blooms.filter((at) => noise(at[0] * 19 + patch, at[1] * 19) > form.airy * inside(at));
   const bunch = (share: number, light: number, dx: number, dy: number, size: number) => {
     for (const [x, y] of open) {
       // O alto e o lado de onde vem o sol, mais claros: a copa tem volume, e cada cacho também.
