@@ -24,7 +24,7 @@ import { sceneShows } from "../../runtime/loading";
 import { motionPaused } from "../../runtime/motion";
 import type { QualityProfile } from "../../runtime/quality";
 import { drawnDawn, drawnSun, drawnTimeOfDay } from "../dusk";
-import { createGovernor } from "./governor";
+import { createGovernor, LEVELS } from "./governor";
 import { apertureAt, glowAt, gradeAt, type Grade } from "./look";
 import { BRIGHT, DOWN, FINAL, SHAFTS, SOFT, UP, VERTEX } from "./shaders";
 
@@ -42,13 +42,6 @@ const JUMP = 1.5;
 const SUNSET = new Vector3(1.0, 0.62, 0.32).multiplyScalar(0.3);
 const SUNRISE = new Vector3(1.0, 0.74, 0.52).multiplyScalar(0.2);
 const GRAIN = 0.014;
-/** What each level of the governor draws (governor.ts): all, no lens, fewer pixels. */
-const LEVELS = [
-  { lens: 1, share: 1 },
-  { lens: 0, share: 1 },
-  { lens: 0, share: 0.75 },
-] as const;
-
 const pass = (fragmentShader: string, uniforms: Record<string, IUniform>, adds = false) =>
   new ShaderMaterial({
     vertexShader: VERTEX,

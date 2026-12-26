@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { WAYPOINTS } from "../../camera/waypoints";
-import { createGovernor } from "./governor";
+import { createGovernor, LEVELS } from "./governor";
 import { apertureAt, glowAt, gradeAt } from "./look";
 
 const at = (id: string) => WAYPOINTS.find((w) => w.id === id)!;
@@ -68,6 +68,12 @@ test("a level that brings nothing gives way to the next, and to none if that fai
 
 test("where the screen itself is slow, giving up helps nothing, and it all stays", () => {
   assert.equal(run([1 / 30, 1 / 30, 1 / 30]), 0);
+});
+
+test("a phone that is slow at the opening, where the lens is shut, still gets the soft distance", () => {
+  // O tempo de um quadro (s) da abertura: uma parte fixa, e os pixels. A lente não pesa nela.
+  for (const [fixed, pixels] of [[0.005, 0.0142], [0.008, 0.0205], [0.012, 0.028], [0.024, 0.001]])
+    assert.equal(LEVELS[run(LEVELS.map(({ share }) => fixed + pixels * share ** 2), 3000)].lens, 1);
 });
 
 test("a pause in the frames is not slowness", () => {
