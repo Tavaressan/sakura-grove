@@ -17,6 +17,7 @@ import { drawnStars } from "./dusk";
 import { LAKE_LEVEL } from "./layout";
 import { followStar, stillEcho, wobbles } from "./reflection";
 import { SKY_RADIUS } from "./starPlaces";
+import { useCompiled } from "./useCompiled";
 
 /**
  * How deep under the water a star is mirrored, as a share of how high above it the star
@@ -188,6 +189,7 @@ export function StarReflection({
   useEffect(() => () => material.dispose(), [material]);
 
   const points = useRef<Points>(null);
+  useCompiled(points, material);
   useFrame(({ size, viewport }, delta) => {
     const drawn = points.current;
     if (!drawn) return;

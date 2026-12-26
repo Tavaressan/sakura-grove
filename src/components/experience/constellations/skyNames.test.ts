@@ -169,11 +169,25 @@ test("at rest only the domains are named: the rest waits for its constellation t
   );
   assert.match(
     css,
-    /\.sky-tool\[data-shown\],\s*\.sky-domain small \{\s*opacity: 0;/,
+    /\.sky-tool\[data-shown\] \{\s*--named: 0;/,
   );
 });
 
 test("a phone writes only the domains: the panel names the tools", () => {
   const { names } = namesAt(390, 844, 76, false);
   assert.ok(names.every((n) => n.kind === "domain"));
+});
+
+// Uma transição sobre `--sky-out`, que muda a cada quadro, recomeça a cada quadro.
+test("what follows the camera in the sky has no transition", () => {
+  const css = readFileSync(
+    new URL("../../../app/globals.css", import.meta.url),
+    "utf8",
+  );
+  const rules = [...css.matchAll(/\{([^{}]*var\(--sky-out[^{}]*)\}/g)];
+  assert.ok(rules.length >= 2);
+  for (const [, rule] of rules) {
+    assert.match(rule, /opacity: [^;]*var\(--sky-out/);
+    assert.doesNotMatch(rule, /transition:[^;]*\b(opacity|all)\b/);
+  }
 });

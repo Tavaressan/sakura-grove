@@ -1,15 +1,19 @@
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
-import { BufferGeometry, Mesh, type Material } from "three";
+import { BufferGeometry, InstancedMesh, Mesh, type Material } from "three";
 import type { QualityProfile } from "../runtime/quality";
 import { dressBark } from "./backdrop/bark";
 import { petals } from "./backdrop/petals";
 import { UME_MODEL_URL, UME_PLACE } from "./layout";
 import { ModelLoader } from "./ModelLoader";
+import { inParts } from "./parts";
 import { treeWind } from "./treeWind";
 
 /** From this far (m) of its foot, every flower is drawn with its simple shape. */
 const AFAR = 9;
+/** Em quantas partes cada malha de flores é cortada da vista, e quanto (do modelo) o vento as leva. */
+const PARTS = 8;
+const SWAY = 0.15;
 
 /** A forma simples com os lugares nos galhos dos buquês de perto, que ela substitui de longe. */
 function onLimbsOf(near: BufferGeometry, simple: BufferGeometry) {
@@ -42,14 +46,6 @@ export function Ume({ quality }: { quality: QualityProfile }) {
   });
 
   useLayoutEffect(() => {
-    const paired = [1, 2, 3, 4].flatMap((kind) => {
-      const node = scene.getObjectByName(`Ume_Blossoms_${kind}`);
-      const simple = scene.getObjectByName(`Ume_Blossoms_${kind + 4}`);
-      return node instanceof Mesh && simple instanceof Mesh
-        ? [{ node, near: node.geometry, afar: onLimbsOf(node.geometry, simple.geometry) }]
-        : [];
-    });
-    clusters.current = paired;
     const blossom = petals(0.62);
     const undo: (() => void)[] = [];
     scene.traverse((node) => {
@@ -59,6 +55,21 @@ export function Ume({ quality }: { quality: QualityProfile }) {
       node.material = blossom;
       undo.push(() => (node.material = loaded));
     });
+    const whole = scene.children.filter(
+      (node): node is InstancedMesh => node instanceof InstancedMesh && /^Ume_Blossoms_/.test(node.name),
+    );
+    const parts = whole.flatMap((node) => inParts(node, PARTS, SWAY));
+    const paired = [1, 2, 3, 4].flatMap((kind) => {
+      const simple = scene.getObjectByName(`Ume_Blossoms_${kind + 4}`);
+      return simple instanceof Mesh
+        ? parts
+            .filter((part) => part.name === `Ume_Blossoms_${kind}`)
+            .map((node) => ({ node, near: node.geometry, afar: onLimbsOf(node.geometry, simple.geometry) }))
+        : [];
+    });
+    clusters.current = paired;
+    whole.forEach((node) => (node.visible = false));
+    scene.add(...parts);
     const barked = dressBark(scene, "Ume_Wood", quality.bark, 1, "ume");
     const wood = scene.getObjectByName("Ume_Wood");
     const blowing =
@@ -78,10 +89,16 @@ export function Ume({ quality }: { quality: QualityProfile }) {
       // The model is cached: leave it as it was loaded.
       barked();
       undo.forEach((back) => back());
-      for (const { node, near, afar } of paired) {
-        node.geometry = near;
+      paired.forEach(({ near, afar }) => {
+        near.dispose();
         afar.dispose();
-      }
+      });
+      scene.remove(...parts);
+      parts.forEach((part) => {
+        part.geometry.dispose();
+        part.dispose();
+      });
+      whole.forEach((node) => (node.visible = true));
       clusters.current = [];
       blossom.dispose();
     };

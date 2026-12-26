@@ -17,6 +17,7 @@ import { dressPlants } from "./backdrop/foliage";
 import { petals } from "./backdrop/petals";
 import { SAKURA_MODEL_URL } from "./layout";
 import { ModelLoader } from "./ModelLoader";
+import { inParts } from "./parts";
 import { thinInstances } from "./thinInstances";
 import { treeWind } from "./treeWind";
 
@@ -44,6 +45,9 @@ function umbelShadow() {
 }
 
 const UMBELS = /^Sakura_Hero_(Blossoms|Near_)/;
+/** Em quantas partes cada malha de flores é cortada da vista, e quanto (m) o vento as leva. */
+const PARTS = 8;
+const SWAY = 0.25;
 
 /** O modelo já nasce no lugar dele na cena. */
 const PLACE = { position: [0, 0, 0], scale: 1, yaw: 0 } as const;
@@ -104,6 +108,12 @@ export function Sakura({
     const barked = dressBark(scene, "Sakura_Hero_Wood", quality.bark);
     const clouded = dressPlants(scene, quality.backdrop.cell);
     const thinned = thinInstances(scene, quality.environment);
+    const whole = scene.children.filter(
+      (node): node is InstancedMesh => node instanceof InstancedMesh && UMBELS.test(node.name),
+    );
+    const parts = whole.flatMap((node) => inParts(node, PARTS, SWAY));
+    whole.forEach((node) => (node.visible = false));
+    scene.add(...parts);
     const wood = scene.getObjectByName("Sakura_Hero_Wood");
     const blowing =
       wood instanceof Mesh
@@ -123,6 +133,12 @@ export function Sakura({
       // The model is cached: leave it as it was loaded.
       wind.current = null;
       blowing?.dispose();
+      scene.remove(...parts);
+      parts.forEach((part) => {
+        part.geometry.dispose();
+        part.dispose();
+      });
+      whole.forEach((node) => (node.visible = true));
       thinned();
       clouded();
       barked();

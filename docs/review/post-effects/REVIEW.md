@@ -81,6 +81,14 @@ With the camera moving, the page wrote the place of every star button and paper 
 
 A ride of 5 s from the turning sky to the horizon, phone profile in desktop Chromium with the CPU slowed four times: styles took 9.3 ms per frame before and 0.3 now, and 299 frames were drawn instead of 191. At the stars and at the papers every link is where it was, to the pixel. The owner's phone was not measured.
 
+## Arriving at the constellations
+
+Three things held the frames there. How far the stars are out changes in every frame, and the rings and the names had a CSS transition on it: about a hundred transitions started again in every frame. It was also written on the section, and so passed to the text of the 29 panels. And the shaders of the stars were compiled in the first frame that showed them; now they are compiled as the scene loads.
+
+The lake's mirror is drawn only while water is in view, and the blossoms and the grass in parts, only those in view.
+
+Phone profile in desktop Chromium with the CPU slowed four times, frames of more than 40 ms: 14 before and 1 now on the way to the constellations, 12 and 1 or none on the way to the turning sky. The rings, the names and the still pictures of the stops are as they were. The owner's phone was not measured.
+
 ## A phone with its toolbar hidden
 
 The scene was already as tall as the screen without the toolbar, but the texts kept to the height with it. On the owner's phone (384 px wide, 796 px tall without the toolbar, 677 with it) the card of a paper went up over the papers and hid the mark on them, the panel of a tool cut its text with room to spare, and the scrim of the opening ended in a straight line. Now the cards and the panels go down to the end of the screen on view, and the scene draws the end of the scrim.

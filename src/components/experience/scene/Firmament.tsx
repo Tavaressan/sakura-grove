@@ -15,6 +15,7 @@ import { drawnTurn } from "./dusk";
 import { aroundPole, POLE, TO_WEST, TO_ZENITH, TRAIL } from "./skyTurn";
 import { catalogStars, prominence, starColor } from "./starCatalog";
 import { SKY_RADIUS } from "./starPlaces";
+import { useCompiled } from "./useCompiled";
 
 /** Pieces of a trail: enough for an arc of `TRAIL` degrees to look round. */
 const PIECES = 10;
@@ -124,6 +125,7 @@ export function Firmament({ stars }: { stars: number }) {
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
   const mesh = useRef<Mesh>(null);
+  useCompiled(mesh, material);
   useFrame(({ gl }) => {
     if (!mesh.current) return;
     const { angle, speed, light } = drawnTurn();

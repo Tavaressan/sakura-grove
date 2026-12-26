@@ -995,6 +995,15 @@ html[data-scene="static"] .constellations-screen {
   }
 }
 
+/* How much of a name of the sky shows, for the visitor's hand. Apart from how far the stars are
+   out (`--sky-out`), which follows the camera: a transition on what changes in every frame
+   starts again in every frame, a hundred at once here, and the journey stumbled. */
+@property --named {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 @keyframes star-pulse {
   from {
     border-color: transparent;
@@ -1090,8 +1099,10 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     inset: calc(50% - 0.9rem);
     translate: var(--ring-x, 0px) var(--ring-y, 0px);
     /* Faint at rest: it tells the stars that are tools from the others of the figure. */
-    border: 1px solid rgb(185 200 242 / calc(0.3 * var(--sky-out, 0)));
+    border: 1px solid rgb(185 200 242 / 0.3);
     border-radius: 50%;
+    /* It comes with the stars, frame by frame: no transition (see `--named`). */
+    opacity: var(--sky-out, 0);
     pointer-events: none;
     transition: border-color 160ms ease;
   }
@@ -1112,6 +1123,11 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
 
   .tool[data-selected="true"] .tool-star::before {
     border-color: var(--paper);
+  }
+
+  .tool-star:is(:hover, :focus-visible)::before,
+  .tool[data-selected="true"] .tool-star::before {
+    opacity: 1;
   }
 
   /* The stars are out: the rings of the main ones open once, and fade
@@ -1315,7 +1331,7 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     top: var(--y, -50vh);
     left: var(--x, -50vw);
     translate: -50% -50%;
-    opacity: var(--sky-out, 0);
+    opacity: calc(var(--sky-out, 0) * var(--named));
     color: var(--paper);
     font-size: 0.8125rem;
     font-weight: 500;
@@ -1330,7 +1346,7 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
     pointer-events: none;
     user-select: none;
     transition:
-      opacity 280ms ease,
+      --named 280ms ease,
       color 160ms ease;
   }
 
@@ -1386,7 +1402,10 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   /* At rest only the domains are named, to guide the eye. The constellation each one is, and
      its tools, are named while one of its stars is pointed at, focused or open
      (constellations/Constellations.tsx), and the rest of the sky steps back. */
-  .sky-tool[data-shown],
+  .sky-tool[data-shown] {
+    --named: 0;
+  }
+
   .sky-domain small {
     opacity: 0;
   }
@@ -1402,7 +1421,7 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   .constellation:where([data-lit="true"])
     .sky-tool[data-shown="constellation"],
   .tool:where([data-lit="true"]) .sky-tool[data-shown] {
-    opacity: var(--sky-out, 0);
+    --named: 1;
   }
 
   .tool[data-lit="true"] .sky-tool[data-shown] {
@@ -1412,12 +1431,12 @@ html[data-stars="lit"]:has(.scene-stage[data-ready="true"]) {
   .constellation-list:where(:has(> [data-lit="true"]))
     > :where([data-lit="false"])
     .sky-domain {
-    opacity: calc(var(--sky-out, 0) * 0.35);
+    --named: 0.35;
   }
 
   .constellations:not([data-in-view="true"]) .sky-name,
   .constellations[data-left="true"] .sky-name {
-    opacity: 0;
+    --named: 0;
   }
 
   /* Before the camera gets to the stars. Still focusable: that brings it there. */

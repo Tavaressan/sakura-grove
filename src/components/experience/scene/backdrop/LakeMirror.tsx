@@ -1,6 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import {
+  Box3,
   Frustum,
   HalfFloatType,
   Light,
@@ -72,7 +73,33 @@ function pose(mirror: PerspectiveCamera, camera: PerspectiveCamera) {
   p[14] = clip.w;
 }
 
-type Mirror = { camera: PerspectiveCamera; target: WebGLRenderTarget };
+/** Lado (m) dos pedaços em que o lago é procurado na vista. */
+const PIECE = 6;
+
+/**
+ * As caixas de cada pedaço do lago. Uma só, do lago todo, está quase sempre na vista, e o
+ * espelho seria desenhado sem que se visse água.
+ */
+export function piecesOf(lake: Mesh): Box3[] {
+  lake.updateWorldMatrix(true, false);
+  const position = lake.geometry.getAttribute("position");
+  const index = lake.geometry.index;
+  const pieces = new Map<string, Box3>();
+  const corners = [new Vector3(), new Vector3(), new Vector3()];
+  const count = index?.count ?? position.count;
+  for (let i = 0; i < count; i += 3) {
+    corners.forEach((c, k) =>
+      c.fromBufferAttribute(position, index ? index.getX(i + k) : i + k).applyMatrix4(lake.matrixWorld),
+    );
+    const key = `${Math.floor(corners[0].x / PIECE)},${Math.floor(corners[0].z / PIECE)}`;
+    const box = pieces.get(key) ?? new Box3();
+    corners.forEach((c) => box.expandByPoint(c));
+    pieces.set(key, box);
+  }
+  return [...pieces.values()];
+}
+
+type Mirror = { camera: PerspectiveCamera; target: WebGLRenderTarget; pieces?: Box3[] };
 
 /** Draws the mirror for a camera, if the lake is in its view. */
 function draw(
@@ -88,7 +115,8 @@ function draw(
   frustum.setFromProjectionMatrix(
     seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
   );
-  if (!frustum.intersectsObject(lake)) return;
+  mirror.pieces ??= piecesOf(lake);
+  if (!mirror.pieces.some((piece) => frustum.intersectsBox(piece))) return;
 
   scene.traverse((node) => {
     if (node instanceof Light || REFLECTED.test(node.name)) node.layers.enable(LAYER);

@@ -48,6 +48,7 @@ import {
   starPlaces,
   type OnScreen,
 } from "./starPlaces";
+import { useCompiled } from "./useCompiled";
 
 const GROWTH = 0.7;
 const BRIGHT = new Color("#fff4d6");
@@ -121,8 +122,8 @@ type Star = {
   size: number;
   dim: Color;
   glow: number;
-  /** The list item of its button, which the variables are set on. */
-  item: HTMLElement | null;
+  /** Its button, which the variables are set on. */
+  button: HTMLElement | null;
   /** Where the star was last drawn on screen, px (rounded). */
   x: number;
   y: number;
@@ -169,11 +170,11 @@ function placeButton(
   const x = Math.round(seen.x);
   const y = Math.round(seen.y);
   // Every frame: the style is written only when the place changes.
-  if (star.item && (x !== star.x || y !== star.y)) {
+  if (star.button && (x !== star.x || y !== star.y)) {
     star.x = x;
     star.y = y;
-    star.item.style.setProperty("--x", x + star.offX + "px");
-    star.item.style.setProperty("--y", y + star.offY + "px");
+    star.button.style.setProperty("--x", x + star.offX + "px");
+    star.button.style.setProperty("--y", y + star.offY + "px");
   }
   return seen.front && x > 0 && y > 0 && x < size.width && y < size.height;
 }
@@ -322,6 +323,7 @@ export function Stars({
   useEffect(() => () => background.dispose(), [background]);
 
   const group = useRef<Group>(null);
+  useCompiled(group, sky);
   const stars = useRef(new Map<string, Star>());
   const lines = useRef(new Map<string, Lines>());
   const shown = useRef<boolean | null>(null);
@@ -350,9 +352,7 @@ export function Stars({
               size,
               dim: tint,
               glow: 0,
-              item:
-                document.getElementById(toolStarId(slug))?.parentElement ??
-                null,
+              button: document.getElementById(toolStarId(slug)),
               x: NaN,
               y: NaN,
             });
@@ -416,9 +416,11 @@ export function Stars({
         delete el.dataset.shown;
         el.style.removeProperty("--x");
         el.style.removeProperty("--y");
+        el.style.removeProperty("--sky-out");
       }
       named.clear();
-      section.style.removeProperty("--sky-out");
+      for (const { button } of placed.values())
+        button?.style.removeProperty("--sky-out");
       shownOut.current = NaN;
       list.current = null;
       shown.current = null;
@@ -468,7 +470,12 @@ export function Stars({
     const faded = Math.round(drawn * 100) / 100;
     if (list.current && faded !== shownOut.current) {
       shownOut.current = faded;
-      list.current.style.setProperty("--sky-out", String(faded));
+      // Em cada um, e não na seção: dela, os painéis de texto herdariam o valor, e a página
+      // refaria os estilos de todos a cada quadro.
+      for (const { button } of stars.current.values())
+        button?.style.setProperty("--sky-out", String(faded));
+      for (const { el } of labels.current.values())
+        el.style.setProperty("--sky-out", String(faded));
     }
     if (!list.current) return;
     // Pulsing or still, as it starts: pausing or playing meanwhile does not start it again.
