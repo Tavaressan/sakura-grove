@@ -38,6 +38,14 @@ export function restsAt(id: string, progress: number) {
   );
 }
 
+/** Se a câmera está entre a parada antes de `id` e a depois dela. */
+export function passes(id: string, progress: number) {
+  const i = WAYPOINTS.findIndex((w) => w.id === id);
+  return (
+    progress >= (WAYPOINTS[i - 1]?.at ?? 0) && progress <= (WAYPOINTS[i + 1]?.at ?? 1)
+  );
+}
+
 /** Whether the camera, drawn at `progress`, has reached a waypoint (and maybe gone on). */
 export const hasArrived = (id: string, progress: number) =>
   progress >= stay(id).from;
