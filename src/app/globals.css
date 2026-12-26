@@ -2109,7 +2109,8 @@ html[data-scene="static"] .hero-copy::after {
   opacity: 1;
 }
 
-@media (hover: hover) {
+/* Only for a mouse: after a tap, a phone keeps the button as hovered. */
+@media (hover: hover) and (pointer: fine) {
   .next-stop:hover .next-stop-label {
     grid-template-columns: 1fr;
     margin-inline: 0.5rem;
@@ -2403,10 +2404,19 @@ html:has(.scene-stage[data-ready="true"]):not(:has(:popover-open))
   (max-width: 62rem) and (min-aspect-ratio: 7/5),
   (min-width: 56rem) and (max-width: 62rem) {
   html:has(.constellations[data-in-view="true"])
-    .next-stop[data-named="true"]:not(:focus-visible, :hover) .next-stop-label {
+    .next-stop[data-named="true"]:not(:focus-visible) .next-stop-label {
     grid-template-columns: 0fr;
     margin-inline: 0;
     opacity: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html:has(.constellations[data-in-view="true"])
+      .next-stop[data-named="true"]:hover:not(:focus-visible) .next-stop-label {
+      grid-template-columns: 1fr;
+      margin-inline: 0.5rem;
+      opacity: 1;
+    }
   }
 }
 

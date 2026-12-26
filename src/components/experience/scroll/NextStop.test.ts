@@ -136,8 +136,13 @@ test("past the opening it is folded to its petal, and opens for the pointer and 
   // Not on a touch screen, where a tap would leave it open.
   assert.match(
     css,
-    /@media \(hover: hover\) \{\s*\.next-stop:hover \.next-stop-label \{[^}]*1fr;/,
+    /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.next-stop:hover \.next-stop-label \{[^}]*1fr;/,
   );
+  // Nem em outra regra: depois do toque, o celular ainda diz que o ponteiro está em cima.
+  const hovers = [...css.matchAll(/\.next-stop[^{};]*:hover[^{};]*\.next-stop-label/g)].map((m) => m.index);
+  assert.equal(hovers.length, 2);
+  for (const i of hovers)
+    assert.match(css.slice(css.lastIndexOf("@media", i), i), /^@media \(hover: hover\) and \(pointer: fine\) \{/);
 });
 
 test("the way back is never hidden for the text of the constellations", () => {
