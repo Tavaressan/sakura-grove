@@ -34,7 +34,7 @@ GPU time of a frame, median of about 78 frames:
 | night-sky | 7.0 ms | 8.2 ms | 2.0 ms | 3.5 ms |
 | horizon | 10.3 ms | 11.5 ms | 4.7 ms | 6.7 ms |
 
-The petals' row is of the first version, which drew more of them. At the profile the desktop is at the limit of 60 frames per second on this GPU. A device that stays under 54 gives up the lens first, then a quarter of the resolution (`governor.ts`).
+The petals' row is of the first version, which drew more of them. At the profile the desktop is at the limit of 60 frames per second on this GPU. A device that stays under 54 gives up pixels first, down to 70% of each side, and the lens last (`governor.ts`; [why](#the-soft-distance-that-a-phone-lost)).
 
 ### The soft distance on a phone
 
@@ -51,6 +51,10 @@ Added after the first publication, at the owner's request. Emulated phone, 390 x
 Medians of two alternating runs, on a computer's GPU: a phone's own cost is not known. The trail of the camera stays out on a phone.
 
 In the same change, `governor.ts` goes on to the next level when one brings nothing. Before, a slow phone never got to the lower resolution, because the level before it only shut a lens that the phone did not have.
+
+### The soft distance that a phone lost
+
+The owner reported, on 2026-12-25, that the effects did not show on a Galaxy A56. The likely cause, not measured on that phone: the governor used to take the lens away before the pixels, and it decided at the opening, where the lens is shut and weighs nothing. A phone at 52 frames per second there lost the soft distance in under 5 seconds, for good, before the first view that has it. Now the pixels go first.
 
 Contrast of the texts, first percentile, reduced motion: no text lost more than 0.2 of its ratio. The language link at the horizon was at 1.1:1 on a wide screen before this change too; it now has the header's halo there, checked by eye, not measured.
 

@@ -1,5 +1,17 @@
-// Keeps the scene fluid: when the frames take too long, it takes the costliest effects
-// away, one level at a time, and stops where that no longer helps.
+// Keeps the scene fluid: when the frames take too long, it takes away what
+// weighs, one level at a time, and stops where that no longer helps.
+
+/**
+ * O que cada nível desenha. Os pixels saem primeiro: pesam em todas as cenas. A lente só pesa
+ * nas três vistas próximas, e a decisão costuma cair na abertura, onde ela está fechada:
+ * tirada antes, sairia sem ter culpa, e não voltaria.
+ */
+export const LEVELS = [
+  { lens: 1, share: 1 },
+  { lens: 1, share: 0.85 },
+  { lens: 1, share: 0.7 },
+  { lens: 0, share: 0.7 },
+] as const;
 
 /** Frames measured before each decision. */
 const WINDOW = 80;
