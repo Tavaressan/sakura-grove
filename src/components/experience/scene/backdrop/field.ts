@@ -15,6 +15,7 @@ import { LAKE_LEVEL } from "../layout";
 import { fieldGrass, grassMaterial, lawn, modelTufts } from "./grass";
 import { fallenPetals } from "./petals";
 import { groundMaterial, soilShare } from "./turf";
+import { inParts } from "../parts";
 
 export type Ground = (x: number, z: number) => number;
 
@@ -97,6 +98,10 @@ const MODEL_TUFTS: Readonly<Record<string, readonly [blades: number, wide: numbe
   Grass_Tall: [13, 0.017, 9],
 };
 
+/** Em quantas partes cada malha de capim é cortada da vista, e quanto (m) o vento o leva. */
+const PARTS = 8;
+const SWAY = 0.2;
+
 /** Paints and plants the ground of the loaded environment. Call `undo` to leave it as it was. */
 export function growField(scene: Object3D, quality: QualityProfile) {
   const ground = scene.getObjectByName("Terrain_Ground");
@@ -111,12 +116,12 @@ export function growField(scene: Object3D, quality: QualityProfile) {
   const near = lawn(land, material, grass, 0.05 * blade);
   const field = fieldGrass(land, material, quality.backdrop.grass, 0.03 * blade);
 
-  const planted: InstancedMesh[] = [field];
+  const planted: InstancedMesh[] = inParts(field, PARTS, SWAY);
   const hidden: Object3D[] = [];
   for (const [name, [blades, wide, seed]] of Object.entries(MODEL_TUFTS)) {
     const from = scene.getObjectByName(name);
     if (!(from instanceof InstancedMesh)) continue;
-    planted.push(modelTufts(from, material, blades, wide * blade, seed));
+    planted.push(...inParts(modelTufts(from, material, blades, wide * blade, seed), PARTS, SWAY));
     from.visible = false;
     hidden.push(from);
   }
