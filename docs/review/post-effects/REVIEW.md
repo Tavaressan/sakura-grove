@@ -71,6 +71,8 @@ Contrast of the texts, first percentile, reduced motion: no text lost more than 
 
 The invitation shows the gesture of the device: a wheel for a mouse, a finger that slides up for a touch screen. An arrow up goes back one stop.
 
+The first time the visitor rests 4 s at a stop, the arrow down opens to the name of the next one ("Next: Columbina"), until the camera leaves; not on the way back to a stop already seen. At the constellations it stays folded on a short phone, on a phone on its side and in a narrow window, where it would cover the text. On the short phone the arrow up was hidden there, to make room for the text; now it stands over the arrow down.
+
 ![The invitation, with a mouse and by touch](invitation.jpg)
 
 ## The petals

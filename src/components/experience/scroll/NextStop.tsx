@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type MouseEvent,
 } from "react";
 import { useTexts } from "@/i18n/LocaleProvider";
@@ -25,6 +26,9 @@ import {
 
 const OPENING_NEXT = DESTINATIONS[1].id;
 const LAST = DESTINATIONS[DESTINATIONS.length - 1].id;
+
+/** Quanto (ms) a câmera descansa numa parada até a seta dizer o nome da próxima. */
+const NAMED_AFTER = 4000;
 
 const reduced = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -60,7 +64,8 @@ const Chevron = ({ up = false }: { up?: boolean }) => (
 /**
  * The way on, one stop at a time: at the opening, an invitation that shows the gesture;
  * at every other stop, an arrow down to the next one and an arrow up to the one before,
- * which open under the pointer or the focus to name it. They are links to the stops;
+ * which open under the pointer or the focus to name it. The first time at a stop, the one
+ * down opens by itself after a while. They are links to the stops;
  * pressed, the camera walks there (glide.ts). Without the scene there is no walk to
  * invite to, and none of them (globals.css).
  */
@@ -97,6 +102,29 @@ export function NextStop() {
   const stop = ahead ?? LAST;
   const label = stops[stop];
   const opening = stop === OPENING_NEXT;
+
+  // Na primeira passagem por uma parada, o nome da próxima se abre sozinho, até a câmera
+  // sair. `room` é a largura (px) que ele ocupa, para a seta de voltar abrir espaço.
+  const words = useRef<HTMLSpanElement>(null);
+  const passed = useRef({ before: new Set<string>(), here: "" });
+  const [named, setNamed] = useState<{ stop: string; room: number } | null>(null);
+  const resting = shown && !travelling && !opening;
+  useEffect(() => {
+    if (!resting) return;
+    const { before, here } = passed.current;
+    if (here && here !== stop) before.add(here);
+    passed.current.here = stop;
+    if (before.has(stop)) return;
+    const timer = setTimeout(
+      () => setNamed({ stop, room: words.current?.scrollWidth ?? 0 }),
+      NAMED_AFTER,
+    );
+    return () => {
+      clearTimeout(timer);
+      setNamed(null);
+    };
+  }, [resting, stop]);
+  const isNamed = named?.stop === stop;
   const first = DESTINATIONS[0].id;
   const backLabel = stops[behind ?? first];
 
@@ -118,6 +146,8 @@ export function NextStop() {
         href={`#${behind ?? first}`}
         data-shown={backShown && !travelling}
         data-last={!ahead}
+        data-aside={isNamed}
+        style={{ "--room": `${named?.room ?? 0}px` } as CSSProperties}
         onClick={(e) => go(e, behind ?? first)}
       >
         <Chevron up />
@@ -131,11 +161,12 @@ export function NextStop() {
         href={`#${stop}`}
         data-shown={shown && !travelling}
         data-opening={opening}
+        data-named={isNamed}
         onClick={(e) => go(e, stop)}
       >
         {opening ? <Gesture pointer={pointer} /> : <Chevron />}
         <span className="next-stop-label">
-          <span>
+          <span ref={words}>
             {opening ? (
               <>
                 {nextStop.invitation[pointer]}
